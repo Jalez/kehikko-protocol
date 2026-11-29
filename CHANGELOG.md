@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.112.0 — 2026-11-29
+
+Kind: feature
+
+An Inbox item (`inboxItemSchema`) says its place in pieces: `place` (`inboxPlaceSchema`), the `space`'s path by name,
+root first (`spacePathSchema`), and the `kehikko`'s name; and `icon`, the icon of the module that says it, a key
+spelled as in a manifest. All optional, bounded text, and dropped, not fatal, when they do not parse; `where` is said
+as before. The Inbox's `next` — `inbox.read`'s and the `kehikot.inbox` message's (`inboxNextKeySchema`) — carries
+`project` when the item is in another of the person's projects, the number `inbox.open` takes; `inboxKeySchema`, which
+`inbox.act` uses, does not. An older page drops all three and an older host sends none. `by` is documented as the
+module's registered name with no words added: a host before this may end it with " says".
+`INBOX_ITEM_FIELD_SINCE`, `INBOX_NEXT_FIELD_SINCE`. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.111.0 — 2026-11-20
 
 Kind: feature

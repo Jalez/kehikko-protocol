@@ -225,6 +225,30 @@ export const TRACKER_ACTIVITY_FIELD_SINCE = {
 export type TrackerActivityField = keyof typeof TRACKER_ACTIVITY_FIELD_SINCE
 
 /**
+ * The fields of an Inbox item (`inboxItemSchema`) added after `inbox.read` first had a shape (2.79.0),
+ * and the version that added each. A host before a field leaves it out: an item with no `place` still
+ * has its `where`, and one with no `icon` is drawn with a neutral one.
+ */
+export const INBOX_ITEM_FIELD_SINCE = {
+  go: '2.87.0',
+  adoptable: '2.88.0',
+  after: '2.88.0',
+  place: '2.112.0',
+  icon: '2.112.0',
+} as const
+export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE
+
+/**
+ * The fields of the Inbox's next key (`inboxNextKeySchema`: `inbox.read`'s `next` and the one in
+ * `kehikot.inbox`) added after 2.79.0. A host before `project` never sends it, and a page before it
+ * drops it.
+ */
+export const INBOX_NEXT_FIELD_SINCE = {
+  project: '2.112.0',
+} as const
+export type InboxNextField = keyof typeof INBOX_NEXT_FIELD_SINCE
+
+/**
  * The fields of an activity item (`activityItemSchema`) added after `activity.set` first had a shape
  * (1.5.0), and the version that added each. Like `TRACKER_FIELD_SINCE`: nothing a manifest has to
  * be held to, since a host that does not know a field strips it and files the item by what it does

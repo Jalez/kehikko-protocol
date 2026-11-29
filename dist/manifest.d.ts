@@ -1365,6 +1365,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         as?: string | undefined;
     } | undefined;
     services?: Record<string, unknown> | undefined;
+    icon?: string | undefined;
     build?: {
         started: string;
         version: string;
@@ -1372,7 +1373,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         protocol: string;
         start?: string | undefined;
     } | undefined;
-    icon?: string | undefined;
     shows?: string[] | undefined;
     help?: {
         sections: {
@@ -1528,10 +1528,10 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         }[] | undefined;
     } | undefined;
     services?: unknown;
+    icon?: string | undefined;
     build?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
-    icon?: string | undefined;
     shows?: unknown;
     help?: unknown;
     agentSays?: unknown;
@@ -1619,6 +1619,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         as?: string | undefined;
     } | undefined;
     services?: Record<string, unknown> | undefined;
+    icon?: string | undefined;
     build?: {
         started: string;
         version: string;
@@ -1626,7 +1627,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         protocol: string;
         start?: string | undefined;
     } | undefined;
-    icon?: string | undefined;
     shows?: string[] | undefined;
     help?: {
         sections: {
@@ -1782,10 +1782,10 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         }[] | undefined;
     } | undefined;
     services?: unknown;
+    icon?: string | undefined;
     build?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
-    icon?: string | undefined;
     shows?: unknown;
     help?: unknown;
     agentSays?: unknown;

@@ -52,6 +52,23 @@ see files an item ("the failing test is in the auth epic, part 3") instead of mo
   an agent's `jump` would (kehikko, epic, parts, step), leaves a Go back mark that restores where the
   person was, and closes the item — an offer is done once taken.
 - Dismiss works as for any item.
+
+## Who says an item, and where it is
+
+`by` is the module's registered name with no words added: "Queue", not "Queue says". A page adds its
+own words. A host before 2.112.0 may end it with " says".
+
+From 2.112.0 an item may also carry (`INBOX_ITEM_FIELD_SINCE`):
+
+- `icon`: the icon of the module that says it, spelled as in its manifest (`MODULE_ICONS`, icon.ts): a
+  key, never a path or a URL. A page draws a key it does not know, or none, as its own neutral icon.
+- `place`: `{ space?, kehikko? }`, where it is in pieces. `space` is the path of the space, root first,
+  as `[{ id, name }]` (`spacePathSchema`; a page draws the names, `spaceSaid`); `kehikko` is the
+  kehikko's name. Each is absent when the item names none.
+
+`where` is said as before, and a page falls back to it when `place` is absent. Each is dropped, not
+fatal, when it does not parse. Going there is still `inbox.open`: nothing here is an address.
+
 ## Adopting an item no epic names (2.88.0)
 
 A tracker item about a ref the person is author, assignee or reviewer of, which no epic of the project
@@ -88,6 +105,12 @@ Host → module, only to a frame whose manifest declares `inbox:person`:
 - `{ kind: 'changed', rev }`: the record is not what the page last read. Read it again.
 - `{ kind: 'next', rev, next }`: the person pressed the host's shortcut for the next thing that needs
   them. Go to `next` with `inbox.open` and show it; `next: null` means nothing needs them.
+
+`next`, here and in `inbox.read`, is `{ module, id, project? }` (`inboxNextKeySchema`). `project`
+(2.112.0, `INBOX_NEXT_FIELD_SINCE`) is the number of another of the person's projects when the item is
+in one: hand it to `inbox.open` as it is. Absent is the project the frame stands in, and what a host
+before 2.112.0 always says; a page before it drops it. The keys `inbox.act` takes carry none: its own
+`project` says it.
 
 `onInbox` on `connect`, `hostStore` and `useHost` hands both to the page.
 

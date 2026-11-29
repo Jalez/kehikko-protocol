@@ -11,7 +11,7 @@ import { gotoRef, kehikkoSchema, stepNumber } from './fragments.js'
 import { coveredFields } from './reveal.js'
 import { fileDragSchema } from './file-drag.js'
 import { FIND_DIRECTIONS, findCountFields, findOptionsFields, findQuerySchema } from './find.js'
-import { INBOX_SIGNALS, inboxKeySchema } from './inbox.js'
+import { INBOX_SIGNALS, inboxNextKeySchema } from './inbox.js'
 
 /**
  * Everything the two sides say to each other: the schema of every `postMessage` between a host and
@@ -488,7 +488,7 @@ export type VisibleMessage = z.infer<typeof visibleSchema>
 /**
  * Host → module (2.79.0). The person's Inbox: `changed` (read it again with `inbox.read`; `rev` is the
  * record's newest), or `next` — the person pressed the host's shortcut for the next thing that needs
- * them, and `next` names it (null: nothing does). Sent only to a frame whose manifest declares
+ * them, and `next` names it (null: nothing does), with its `project` when it is another (2.112.0). Sent only to a frame whose manifest declares
  * `inbox:person`; a module before 2.79.0 could not have, and drops it unread. See `inbox.ts`.
  */
 export const inboxMessageSchema = z.object({
@@ -496,7 +496,7 @@ export const inboxMessageSchema = z.object({
   protocol: z.number().int().min(1),
   kind: z.enum(INBOX_SIGNALS),
   rev: z.number().int().min(0),
-  next: inboxKeySchema.nullable().optional(),
+  next: inboxNextKeySchema.nullable().optional(),
 })
 export type InboxMessage = z.infer<typeof inboxMessageSchema>
 
