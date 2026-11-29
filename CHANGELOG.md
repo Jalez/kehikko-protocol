@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.113.0 — 2026-11-29
+
+Kind: feature
+
+An Inbox item (`inboxItemSchema`) says how fresh it is: `heard`, when the module that says it last reported its list
+for that project (ms since the epoch, as `entered`), and `quiet: true` when that module is not running or not answering
+now, so the item may be out of date. A quiet item is not closed — a module's work can outlive its server — and neither
+field, nor its absence, means the work ended; a page says it in words ("last heard 14:05, not running"), never by
+colour alone. A row of Earlier (`inboxLogRowSchema`) carries `place` and `icon`, the shapes an item's have had since
+2.112.0. All optional, and dropped, not fatal, when they do not parse. An older page drops them and an older host sends
+none. No act changes and nothing becomes an agent's to write. `INBOX_ITEM_FIELD_SINCE` lists the item's and
+`INBOX_LOG_ROW_FIELD_SINCE` (new) the row's. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.112.0 — 2026-11-29
 
 Kind: feature

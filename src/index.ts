@@ -1378,6 +1378,8 @@ export {
   type TrackerActivityField,
   INBOX_ITEM_FIELD_SINCE,
   type InboxItemField,
+  INBOX_LOG_ROW_FIELD_SINCE,
+  type InboxLogRowField,
   INBOX_NEXT_FIELD_SINCE,
   type InboxNextField,
   ACTIVITY_FIELD_SINCE,

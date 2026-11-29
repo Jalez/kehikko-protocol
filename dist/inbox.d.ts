@@ -138,6 +138,14 @@ export type InboxPlace = z.infer<typeof inboxPlaceSchema>;
  *   falls back to it when `place` is absent (an older host, or a place the host can say only in words).
  * - `entered`: when it entered its state, ms since the epoch. `seen`: a finished thing the person
  *   has been to. A dismissed item is not listed; a module the person stopped showing is not listed.
+ * - `heard` (2.113.0): when the module that says it last reported its list for that project, ms since the
+ *   epoch. Absent: the host does not say (an older host, or an item no module's report put there).
+ * - `quiet` (2.113.0): `true` when the module that says it is not running or not answering now, so the
+ *   item may be out of date. The item is NOT closed: a module's work can outlive its server. A page says
+ *   it in words, never by colour alone ("last heard 14:05, not running"; "may be out of date" with no
+ *   `heard`). Absent: nothing is known against the item — not a promise that its module is running.
+ *   Neither field, present or absent, old or new, means the work ended: only the item's `state`, or its
+ *   leaving the list, says that. Both are read, never written: no act and no tool sets them.
  * - `mutable`: whether a page may offer "Stop showing <by> here" (`inbox.use`): a module's items, never
  *   the host's own lists.
  * - `go` (2.87.0): the item's primary action is to take the person to its place — an agent's offer
@@ -183,6 +191,10 @@ export declare const inboxItemSchema: z.ZodObject<{
     here: z.ZodDefault<z.ZodBoolean>;
     project: z.ZodDefault<z.ZodBoolean>;
     entered: z.ZodNumber;
+    /** 2.113.0. When its module last reported, ms since the epoch. Dropped, not fatal, when it does not parse. */
+    heard: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
+    /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
+    quiet: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
     seen: z.ZodDefault<z.ZodBoolean>;
     question: z.ZodOptional<z.ZodObject<{
         text: z.ZodString;
@@ -253,6 +265,8 @@ export declare const inboxItemSchema: z.ZodObject<{
     says?: string | undefined;
     detail?: string | undefined;
     icon?: string | undefined;
+    heard?: number | undefined;
+    quiet?: true | undefined;
     go?: {
         label?: string | undefined;
     } | undefined;
@@ -280,6 +294,8 @@ export declare const inboxItemSchema: z.ZodObject<{
     icon?: unknown;
     where?: string | undefined;
     here?: boolean | undefined;
+    heard?: unknown;
+    quiet?: unknown;
     seen?: boolean | undefined;
     mutable?: boolean | undefined;
     go?: {
@@ -344,6 +360,10 @@ export declare const inboxReadResult: z.ZodObject<{
         here: z.ZodDefault<z.ZodBoolean>;
         project: z.ZodDefault<z.ZodBoolean>;
         entered: z.ZodNumber;
+        /** 2.113.0. When its module last reported, ms since the epoch. Dropped, not fatal, when it does not parse. */
+        heard: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
+        /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
+        quiet: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
         seen: z.ZodDefault<z.ZodBoolean>;
         question: z.ZodOptional<z.ZodObject<{
             text: z.ZodString;
@@ -414,6 +434,8 @@ export declare const inboxReadResult: z.ZodObject<{
         says?: string | undefined;
         detail?: string | undefined;
         icon?: string | undefined;
+        heard?: number | undefined;
+        quiet?: true | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
@@ -441,6 +463,8 @@ export declare const inboxReadResult: z.ZodObject<{
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
+        heard?: unknown;
+        quiet?: unknown;
         seen?: boolean | undefined;
         mutable?: boolean | undefined;
         go?: {
@@ -515,6 +539,10 @@ export declare const inboxReadResult: z.ZodObject<{
             here: z.ZodDefault<z.ZodBoolean>;
             project: z.ZodDefault<z.ZodBoolean>;
             entered: z.ZodNumber;
+            /** 2.113.0. When its module last reported, ms since the epoch. Dropped, not fatal, when it does not parse. */
+            heard: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
+            /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
+            quiet: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
             seen: z.ZodDefault<z.ZodBoolean>;
             question: z.ZodOptional<z.ZodObject<{
                 text: z.ZodString;
@@ -585,6 +613,8 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
+            heard?: number | undefined;
+            quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -612,6 +642,8 @@ export declare const inboxReadResult: z.ZodObject<{
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
+            heard?: unknown;
+            quiet?: unknown;
             seen?: boolean | undefined;
             mutable?: boolean | undefined;
             go?: {
@@ -657,6 +689,8 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
+            heard?: number | undefined;
+            quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -690,6 +724,8 @@ export declare const inboxReadResult: z.ZodObject<{
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
+            heard?: unknown;
+            quiet?: unknown;
             seen?: boolean | undefined;
             mutable?: boolean | undefined;
             go?: {
@@ -744,6 +780,8 @@ export declare const inboxReadResult: z.ZodObject<{
         says?: string | undefined;
         detail?: string | undefined;
         icon?: string | undefined;
+        heard?: number | undefined;
+        quiet?: true | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
@@ -791,6 +829,8 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
+            heard?: number | undefined;
+            quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -827,6 +867,8 @@ export declare const inboxReadResult: z.ZodObject<{
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
+        heard?: unknown;
+        quiet?: unknown;
         seen?: boolean | undefined;
         mutable?: boolean | undefined;
         go?: {
@@ -868,6 +910,8 @@ export declare const inboxReadResult: z.ZodObject<{
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
+            heard?: unknown;
+            quiet?: unknown;
             seen?: boolean | undefined;
             mutable?: boolean | undefined;
             go?: {
@@ -905,7 +949,12 @@ export declare const inboxLogParams: z.ZodObject<{
     scope?: "here" | "everywhere" | undefined;
     offset?: number | undefined;
 }>;
-/** One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the registered name, no words added. */
+/**
+ * One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the
+ * registered name, no words added. So are `place` and `icon` (2.113.0): the place in pieces beside
+ * `where`, and the icon key of the module that said it. Absent: as from an older host, or a row the host
+ * kept before it kept them; a page falls back to `where` and to its own neutral icon.
+ */
 export declare const inboxLogRowSchema: z.ZodObject<{
     key: z.ZodString;
     module: z.ZodString;
@@ -914,6 +963,31 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     label: z.ZodString;
     what: z.ZodString;
     where: z.ZodDefault<z.ZodString>;
+    /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+    place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            name: z.ZodCatch<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            name: string;
+        }, {
+            id: string;
+            name?: unknown;
+        }>, "many">>>;
+        kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    }, {
+        space?: unknown;
+        kehikko?: unknown;
+    }>>>;
+    /** 2.113.0. The icon of the module that said it, by key. Dropped, not fatal, when it does not parse. */
+    icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     at: z.ZodNumber;
     priority: z.ZodDefault<z.ZodEnum<["urgent", "normal", "low"]>>;
 }, "strip", z.ZodTypeAny, {
@@ -926,6 +1000,14 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     by: string;
     where: string;
     what: string;
+    place?: {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    } | undefined;
+    icon?: string | undefined;
 }, {
     at: number;
     id: string;
@@ -934,7 +1016,9 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     label: string;
     by: string;
     what: string;
+    place?: unknown;
     priority?: "urgent" | "normal" | "low" | undefined;
+    icon?: unknown;
     where?: string | undefined;
 }>;
 export type InboxLogRow = z.infer<typeof inboxLogRowSchema>;
@@ -947,6 +1031,31 @@ export declare const inboxLogResult: z.ZodObject<{
         label: z.ZodString;
         what: z.ZodString;
         where: z.ZodDefault<z.ZodString>;
+        /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+        place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                name: z.ZodCatch<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                name: string;
+            }, {
+                id: string;
+                name?: unknown;
+            }>, "many">>>;
+            kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: unknown;
+            kehikko?: unknown;
+        }>>>;
+        /** 2.113.0. The icon of the module that said it, by key. Dropped, not fatal, when it does not parse. */
+        icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         at: z.ZodNumber;
         priority: z.ZodDefault<z.ZodEnum<["urgent", "normal", "low"]>>;
     }, "strip", z.ZodTypeAny, {
@@ -959,6 +1068,14 @@ export declare const inboxLogResult: z.ZodObject<{
         by: string;
         where: string;
         what: string;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+        icon?: string | undefined;
     }, {
         at: number;
         id: string;
@@ -967,7 +1084,9 @@ export declare const inboxLogResult: z.ZodObject<{
         label: string;
         by: string;
         what: string;
+        place?: unknown;
         priority?: "urgent" | "normal" | "low" | undefined;
+        icon?: unknown;
         where?: string | undefined;
     }>, "many">;
     more: z.ZodBoolean;
@@ -984,6 +1103,14 @@ export declare const inboxLogResult: z.ZodObject<{
         by: string;
         where: string;
         what: string;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+        icon?: string | undefined;
     }[];
     total: number;
 }, {
@@ -996,7 +1123,9 @@ export declare const inboxLogResult: z.ZodObject<{
         label: string;
         by: string;
         what: string;
+        place?: unknown;
         priority?: "urgent" | "normal" | "low" | undefined;
+        icon?: unknown;
         where?: string | undefined;
     }[];
     total: number;
