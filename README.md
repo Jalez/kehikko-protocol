@@ -223,6 +223,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.113.0 | 2026-11-29 | Additive. An Inbox item says when its module last reported (`heard`) and when that module is not running or not answering now (`quiet`; the item is not closed); a row of Earlier says its `place` and `icon` as an item does. `INBOX_LOG_ROW_FIELD_SINCE`. See [inbox](docs/inbox.md). |
 | 2.112.0 | 2026-11-29 | Additive. An Inbox item says its place in pieces (`place`: the space's path and the kehikko's name) and the `icon` of the module that says it; the Inbox's `next` says its `project` when it is another; `by` is the registered name with no words added. `inboxPlaceSchema`, `inboxNextKeySchema`, `INBOX_ITEM_FIELD_SINCE`, `INBOX_NEXT_FIELD_SINCE`. See [inbox](docs/inbox.md). |
 | 2.111.0 | 2026-11-20 | Additive. `bot` on a tracker row's latest activity (`TrackerActivity`), when the tracker says an automated account did it; `TRACKER_ACTIVITY_FIELD_SINCE`. See [tracker](docs/tracker.md). |
 | 2.110.0 | 2026-11-20 | Additive. After a restart, conversations carry on: `keepsCutOffMark`, `cutOffByRestart`, `resumeLine`, `restartOf` (`KEHIKOT_RESTART_REASON`, `KEHIKOT_RESTART_VERSION`), `isResumeLine`; `check:agent` asks every agent module for it. See [after a restart](docs/restart.md). |

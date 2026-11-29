@@ -69,6 +69,26 @@ From 2.112.0 an item may also carry (`INBOX_ITEM_FIELD_SINCE`):
 `where` is said as before, and a page falls back to it when `place` is absent. Each is dropped, not
 fatal, when it does not parse. Going there is still `inbox.open`: nothing here is an address.
 
+From 2.113.0 a row of Earlier (`inboxLogRowSchema`, `INBOX_LOG_ROW_FIELD_SINCE`) carries the same `place`
+and `icon`. Each is absent from an older host, and on a row a host kept before it kept them.
+
+## How fresh an item is (2.113.0)
+
+An item may carry:
+
+- `heard`: when the module that says it last reported its list for that project, ms since the epoch, as
+  `entered` is.
+- `quiet: true`: that module is not running or not answering now, so the item may be out of date.
+
+A quiet item is **not closed**: a module's work can outlive its server. A host keeps it listed, and a page
+keeps its state and actions. A page says it in words, never by colour alone: "last heard 14:05, not
+running"; with no `heard`, "not running, may be out of date".
+
+Neither field means the work ended, and neither does its absence: an item ends when its module says so,
+when it leaves the list, or by the person's act. No `quiet` is no claim that the module is running (a host
+before 2.113.0 sends neither). Each is dropped, not fatal, when it does not parse. No act changes and
+nothing sets either: they are the host's reading.
+
 ## Adopting an item no epic names (2.88.0)
 
 A tracker item about a ref the person is author, assignee or reviewer of, which no epic of the project

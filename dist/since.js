@@ -210,7 +210,8 @@ export const TRACKER_ACTIVITY_FIELD_SINCE = {
 /**
  * The fields of an Inbox item (`inboxItemSchema`) added after `inbox.read` first had a shape (2.79.0),
  * and the version that added each. A host before a field leaves it out: an item with no `place` still
- * has its `where`, and one with no `icon` is drawn with a neutral one.
+ * has its `where`, one with no `icon` is drawn with a neutral one, and one with no `heard` or `quiet`
+ * says nothing of how fresh it is.
  */
 export const INBOX_ITEM_FIELD_SINCE = {
     go: '2.87.0',
@@ -218,6 +219,17 @@ export const INBOX_ITEM_FIELD_SINCE = {
     after: '2.88.0',
     place: '2.112.0',
     icon: '2.112.0',
+    heard: '2.113.0',
+    quiet: '2.113.0',
+};
+/**
+ * The fields of a row of the Inbox's Earlier (`inboxLogRowSchema`) added after `inbox.log` first had a
+ * shape (2.79.0), and the version that added each. A host before a field leaves it out: a row with no
+ * `place` still has its `where`, and one with no `icon` is drawn with a neutral one.
+ */
+export const INBOX_LOG_ROW_FIELD_SINCE = {
+    place: '2.113.0',
+    icon: '2.113.0',
 };
 /**
  * The fields of the Inbox's next key (`inboxNextKeySchema`: `inbox.read`'s `next` and the one in

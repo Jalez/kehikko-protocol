@@ -105,6 +105,14 @@ export const inboxPlaceSchema = z.object({
  *   falls back to it when `place` is absent (an older host, or a place the host can say only in words).
  * - `entered`: when it entered its state, ms since the epoch. `seen`: a finished thing the person
  *   has been to. A dismissed item is not listed; a module the person stopped showing is not listed.
+ * - `heard` (2.113.0): when the module that says it last reported its list for that project, ms since the
+ *   epoch. Absent: the host does not say (an older host, or an item no module's report put there).
+ * - `quiet` (2.113.0): `true` when the module that says it is not running or not answering now, so the
+ *   item may be out of date. The item is NOT closed: a module's work can outlive its server. A page says
+ *   it in words, never by colour alone ("last heard 14:05, not running"; "may be out of date" with no
+ *   `heard`). Absent: nothing is known against the item — not a promise that its module is running.
+ *   Neither field, present or absent, old or new, means the work ended: only the item's `state`, or its
+ *   leaving the list, says that. Both are read, never written: no act and no tool sets them.
  * - `mutable`: whether a page may offer "Stop showing <by> here" (`inbox.use`): a module's items, never
  *   the host's own lists.
  * - `go` (2.87.0): the item's primary action is to take the person to its place — an agent's offer
@@ -129,6 +137,10 @@ export const inboxItemSchema = z.object({
     here: z.boolean().default(true),
     project: z.boolean().default(false),
     entered: z.number().int().min(0),
+    /** 2.113.0. When its module last reported, ms since the epoch. Dropped, not fatal, when it does not parse. */
+    heard: z.number().int().min(0).optional().catch(undefined),
+    /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
+    quiet: z.literal(true).optional().catch(undefined),
     seen: z.boolean().default(false),
     question: inboxQuestionSchema.optional(),
     mutable: z.boolean().default(false),
@@ -179,7 +191,12 @@ export const inboxLogParams = z.object({
     offset: z.number().int().min(0).max(100_000).default(0),
     limit: z.number().int().min(1).max(100).default(20),
 });
-/** One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the registered name, no words added. */
+/**
+ * One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the
+ * registered name, no words added. So are `place` and `icon` (2.113.0): the place in pieces beside
+ * `where`, and the icon key of the module that said it. Absent: as from an older host, or a row the host
+ * kept before it kept them; a page falls back to `where` and to its own neutral icon.
+ */
 export const inboxLogRowSchema = z.object({
     key: z.string().max(400),
     module: inboxModule,
@@ -188,6 +205,10 @@ export const inboxLogRowSchema = z.object({
     label: z.string().max(LIMITS.ACTIVITY_LABEL),
     what: z.string().max(LIMITS.TITLE),
     where: z.string().max(LIMITS.TITLE * 2).default(''),
+    /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+    place: inboxPlaceSchema.optional().catch(undefined),
+    /** 2.113.0. The icon of the module that said it, by key. Dropped, not fatal, when it does not parse. */
+    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
     at: z.number().int().min(0),
     priority: z.enum(ACTIVITY_PRIORITIES).default('normal'),
 });
