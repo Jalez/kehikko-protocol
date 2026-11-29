@@ -184,7 +184,8 @@ export interface HostEvents {
     /**
      * 2.79.0. The person's Inbox, for a module whose manifest declares `inbox:person`: `changed` — read
      * it again (`inbox.read`); `next` — the person pressed the host's shortcut for the next thing that
-     * needs them, `next` names it (null: nothing does) and the page goes to it with `inbox.open`.
+     * needs them, `next` names it (null: nothing does; its `project`, 2.112.0, when it is in
+     * another) and the page goes to it with `inbox.open`.
      * A host before 2.79.0 never calls it.
      */
     onInbox?: (signal: {
@@ -193,6 +194,7 @@ export interface HostEvents {
         next: {
             module: string;
             id: string;
+            project?: number;
         } | null;
     }) => void;
     /**

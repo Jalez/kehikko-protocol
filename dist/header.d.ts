@@ -126,8 +126,8 @@ export declare const HEADER_ITEM_SHAPES: {
         label: string;
         agents: boolean;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
     }, {
         value: string;
@@ -141,8 +141,8 @@ export declare const HEADER_ITEM_SHAPES: {
         kind: "switch";
         label: string;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
     }>;
@@ -175,8 +175,8 @@ export declare const HEADER_ITEM_SHAPES: {
         agents: boolean;
         checked: boolean;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
     }, {
         id: string;
@@ -184,8 +184,8 @@ export declare const HEADER_ITEM_SHAPES: {
         label: string;
         checked: boolean;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
     }>;
@@ -238,8 +238,8 @@ export declare const HEADER_ITEM_SHAPES: {
         label: string;
         agents: boolean;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
     }, {
         options: {
@@ -252,8 +252,8 @@ export declare const HEADER_ITEM_SHAPES: {
         kind: "go";
         label: string;
         group?: string | undefined;
-        tool?: string | undefined;
         icon?: string | undefined;
+        tool?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
     }>;
@@ -324,13 +324,13 @@ export declare const HEADER_ITEM_SHAPES: {
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
+        icon?: string | undefined;
         tool?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
         open?: string | undefined;
-        icon?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
         pinned?: boolean | undefined;
@@ -340,13 +340,13 @@ export declare const HEADER_ITEM_SHAPES: {
         label: string;
         state?: "idle" | "busy" | "failed" | undefined;
         group?: string | undefined;
+        icon?: string | undefined;
         tool?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
         open?: string | undefined;
-        icon?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         result?: string | null | undefined;
@@ -431,8 +431,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     value: string;
@@ -446,8 +446,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -479,8 +479,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     agents: boolean;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     id: string;
@@ -488,8 +488,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -541,8 +541,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     options: {
@@ -555,8 +555,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -626,13 +626,13 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
     pinned?: boolean | undefined;
@@ -642,13 +642,13 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -669,8 +669,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -679,8 +679,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     agents: boolean;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     options: {
@@ -694,8 +694,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -707,13 +707,13 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
     pinned?: boolean | undefined;
@@ -729,8 +729,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -739,8 +739,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -754,8 +754,8 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -764,13 +764,13 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -835,8 +835,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     value: string;
@@ -850,8 +850,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -883,8 +883,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     agents: boolean;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     id: string;
@@ -892,8 +892,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -945,8 +945,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 }, {
     options: {
@@ -959,8 +959,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 }>, z.ZodObject<{
@@ -1030,13 +1030,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
     pinned?: boolean | undefined;
@@ -1046,13 +1046,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -1073,8 +1073,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -1083,8 +1083,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     agents: boolean;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     options: {
@@ -1098,8 +1098,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -1111,13 +1111,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
     pinned?: boolean | undefined;
@@ -1133,8 +1133,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1143,8 +1143,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1158,8 +1158,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1168,13 +1168,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -1195,8 +1195,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -1205,8 +1205,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     agents: boolean;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     options: {
@@ -1220,8 +1220,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     agents: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
 } | {
     id: string;
@@ -1233,13 +1233,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
     pinned?: boolean | undefined;
@@ -1255,8 +1255,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1265,8 +1265,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1280,8 +1280,8 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
 } | {
@@ -1290,13 +1290,13 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js';
-import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic, spaceNodeSchema } from './spaces.js';
+import { kehikkoSchema } from './fragments.js';
+import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic, spaceNodeSchema, spacePathSchema } from './spaces.js';
 import { ACTIVITY_PRIORITIES, ACTIVITY_STATES } from './activity.js';
 /**
  * 2.79.0. The person's Inbox, shown by a module's PAGE: the host keeps ONE record of what modules
@@ -51,6 +52,15 @@ const inboxProject = z.number().int().positive();
 /** One item named: the module that reported it and its id there. */
 export const inboxKeySchema = z.object({ module: inboxModule, id: inboxId });
 /**
+ * 2.112.0. The item a host's Next goes to, as `inbox.read` and the `kehikot.inbox` `next` message name
+ * it: an item's key and, when it is in another of the person's projects, that `project`, which the page
+ * hands back in `inbox.open`. Absent: the project the frame stands in, as from a host before 2.112.0.
+ * Not on `inboxKeySchema`, whose other users (`inbox.act`'s `keys`) say the project once beside them.
+ * Like `inbox.open`'s own `project`, one that does not parse is not dropped: without it the key would
+ * name a different item.
+ */
+export const inboxNextKeySchema = inboxKeySchema.extend({ project: inboxProject.optional() });
+/**
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
  */
@@ -68,14 +78,31 @@ export const inboxGoSchema = z.object({ label: z.string().max(LIMITS.MESSAGE_CHO
 /** What a page says on an item's `go` button when the host gave no `label`. */
 export const INBOX_GO_LABEL = 'Take me there';
 /**
+ * 2.112.0. An item's place in pieces, for a page that draws them: `space`, the path of the space it is
+ * about, root first, by name (the steps every other path carries, `spacePathSchema`; a page draws the
+ * names, or `spaceSaid`), and `kehikko`, the name of the kehikko it is about. Each is absent when the
+ * item names none. Names only, and text: where the item goes is the host's to know (`inbox.open`).
+ * Dropped, not fatal, each on its own, when it does not parse.
+ */
+export const inboxPlaceSchema = z.object({
+    space: spacePathSchema.optional().catch(undefined),
+    kehikko: kehikkoSchema.shape.name.optional().catch(undefined),
+});
+/**
  * One open item of the record, in the words the host has for it. Every string is TEXT: a page never
  * renders one as markup or a link and never opens a URL from one.
  *
- * - `by`: who says it, the module's registered name (the host's word); `label` and `detail` are the
- *   module's claim. `says` is the words of its declared event (2.31.0), when it is one.
+ * - `by`: who says it, the module's registered name (the host's word) with no words added: "Queue",
+ *   not "Queue says". A page adds its own. (A host before 2.112.0 may end it with " says".) `label` and
+ *   `detail` are the module's claim. `says` is the words of its declared event (2.31.0), when it is one.
+ * - `icon` (2.112.0): the icon of the module that says it, spelled as in its manifest (`icon.ts`,
+ *   `MODULE_ICONS`): a KEY, never a path or a URL. A page draws a key it does not know, or an absent
+ *   one, as its own neutral icon, and fetches nothing for it.
  * - `where`: its place in words (parts · kehikko · epic), or the project's name for one about the
  *   whole project; `here` whether it belongs to the kehikko the frame is on (or names none and
  *   the host cannot tell), `project` whether it is about the whole project.
+ * - `place` (2.112.0): the same place in pieces (`inboxPlaceSchema`). `where` is always said too; a page
+ *   falls back to it when `place` is absent (an older host, or a place the host can say only in words).
  * - `entered`: when it entered its state, ms since the epoch. `seen`: a finished thing the person
  *   has been to. A dismissed item is not listed; a module the person stopped showing is not listed.
  * - `mutable`: whether a page may offer "Stop showing <by> here" (`inbox.use`): a module's items, never
@@ -94,7 +121,11 @@ export const inboxItemSchema = z.object({
     label: z.string().max(LIMITS.ACTIVITY_LABEL),
     detail: z.string().max(LIMITS.ACTIVITY_DETAIL).optional(),
     priority: z.enum(ACTIVITY_PRIORITIES).default('normal'),
+    /** 2.112.0. The icon of the module that says it, by key. Dropped, not fatal, when it does not parse. */
+    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
     where: z.string().max(LIMITS.TITLE * 2).default(''),
+    /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+    place: inboxPlaceSchema.optional().catch(undefined),
     here: z.boolean().default(true),
     project: z.boolean().default(false),
     entered: z.number().int().min(0),
@@ -119,7 +150,8 @@ export const INBOX_ITEMS_MAX = 500;
  * `inbox.read`: the record of the project the frame stands in, and the other projects' live items.
  *
  * - `rev`: changes with every write; `kehikot.inbox` carries the newest.
- * - `items`: the open items, as above. `next`: what the host's Next goes to now, or null.
+ * - `items`: the open items, as above. `next`: what the host's Next goes to now, or null;
+ *   with its `project` (2.112.0) when that is one of `elsewhere`.
  * - `elsewhere`: the person's other projects that hold live items, each with its own.
  * - `earlier`: how many closed items the log holds (`inbox.log`).
  * - `muted`: the modules the person stopped showing, by id and name, for the way back (`inbox.use`).
@@ -127,7 +159,7 @@ export const INBOX_ITEMS_MAX = 500;
 export const inboxReadResult = z.object({
     rev: z.number().int().min(0),
     items: z.array(inboxItemSchema).max(INBOX_ITEMS_MAX),
-    next: inboxKeySchema.nullable().default(null),
+    next: inboxNextKeySchema.nullable().default(null),
     elsewhere: z
         .array(z.object({
         project: z.object({ id: inboxProject, name: z.string().max(LIMITS.TITLE) }),
@@ -147,7 +179,7 @@ export const inboxLogParams = z.object({
     offset: z.number().int().min(0).max(100_000).default(0),
     limit: z.number().int().min(1).max(100).default(20),
 });
-/** One row of Earlier: what became of an item (`what`, in words) and when. */
+/** One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the registered name, no words added. */
 export const inboxLogRowSchema = z.object({
     key: z.string().max(400),
     module: inboxModule,
@@ -237,8 +269,8 @@ export const inboxUseResult = inboxActResult;
 /**
  * Host → module (2.79.0), `kehikot.inbox`. `changed`: the record is not what the page last read —
  * read it again (`rev` is the newest). `next`: the person asked for the next thing that needs them
- * (the host keeps the shortcut); the page goes to `next` (`inbox.open`, taken without a press in the
- * frame for `INBOX_NEXT_MS`) and shows it, or, with `next: null`, says nothing needs them. Sent only
+ * (the host keeps the shortcut); the page goes to `next` (`inbox.open`, with its `project` when it
+ * has one, taken without a press in the frame for `INBOX_NEXT_MS`) and shows it, or, with `next: null`, says nothing needs them. Sent only
  * to a frame whose manifest declares `inbox:person`. No answer.
  */
 export const INBOX_SIGNALS = ['changed', 'next'];

@@ -163,8 +163,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -180,8 +180,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -219,8 +219,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -230,8 +230,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -289,8 +289,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -305,8 +305,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -363,13 +363,13 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -379,13 +379,13 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -472,8 +472,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -486,8 +486,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -505,8 +505,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -522,13 +522,13 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -573,8 +573,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -587,8 +587,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -606,8 +606,8 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -620,13 +620,13 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -783,8 +783,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -800,8 +800,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -839,8 +839,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -850,8 +850,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -909,8 +909,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -925,8 +925,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -983,13 +983,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -999,13 +999,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -1092,8 +1092,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1106,8 +1106,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1125,8 +1125,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1142,13 +1142,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1193,8 +1193,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1207,8 +1207,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1226,8 +1226,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1240,13 +1240,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;
@@ -1300,8 +1300,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1314,8 +1314,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1333,8 +1333,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1350,13 +1350,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     align: "start" | "center" | "end";
     optional: boolean;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     tooltip?: string | undefined;
     actsOn?: string | undefined;
@@ -1401,8 +1401,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "switch";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1415,8 +1415,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     checked: boolean;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1434,8 +1434,8 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "go";
     label: string;
     group?: string | undefined;
-    tool?: string | undefined;
     icon?: string | undefined;
+    tool?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     align?: "start" | "center" | "end" | undefined;
@@ -1448,13 +1448,13 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     label: string;
     state?: "idle" | "busy" | "failed" | undefined;
     group?: string | undefined;
+    icon?: string | undefined;
     tool?: string | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     open?: string | undefined;
-    icon?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
     result?: string | null | undefined;

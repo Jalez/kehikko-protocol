@@ -36,6 +36,29 @@ export declare const inboxKeySchema: z.ZodObject<{
 }>;
 export type InboxKey = z.infer<typeof inboxKeySchema>;
 /**
+ * 2.112.0. The item a host's Next goes to, as `inbox.read` and the `kehikot.inbox` `next` message name
+ * it: an item's key and, when it is in another of the person's projects, that `project`, which the page
+ * hands back in `inbox.open`. Absent: the project the frame stands in, as from a host before 2.112.0.
+ * Not on `inboxKeySchema`, whose other users (`inbox.act`'s `keys`) say the project once beside them.
+ * Like `inbox.open`'s own `project`, one that does not parse is not dropped: without it the key would
+ * name a different item.
+ */
+export declare const inboxNextKeySchema: z.ZodObject<{
+    module: z.ZodString;
+    id: z.ZodString;
+} & {
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    module: string;
+    project?: number | undefined;
+}, {
+    id: string;
+    module: string;
+    project?: number | undefined;
+}>;
+export type InboxNextKey = z.infer<typeof inboxNextKeySchema>;
+/**
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
  */
@@ -69,14 +92,50 @@ export type InboxGo = z.infer<typeof inboxGoSchema>;
 /** What a page says on an item's `go` button when the host gave no `label`. */
 export declare const INBOX_GO_LABEL = "Take me there";
 /**
+ * 2.112.0. An item's place in pieces, for a page that draws them: `space`, the path of the space it is
+ * about, root first, by name (the steps every other path carries, `spacePathSchema`; a page draws the
+ * names, or `spaceSaid`), and `kehikko`, the name of the kehikko it is about. Each is absent when the
+ * item names none. Names only, and text: where the item goes is the host's to know (`inbox.open`).
+ * Dropped, not fatal, each on its own, when it does not parse.
+ */
+export declare const inboxPlaceSchema: z.ZodObject<{
+    space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodCatch<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        name: string;
+    }, {
+        id: string;
+        name?: unknown;
+    }>, "many">>>;
+    kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    space?: {
+        id: string;
+        name: string;
+    }[] | undefined;
+    kehikko?: string | undefined;
+}, {
+    space?: unknown;
+    kehikko?: unknown;
+}>;
+export type InboxPlace = z.infer<typeof inboxPlaceSchema>;
+/**
  * One open item of the record, in the words the host has for it. Every string is TEXT: a page never
  * renders one as markup or a link and never opens a URL from one.
  *
- * - `by`: who says it, the module's registered name (the host's word); `label` and `detail` are the
- *   module's claim. `says` is the words of its declared event (2.31.0), when it is one.
+ * - `by`: who says it, the module's registered name (the host's word) with no words added: "Queue",
+ *   not "Queue says". A page adds its own. (A host before 2.112.0 may end it with " says".) `label` and
+ *   `detail` are the module's claim. `says` is the words of its declared event (2.31.0), when it is one.
+ * - `icon` (2.112.0): the icon of the module that says it, spelled as in its manifest (`icon.ts`,
+ *   `MODULE_ICONS`): a KEY, never a path or a URL. A page draws a key it does not know, or an absent
+ *   one, as its own neutral icon, and fetches nothing for it.
  * - `where`: its place in words (parts · kehikko · epic), or the project's name for one about the
  *   whole project; `here` whether it belongs to the kehikko the frame is on (or names none and
  *   the host cannot tell), `project` whether it is about the whole project.
+ * - `place` (2.112.0): the same place in pieces (`inboxPlaceSchema`). `where` is always said too; a page
+ *   falls back to it when `place` is absent (an older host, or a place the host can say only in words).
  * - `entered`: when it entered its state, ms since the epoch. `seen`: a finished thing the person
  *   has been to. A dismissed item is not listed; a module the person stopped showing is not listed.
  * - `mutable`: whether a page may offer "Stop showing <by> here" (`inbox.use`): a module's items, never
@@ -95,7 +154,32 @@ export declare const inboxItemSchema: z.ZodObject<{
     label: z.ZodString;
     detail: z.ZodOptional<z.ZodString>;
     priority: z.ZodDefault<z.ZodEnum<["urgent", "normal", "low"]>>;
+    /** 2.112.0. The icon of the module that says it, by key. Dropped, not fatal, when it does not parse. */
+    icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     where: z.ZodDefault<z.ZodString>;
+    /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+    place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            name: z.ZodCatch<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            name: string;
+        }, {
+            id: string;
+            name?: unknown;
+        }>, "many">>>;
+        kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    }, {
+        space?: unknown;
+        kehikko?: unknown;
+    }>>>;
     here: z.ZodDefault<z.ZodBoolean>;
     project: z.ZodDefault<z.ZodBoolean>;
     entered: z.ZodNumber;
@@ -159,8 +243,16 @@ export declare const inboxItemSchema: z.ZodObject<{
         text: string;
         answered: string | null;
     } | undefined;
+    place?: {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    } | undefined;
     says?: string | undefined;
     detail?: string | undefined;
+    icon?: string | undefined;
     go?: {
         label?: string | undefined;
     } | undefined;
@@ -181,9 +273,11 @@ export declare const inboxItemSchema: z.ZodObject<{
         answered?: string | null | undefined;
     } | undefined;
     project?: boolean | undefined;
+    place?: unknown;
     says?: string | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
+    icon?: unknown;
     where?: string | undefined;
     here?: boolean | undefined;
     seen?: boolean | undefined;
@@ -204,7 +298,8 @@ export declare const INBOX_ITEMS_MAX = 500;
  * `inbox.read`: the record of the project the frame stands in, and the other projects' live items.
  *
  * - `rev`: changes with every write; `kehikot.inbox` carries the newest.
- * - `items`: the open items, as above. `next`: what the host's Next goes to now, or null.
+ * - `items`: the open items, as above. `next`: what the host's Next goes to now, or null;
+ *   with its `project` (2.112.0) when that is one of `elsewhere`.
  * - `elsewhere`: the person's other projects that hold live items, each with its own.
  * - `earlier`: how many closed items the log holds (`inbox.log`).
  * - `muted`: the modules the person stopped showing, by id and name, for the way back (`inbox.use`).
@@ -220,7 +315,32 @@ export declare const inboxReadResult: z.ZodObject<{
         label: z.ZodString;
         detail: z.ZodOptional<z.ZodString>;
         priority: z.ZodDefault<z.ZodEnum<["urgent", "normal", "low"]>>;
+        /** 2.112.0. The icon of the module that says it, by key. Dropped, not fatal, when it does not parse. */
+        icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         where: z.ZodDefault<z.ZodString>;
+        /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+        place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                name: z.ZodCatch<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                name: string;
+            }, {
+                id: string;
+                name?: unknown;
+            }>, "many">>>;
+            kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: unknown;
+            kehikko?: unknown;
+        }>>>;
         here: z.ZodDefault<z.ZodBoolean>;
         project: z.ZodDefault<z.ZodBoolean>;
         entered: z.ZodNumber;
@@ -284,8 +404,16 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             answered: string | null;
         } | undefined;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
         says?: string | undefined;
         detail?: string | undefined;
+        icon?: string | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
@@ -306,9 +434,11 @@ export declare const inboxReadResult: z.ZodObject<{
             answered?: string | null | undefined;
         } | undefined;
         project?: boolean | undefined;
+        place?: unknown;
         says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
         seen?: boolean | undefined;
@@ -325,12 +455,16 @@ export declare const inboxReadResult: z.ZodObject<{
     next: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         module: z.ZodString;
         id: z.ZodString;
+    } & {
+        project: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         module: string;
+        project?: number | undefined;
     }, {
         id: string;
         module: string;
+        project?: number | undefined;
     }>>>;
     elsewhere: z.ZodDefault<z.ZodArray<z.ZodObject<{
         project: z.ZodObject<{
@@ -352,7 +486,32 @@ export declare const inboxReadResult: z.ZodObject<{
             label: z.ZodString;
             detail: z.ZodOptional<z.ZodString>;
             priority: z.ZodDefault<z.ZodEnum<["urgent", "normal", "low"]>>;
+            /** 2.112.0. The icon of the module that says it, by key. Dropped, not fatal, when it does not parse. */
+            icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             where: z.ZodDefault<z.ZodString>;
+            /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
+            place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    id: z.ZodString;
+                    name: z.ZodCatch<z.ZodString>;
+                }, "strip", z.ZodTypeAny, {
+                    id: string;
+                    name: string;
+                }, {
+                    id: string;
+                    name?: unknown;
+                }>, "many">>>;
+                kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            }, "strip", z.ZodTypeAny, {
+                space?: {
+                    id: string;
+                    name: string;
+                }[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: unknown;
+                kehikko?: unknown;
+            }>>>;
             here: z.ZodDefault<z.ZodBoolean>;
             project: z.ZodDefault<z.ZodBoolean>;
             entered: z.ZodNumber;
@@ -416,8 +575,16 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 answered: string | null;
             } | undefined;
+            place?: {
+                space?: {
+                    id: string;
+                    name: string;
+                }[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            icon?: string | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -438,9 +605,11 @@ export declare const inboxReadResult: z.ZodObject<{
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
+            place?: unknown;
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
             seen?: boolean | undefined;
@@ -478,8 +647,16 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 answered: string | null;
             } | undefined;
+            place?: {
+                space?: {
+                    id: string;
+                    name: string;
+                }[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            icon?: string | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -506,9 +683,11 @@ export declare const inboxReadResult: z.ZodObject<{
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
+            place?: unknown;
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
             seen?: boolean | undefined;
@@ -555,8 +734,16 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             answered: string | null;
         } | undefined;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
         says?: string | undefined;
         detail?: string | undefined;
+        icon?: string | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
@@ -568,6 +755,7 @@ export declare const inboxReadResult: z.ZodObject<{
     next: {
         id: string;
         module: string;
+        project?: number | undefined;
     } | null;
     elsewhere: {
         project: {
@@ -593,8 +781,16 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 answered: string | null;
             } | undefined;
+            place?: {
+                space?: {
+                    id: string;
+                    name: string;
+                }[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            icon?: string | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
@@ -624,9 +820,11 @@ export declare const inboxReadResult: z.ZodObject<{
             answered?: string | null | undefined;
         } | undefined;
         project?: boolean | undefined;
+        place?: unknown;
         says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
         seen?: boolean | undefined;
@@ -643,6 +841,7 @@ export declare const inboxReadResult: z.ZodObject<{
     next?: {
         id: string;
         module: string;
+        project?: number | undefined;
     } | null | undefined;
     elsewhere?: {
         project: {
@@ -662,9 +861,11 @@ export declare const inboxReadResult: z.ZodObject<{
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
+            place?: unknown;
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
             seen?: boolean | undefined;
@@ -704,7 +905,7 @@ export declare const inboxLogParams: z.ZodObject<{
     scope?: "here" | "everywhere" | undefined;
     offset?: number | undefined;
 }>;
-/** One row of Earlier: what became of an item (`what`, in words) and when. */
+/** One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the registered name, no words added. */
 export declare const inboxLogRowSchema: z.ZodObject<{
     key: z.ZodString;
     module: z.ZodString;
@@ -988,8 +1189,8 @@ export type InboxUseResult = InboxActResult;
 /**
  * Host → module (2.79.0), `kehikot.inbox`. `changed`: the record is not what the page last read —
  * read it again (`rev` is the newest). `next`: the person asked for the next thing that needs them
- * (the host keeps the shortcut); the page goes to `next` (`inbox.open`, taken without a press in the
- * frame for `INBOX_NEXT_MS`) and shows it, or, with `next: null`, says nothing needs them. Sent only
+ * (the host keeps the shortcut); the page goes to `next` (`inbox.open`, with its `project` when it
+ * has one, taken without a press in the frame for `INBOX_NEXT_MS`) and shows it, or, with `next: null`, says nothing needs them. Sent only
  * to a frame whose manifest declares `inbox:person`. No answer.
  */
 export declare const INBOX_SIGNALS: readonly ["changed", "next"];
