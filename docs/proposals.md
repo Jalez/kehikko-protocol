@@ -152,6 +152,7 @@ Proposal
   stale?      { reason: changed | ambiguous | gone, said }
   decidedBy?, decidedAt?, declinedReason?
   acceptedAs? as-proposed | edited | partial;  final?: what was written when not `replace`
+  beside?     { left, right }: what of a word stood beside `find` when it was filed (2.115.2)
   tokenHash?, filerHash?  server-side only; `shown` strips them
 ```
 
@@ -163,12 +164,12 @@ Proposal
   (2.115.0, below), never one that gives the same name.
 - **Measuring** (`measure`, run on every read by `measured`) compares the hash:
   unchanged is the same proposal; a change elsewhere rebases it onto the new
-  hash; the quoted text rewritten in part is `stale: changed`, now there twice
+  hash; the quoted text rewritten in part, or part of a longer word now, is `stale: changed`, now there twice
   `ambiguous`, gone `gone`. A stale proposal whose words come back is pending
   again. Nothing is dropped: a person sees it and can decline it, its filer can
   withdraw it.
 - **Applying** (`apply`) refuses a hash that does not match and a quote that is
-  not there exactly once, and hands back the text; the module writes it.
+  not there exactly once and whole, and hands back the text; the module writes it.
 - **Deciding** (`decide`) is pure: accept as proposed, with `final` (the
   person's wording), or with `hunks` (the indexes to take, `partOf`); decline
   with a reason, one line, 400 characters; withdraw by the filer. A stale
@@ -245,6 +246,35 @@ was seen. A module that stays on an older version keeps the faults, and its book
 newer module's are the same file format: an older `shown` leaves `filerHash` (a hash)
 in what its own page is handed.
 
+## Whole words (2.115.2)
+
+A quote is found again as characters, and characters are found inside other words.
+"two agents want" is in "two agents wanted", so a proposal over it was pending there,
+and accepting "one agent wants" wrote "one agent wantsed". Now:
+
+- A filing keeps what of a word stands right beside its quote (`beside`: `''` and `''`
+  for whole words, `{ left: 'f', right: '' }` for "arm" in "farm"; at most 200
+  characters a side). `standing(text, proposal)` finds the quote exactly once AND
+  with the same beside it; `measure` and `apply` both go through it. Anything else is
+  `stale: changed`, saying the word. It is pending again when the word is back.
+- A word is letters, digits, accents and low lines of any script (Unicode), with a
+  hyphen or an apostrophe between letters, a point or a comma between digits, what
+  joins emoji, and no half of a character. Markup is not part of a word.
+- A script without spaces between words (Chinese, Japanese, Thai, Lao, Khmer,
+  Burmese, Tibetan) does not say where a word ends: the one letter on each side is
+  kept, so that a change elsewhere in the sentence holds nothing.
+- Half a word can be proposed over on purpose, and is accepted while that word is
+  the same. `propose_change` says so in its answer, since it is hardly ever meant.
+- One without `beside` (filed before 2.115.2) has to stand whole. Over half a word it
+  is held with why and not dropped: the person can decline it, its filer withdraw it
+  and file it again. In a script without spaces it is not held for its neighbours.
+- A held proposal whose words are there inside others is not revised by filing it
+  again: the filer is told to read the text, and to quote whole words or withdraw it.
+
+A quote that is in the text twice as characters is still ambiguous, also when only one
+of them is whole. `locate` alone is characters; a module that draws a proposal in its
+text uses `standing`.
+
 ## Where the book lives, and why in the project
 
 `<project>/.kehikot/<module>/proposals/<name>.json`. Paper keeps its suggestions
@@ -265,6 +295,13 @@ to the text either), the tools say it, and `openProposals`, `settledProposals`,
 `proposalOf` and `measured` throw it: a module's page route lets it fail (a 500,
 and the page keeps what it last read) or answers its message, never an empty list.
 Only a missing file is an empty book. A keeper of a module's own does the same.
+
+**An odd entry costs the others nothing (2.115.2).** An entry of the list with a field
+missing or of another kind, or with an id that was taken, is in `ProposalBook.odd`:
+not listed, not answered, and written back as it is by `fileKeeper` on every write (an
+empty book with one is not removed). `list_proposals` says how many there are
+(`oddSaid`). Put right by hand, it is a proposal again. A keeper of a module's own
+that stores the book it is handed keeps them too. The file's other fields are kept.
 
 ## Telling the filer
 

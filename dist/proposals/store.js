@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { DATA_FILE, moduleDir } from '../project.js';
-import { bookOf } from './core.js';
+import { bookOf, emptyBook } from './core.js';
 import { ProposalsUnreadable } from './site.js';
 /**
  * The node half of proposals (2.71.0): the book kept as a file in the module's
@@ -35,7 +35,8 @@ function writeAtomically(path, text) {
  * is one book for the project. An empty book removes the file. A file that is
  * there and is not a book (2.115.1: not JSON, JSON of another shape, no
  * permission to read it) is `ProposalsUnreadable`, on a read and on a write:
- * it is never taken for an empty one, and never written over or removed.
+ * it is never taken for an empty one, and never written over or removed. An entry of the list that is
+ * not a proposal (2.115.2) is kept in the file as it is, through every write, and the others are read.
  */
 export function fileKeeper(moduleId, options = {}) {
     const nameOf = (project) => (typeof options.name === 'function' ? options.name(project) : options.name ?? 'all');
@@ -52,7 +53,7 @@ export function fileKeeper(moduleId, options = {}) {
         }
         catch (error) {
             if (error.code === 'ENOENT')
-                return { version: 1, proposals: [] };
+                return { raw: {}, book: emptyBook() };
             throw new ProposalsUnreadable(path, `${error.message}.`);
         }
         let value;
@@ -65,15 +66,17 @@ export function fileKeeper(moduleId, options = {}) {
         if (!value || typeof value !== 'object' || !Array.isArray(value.proposals)) {
             throw new ProposalsUnreadable(path, 'it is JSON, and not a list of proposals.');
         }
-        return bookOf(value);
+        return { raw: value, book: bookOf(value) };
     };
     return {
-        read: (project) => readAt(pathOf(project)),
+        read: (project) => readAt(pathOf(project)).book,
         write(project, book) {
             const path = pathOf(project);
-            /* Never over what cannot be read: this throws. */
-            readAt(path);
-            if (!book.proposals.length) {
+            /* Never over what cannot be read: this throws. What is odd is the file's, whatever book is handed over. */
+            const { raw, book: had } = readAt(path);
+            const { odd: _moved, ...rest } = { ...raw, ...book };
+            const proposals = [...book.proposals, ...(had.odd ?? [])];
+            if (!proposals.length) {
                 try {
                     unlinkSync(path);
                 }
@@ -82,7 +85,7 @@ export function fileKeeper(moduleId, options = {}) {
                 }
                 return;
             }
-            writeAtomically(path, `${JSON.stringify(book, null, 2)}\n`);
+            writeAtomically(path, `${JSON.stringify({ ...rest, proposals }, null, 2)}\n`);
         },
     };
 }

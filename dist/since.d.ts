@@ -237,6 +237,7 @@ export declare const PROPOSAL_FIELD_SINCE: {
     readonly deletes: "2.115.0";
     readonly seen: "2.115.0";
     readonly revised: "2.115.0";
+    readonly beside: "2.115.2";
 };
 export type ProposalField = keyof typeof PROPOSAL_FIELD_SINCE;
 /**

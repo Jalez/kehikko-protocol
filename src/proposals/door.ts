@@ -1,7 +1,8 @@
 import { DOOR_ARGUMENTS } from '../door.js'
-import { PROPOSAL_MOST, countSaid, outcomeSaid, proposalLine, shown, type ShownProposal } from './core.js'
+import { PROPOSAL_MOST, countSaid, oddSaid, outcomeSaid, proposalLine, shown, type ShownProposal } from './core.js'
+import { insideWord, keptBeside } from './words.js'
 import { CHANGE_SAID_MOST, changeSaid, stretchesSaid } from './kept.js'
-import { ProposalsUnreadable, fileProposal, openProposals, proposalOf, settledProposals, withdrawProposal, type NotFiled, type ProposalSite } from './site.js'
+import { ProposalsUnreadable, fileProposal, measured, openProposals, proposalOf, settledProposals, withdrawProposal, type NotFiled, type ProposalSite } from './site.js'
 
 /**
  * The four tools a module mounts on its MCP door so agents can propose changes
@@ -187,6 +188,14 @@ function textsSaid(p: ShownProposal): string[] {
   return [...texts.flatMap(([title, text]) => [`--- ${title}${json ? ' (a JSON string)' : ''} ---`, json ? JSON.stringify(text) : text]), END]
 }
 
+/** Said of a quote that is part of a word, which is hardly ever meant (2.115.2). */
+function insideSaid(p: ShownProposal): string[] {
+  const beside = keptBeside(p.beside)
+  if (!beside || !insideWord(beside)) return []
+  const around = [beside.left ? `${JSON.stringify(beside.left)} right before it` : '', beside.right ? `${JSON.stringify(beside.right)} right after it` : ''].filter(Boolean).join(' and ')
+  return [`find begins or ends inside a word: the text has ${around}, and keeps that. If you meant the whole word, propose over it whole.`]
+}
+
 /** Why a filing was not taken, with what it would have deleted and the version that still waits. */
 function notFiledSaid(refused: NotFiled, file: string, find: string, replace: string): string {
   if (!refused.lost) return refused.why
@@ -241,6 +250,7 @@ function answered(site: ProposalSite, options: ProposalDoorOptions, name: Propos
         : `Filed as ${filed.proposal.id}. It is shown to the person as a diff, and nothing is written until they accept it. Nothing on this door can accept it for them.`,
       ...(filed.lost ? [`It also takes out text your earlier version left in place: ${stretchesSaid(filed.lost.text)}`] : []),
       changeSaid(file, filed.proposal.find, filed.proposal.replace),
+      ...insideSaid(filed.proposal),
       ...filed.beside.map((one) => `${one.id}, by ${line(one.by.name)}, is pending over the same words: both are shown to the person, who can take one. If it is yours, withdraw one of the two with its token.`),
       ...(filed.token ? [`Token: ${filed.token}`, 'Keep that token: withdraw_proposal needs it, and so does a later propose_change that revises this one. It is shown nowhere else and cannot be recovered.'] : ['The token you were handed for it still works.']),
       'list_proposals says what became of it; a declined one carries the person’s reason — read it before proposing on that text again.',
@@ -253,7 +263,8 @@ function answered(site: ProposalSite, options: ProposalDoorOptions, name: Propos
     const open = openProposals(site, project, file).map(shown)
     const settled = settledProposals(site, project, file).slice(0, 15).map(shown)
     const head = file ? `${countSaid(open.length)} on ${file}.` : `${countSaid(open.length)}.`
-    const lines = [head, ...open.map((one) => proposalLine(one))]
+    const odd = oddSaid(measured(site, project))
+    const lines = [head, ...(odd ? [odd] : []), ...open.map((one) => proposalLine(one))]
     if (settled.length) {
       lines.push('', 'What became of recent ones (newest first; a declined one carries the person’s reason):')
       lines.push(...settled.map((one) => proposalLine(one)))

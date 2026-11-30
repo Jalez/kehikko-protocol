@@ -20,7 +20,8 @@ export declare function bookPath(project: string | null | undefined, moduleId: s
  * is one book for the project. An empty book removes the file. A file that is
  * there and is not a book (2.115.1: not JSON, JSON of another shape, no
  * permission to read it) is `ProposalsUnreadable`, on a read and on a write:
- * it is never taken for an empty one, and never written over or removed.
+ * it is never taken for an empty one, and never written over or removed. An entry of the list that is
+ * not a proposal (2.115.2) is kept in the file as it is, through every write, and the others are read.
  */
 export declare function fileKeeper(moduleId: string, options?: {
     name?: string | ((project: string) => string);
