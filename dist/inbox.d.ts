@@ -17,7 +17,7 @@ import { z } from 'zod';
  * only to a frame whose manifest declares `inbox:person`. Design notes: docs/inbox.md.
  */
 /** The methods only a module's page may ask, and only for the person. None is a server method. */
-export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo"];
+export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo", "inbox.notices", "inbox.noticeAct", "inbox.noticeWrite", "inbox.noticeReply", "inbox.noticeUse"];
 export type PersonMethod = (typeof PERSON_METHODS)[number];
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
 export declare const PRESSED_METHODS: readonly PersonMethod[];
@@ -236,6 +236,21 @@ export declare const inboxItemSchema: z.ZodObject<{
         said: string;
         undo?: boolean | undefined;
     }>>;
+    /**
+     * 2.114.0. This item is a notice whose author proposes to make it permanent, at the `rev` the item
+     * says: a page offers Keep and Decline (`inbox.noticeAct`). The only notice that is an Inbox item, and
+     * so the only one counted; it has no sound. Dropped, not fatal, when it does not parse.
+     */
+    notice: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        id: z.ZodNumber;
+        rev: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+        rev: number;
+    }, {
+        id: number;
+        rev: number;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     module: string;
@@ -264,15 +279,19 @@ export declare const inboxItemSchema: z.ZodObject<{
     } | undefined;
     says?: string | undefined;
     detail?: string | undefined;
+    after?: {
+        said: string;
+        undo: boolean;
+    } | undefined;
     icon?: string | undefined;
     heard?: number | undefined;
     quiet?: true | undefined;
     go?: {
         label?: string | undefined;
     } | undefined;
-    after?: {
-        said: string;
-        undo: boolean;
+    notice?: {
+        id: number;
+        rev: number;
     } | undefined;
 }, {
     id: string;
@@ -291,6 +310,10 @@ export declare const inboxItemSchema: z.ZodObject<{
     says?: string | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
+    after?: {
+        said: string;
+        undo?: boolean | undefined;
+    } | undefined;
     icon?: unknown;
     where?: string | undefined;
     here?: boolean | undefined;
@@ -302,10 +325,7 @@ export declare const inboxItemSchema: z.ZodObject<{
         label?: string | undefined;
     } | undefined;
     adoptable?: boolean | undefined;
-    after?: {
-        said: string;
-        undo?: boolean | undefined;
-    } | undefined;
+    notice?: unknown;
 }>;
 export type InboxItem = z.infer<typeof inboxItemSchema>;
 /** How many items an answer carries at most, per project. */
@@ -405,6 +425,21 @@ export declare const inboxReadResult: z.ZodObject<{
             said: string;
             undo?: boolean | undefined;
         }>>;
+        /**
+         * 2.114.0. This item is a notice whose author proposes to make it permanent, at the `rev` the item
+         * says: a page offers Keep and Decline (`inbox.noticeAct`). The only notice that is an Inbox item, and
+         * so the only one counted; it has no sound. Dropped, not fatal, when it does not parse.
+         */
+        notice: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            id: z.ZodNumber;
+            rev: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            id: number;
+            rev: number;
+        }, {
+            id: number;
+            rev: number;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         module: string;
@@ -433,15 +468,19 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         says?: string | undefined;
         detail?: string | undefined;
+        after?: {
+            said: string;
+            undo: boolean;
+        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
-        after?: {
-            said: string;
-            undo: boolean;
+        notice?: {
+            id: number;
+            rev: number;
         } | undefined;
     }, {
         id: string;
@@ -460,6 +499,10 @@ export declare const inboxReadResult: z.ZodObject<{
         says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        after?: {
+            said: string;
+            undo?: boolean | undefined;
+        } | undefined;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -471,10 +514,7 @@ export declare const inboxReadResult: z.ZodObject<{
             label?: string | undefined;
         } | undefined;
         adoptable?: boolean | undefined;
-        after?: {
-            said: string;
-            undo?: boolean | undefined;
-        } | undefined;
+        notice?: unknown;
     }>, "many">;
     next: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         module: z.ZodString;
@@ -584,6 +624,21 @@ export declare const inboxReadResult: z.ZodObject<{
                 said: string;
                 undo?: boolean | undefined;
             }>>;
+            /**
+             * 2.114.0. This item is a notice whose author proposes to make it permanent, at the `rev` the item
+             * says: a page offers Keep and Decline (`inbox.noticeAct`). The only notice that is an Inbox item, and
+             * so the only one counted; it has no sound. Dropped, not fatal, when it does not parse.
+             */
+            notice: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                id: z.ZodNumber;
+                rev: z.ZodNumber;
+            }, "strip", z.ZodTypeAny, {
+                id: number;
+                rev: number;
+            }, {
+                id: number;
+                rev: number;
+            }>>>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             module: string;
@@ -612,15 +667,19 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
+            notice?: {
+                id: number;
+                rev: number;
             } | undefined;
         }, {
             id: string;
@@ -639,6 +698,10 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -650,10 +713,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 label?: string | undefined;
             } | undefined;
             adoptable?: boolean | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
+            notice?: unknown;
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         project: {
@@ -688,15 +748,19 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
+            notice?: {
+                id: number;
+                rev: number;
             } | undefined;
         }[];
     }, {
@@ -721,6 +785,10 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -732,10 +800,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 label?: string | undefined;
             } | undefined;
             adoptable?: boolean | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
+            notice?: unknown;
         }[];
     }>, "many">>;
     earlier: z.ZodDefault<z.ZodNumber>;
@@ -779,15 +844,19 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         says?: string | undefined;
         detail?: string | undefined;
+        after?: {
+            said: string;
+            undo: boolean;
+        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
         go?: {
             label?: string | undefined;
         } | undefined;
-        after?: {
-            said: string;
-            undo: boolean;
+        notice?: {
+            id: number;
+            rev: number;
         } | undefined;
     }[];
     next: {
@@ -828,15 +897,19 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             says?: string | undefined;
             detail?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
             go?: {
                 label?: string | undefined;
             } | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
+            notice?: {
+                id: number;
+                rev: number;
             } | undefined;
         }[];
     }[];
@@ -864,6 +937,10 @@ export declare const inboxReadResult: z.ZodObject<{
         says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        after?: {
+            said: string;
+            undo?: boolean | undefined;
+        } | undefined;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -875,10 +952,7 @@ export declare const inboxReadResult: z.ZodObject<{
             label?: string | undefined;
         } | undefined;
         adoptable?: boolean | undefined;
-        after?: {
-            said: string;
-            undo?: boolean | undefined;
-        } | undefined;
+        notice?: unknown;
     }[];
     next?: {
         id: string;
@@ -907,6 +981,10 @@ export declare const inboxReadResult: z.ZodObject<{
             says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -918,10 +996,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 label?: string | undefined;
             } | undefined;
             adoptable?: boolean | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
+            notice?: unknown;
         }[];
     }[] | undefined;
     earlier?: number | undefined;
@@ -1426,10 +1501,10 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     module: string;
     session: string;
     title: string;
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     folder: string;
     program: string;
     lastActive: number;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
     reason: string;
     placed: string | null;
     comes: boolean;
@@ -1437,9 +1512,9 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     module: string;
     session: string;
     title: string;
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     program: string;
     lastActive: number;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
     reason: string;
     folder?: string | undefined;
     placed?: string | null | undefined;
@@ -1554,10 +1629,10 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         module: string;
         session: string;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         program: string;
         lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         reason: string;
         placed: string | null;
         comes: boolean;
@@ -1565,9 +1640,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         module: string;
         session: string;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         reason: string;
         folder?: string | undefined;
         placed?: string | null | undefined;
@@ -1675,10 +1750,10 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         module: string;
         session: string;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         program: string;
         lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         reason: string;
         placed: string | null;
         comes: boolean;
@@ -1736,9 +1811,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         module: string;
         session: string;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         reason: string;
         folder?: string | undefined;
         placed?: string | null | undefined;
@@ -1920,6 +1995,1394 @@ export declare const inboxUndoParams: z.ZodObject<{
     project?: number | undefined;
 }>;
 export declare const inboxUndoResult: z.ZodObject<{
+    outcome: z.ZodEnum<["done", "declined"]>;
+    changed: z.ZodDefault<z.ZodNumber>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "declined" | "done";
+    changed: number;
+}, {
+    outcome: "declined" | "done";
+    why?: string | undefined;
+    changed?: number | undefined;
+}>;
+/**
+ * 2.114.0. The project's notice board (`notices.ts`), as the Inbox's page shows it. Reading needs no
+ * press; keeping, declining, ending, writing, replying and turning a module's notices off are the
+ * person's alone, each on a fresh press. A notice is not an Inbox item: it makes no sound and is not
+ * counted, but for a proposal to make one permanent (`inboxItemSchema.notice`). A host says
+ * `kehikot.inbox` `changed` when the board changes too.
+ */
+export declare const inboxNoticesParams: z.ZodObject<{
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    project?: number | undefined;
+}, {
+    project?: number | undefined;
+}>;
+/**
+ * A notice as the page draws it: its fields, and the host's words about it. `here`: it is for the kehikko
+ * or space the frame stands in (or the project). `place`, `icon`: its author's, as an Inbox item's.
+ * `replies`: its session can be written to now (`inbox.noticeReply`).
+ */
+export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
+    id: z.ZodNumber;
+    rev: z.ZodDefault<z.ZodNumber>;
+    at: z.ZodString;
+    until: z.ZodNullable<z.ZodString>;
+    text: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
+    about: z.ZodCatch<z.ZodDefault<z.ZodObject<{
+        paths: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
+        refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
+        branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+    }, "strip", z.ZodTypeAny, {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    }, {
+        space?: unknown;
+        refs?: unknown;
+        paths?: unknown;
+        branch?: unknown;
+    }>>>;
+    to: z.ZodEffects<z.ZodObject<{
+        project: z.ZodOptional<z.ZodLiteral<true>>;
+        place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+            epic: z.ZodOptional<z.ZodString>;
+            parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            kehikko: z.ZodOptional<z.ZodString>;
+            space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>>;
+    }, "strip", z.ZodTypeAny, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }>, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }>;
+    from: z.ZodObject<{
+        module: z.ZodString;
+        name: z.ZodCatch<z.ZodString>;
+        session: z.ZodNullable<z.ZodString>;
+        place: z.ZodObject<{
+            epic: z.ZodNullable<z.ZodString>;
+            parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+            kehikko: z.ZodNullable<z.ZodString>;
+            space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+        }, "strip", z.ZodTypeAny, {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        }, {
+            epic: string | null;
+            kehikko: string | null;
+            space?: unknown;
+            parts?: unknown;
+        }>;
+        person: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
+        person: boolean;
+    }, {
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            kehikko: string | null;
+            space?: unknown;
+            parts?: unknown;
+        };
+        name?: unknown;
+        person?: unknown;
+    }>;
+    permanent: z.ZodDefault<z.ZodBoolean>;
+    wants: z.ZodCatch<z.ZodOptional<z.ZodLiteral<"permanent">>>;
+    stale: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
+} & {
+    here: z.ZodDefault<z.ZodBoolean>;
+    place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            name: z.ZodCatch<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            name: string;
+        }, {
+            id: string;
+            name?: unknown;
+        }>, "many">>>;
+        kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    }, {
+        space?: unknown;
+        kehikko?: unknown;
+    }>>>;
+    icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    replies: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    at: string;
+    id: number;
+    from: {
+        name: string;
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
+        person: boolean;
+    };
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
+    text: string;
+    permanent: boolean;
+    until: string | null;
+    rev: number;
+    about: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    };
+    here: boolean;
+    replies: boolean;
+    place?: {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    } | undefined;
+    wants?: "permanent" | undefined;
+    stale?: true | undefined;
+    icon?: string | undefined;
+}, {
+    at: string;
+    id: number;
+    from: {
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            kehikko: string | null;
+            space?: unknown;
+            parts?: unknown;
+        };
+        name?: unknown;
+        person?: unknown;
+    };
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
+    text: string;
+    until: string | null;
+    place?: unknown;
+    permanent?: boolean | undefined;
+    rev?: number | undefined;
+    about?: unknown;
+    wants?: unknown;
+    stale?: unknown;
+    icon?: unknown;
+    here?: boolean | undefined;
+    replies?: boolean | undefined;
+}>, {
+    at: string;
+    id: number;
+    from: {
+        name: string;
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
+        person: boolean;
+    };
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
+    text: string;
+    permanent: boolean;
+    until: string | null;
+    rev: number;
+    about: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    };
+    here: boolean;
+    replies: boolean;
+    place?: {
+        space?: {
+            id: string;
+            name: string;
+        }[] | undefined;
+        kehikko?: string | undefined;
+    } | undefined;
+    wants?: "permanent" | undefined;
+    stale?: true | undefined;
+    icon?: string | undefined;
+}, {
+    at: string;
+    id: number;
+    from: {
+        module: string;
+        session: string | null;
+        place: {
+            epic: string | null;
+            kehikko: string | null;
+            space?: unknown;
+            parts?: unknown;
+        };
+        name?: unknown;
+        person?: unknown;
+    };
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
+    text: string;
+    until: string | null;
+    place?: unknown;
+    permanent?: boolean | undefined;
+    rev?: number | undefined;
+    about?: unknown;
+    wants?: unknown;
+    stale?: unknown;
+    icon?: unknown;
+    here?: boolean | undefined;
+    replies?: boolean | undefined;
+}>;
+export type InboxNotice = z.infer<typeof inboxNoticeSchema>;
+/** Two live sessions that share something, seen from outside both: `one` and the other (`with`). Facts, shown apart from the notices. */
+export declare const inboxOverlapSchema: z.ZodObject<{
+    kind: z.ZodEnum<["space", "folder", "branch", "ref"]>;
+    at: z.ZodString;
+    with: z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    } & {
+        name: z.ZodCatch<z.ZodString>;
+        place: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodObject<{
+            epic: z.ZodNullable<z.ZodString>;
+            parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+            kehikko: z.ZodNullable<z.ZodString>;
+            space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+        }, "strip", z.ZodTypeAny, {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        }, {
+            epic: string | null;
+            kehikko: string | null;
+            space?: unknown;
+            parts?: unknown;
+        }>>>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        module: string;
+        session: string;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        } | null;
+    }, {
+        module: string;
+        session: string;
+        name?: unknown;
+        place?: unknown;
+    }>;
+} & {
+    one: z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    } & {
+        name: z.ZodCatch<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        module: string;
+        session: string;
+    }, {
+        module: string;
+        session: string;
+        name?: unknown;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    at: string;
+    with: {
+        name: string;
+        module: string;
+        session: string;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        } | null;
+    };
+    kind: "space" | "branch" | "ref" | "folder";
+    one: {
+        name: string;
+        module: string;
+        session: string;
+    };
+}, {
+    at: string;
+    with: {
+        module: string;
+        session: string;
+        name?: unknown;
+        place?: unknown;
+    };
+    kind: "space" | "branch" | "ref" | "folder";
+    one: {
+        module: string;
+        session: string;
+        name?: unknown;
+    };
+}>;
+export type InboxOverlap = z.infer<typeof inboxOverlapSchema>;
+/** How many notices and overlaps an answer carries at most. */
+export declare const INBOX_NOTICES_MAX = 200;
+/**
+ * `inbox.notices`: `rev` the board's; `notices` every open one, in `noticeOrder`; `overlaps`; `off` the
+ * modules whose notices the person turned off; `ended` how many ended in `NOTICE_LIMITS.ENDED_KEPT_MS`.
+ */
+export declare const inboxNoticesResult: z.ZodObject<{
+    rev: z.ZodNumber;
+    notices: z.ZodDefault<z.ZodArray<z.ZodEffects<z.ZodObject<{
+        id: z.ZodNumber;
+        rev: z.ZodDefault<z.ZodNumber>;
+        at: z.ZodString;
+        until: z.ZodNullable<z.ZodString>;
+        text: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
+        about: z.ZodCatch<z.ZodDefault<z.ZodObject<{
+            paths: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
+            refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
+            branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+        }, "strip", z.ZodTypeAny, {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        }, {
+            space?: unknown;
+            refs?: unknown;
+            paths?: unknown;
+            branch?: unknown;
+        }>>>;
+        to: z.ZodEffects<z.ZodObject<{
+            project: z.ZodOptional<z.ZodLiteral<true>>;
+            place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+                epic: z.ZodOptional<z.ZodString>;
+                parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodOptional<z.ZodString>;
+                space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            }, "strip", z.ZodTypeAny, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>>;
+        }, "strip", z.ZodTypeAny, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>;
+        from: z.ZodObject<{
+            module: z.ZodString;
+            name: z.ZodCatch<z.ZodString>;
+            session: z.ZodNullable<z.ZodString>;
+            place: z.ZodObject<{
+                epic: z.ZodNullable<z.ZodString>;
+                parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodNullable<z.ZodString>;
+                space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+            }, "strip", z.ZodTypeAny, {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            }, {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            }>;
+            person: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            person: boolean;
+        }, {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            name?: unknown;
+            person?: unknown;
+        }>;
+        permanent: z.ZodDefault<z.ZodBoolean>;
+        wants: z.ZodCatch<z.ZodOptional<z.ZodLiteral<"permanent">>>;
+        stale: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
+    } & {
+        here: z.ZodDefault<z.ZodBoolean>;
+        place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodString;
+                name: z.ZodCatch<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                name: string;
+            }, {
+                id: string;
+                name?: unknown;
+            }>, "many">>>;
+            kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: unknown;
+            kehikko?: unknown;
+        }>>>;
+        icon: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        replies: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+        id: number;
+        from: {
+            name: string;
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            person: boolean;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        permanent: boolean;
+        until: string | null;
+        rev: number;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        };
+        here: boolean;
+        replies: boolean;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+        wants?: "permanent" | undefined;
+        stale?: true | undefined;
+        icon?: string | undefined;
+    }, {
+        at: string;
+        id: number;
+        from: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            name?: unknown;
+            person?: unknown;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        until: string | null;
+        place?: unknown;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: unknown;
+        wants?: unknown;
+        stale?: unknown;
+        icon?: unknown;
+        here?: boolean | undefined;
+        replies?: boolean | undefined;
+    }>, {
+        at: string;
+        id: number;
+        from: {
+            name: string;
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            person: boolean;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        permanent: boolean;
+        until: string | null;
+        rev: number;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        };
+        here: boolean;
+        replies: boolean;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+        wants?: "permanent" | undefined;
+        stale?: true | undefined;
+        icon?: string | undefined;
+    }, {
+        at: string;
+        id: number;
+        from: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            name?: unknown;
+            person?: unknown;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        until: string | null;
+        place?: unknown;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: unknown;
+        wants?: unknown;
+        stale?: unknown;
+        icon?: unknown;
+        here?: boolean | undefined;
+        replies?: boolean | undefined;
+    }>, "many">>;
+    overlaps: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        kind: z.ZodEnum<["space", "folder", "branch", "ref"]>;
+        at: z.ZodString;
+        with: z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodString;
+        } & {
+            name: z.ZodCatch<z.ZodString>;
+            place: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodObject<{
+                epic: z.ZodNullable<z.ZodString>;
+                parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodNullable<z.ZodString>;
+                space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+            }, "strip", z.ZodTypeAny, {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            }, {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            }>>>>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            module: string;
+            session: string;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            } | null;
+        }, {
+            module: string;
+            session: string;
+            name?: unknown;
+            place?: unknown;
+        }>;
+    } & {
+        one: z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodString;
+        } & {
+            name: z.ZodCatch<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            module: string;
+            session: string;
+        }, {
+            module: string;
+            session: string;
+            name?: unknown;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+        with: {
+            name: string;
+            module: string;
+            session: string;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            } | null;
+        };
+        kind: "space" | "branch" | "ref" | "folder";
+        one: {
+            name: string;
+            module: string;
+            session: string;
+        };
+    }, {
+        at: string;
+        with: {
+            module: string;
+            session: string;
+            name?: unknown;
+            place?: unknown;
+        };
+        kind: "space" | "branch" | "ref" | "folder";
+        one: {
+            module: string;
+            session: string;
+            name?: unknown;
+        };
+    }>, "many">>;
+    off: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        name: string;
+    }, {
+        id: string;
+        name: string;
+    }>, "many">>;
+    ended: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    off: {
+        id: string;
+        name: string;
+    }[];
+    rev: number;
+    notices: {
+        at: string;
+        id: number;
+        from: {
+            name: string;
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            person: boolean;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        permanent: boolean;
+        until: string | null;
+        rev: number;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        };
+        here: boolean;
+        replies: boolean;
+        place?: {
+            space?: {
+                id: string;
+                name: string;
+            }[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+        wants?: "permanent" | undefined;
+        stale?: true | undefined;
+        icon?: string | undefined;
+    }[];
+    ended: number;
+    overlaps: {
+        at: string;
+        with: {
+            name: string;
+            module: string;
+            session: string;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            } | null;
+        };
+        kind: "space" | "branch" | "ref" | "folder";
+        one: {
+            name: string;
+            module: string;
+            session: string;
+        };
+    }[];
+}, {
+    rev: number;
+    off?: {
+        id: string;
+        name: string;
+    }[] | undefined;
+    notices?: {
+        at: string;
+        id: number;
+        from: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            name?: unknown;
+            person?: unknown;
+        };
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
+        text: string;
+        until: string | null;
+        place?: unknown;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: unknown;
+        wants?: unknown;
+        stale?: unknown;
+        icon?: unknown;
+        here?: boolean | undefined;
+        replies?: boolean | undefined;
+    }[] | undefined;
+    ended?: number | undefined;
+    overlaps?: {
+        at: string;
+        with: {
+            module: string;
+            session: string;
+            name?: unknown;
+            place?: unknown;
+        };
+        kind: "space" | "branch" | "ref" | "folder";
+        one: {
+            module: string;
+            session: string;
+            name?: unknown;
+        };
+    }[] | undefined;
+}>;
+export type InboxNoticesResult = z.infer<typeof inboxNoticesResult>;
+/**
+ * The person's act on one notice, on their press. `keep`: it is permanent from now on (proposed or not),
+ * frozen as it reads. `decline`: the proposal is taken off; it stays temporary. `end`: it is taken down,
+ * whoever posted it. `rev` is the one the page DREW: a host that holds another answers `changed` and does
+ * nothing, so that what is kept is what the person read. `end` takes it as it is.
+ */
+export declare const INBOX_NOTICE_ACTS: readonly ["keep", "decline", "end"];
+export type InboxNoticeAct = (typeof INBOX_NOTICE_ACTS)[number];
+export declare const inboxNoticeActParams: z.ZodEffects<z.ZodObject<{
+    do: z.ZodEnum<["keep", "decline", "end"]>;
+    id: z.ZodNumber;
+    rev: z.ZodOptional<z.ZodNumber>;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    id: number;
+    do: "keep" | "decline" | "end";
+    project?: number | undefined;
+    rev?: number | undefined;
+}, {
+    id: number;
+    do: "keep" | "decline" | "end";
+    project?: number | undefined;
+    rev?: number | undefined;
+}>, {
+    id: number;
+    do: "keep" | "decline" | "end";
+    project?: number | undefined;
+    rev?: number | undefined;
+}, {
+    id: number;
+    do: "keep" | "decline" | "end";
+    project?: number | undefined;
+    rev?: number | undefined;
+}>;
+export declare const inboxNoticeActResult: z.ZodObject<{
+    outcome: z.ZodEnum<["done", "changed", "declined", "no-such-notice"]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "declined" | "done" | "changed" | "no-such-notice";
+}, {
+    outcome: "declined" | "done" | "changed" | "no-such-notice";
+    why?: string | undefined;
+}>;
+export type InboxNoticeActResult = z.infer<typeof inboxNoticeActResult>;
+/**
+ * A notice the PERSON writes (`from.person`), on their press: `permanent`, or for `minutes` (default as
+ * any). With `id` and the `rev` drawn: change one they wrote, whole. Never another's: that is ended.
+ */
+export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    text: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+    about: z.ZodOptional<z.ZodObject<{
+        paths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+        refs: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+        branch: z.ZodOptional<z.ZodString>;
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    }, {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    }>>;
+    to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        project: z.ZodOptional<z.ZodLiteral<true>>;
+        place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+            epic: z.ZodOptional<z.ZodString>;
+            parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            kehikko: z.ZodOptional<z.ZodString>;
+            space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        }>>;
+    }, "strip", z.ZodTypeAny, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }>, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }, {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    }>>;
+    minutes: z.ZodOptional<z.ZodNumber>;
+    permanent: z.ZodDefault<z.ZodBoolean>;
+    id: z.ZodOptional<z.ZodNumber>;
+    rev: z.ZodOptional<z.ZodNumber>;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    text: string;
+    permanent: boolean;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}, {
+    text: string;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    permanent?: boolean | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}>, {
+    text: string;
+    permanent: boolean;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}, {
+    text: string;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    permanent?: boolean | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}>, {
+    text: string;
+    permanent: boolean;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}, {
+    text: string;
+    id?: number | undefined;
+    project?: number | undefined;
+    to?: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    } | undefined;
+    permanent?: boolean | undefined;
+    rev?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
+    minutes?: number | undefined;
+}>;
+export declare const inboxNoticeWriteResult: z.ZodObject<{
+    outcome: z.ZodEnum<["posted", "changed", "declined", "no-such-notice"]>;
+    id: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    id: number | null;
+    why: string;
+    outcome: "declined" | "changed" | "posted" | "no-such-notice";
+}, {
+    outcome: "declined" | "changed" | "posted" | "no-such-notice";
+    id?: number | null | undefined;
+    why?: string | undefined;
+}>;
+export type InboxNoticeWriteResult = z.infer<typeof inboxNoticeWriteResult>;
+/**
+ * The person's reply to a notice's author, on their press: sent to its session as the person's own
+ * message (as `inbox.answer` is: `from.person`, by `INBOX_VIA`, `answers` the notice's text). Declined for
+ * one with no session (a module's own, the person's) or one closed for good. The notice stays.
+ */
+export declare const inboxNoticeReplyParams: z.ZodObject<{
+    id: z.ZodNumber;
+    body: z.ZodString;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    id: number;
+    body: string;
+    project?: number | undefined;
+}, {
+    id: number;
+    body: string;
+    project?: number | undefined;
+}>;
+export declare const inboxNoticeReplyResult: z.ZodObject<{
+    outcome: z.ZodEnum<["sent", "declined", "no-such-notice"]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "sent" | "declined" | "no-such-notice";
+}, {
+    outcome: "sent" | "declined" | "no-such-notice";
+    why?: string | undefined;
+}>;
+export type InboxNoticeReplyResult = z.infer<typeof inboxNoticeReplyResult>;
+/**
+ * The person's "notices" switch for one module, machine-wide, on their press. `use: false`: the host takes
+ * no notice from it or its sessions, shows theirs to no session (they are still listed here, and end as
+ * any), and hands its sessions no board. `true`: as before.
+ */
+export declare const inboxNoticeUseParams: z.ZodObject<{
+    module: z.ZodString;
+    use: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    module: string;
+    use: boolean;
+}, {
+    module: string;
+    use: boolean;
+}>;
+export declare const inboxNoticeUseResult: z.ZodObject<{
     outcome: z.ZodEnum<["done", "declined"]>;
     changed: z.ZodDefault<z.ZodNumber>;
     why: z.ZodDefault<z.ZodString>;

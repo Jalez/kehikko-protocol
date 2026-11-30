@@ -324,7 +324,8 @@ export function clipText(text, most) {
     const last = text.charCodeAt(end - 1);
     return text.slice(0, last >= 0xd800 && last <= 0xdbff ? end - 1 : end);
 }
-const flat = (text, max) => {
+/** Words from another program as one line of text, at most `max` characters. Shared with `notices.ts`; not exported from the package. */
+export const flat = (text, max) => {
     if (typeof text !== 'string')
         return '';
     const one = text.replace(UNSAFE, ' ').trim();
@@ -347,7 +348,7 @@ export function messageToWords(to, you = null) {
     return 'every session in the project';
 }
 /** Where a sender was, in a few words. 2.92.0: as a space (`spaceWords`), `space auth › login`. */
-function fromPlaceWords(place) {
+export function fromPlaceWords(place) {
     return `${spaceWords(place)}${place.kehikko ? ` on the kehikko ${place.kehikko}` : ''}`;
 }
 /** 2.50.0. Whether the host stamped a message as the person's (`from.person`). */
@@ -522,7 +523,7 @@ export function messagingUnlistedLine(self) {
 export const MESSAGE_TOOL_NAMES = ['send_message', 'read_messages'];
 /** Whether a tool call is one of the message tools. */
 export const isMessageTool = (name) => typeof name === 'string' && MESSAGE_TOOL_NAMES.includes(name);
-const TO_SCHEMA = {
+export const TO_SCHEMA = {
     type: 'object',
     description: 'Who it is for — exactly one of these. Left out: every agent session in the project.',
     properties: {

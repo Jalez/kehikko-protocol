@@ -64,6 +64,14 @@ export const METHOD_SINCE = {
     'inbox.adoptWith': '2.88.0',
     'inbox.untrack': '2.88.0',
     'inbox.undo': '2.88.0',
+    'inbox.notices': '2.114.0',
+    'inbox.noticeAct': '2.114.0',
+    'inbox.noticeWrite': '2.114.0',
+    'inbox.noticeReply': '2.114.0',
+    'inbox.noticeUse': '2.114.0',
+    'notices.post': '2.114.0',
+    'notices.end': '2.114.0',
+    'notices.read': '2.114.0',
     'settings.open': '2.90.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
@@ -124,6 +132,9 @@ export const SERVER_METHOD_SINCE = {
     'sessions.placeOf': '2.85.0',
     'tasks.report': '2.99.0',
     'restart.release': '2.110.0',
+    'notices.post': '2.114.0',
+    'notices.end': '2.114.0',
+    'notices.read': '2.114.0',
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -221,6 +232,7 @@ export const INBOX_ITEM_FIELD_SINCE = {
     icon: '2.112.0',
     heard: '2.113.0',
     quiet: '2.113.0',
+    notice: '2.114.0',
 };
 /**
  * The fields of a row of the Inbox's Earlier (`inboxLogRowSchema`) added after `inbox.log` first had a
@@ -280,6 +292,10 @@ export const SESSION_FIELD_SINCE = {
     host: '2.62.0',
     version: '2.62.0',
     changes: '2.62.0',
+    /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
+    notices: '2.114.0',
+    facts: '2.114.0',
+    closed: '2.114.0',
 };
 /**
  * Wire messages and message fields added after 2.37.0, and the version that added each (2.38.0): what a

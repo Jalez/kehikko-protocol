@@ -307,10 +307,13 @@ export {
 } from './tools-changed.js'
 
 /* Which kind of git checkout a file is in, for an edit guard (2.78.0). See `checkout.ts`. */
-export { checkoutOf } from './checkout.js'
+export { checkoutOf, checkoutRootOf } from './checkout.js'
+
+/* What git says of a folder a conversation works in, for the notice board (2.114.0). See `work.ts`. */
+export { workFactsOf } from './work.js'
 
 /* The one call every agent module makes before any tool runs, under every guard kind (2.80.0). See `tools.ts`. */
-export { checkToolCall } from './tools.js'
+export { checkToolCall, checkNotices } from './tools.js'
 
 /* A module's own clean-up when a person uninstalls it (2.108.0). See `uninstall.ts`. */
 export { runUninstall, removeOwned, type UninstallOutcome, type UninstallStep } from './uninstall.js'

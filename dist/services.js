@@ -600,7 +600,11 @@ export const agentDeliverySchema = z.object({
     adopt: oneLine(LIMITS.SERVICE_LINE),
 });
 /** What the host posts to `agent.delivery`'s `deliver`. */
-export const agentDeliverParams = z.object({ project: z.string().min(1).max(4096) });
+export const agentDeliverParams = z.object({
+    project: z.string().min(1).max(4096),
+    /** 2.114.0. The project's notice board changed (`notices.read`): what a live session is handed at its next hook may be old. Never a reason to type into or wake one. */
+    notices: z.boolean().optional().catch(undefined),
+});
 /**
  * What a module answers at `deliver`: `delivered` (how many conversations it handed messages to now),
  * `none` (none of its conversations there had any waiting, or none is idle), `later` (it cannot now:

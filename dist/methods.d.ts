@@ -281,6 +281,24 @@ export declare const METHODS: {
     readonly 'inbox.untrack': "inbox:person";
     /** Take back the last adopt or untrack of an item, on the person's press (2.88.0). */
     readonly 'inbox.undo': "inbox:person";
+    /** The project's notice board, read by a module's page (2.114.0). */
+    readonly 'inbox.notices': "inbox:person";
+    /** Keep, decline or end a notice, from a page on the person's press (2.114.0). */
+    readonly 'inbox.noticeAct': "inbox:person";
+    /** A notice the person writes, from a page on their press (2.114.0). */
+    readonly 'inbox.noticeWrite': "inbox:person";
+    /** The person's reply to a notice's author, from a page on their press (2.114.0). */
+    readonly 'inbox.noticeReply': "inbox:person";
+    /** A module's notices on or off, from a page on the person's press (2.114.0). */
+    readonly 'inbox.noticeUse': "inbox:person";
+    /**
+     * A module's own notice on a project's board, ended, and the board for one of its sessions, from its
+     * server (2.114.0). Under `agents:message`, which every module that has anything to tell agent
+     * sessions declares already, so an older host is asked for no capability it does not know.
+     */
+    readonly 'notices.post': "agents:message";
+    readonly 'notices.end': "agents:message";
+    readonly 'notices.read': "agents:message";
     /** This module's settings, opened in the host at one setting, on the person's press (2.90.0). */
     readonly 'settings.open': "settings:open";
 };
@@ -1169,6 +1187,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1176,9 +1197,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }, {
         epic: string;
@@ -1186,6 +1204,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1193,9 +1214,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }>, {
         epic: string;
@@ -1203,6 +1221,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1210,9 +1231,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }, {
         epic: string;
@@ -1220,6 +1238,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1227,9 +1248,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }>, {
         epic: string;
@@ -1237,6 +1255,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1244,9 +1265,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }, {
         epic: string;
@@ -1254,6 +1272,9 @@ export declare const methodParams: {
             name: string;
             after?: string | null | undefined;
         } | undefined;
+        remove?: {
+            id: string;
+        } | undefined;
         rename?: {
             id: string;
             name: string;
@@ -1261,9 +1282,6 @@ export declare const methodParams: {
         move?: {
             id: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
     }>;
     /**
@@ -1590,21 +1608,21 @@ export declare const methodParams: {
             ok: boolean | null;
             host: string;
             ms: number | null;
+            cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
-            cache?: "refused" | "hit" | "not-modified" | undefined;
         }, {
             at: number;
             path: string;
             kind: string;
             host: string;
             status?: number | null | undefined;
+            cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
             ok?: boolean | null | undefined;
             ms?: number | null | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
-            cache?: "refused" | "hit" | "not-modified" | undefined;
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         calls: {
@@ -1616,9 +1634,9 @@ export declare const methodParams: {
             ok: boolean | null;
             host: string;
             ms: number | null;
+            cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
-            cache?: "refused" | "hit" | "not-modified" | undefined;
         }[];
     }, {
         calls: {
@@ -1627,12 +1645,12 @@ export declare const methodParams: {
             kind: string;
             host: string;
             status?: number | null | undefined;
+            cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
             ok?: boolean | null | undefined;
             ms?: number | null | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
-            cache?: "refused" | "hit" | "not-modified" | undefined;
         }[];
     }>;
     /**
@@ -2689,6 +2707,464 @@ export declare const methodParams: {
         id: string;
         module: string;
         project?: number | undefined;
+    }>;
+    /** 2.114.0. From a page only; a read: answered with `inboxNoticesResult`. */
+    readonly 'inbox.notices': z.ZodObject<{
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        project?: number | undefined;
+    }, {
+        project?: number | undefined;
+    }>;
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeActResult`. */
+    readonly 'inbox.noticeAct': z.ZodEffects<z.ZodObject<{
+        do: z.ZodEnum<["keep", "decline", "end"]>;
+        id: z.ZodNumber;
+        rev: z.ZodOptional<z.ZodNumber>;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+        do: "keep" | "decline" | "end";
+        project?: number | undefined;
+        rev?: number | undefined;
+    }, {
+        id: number;
+        do: "keep" | "decline" | "end";
+        project?: number | undefined;
+        rev?: number | undefined;
+    }>, {
+        id: number;
+        do: "keep" | "decline" | "end";
+        project?: number | undefined;
+        rev?: number | undefined;
+    }, {
+        id: number;
+        do: "keep" | "decline" | "end";
+        project?: number | undefined;
+        rev?: number | undefined;
+    }>;
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeWriteResult`. */
+    readonly 'inbox.noticeWrite': z.ZodEffects<z.ZodEffects<z.ZodObject<{
+        text: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+        about: z.ZodOptional<z.ZodObject<{
+            paths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+            refs: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+            branch: z.ZodOptional<z.ZodString>;
+            space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        }>>;
+        to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+            project: z.ZodOptional<z.ZodLiteral<true>>;
+            place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+                epic: z.ZodOptional<z.ZodString>;
+                parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodOptional<z.ZodString>;
+                space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            }, "strip", z.ZodTypeAny, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>>;
+        }, "strip", z.ZodTypeAny, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>>;
+        minutes: z.ZodOptional<z.ZodNumber>;
+        permanent: z.ZodDefault<z.ZodBoolean>;
+        id: z.ZodOptional<z.ZodNumber>;
+        rev: z.ZodOptional<z.ZodNumber>;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text: string;
+        permanent: boolean;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }, {
+        text: string;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }>, {
+        text: string;
+        permanent: boolean;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }, {
+        text: string;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }>, {
+        text: string;
+        permanent: boolean;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }, {
+        text: string;
+        id?: number | undefined;
+        project?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        permanent?: boolean | undefined;
+        rev?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        minutes?: number | undefined;
+    }>;
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeReplyResult`. */
+    readonly 'inbox.noticeReply': z.ZodObject<{
+        id: z.ZodNumber;
+        body: z.ZodString;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+        body: string;
+        project?: number | undefined;
+    }, {
+        id: number;
+        body: string;
+        project?: number | undefined;
+    }>;
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeUseResult`. */
+    readonly 'inbox.noticeUse': z.ZodObject<{
+        module: z.ZodString;
+        use: z.ZodBoolean;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        use: boolean;
+    }, {
+        module: string;
+        use: boolean;
+    }>;
+    /** 2.114.0. From a module's server, about one project: its own notice; answered with `noticePostResult`. */
+    readonly 'notices.post': z.ZodObject<{
+        text: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+        about: z.ZodOptional<z.ZodObject<{
+            paths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+            refs: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>;
+            branch: z.ZodOptional<z.ZodString>;
+            space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        }, {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        }>>;
+        to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+            project: z.ZodOptional<z.ZodLiteral<true>>;
+            place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+                epic: z.ZodOptional<z.ZodString>;
+                parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodOptional<z.ZodString>;
+                space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+            }, "strip", z.ZodTypeAny, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>>;
+        }, "strip", z.ZodTypeAny, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }, {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        }>>;
+        minutes: z.ZodOptional<z.ZodNumber>;
+        wants: z.ZodOptional<z.ZodLiteral<"permanent">>;
+        id: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        text: string;
+        id?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        wants?: "permanent" | undefined;
+        minutes?: number | undefined;
+    }, {
+        text: string;
+        id?: number | undefined;
+        to?: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        } | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
+        wants?: "permanent" | undefined;
+        minutes?: number | undefined;
+    }>;
+    /** 2.114.0. From a module's server, about one project: one of its own taken down; answered with `noticeEndResult`. */
+    readonly 'notices.end': z.ZodObject<{
+        id: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        id: number;
+    }, {
+        id: number;
+    }>;
+    /** 2.114.0. From the server of the module that runs the session `token` names: its board; answered with `noticeBoardSchema`. */
+    readonly 'notices.read': z.ZodObject<{
+        token: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        token: string;
+    }, {
+        token: string;
     }>;
     /**
      * 2.90.0. Ask the host to open the asking module's own settings, scrolled to the setting `key`

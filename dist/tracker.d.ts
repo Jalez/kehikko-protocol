@@ -172,13 +172,13 @@ export declare const trackerCheckSchema: z.ZodObject<{
     stage: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+    state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
     at?: string | undefined;
     url?: string | undefined;
     stage?: string | undefined;
 }, {
     name: string;
-    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+    state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
     at?: unknown;
     url?: unknown;
     stage?: string | undefined;
@@ -338,13 +338,13 @@ export declare const trackerDetailSchema: z.ZodObject<{
         stage: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         name: string;
-        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: string | undefined;
         url?: string | undefined;
         stage?: string | undefined;
     }, {
         name: string;
-        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: unknown;
         url?: unknown;
         stage?: string | undefined;
@@ -413,7 +413,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
     commentCount?: number | undefined;
     checks?: {
         name: string;
-        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: string | undefined;
         url?: string | undefined;
         stage?: string | undefined;
@@ -1127,13 +1127,13 @@ export declare const trackerRowSchema: z.ZodObject<{
             stage: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
         }, {
             name: string;
-            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: unknown;
             url?: unknown;
             stage?: string | undefined;
@@ -1202,7 +1202,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         commentCount?: number | undefined;
         checks?: {
             name: string;
-            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
@@ -1289,7 +1289,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         commentCount?: number | undefined;
         checks?: {
             name: string;
-            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
@@ -1320,7 +1320,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     mergedAt?: string | null | undefined;
     contributes?: string[] | undefined;
     contributedBy?: string[] | undefined;
-    pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+    pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: string | undefined;
     pipelineAt?: string | undefined;
     columns?: {
@@ -1425,7 +1425,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     }[] | undefined;
     contributes?: unknown;
     contributedBy?: unknown;
-    pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+    pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: unknown;
     pipelineAt?: unknown;
     columns?: {
@@ -1529,11 +1529,11 @@ export declare const trackerMissingSchema: z.ZodObject<{
     ref: z.ZodString;
     reason: z.ZodEnum<["pending", "not-found", "no-tracker", "failed"]>;
 }, "strip", z.ZodTypeAny, {
-    reason: "failed" | "pending" | "not-found" | "no-tracker";
     ref: string;
+    reason: "failed" | "pending" | "not-found" | "no-tracker";
 }, {
-    reason: "failed" | "pending" | "not-found" | "no-tracker";
     ref: string;
+    reason: "failed" | "pending" | "not-found" | "no-tracker";
 }>;
 export type TrackerMissing = z.infer<typeof trackerMissingSchema>;
 /**
@@ -2037,13 +2037,13 @@ export declare const trackerReadingResult: z.ZodObject<{
                 stage: z.ZodOptional<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
             }, {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: unknown;
                 url?: unknown;
                 stage?: string | undefined;
@@ -2112,7 +2112,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2199,7 +2199,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2230,7 +2230,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
-        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
         columns?: {
@@ -2335,7 +2335,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
-        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
         columns?: {
@@ -2390,11 +2390,11 @@ export declare const trackerReadingResult: z.ZodObject<{
         ref: z.ZodString;
         reason: z.ZodEnum<["pending", "not-found", "no-tracker", "failed"]>;
     }, "strip", z.ZodTypeAny, {
-        reason: "failed" | "pending" | "not-found" | "no-tracker";
         ref: string;
+        reason: "failed" | "pending" | "not-found" | "no-tracker";
     }, {
-        reason: "failed" | "pending" | "not-found" | "no-tracker";
         ref: string;
+        reason: "failed" | "pending" | "not-found" | "no-tracker";
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     at: string | null;
@@ -2451,7 +2451,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2482,7 +2482,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
-        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
         columns?: {
@@ -2545,8 +2545,8 @@ export declare const trackerReadingResult: z.ZodObject<{
         refreshing: boolean;
     }[];
     missing: {
-        reason: "failed" | "pending" | "not-found" | "no-tracker";
         ref: string;
+        reason: "failed" | "pending" | "not-found" | "no-tracker";
     }[];
 }, {
     at?: string | null | undefined;
@@ -2605,7 +2605,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
-        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
         columns?: {
@@ -2668,8 +2668,8 @@ export declare const trackerReadingResult: z.ZodObject<{
         refreshing?: boolean | undefined;
     }[] | undefined;
     missing?: {
-        reason: "failed" | "pending" | "not-found" | "no-tracker";
         ref: string;
+        reason: "failed" | "pending" | "not-found" | "no-tracker";
     }[] | undefined;
 }>;
 export type TrackerReading = z.infer<typeof trackerReadingResult>;

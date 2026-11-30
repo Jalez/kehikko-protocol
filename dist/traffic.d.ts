@@ -58,21 +58,21 @@ export declare const trafficNoteSchema: z.ZodObject<{
     ok: boolean | null;
     host: string;
     ms: number | null;
+    cache?: "refused" | "hit" | "not-modified" | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
-    cache?: "refused" | "hit" | "not-modified" | undefined;
 }, {
     at: number;
     path: string;
     kind: string;
     host: string;
     status?: number | null | undefined;
+    cache?: "refused" | "hit" | "not-modified" | undefined;
     reason?: string | null | undefined;
     ok?: boolean | null | undefined;
     ms?: number | null | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
-    cache?: "refused" | "hit" | "not-modified" | undefined;
 }>;
 export type TrafficNote = z.infer<typeof trafficNoteSchema>;
 export type TrafficNoteInput = z.input<typeof trafficNoteSchema>;
@@ -192,9 +192,9 @@ export declare const trafficCallSchema: z.ZodObject<{
     ms: number | null;
     seq: number;
     via: "page" | "server" | "process";
+    cache?: "refused" | "hit" | "not-modified" | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
-    cache?: "refused" | "hit" | "not-modified" | undefined;
     caller?: {
         name: string;
         kind: "module" | "session" | "program" | "host" | "remote" | "gone";
@@ -215,12 +215,12 @@ export declare const trafficCallSchema: z.ZodObject<{
     seq: number;
     via: "page" | "server" | "process";
     status?: number | null | undefined;
+    cache?: "refused" | "hit" | "not-modified" | undefined;
     reason?: string | null | undefined;
     ok?: boolean | null | undefined;
     ms?: number | null | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
-    cache?: "refused" | "hit" | "not-modified" | undefined;
     caller?: unknown;
 }>;
 export type TrafficCall = z.infer<typeof trafficCallSchema>;
@@ -404,6 +404,7 @@ export declare const trafficAccountSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: number | null;
     why: string;
+    until: number | null;
     login: string | null;
     core: {
         limit: number;
@@ -428,10 +429,10 @@ export declare const trafficAccountSchema: z.ZodObject<{
         floor: number | null;
     } | null;
     paused: boolean;
-    until: number | null;
 }, {
     at?: number | null | undefined;
     why?: string | undefined;
+    until?: number | null | undefined;
     login?: string | null | undefined;
     core?: {
         limit: number;
@@ -456,7 +457,6 @@ export declare const trafficAccountSchema: z.ZodObject<{
         floor?: number | null | undefined;
     } | null | undefined;
     paused?: boolean | undefined;
-    until?: number | null | undefined;
 }>;
 export type TrafficAccount = z.infer<typeof trafficAccountSchema>;
 /**
@@ -550,6 +550,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -574,10 +575,10 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         }, {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -602,7 +603,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         }>>>;
         anonymous: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             name: z.ZodString;
@@ -631,6 +631,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account: {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -655,7 +656,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         } | null;
         anonymous: {
             name: string;
@@ -669,6 +669,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account?: {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -693,7 +694,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         } | null | undefined;
         anonymous?: {
             name: string;
@@ -788,6 +788,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -812,10 +813,10 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         }, {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -840,12 +841,12 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         }>>>;
     }, "strip", z.ZodTypeAny, {
         account: {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -870,12 +871,12 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         } | null;
     }, {
         account?: {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -900,7 +901,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         } | null | undefined;
     }>>;
 }, "strip", z.ZodTypeAny, {
@@ -908,6 +908,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account: {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -932,7 +933,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         } | null;
         anonymous: {
             name: string;
@@ -947,6 +947,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account: {
             at: number | null;
             why: string;
+            until: number | null;
             login: string | null;
             core: {
                 limit: number;
@@ -971,7 +972,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor: number | null;
             } | null;
             paused: boolean;
-            until: number | null;
         } | null;
     } | undefined;
 }, {
@@ -979,6 +979,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account?: {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -1003,7 +1004,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         } | null | undefined;
         anonymous?: {
             name: string;
@@ -1018,6 +1018,7 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         account?: {
             at?: number | null | undefined;
             why?: string | undefined;
+            until?: number | null | undefined;
             login?: string | null | undefined;
             core?: {
                 limit: number;
@@ -1042,7 +1043,6 @@ export declare const trafficLimitsSchema: z.ZodObject<{
                 floor?: number | null | undefined;
             } | null | undefined;
             paused?: boolean | undefined;
-            until?: number | null | undefined;
         } | null | undefined;
     } | undefined;
 }>;
@@ -1237,9 +1237,9 @@ export declare const trafficReadResult: z.ZodObject<{
         ms: number | null;
         seq: number;
         via: "page" | "server" | "process";
+        cache?: "refused" | "hit" | "not-modified" | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
-        cache?: "refused" | "hit" | "not-modified" | undefined;
         caller?: {
             name: string;
             kind: "module" | "session" | "program" | "host" | "remote" | "gone";
@@ -1260,12 +1260,12 @@ export declare const trafficReadResult: z.ZodObject<{
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
+        cache?: "refused" | "hit" | "not-modified" | undefined;
         reason?: string | null | undefined;
         ok?: boolean | null | undefined;
         ms?: number | null | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
-        cache?: "refused" | "hit" | "not-modified" | undefined;
         caller?: unknown;
     }>, "many">;
     newest: z.ZodNumber;
@@ -1462,6 +1462,7 @@ export declare const trafficReadResult: z.ZodObject<{
             }, "strip", z.ZodTypeAny, {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1486,10 +1487,10 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             }, {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1514,7 +1515,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             }>>>;
             anonymous: z.ZodDefault<z.ZodNullable<z.ZodObject<{
                 name: z.ZodString;
@@ -1543,6 +1543,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1567,7 +1568,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
             anonymous: {
                 name: string;
@@ -1581,6 +1581,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account?: {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1605,7 +1606,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             } | null | undefined;
             anonymous?: {
                 name: string;
@@ -1700,6 +1700,7 @@ export declare const trafficReadResult: z.ZodObject<{
             }, "strip", z.ZodTypeAny, {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1724,10 +1725,10 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             }, {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1752,12 +1753,12 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             }>>>;
         }, "strip", z.ZodTypeAny, {
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1782,12 +1783,12 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
         }, {
             account?: {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1812,7 +1813,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             } | null | undefined;
         }>>;
     }, "strip", z.ZodTypeAny, {
@@ -1820,6 +1820,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1844,7 +1845,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
             anonymous: {
                 name: string;
@@ -1859,6 +1859,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -1883,7 +1884,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
         } | undefined;
     }, {
@@ -1891,6 +1891,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account?: {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1915,7 +1916,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             } | null | undefined;
             anonymous?: {
                 name: string;
@@ -1930,6 +1930,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account?: {
                 at?: number | null | undefined;
                 why?: string | undefined;
+                until?: number | null | undefined;
                 login?: string | null | undefined;
                 core?: {
                     limit: number;
@@ -1954,7 +1955,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor?: number | null | undefined;
                 } | null | undefined;
                 paused?: boolean | undefined;
-                until?: number | null | undefined;
             } | null | undefined;
         } | undefined;
     }>>>;
@@ -1975,9 +1975,9 @@ export declare const trafficReadResult: z.ZodObject<{
         ms: number | null;
         seq: number;
         via: "page" | "server" | "process";
+        cache?: "refused" | "hit" | "not-modified" | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
-        cache?: "refused" | "hit" | "not-modified" | undefined;
         caller?: {
             name: string;
             kind: "module" | "session" | "program" | "host" | "remote" | "gone";
@@ -2022,6 +2022,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -2046,7 +2047,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
             anonymous: {
                 name: string;
@@ -2061,6 +2061,7 @@ export declare const trafficReadResult: z.ZodObject<{
             account: {
                 at: number | null;
                 why: string;
+                until: number | null;
                 login: string | null;
                 core: {
                     limit: number;
@@ -2085,7 +2086,6 @@ export declare const trafficReadResult: z.ZodObject<{
                     floor: number | null;
                 } | null;
                 paused: boolean;
-                until: number | null;
             } | null;
         } | undefined;
     } | undefined;
@@ -2103,12 +2103,12 @@ export declare const trafficReadResult: z.ZodObject<{
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
+        cache?: "refused" | "hit" | "not-modified" | undefined;
         reason?: string | null | undefined;
         ok?: boolean | null | undefined;
         ms?: number | null | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
-        cache?: "refused" | "hit" | "not-modified" | undefined;
         caller?: unknown;
     }[];
     newest: number;

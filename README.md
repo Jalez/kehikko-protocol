@@ -223,6 +223,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.114.0 | 2026-11-30 | Additive. A project's notice board: what agent sessions, modules and the person say is true there now, told to every session it is for and warned about at an edit, never blocking; overlaps between live sessions from facts; `noticeSchema`, `noticeTools`, `boardNotes`, `checkNotices`, `overlapsOf`, `notices.post` / `notices.end` / `notices.read`, `inbox.notices` and the person's acts. See [notices](docs/notices.md). |
 | 2.113.0 | 2026-11-29 | Additive. An Inbox item says when its module last reported (`heard`) and when that module is not running or not answering now (`quiet`; the item is not closed); a row of Earlier says its `place` and `icon` as an item does. `INBOX_LOG_ROW_FIELD_SINCE`. See [inbox](docs/inbox.md). |
 | 2.112.0 | 2026-11-29 | Additive. An Inbox item says its place in pieces (`place`: the space's path and the kehikko's name) and the `icon` of the module that says it; the Inbox's `next` says its `project` when it is another; `by` is the registered name with no words added. `inboxPlaceSchema`, `inboxNextKeySchema`, `INBOX_ITEM_FIELD_SINCE`, `INBOX_NEXT_FIELD_SINCE`. See [inbox](docs/inbox.md). |
 | 2.111.0 | 2026-11-20 | Additive. `bot` on a tracker row's latest activity (`TrackerActivity`), when the tracker says an automated account did it; `TRACKER_ACTIVITY_FIELD_SINCE`. See [tracker](docs/tracker.md). |

@@ -60,6 +60,11 @@ export const SERVER_METHODS = [
   'tasks.report',
   /* 2.110.0: a restart the host asked a work queue to hold may go, or was cancelled. Names no project. */
   'restart.release',
+  /* 2.114.0: a module's own notice on a project's board, and ended: about one project, so each names it. */
+  'notices.post',
+  'notices.end',
+  /* 2.114.0: the board for the session a token names. The project is the token's. */
+  'notices.read',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -79,6 +84,8 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'dispositions.get',
   'messages.tell',
   'sessions.placeOf',
+  'notices.post',
+  'notices.end',
 ]
 
 /** Whether a question with this method has to name its project. */

@@ -450,6 +450,12 @@ export declare const placeIssueSchema: z.ZodObject<{
      * never makes them read.
      */
     messages: z.ZodOptional<z.ZodBoolean>;
+    /**
+     * 2.114.0. `true`: this module says the notice board in its session's notes (`NotesInput.board`), so
+     * hand it in the answer (`notices`). The host keeps nothing of what was told: the module does
+     * (`NotesTold.board`). Absent: none is handed.
+     */
+    notices: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     kehikko: string | null;
     module: string;
@@ -457,6 +463,7 @@ export declare const placeIssueSchema: z.ZodObject<{
     token: string;
     messages?: boolean | undefined;
     projectId?: string | null | undefined;
+    notices?: boolean | undefined;
 }, {
     kehikko: string | null;
     module: string;
@@ -464,6 +471,7 @@ export declare const placeIssueSchema: z.ZodObject<{
     token: string;
     messages?: boolean | undefined;
     projectId?: string | null | undefined;
+    notices?: boolean | undefined;
 }>;
 export type PlaceIssue = z.infer<typeof placeIssueSchema>;
 /**
@@ -871,13 +879,13 @@ export declare const placeDoorsSchema: z.ZodObject<{
         guard: {
             id: string;
             why: string;
+            tool: "shell" | "edit";
             match: {
                 commands: string[];
                 scripts?: string[] | undefined;
                 paths?: string[] | undefined;
                 checkouts?: "main"[] | undefined;
             };
-            tool: "edit" | "shell";
             action: "rewrite" | "deny";
             rewrite?: string | undefined;
             allow?: string[] | undefined;
@@ -907,6 +915,149 @@ export declare const placeDoorsSchema: z.ZodObject<{
     }, {
         version: string;
         changes?: unknown;
+    }>>>;
+    /**
+     * 2.114.0. The project's notice board for this session (`noticeBoardSchema`), when the module asked with
+     * `notices: true`. Absent: the host keeps none (before 2.114.0), the place has no project, or the person
+     * turned the module's notices off — nothing is said of notices, and nothing said before is said to have ended.
+     */
+    notices: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        rev: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
+        notices: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
+            at: string;
+            id: number;
+            from: {
+                name: string;
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                person: boolean;
+            };
+            to: {
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            text: string;
+            permanent: boolean;
+            until: string | null;
+            rev: number;
+            about: {
+                space?: string[] | undefined;
+                refs?: string[] | undefined;
+                paths?: string[] | undefined;
+                branch?: string | undefined;
+            };
+            wants?: "permanent" | undefined;
+            stale?: true | undefined;
+        }[], unknown>;
+        more: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
+        ended: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
+            at: string;
+            id: number;
+            why: "module" | "session" | "person" | "branch" | "author" | "expired" | "ref" | "off" | "other";
+        }[], unknown>;
+        overlaps: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
+            at: string;
+            with: {
+                name: string;
+                module: string;
+                session: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                } | null;
+            };
+            kind: "space" | "branch" | "ref" | "folder";
+        }[], unknown>;
+        met: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
+            at: string;
+            id: number;
+            by: "path" | "branch" | "ref";
+        }[], unknown>;
+    }, "strip", z.ZodTypeAny, {
+        more: number;
+        rev: number;
+        notices: {
+            at: string;
+            id: number;
+            from: {
+                name: string;
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                person: boolean;
+            };
+            to: {
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            text: string;
+            permanent: boolean;
+            until: string | null;
+            rev: number;
+            about: {
+                space?: string[] | undefined;
+                refs?: string[] | undefined;
+                paths?: string[] | undefined;
+                branch?: string | undefined;
+            };
+            wants?: "permanent" | undefined;
+            stale?: true | undefined;
+        }[];
+        ended: {
+            at: string;
+            id: number;
+            why: "module" | "session" | "person" | "branch" | "author" | "expired" | "ref" | "off" | "other";
+        }[];
+        overlaps: {
+            at: string;
+            with: {
+                name: string;
+                module: string;
+                session: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                } | null;
+            };
+            kind: "space" | "branch" | "ref" | "folder";
+        }[];
+        met: {
+            at: string;
+            id: number;
+            by: "path" | "branch" | "ref";
+        }[];
+    }, {
+        more?: unknown;
+        rev?: unknown;
+        notices?: unknown;
+        ended?: unknown;
+        overlaps?: unknown;
+        met?: unknown;
     }>>>;
 }, "strip", z.ZodTypeAny, {
     token: string;
@@ -954,6 +1105,72 @@ export declare const placeDoorsSchema: z.ZodObject<{
         once: boolean;
         answers: string | null;
     }[] | undefined;
+    notices?: {
+        more: number;
+        rev: number;
+        notices: {
+            at: string;
+            id: number;
+            from: {
+                name: string;
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                person: boolean;
+            };
+            to: {
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            text: string;
+            permanent: boolean;
+            until: string | null;
+            rev: number;
+            about: {
+                space?: string[] | undefined;
+                refs?: string[] | undefined;
+                paths?: string[] | undefined;
+                branch?: string | undefined;
+            };
+            wants?: "permanent" | undefined;
+            stale?: true | undefined;
+        }[];
+        ended: {
+            at: string;
+            id: number;
+            why: "module" | "session" | "person" | "branch" | "author" | "expired" | "ref" | "off" | "other";
+        }[];
+        overlaps: {
+            at: string;
+            with: {
+                name: string;
+                module: string;
+                session: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                } | null;
+            };
+            kind: "space" | "branch" | "ref" | "folder";
+        }[];
+        met: {
+            at: string;
+            id: number;
+            by: "path" | "branch" | "ref";
+        }[];
+    } | undefined;
     everywhere?: {
         name: string;
         module: string;
@@ -997,13 +1214,13 @@ export declare const placeDoorsSchema: z.ZodObject<{
         guard: {
             id: string;
             why: string;
+            tool: "shell" | "edit";
             match: {
                 commands: string[];
                 scripts?: string[] | undefined;
                 paths?: string[] | undefined;
                 checkouts?: "main"[] | undefined;
             };
-            tool: "edit" | "shell";
             action: "rewrite" | "deny";
             rewrite?: string | undefined;
             allow?: string[] | undefined;
@@ -1022,6 +1239,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         transport?: unknown;
     }[];
     messages?: unknown;
+    notices?: unknown;
     everywhere?: unknown;
     host?: unknown;
     modules?: unknown;
@@ -1038,6 +1256,8 @@ export type PlaceDoors = z.infer<typeof placeDoorsSchema>;
  * under a new id, is answered right — or `null` for a token it did not issue.
  */
 export declare const RECORDED_PLACE_PATH = "/api/kehikot/place";
+/** 2.114.0. `&facts=1` on that route: the host asks for `facts` too (they cost a look at git). Not asked: a module need not say them. An older one ignores it. */
+export declare const PLACE_FACTS_PARAM = "facts";
 export declare const recordedPlaceResult: z.ZodObject<{
     ok: z.ZodLiteral<true>;
     place: z.ZodNullable<z.ZodObject<{
@@ -1047,19 +1267,78 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: z.ZodNullable<z.ZodString>;
         /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. */
         space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+        /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
+        facts: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            running: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+            working: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+            work: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                folder: z.ZodEffects<z.ZodString, string, string>;
+                checkout: z.ZodCatch<z.ZodOptional<z.ZodEnum<["main", "linked"]>>>;
+                branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+                changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+            }, "strip", z.ZodTypeAny, {
+                folder: string;
+                branch?: string | undefined;
+                checkout?: "main" | "linked" | undefined;
+                changed?: string[] | undefined;
+            }, {
+                folder: string;
+                branch?: unknown;
+                checkout?: unknown;
+                changed?: unknown;
+            }>, "many">>>;
+            refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
+            warned: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>>;
+        }, "strip", z.ZodTypeAny, {
+            working?: boolean | undefined;
+            refs?: string[] | undefined;
+            running?: boolean | undefined;
+            work?: {
+                folder: string;
+                branch?: string | undefined;
+                checkout?: "main" | "linked" | undefined;
+                changed?: string[] | undefined;
+            }[] | undefined;
+            warned?: number[] | undefined;
+        }, {
+            working?: unknown;
+            refs?: unknown;
+            running?: unknown;
+            work?: unknown;
+            warned?: unknown;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
         conversation: string;
         space?: string[] | null | undefined;
+        facts?: {
+            working?: boolean | undefined;
+            refs?: string[] | undefined;
+            running?: boolean | undefined;
+            work?: {
+                folder: string;
+                branch?: string | undefined;
+                checkout?: "main" | "linked" | undefined;
+                changed?: string[] | undefined;
+            }[] | undefined;
+            warned?: number[] | undefined;
+        } | undefined;
     }, {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
         conversation: string;
         space?: unknown;
+        facts?: unknown;
     }>>;
+    /**
+     * 2.114.0. With `place: null`: the module HELD this conversation and it is closed for good (disconnected,
+     * deleted), so its notices end. A null place without it — a token the module does not know, a record not
+     * read yet — ends nothing. Never for one that is idle, put away, stopped or restarting.
+     */
+    closed: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
 }, "strip", z.ZodTypeAny, {
     place: {
         epic: string | null;
@@ -1067,8 +1346,21 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: string | null;
         conversation: string;
         space?: string[] | null | undefined;
+        facts?: {
+            working?: boolean | undefined;
+            refs?: string[] | undefined;
+            running?: boolean | undefined;
+            work?: {
+                folder: string;
+                branch?: string | undefined;
+                checkout?: "main" | "linked" | undefined;
+                changed?: string[] | undefined;
+            }[] | undefined;
+            warned?: number[] | undefined;
+        } | undefined;
     } | null;
     ok: true;
+    closed?: true | undefined;
 }, {
     place: {
         epic: string | null;
@@ -1076,8 +1368,10 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: string | null;
         conversation: string;
         space?: unknown;
+        facts?: unknown;
     } | null;
     ok: true;
+    closed?: unknown;
 }>;
 export type RecordedPlaceResult = z.infer<typeof recordedPlaceResult>;
 /** Where a door took the project, epic and parts of a call from. */

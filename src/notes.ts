@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { LIMITS } from './limits.js'
 import { spaceWords } from './spaces.js'
 import { messagesNotes, markersNote, messagingLine, type AgentMessage } from './agent-messages.js'
+import { boardNotes, type BoardTold, type NoticeBoard } from './notices.js'
 import type { KehikkoSkill } from './kehikko-skills.js'
 import { versionParts } from './since.js'
 
@@ -218,6 +219,13 @@ export interface NotesInput {
    * what changed since the session was told (`changedSince`), once. Null or absent: the host did not say.
    */
   host?: HostChanges | null
+  /**
+   * 2.114.0. The project's notice board for this session, as the host handed it (`notices` in its answer
+   * to `POST /host/place` asked with `notices: true`). Said whole at a start (`boardNotes`), and at a
+   * prompt only what appeared, changed or ended since. Null or absent: the host did not say, and nothing
+   * is said about notices.
+   */
+  board?: NoticeBoard | null
 }
 
 /**
@@ -235,6 +243,8 @@ export interface NotesInput {
  * session is told once and its record starts keeping them. 10 (2.75.0): what the markers typed
  * messages come under mean (`markersNote`), said once instead of after every delivery. 11 (2.92.0): the
  * place is said as a space (`spaceWords`), and the message lines say a space where they said an epic.
+ * Not bumped by 2.114.0 (the notice board): no other text changed, and a running session with no board
+ * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
  */
 export const NOTES_VERSION = 11
 
@@ -271,6 +281,8 @@ export interface NotesTold {
   versions?: Record<string, string>
   /** 2.62.0. Kehikot's own version it was told about (`HostChanges.version`), the same way. */
   host?: string
+  /** 2.114.0. What it was told of the notice board. Absent: nothing yet (it is told whole). Handed to `noticesAtTool` too, and kept back from it. */
+  board?: BoardTold
 }
 
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
@@ -506,11 +518,15 @@ function modulesChange(input: NotesInput, told: NotesTold): string[] | null {
  */
 export function sessionNotes(input: NotesInput, event: NotesEvent, told: NotesTold | null): { text: string | null; kind: 'start' | 'change' | null; told: NotesTold } {
   const said = notesWithoutMessages(input, event, told)
-  const next = { ...said.told, ...versionsTold(input, told) }
+  const next: NotesTold = { ...said.told, ...versionsTold(input, told) }
   /* 2.62.0: what changed for agents in what was updated since it was told; never at a start, which is the new versions' own. */
   const changed = event === 'prompt' && told ? changedSince(input, told) : null
+  /* 2.114.0: the notice board — whole with a start's notes, else what changed; nothing for a session at no place. */
+  const board = input.board && input.place ? boardNotes(input.board, told?.board ?? null, { full: said.kind === 'start', door: input.hostDoor || 'kehikko' }) : null
+  if (board) next.board = board.told
+  else if (told?.board) next.board = told.board
   const messages = messagesNotes(input.messages, Math.max(0, Number(input.messagesMore) || 0), Boolean(input.actOnMessages))
-  const text = [said.text, changed, messages].filter((one): one is string => Boolean(one)).join('\n') || null
+  const text = [said.text, changed, board?.text, messages].filter((one): one is string => Boolean(one)).join('\n') || null
   return { text, kind: said.kind ?? (text ? 'change' : null), told: next }
 }
 
@@ -634,7 +650,7 @@ export function guardLine(one: {
  * none said.
  */
 export function subagentNotes(
-  input: Pick<NotesInput, 'place' | 'modules' | 'absent' | 'hostDoor' | 'self' | 'holds' | 'kehikkoSkills' | 'loadsKehikkoSkills' | 'host'>,
+  input: Pick<NotesInput, 'place' | 'modules' | 'absent' | 'hostDoor' | 'self' | 'holds' | 'kehikkoSkills' | 'loadsKehikkoSkills' | 'host' | 'board'>,
   guards?: readonly Parameters<typeof guardLine>[0][] | null,
   /**
    * 2.62.0. What the session it works for was last told (its `NotesTold`): what changed for agents
@@ -660,5 +676,8 @@ export function subagentNotes(
   }
   const changed = told ? changedSince(input as NotesInput, told) : null
   if (changed) lines.push(changed)
+  /* 2.114.0: a subagent edits files too, and starts with only its brief. Nothing is kept as told. */
+  const board = input.board ? boardNotes(input.board, null, { full: true, door: host }).text : null
+  if (board) lines.push(board)
   return lines.join('\n')
 }

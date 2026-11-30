@@ -366,7 +366,8 @@ export function clipText(text: string, most: number): string {
   return text.slice(0, last >= 0xd800 && last <= 0xdbff ? end - 1 : end)
 }
 
-const flat = (text: unknown, max: number): string => {
+/** Words from another program as one line of text, at most `max` characters. Shared with `notices.ts`; not exported from the package. */
+export const flat = (text: unknown, max: number): string => {
   if (typeof text !== 'string') return ''
   const one = text.replace(UNSAFE, ' ').trim()
   return one.length > max ? `${clipText(one, Math.max(0, max - 1)).trimEnd()}…` : one
@@ -389,7 +390,7 @@ export function messageToWords(to: MessageTo, you: AgentSessionRef | null = null
 }
 
 /** Where a sender was, in a few words. 2.92.0: as a space (`spaceWords`), `space auth › login`. */
-function fromPlaceWords(place: AgentMessage['from']['place']): string {
+export function fromPlaceWords(place: AgentMessage['from']['place']): string {
   return `${spaceWords(place)}${place.kehikko ? ` on the kehikko ${place.kehikko}` : ''}`
 }
 
@@ -603,7 +604,7 @@ export interface MessageToolDefinition {
   annotations: { title: string; readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean }
 }
 
-const TO_SCHEMA = {
+export const TO_SCHEMA = {
   type: 'object',
   description: 'Who it is for — exactly one of these. Left out: every agent session in the project.',
   properties: {

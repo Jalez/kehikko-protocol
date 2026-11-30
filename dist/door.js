@@ -6,6 +6,7 @@ import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID, PROJECT_ID, own } from './ids.js';
 import { skillNameSchema } from './skills.js';
 import { kehikkoSkillsSchema } from './kehikko-skills.js';
 import { placedGuardsSchema } from './guards.js';
+import { noticeBoardSchema, sessionFactsSchema } from './notices.js';
 import { doorSpace, epicPartsOf, spaceFromEpicParts, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js';
 /**
  * What a module's MCP door agrees with every other module's: how its tools spell the two context
@@ -148,6 +149,12 @@ export const placeIssueSchema = z.object({
      * never makes them read.
      */
     messages: z.boolean().optional(),
+    /**
+     * 2.114.0. `true`: this module says the notice board in its session's notes (`NotesInput.board`), so
+     * hand it in the answer (`notices`). The host keeps nothing of what was told: the module does
+     * (`NotesTold.board`). Absent: none is handed.
+     */
+    notices: z.boolean().optional(),
 });
 /**
  * The host's answer to an issue: every Kehikot MCP door the session should be given, each with the
@@ -230,6 +237,12 @@ export const placeDoorsSchema = z.object({
      * the host did not say (before 2.62.0), and nothing is said about Kehikot.
      */
     host: hostChangesSchema.optional().catch(undefined),
+    /**
+     * 2.114.0. The project's notice board for this session (`noticeBoardSchema`), when the module asked with
+     * `notices: true`. Absent: the host keeps none (before 2.114.0), the place has no project, or the person
+     * turned the module's notices off — nothing is said of notices, and nothing said before is said to have ended.
+     */
+    notices: noticeBoardSchema.optional().catch(undefined),
 });
 /**
  * Where a module that issues tokens answers for one, asked by the host:
@@ -238,6 +251,8 @@ export const placeDoorsSchema = z.object({
  * under a new id, is answered right — or `null` for a token it did not issue.
  */
 export const RECORDED_PLACE_PATH = '/api/kehikot/place';
+/** 2.114.0. `&facts=1` on that route: the host asks for `facts` too (they cost a look at git). Not asked: a module need not say them. An older one ignores it. */
+export const PLACE_FACTS_PARAM = 'facts';
 export const recordedPlaceResult = z.object({
     ok: z.literal(true),
     place: z
@@ -248,8 +263,16 @@ export const recordedPlaceResult = z.object({
         kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
         /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. */
         space: spaceIdsSchema.nullable().optional().catch(undefined),
+        /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
+        facts: sessionFactsSchema.optional().catch(undefined),
     })
         .nullable(),
+    /**
+     * 2.114.0. With `place: null`: the module HELD this conversation and it is closed for good (disconnected,
+     * deleted), so its notices end. A null place without it — a token the module does not know, a record not
+     * read yet — ends nothing. Never for one that is idle, put away, stopped or restarting.
+     */
+    closed: z.literal(true).optional().catch(undefined),
 });
 /**
  * THE RULE (2.4.0): what a call is about. An argument the agent passed wins; otherwise the
