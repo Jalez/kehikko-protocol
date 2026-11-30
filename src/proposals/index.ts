@@ -67,6 +67,7 @@ export {
   decideProposal,
   withdrawProposal,
   memoryKeeper,
+  ProposalsUnreadable,
   type FilingBy,
   type NotFiled,
   type ProposalKeeper,

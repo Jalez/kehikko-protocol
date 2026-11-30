@@ -70,7 +70,15 @@ export function proposalDigester(options) {
     const { send, open, quietMs = DIGEST_QUIET_MS, each = false, setTimer = setTimeout, clearTimer = (t) => clearTimeout(t) } = options;
     const waiting = new Map();
     const keyOf = (project, file, by) => JSON.stringify([project, file, filerKey(by)]);
-    const stillOpen = (project, file, by) => open(project, file).some((one) => filerKey(one.by) === filerKey(by));
+    const stillOpen = (project, file, by) => {
+        try {
+            return open(project, file).some((one) => filerKey(one.by) === filerKey(by));
+        }
+        catch {
+            /* What is open cannot be read now (`ProposalsUnreadable`): the digest waits, as it does for an open one. */
+            return true;
+        }
+    };
     async function release(key, force = false) {
         const one = waiting.get(key);
         if (!one)

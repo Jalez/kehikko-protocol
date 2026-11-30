@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 
 import { DATA_FILE, moduleDir } from '../project.js'
 import { bookOf, type ProposalBook } from './core.js'
-import type { ProposalKeeper } from './site.js'
+import { ProposalsUnreadable, type ProposalKeeper } from './site.js'
 
 /**
  * The node half of proposals (2.71.0): the book kept as a file in the module's
@@ -37,7 +37,10 @@ function writeAtomically(path: string, text: string): void {
 /**
  * The keeper over that file. `name` picks a book per kind of text a module has
  * several of (`fileKeeper(ID, { name: epic })` keeps one per epic); the default
- * is one book for the project. An empty book removes the file.
+ * is one book for the project. An empty book removes the file. A file that is
+ * there and is not a book (2.115.1: not JSON, JSON of another shape, no
+ * permission to read it) is `ProposalsUnreadable`, on a read and on a write:
+ * it is never taken for an empty one, and never written over or removed.
  */
 export function fileKeeper(moduleId: string, options: { name?: string | ((project: string) => string) } = {}): ProposalKeeper {
   const nameOf = (project: string) => (typeof options.name === 'function' ? options.name(project) : options.name ?? 'all')
@@ -46,18 +49,31 @@ export function fileKeeper(moduleId: string, options: { name?: string | ((projec
     if (path === null) throw new Error('A proposals book needs a project.')
     return path
   }
+  const readAt = (path: string): ProposalBook => {
+    let text: string
+    try {
+      text = readFileSync(path, 'utf8')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { version: 1, proposals: [] }
+      throw new ProposalsUnreadable(path, `${(error as Error).message}.`)
+    }
+    let value: unknown
+    try {
+      value = JSON.parse(text)
+    } catch {
+      throw new ProposalsUnreadable(path, /^(<{7}|={7}|>{7})/m.test(text) ? 'a git merge was left in it.' : 'it is not JSON.')
+    }
+    if (!value || typeof value !== 'object' || !Array.isArray((value as { proposals?: unknown }).proposals)) {
+      throw new ProposalsUnreadable(path, 'it is JSON, and not a list of proposals.')
+    }
+    return bookOf(value)
+  }
   return {
-    read(project) {
-      const path = pathOf(project)
-      if (!existsSync(path)) return { version: 1, proposals: [] }
-      try {
-        return bookOf(JSON.parse(readFileSync(path, 'utf8')))
-      } catch {
-        return { version: 1, proposals: [] }
-      }
-    },
+    read: (project) => readAt(pathOf(project)),
     write(project, book: ProposalBook) {
       const path = pathOf(project)
+      /* Never over what cannot be read: this throws. */
+      readAt(path)
       if (!book.proposals.length) {
         try {
           unlinkSync(path)

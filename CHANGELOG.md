@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.115.1 — 2026-11-30
+
+Kind: fix
+
+A proposals book that cannot be read is no longer taken for an empty one, and the next filing no longer writes over it
+with every proposal and its history gone. `fileKeeper` throws `ProposalsUnreadable` when the file is there and is not
+JSON (a git merge left in it), not a book, or may not be read, on a read and on a write, and keeps the file. Filing,
+answering and withdrawing refuse with its sentence (`unreadable`), the four tools say it, `openProposals` and the other
+reads throw it, so a module's route fails rather than list nothing; a digest waits. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.115.0 — 2026-11-30
 
 Kind: feature

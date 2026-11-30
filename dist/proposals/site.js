@@ -1,5 +1,27 @@
 import { apply, decide, file as fileOne, filerFits, hashFiler, measureAll, mintToken, openOf, proposalById, settledOf, shown, tokenFits, withProposal, } from './core.js';
 import { dropsMuch, droppedWords, lostBetween, removedFrom } from './kept.js';
+/**
+ * The book is there and cannot be read (2.115.1): a git merge left in it, half a file, no permission.
+ * That is not "no proposals": nothing is listed as empty, nothing is filed or answered, and the file is
+ * kept as it is. Filing, answering and withdrawing return it as their refusal (`unreadable`), the tools
+ * say its `message`, and a read (`openProposals`, `settledProposals`, `proposalOf`, `measured`) throws it.
+ */
+export class ProposalsUnreadable extends Error {
+    path;
+    name = 'ProposalsUnreadable';
+    constructor(
+    /** What cannot be read: the file. */
+    path, reason) {
+        super(`The proposals kept in ${path} cannot be read: ${reason} Nothing was written and that file is kept as it is. Put it right or move it away, then try again.`);
+        this.path = path;
+    }
+}
+/** The refusal for a book that cannot be read; anything else goes on. */
+function unreadable(error) {
+    if (error instanceof ProposalsUnreadable)
+        return { ok: false, why: error.message, unreadable: true };
+    throw error;
+}
 /** Every open proposal, measured against the texts as they are now (and the book moved on when that changed anything). */
 export function openProposals(site, project, file) {
     const book = measured(site, project);
@@ -40,6 +62,14 @@ export function measured(site, project) {
  * (`dropsMuch`); nothing is changed by a refusal.
  */
 export function fileProposal(site, project, filing) {
+    try {
+        return filed(site, project, filing);
+    }
+    catch (error) {
+        return unreadable(error);
+    }
+}
+function filed(site, project, filing) {
     const { filer, token, deletes, ...asked } = filing;
     const text = site.text(project, asked.file);
     if (text === null)
@@ -107,6 +137,14 @@ export function fileProposal(site, project, filing) {
  * The settled proposal is told to `onSettled`.
  */
 export function decideProposal(site, project, id, decision) {
+    try {
+        return decided(site, project, id, decision);
+    }
+    catch (error) {
+        return { ...unreadable(error), stale: false };
+    }
+}
+function decided(site, project, id, decision) {
     const book = measured(site, project);
     const one = proposalById(book, id);
     if (!one)
@@ -133,6 +171,14 @@ export function decideProposal(site, project, id, decision) {
 }
 /** The filer takes it back, proving itself with the token it was handed. */
 export function withdrawProposal(site, project, id, token) {
+    try {
+        return withdrawn(site, project, id, token);
+    }
+    catch (error) {
+        return unreadable(error);
+    }
+}
+function withdrawn(site, project, id, token) {
     const book = measured(site, project);
     const one = proposalById(book, id);
     if (!one)

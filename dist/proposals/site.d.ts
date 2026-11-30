@@ -9,8 +9,24 @@ import { type Lost } from './kept.js';
  */
 /** Where the book is kept: per project. The file store is `fileKeeper` in `/proposals/store`. */
 export interface ProposalKeeper {
+    /** The book; an empty one when there is none yet. Throws `ProposalsUnreadable` when there is one that cannot be read. */
     read(project: string): ProposalBook;
+    /** Throws `ProposalsUnreadable` rather than write over a book that cannot be read. */
     write(project: string, book: ProposalBook): void;
+}
+/**
+ * The book is there and cannot be read (2.115.1): a git merge left in it, half a file, no permission.
+ * That is not "no proposals": nothing is listed as empty, nothing is filed or answered, and the file is
+ * kept as it is. Filing, answering and withdrawing return it as their refusal (`unreadable`), the tools
+ * say its `message`, and a read (`openProposals`, `settledProposals`, `proposalOf`, `measured`) throws it.
+ */
+export declare class ProposalsUnreadable extends Error {
+    /** What cannot be read: the file. */
+    readonly path: string;
+    name: string;
+    constructor(
+    /** What cannot be read: the file. */
+    path: string, reason: string);
 }
 export interface ProposalSite {
     keeper: ProposalKeeper;
@@ -56,6 +72,8 @@ export interface NotFiled {
     why: string;
     lost?: Lost;
     earlier?: ShownProposal;
+    /** 2.115.1. The book cannot be read (`ProposalsUnreadable`). */
+    unreadable?: true;
 }
 /**
  * File a proposal over a text as it is now. Hands back the proposal as the
@@ -97,6 +115,7 @@ export declare function decideProposal(site: ProposalSite, project: string, id: 
     why: string;
     stale: boolean;
     revised?: true;
+    unreadable?: true;
 };
 /** The filer takes it back, proving itself with the token it was handed. */
 export declare function withdrawProposal(site: ProposalSite, project: string, id: string, token: string): {
@@ -105,6 +124,7 @@ export declare function withdrawProposal(site: ProposalSite, project: string, id
 } | {
     ok: false;
     why: string;
+    unreadable?: true;
 };
 /** A keeper over a map, for tests and for a module that keeps its book elsewhere. */
 export declare function memoryKeeper(): ProposalKeeper & {
