@@ -13,8 +13,10 @@ import {
   serviceRequest,
   openOp,
   SERVICE_CALL_SAYS,
+  stepOfCall,
   type ServicesCallResult,
 } from '../service-calls.js'
+import type { Plan } from '../plan.js'
 import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, type ServiceAsker } from '../services.js'
 import { vouchHost } from '../serve/services.js'
 import { relayServiceCall } from '../serve/service-call.js'
@@ -74,7 +76,7 @@ export type ProviderBehaviour = 'accepts' | 'declines' | 'refuses' | 'wordless' 
 export interface FakeServiceProvider {
   origin: string
   /** Its descriptor for `agent.tasks`, and a closed route of `conversations.finder`. */
-  tasks: { name: string; program: string; start: string; view: string }
+  tasks: { name: string; program: string; start: string; view: string; takes?: string[] }
   bring: string
   behaviour: ProviderBehaviour
   /** What its `start` was sent by a host that vouched for it, and who it says asked. */
@@ -84,11 +86,11 @@ export interface FakeServiceProvider {
   close(): Promise<void>
 }
 
-/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`). */
-export async function fakeServiceProvider(options: { hosts(): string; behaviour?: ProviderBehaviour; lateMs?: number }): Promise<FakeServiceProvider> {
+/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`); `takes` (2.117.0), what its descriptor says it takes. */
+export async function fakeServiceProvider(options: { hosts(): string; behaviour?: ProviderBehaviour; lateMs?: number; takes?: string[] }): Promise<FakeServiceProvider> {
   const started: FakeServiceProvider['started'] = []
   const refused: FakeServiceProvider['refused'] = []
-  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}' }
+  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}) }
   const bring = '/api/conversations/bring'
   const provider: FakeServiceProvider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, refused, close: async () => {} }
   const accepted = { outcome: 'started', session: 'stand-in-conversation', pending: true, why: '', origin: 'http://127.0.0.1:1/never-said' }
@@ -169,12 +171,16 @@ export interface FakeServiceHostOptions {
   /** False: a host before 2.116.0, which answers no such question. */
   relays?: boolean
   /** The provider in use; null when nothing provides it. */
-  provider?: () => { origin: string; start: string } | null
+  provider?: () => { origin: string; start: string; takes?: readonly string[] } | null
   /** What the host says of a page's frame, and the conversations it knows by their tokens. */
   project?: string
   conversations?: Map<string, { project: string; place: { epic: string; parts: string[]; kehikko: string | null } | null; session: string }>
   /** Which modules declared `services:call`. Default: every one. */
   grants?: (module: string) => boolean
+  /** 2.117.0. What a module publishes as its plan in the project (`readPlans`' `epics`). Default: none. */
+  plans?: (module: string) => Readonly<Record<string, Pick<Plan, 'steps'>>> | null
+  /** 2.117.0. The checkout the host made for a task, and its branch. Default: none, so a task runs in the project. */
+  checkout?: () => { folder: string; branch?: string } | null
   /** How many tasks conversations may start without the person being asked. Default 4. */
   most?: number
   providerMs?: number
@@ -199,7 +205,7 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
   const relay = async (call: Call, host: Record<string, unknown>, asker: ServiceAsker): Promise<ServicesCallResult> => {
     const provider = options.provider?.() ?? null
     if (!provider) return callUnavailable(SERVICE_CALL_SAYS.none)
-    const request = serviceRequest(call, host, asker)
+    const request = serviceRequest(call, { ...host, ...(options.checkout?.() ?? {}) }, asker, provider.takes)
     if (!request) return callUnavailable('Kehikot could not put that call together.')
     relayed.push({ module: asker.module, service: call.service, op: call.op, request })
     return (await relayServiceCall({ origin: provider.origin, path: provider.start, spec: call.spec, request, pass: mintPass(), ...(options.providerMs ? { timeoutMs: options.providerMs } : {}) })).result
@@ -211,6 +217,8 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
     const call = readServiceCall(params, { kind: 'server', placed: Boolean(known?.place) })
     if (!call.ok) return call.result
     if (project !== undefined && project !== known!.project) return callDeclined('Nothing was done: that conversation is in another project.')
+    const step = stepOfCall(call.body, module, options.plans?.(module))
+    if (!step.ok) return step.result
     if (byConversations >= (options.most ?? 4)) return callDeclined('Nothing was done: conversations have started as many tasks here as they may for now. Ask the person.')
     byConversations += 1
     return relay(call, { project: known!.project, place: known!.place }, { module, session: known!.session })
@@ -239,6 +247,8 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
       if (!granted(module)) return callDeclined('Its manifest does not declare services:call.')
       const call = readServiceCall(params, { kind: 'page', pressed: from.pressed ?? false })
       if (!call.ok) return call.result
+      const step = stepOfCall(call.body, module, options.plans?.(module))
+      if (!step.ok) return step.result
       if (waiting) return callDeclined('Nothing was done: you are being asked about another one.')
       if (!options.provider?.()) return callUnavailable(SERVICE_CALL_SAYS.none)
       let taken = false

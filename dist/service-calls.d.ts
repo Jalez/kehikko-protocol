@@ -1,28 +1,47 @@
 import { z } from 'zod';
-import { type Service, type ServiceAsker } from './services.js';
+import { plainWords, whySaid } from './plain.js';
+import type { Plan } from './plan.js';
+import { type Service, type ServiceAsker, type TaskStep } from './services.js';
 /** An operation's name: the key the service's descriptor gives it under. */
 export declare const SERVICE_OP: RegExp;
 /** How many bytes a value is as JSON (UTF-8); `Infinity` for one that is not JSON. */
 export declare function jsonBytes(value: unknown): number;
-/**
- * Text somebody else wrote as a person is shown it and as it is sent on: the same text. Line breaks and
- * tabs stay; what is not seen but is read (control characters, marks that turn the reading direction
- * round, tag characters, zero-width spaces, halves of characters) is taken out. The joiners that scripts
- * and emoji need stay.
- */
-export declare function plainWords(text: string): string;
+export { plainWords, whySaid };
 /** The longest brief a MODULE may have a task started with: what a person can read in a dialog. */
 export declare const AGENT_TASK_CALL_BRIEF_MAX = 8000;
-/** `agent.tasks.start` as a module calls it: these two, and nothing else of it. */
+/**
+ * `agent.tasks.start` as a module calls it: these, and nothing else of it. `step` (2.117.0): the step of the
+ * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
+ * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
+ */
 export declare const agentTaskCallBody: z.ZodObject<{
     brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
     title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+    step: z.ZodOptional<z.ZodObject<Omit<{
+        module: z.ZodString;
+        epic: z.ZodString;
+        id: z.ZodString;
+    }, "module">, "strict", z.ZodTypeAny, {
+        id: string;
+        epic: string;
+    }, {
+        id: string;
+        epic: string;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
 }, {
     title: string;
     brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
 }>;
 export type AgentTaskCallBody = z.infer<typeof agentTaskCallBody>;
 /** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
@@ -77,14 +96,33 @@ export declare const SERVICE_OPS: {
             readonly body: z.ZodObject<{
                 brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
                 title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+                step: z.ZodOptional<z.ZodObject<Omit<{
+                    module: z.ZodString;
+                    epic: z.ZodString;
+                    id: z.ZodString;
+                }, "module">, "strict", z.ZodTypeAny, {
+                    id: string;
+                    epic: string;
+                }, {
+                    id: string;
+                    epic: string;
+                }>>;
             }, "strip", z.ZodTypeAny, {
                 title: string;
                 brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
             }, {
                 title: string;
                 brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
             }>;
-            readonly request: z.ZodObject<{
+            readonly request: z.ZodEffects<z.ZodObject<{
                 project: z.ZodString;
                 brief: z.ZodString;
                 place: z.ZodNullable<z.ZodObject<{
@@ -114,6 +152,21 @@ export declare const SERVICE_OPS: {
                     module: string;
                     session?: unknown;
                 }>>>;
+                step: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    epic: z.ZodString;
+                    id: z.ZodString;
+                }, "strip", z.ZodTypeAny, {
+                    id: string;
+                    epic: string;
+                    module: string;
+                }, {
+                    id: string;
+                    epic: string;
+                    module: string;
+                }>>>;
+                folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
+                branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
             }, "strip", z.ZodTypeAny, {
                 project: string;
                 place: {
@@ -124,9 +177,16 @@ export declare const SERVICE_OPS: {
                 } | null;
                 title: string;
                 brief: string;
+                branch?: string | undefined;
+                folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
+                } | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
                 } | undefined;
             }, {
                 project: string;
@@ -138,7 +198,45 @@ export declare const SERVICE_OPS: {
                 } | null;
                 title: string;
                 brief: string;
+                branch?: string | undefined;
+                folder?: string | undefined;
                 asker?: unknown;
+                step?: unknown;
+            }>, {
+                project: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | undefined;
+                } | null;
+                title: string;
+                brief: string;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: {
+                    module: string;
+                    session?: string | undefined;
+                } | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
+                } | undefined;
+            }, {
+                project: string;
+                place: {
+                    epic: string | null;
+                    space?: string[] | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | null | undefined;
+                } | null;
+                title: string;
+                brief: string;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: unknown;
+                step?: unknown;
             }>;
             readonly answer: z.ZodObject<Pick<{
                 outcome: z.ZodEnum<["started", "declined"]>;
@@ -200,40 +298,38 @@ export declare const servicesCallResult: z.ZodEffects<z.ZodEffects<z.ZodEffects<
     answer: z.ZodDefault<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
 }, {
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
 }, {
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
 }, {
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
 }, {
-    outcome: "declined" | "answered" | "asked" | "unavailable";
+    outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>;
 export type ServicesCallResult = z.infer<typeof servicesCallResult>;
-/** A sentence somebody else wrote, as a `why`: one line, seen as it is read, not over `LIMITS.REASON`. */
-export declare function whySaid(text: unknown, otherwise: string): string;
 /** A call declined, in words. */
 export declare const callDeclined: (why: string) => ServicesCallResult;
 /** A call nothing here could answer, in words. */
@@ -264,6 +360,7 @@ export declare const SERVICE_CALL_SAYS: {
     readonly noPress: "Nothing was done: this takes a press in the module’s page, just before.";
     readonly noPlace: "Nothing was done: a module’s server may call this only for a conversation whose place Kehikot knows.";
     readonly pageToken: "Nothing was done: a page calls for the person, and passes no conversation’s token.";
+    readonly noStep: "Nothing was done: the plan this module publishes has no such step.";
     readonly none: "Nothing on this computer that is in use provides that.";
     readonly late: "It did not answer in time, so it is not known whether it was done.";
     readonly silent: "It did not answer.";
@@ -277,13 +374,27 @@ export declare const SERVICE_CALL_SAYS: {
  */
 export declare function readServiceCall(raw: unknown, from: ServiceCallFrom): ServiceCallRead;
 /**
- * What the provider is sent: the caller's body, then what the host says over it, then who asked. Null when
- * that does not fit the operation, which is the host's own mistake.
+ * 2.117.0. The step a call's body names, as the host takes it: one of the CALLING module's own plan, as it
+ * publishes it now for the project the call is about (`plans`: that module's `epics` of `readPlans`; null when
+ * it publishes none). `step` null: the body names none. Declined in words when the plan has no such step. Pure.
+ */
+export declare function stepOfCall(body: Record<string, unknown>, module: string, plans: Readonly<Record<string, Pick<Plan, 'steps'>>> | null | undefined): {
+    ok: true;
+    step: TaskStep | null;
+} | {
+    ok: false;
+    result: ServicesCallResult;
+};
+/**
+ * What the provider is sent: the caller's body, then what the host says over it, then who asked. A `step` in
+ * the body (2.117.0) is sent as the asker's own, whatever it says. `takes`: what the provider's descriptor
+ * says it takes; what it does not (`folder`, `branch`) is not sent to it (`taskTaken`), and with no `takes`
+ * given nothing of the kind is. Null when the rest does not fit the operation, which is the host's own mistake.
  */
 export declare function serviceRequest(call: {
     spec: ServiceOp;
     body: Record<string, unknown>;
-}, host: Record<string, unknown>, asker: ServiceAsker): Record<string, unknown> | null;
+}, host: Record<string, unknown>, asker: ServiceAsker, takes?: readonly string[]): Record<string, unknown> | null;
 /** A provider's answer as the caller is given it: the operation's shape and nothing beside it. Null when it is not one. */
 export declare function serviceAnswer(spec: ServiceOp, answer: unknown): Record<string, unknown> | null;
 /** `services.call`'s answer read by the module that asked: never throws, and an answer that does not fit the operation is `unavailable`. */

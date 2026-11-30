@@ -66,9 +66,13 @@ PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueT
 /* 2.86.0 */
 workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DELIVERY, agentDeliverySchema, agentDeliverParams, agentDeliverResult, adoptWays, 
 /* 2.116.0 */
-serviceAskerSchema, } from './services.js';
+serviceAskerSchema, 
+/* 2.117.0 */
+TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasksTake, } from './services.js';
+/* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
+export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
-export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceRequest, servicesCallParams, servicesCallResult, whySaid, } from './service-calls.js';
+export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, whySaid, } from './service-calls.js';
 export { CONTENT_HOST, CONTENT_STEPS, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';
@@ -108,4 +112,4 @@ export { UNINSTALL_SCRIPT, UNINSTALL_MARK, uninstallItemSchema, uninstallLeftSch
 /* 2.110.0: conversations a restart cut off, and the one sentence they are woken with. See `restart.ts`. */
 export { RESTART_REASON_ENV, RESTART_VERSION_ENV, RESTART_REASONS, RESUME_WINDOW_MS, cutOffByRestart, isResumeLine, keepsCutOffMark, restartOf, resumeLine, } from './restart.js';
 /* 2.114.0: a project's notice board. See docs/notices.md. */
-export { NOTICE_LIMITS, noticePathOk, noticeAboutSchema, noticeToSchema, holdsSecret, NOTICE_SECRET_SAYS, noticeTextSchema, NOTICE_ENDS, NOTICE_END_SAYS, noticeSchema, endedNoticeSchema, OVERLAP_KINDS, overlapSchema, overlapKey, sessionFactsSchema, workFactsSchema, MET_KINDS, noticeMetSchema, noticesMet, metMessage, overlapsOf, noticeBoardSchema, noticeIsFor, noticeOrder, noticeUntil, noticeEndsNow, noticePostParams, noticePostResult, noticeEndParams, noticeEndResult, noticeReadParams, noticeLine, NOTICES_HEAD, PERSON_NOTICES_HEAD, OVERLAPS_HEAD, overlapLine, noticesLine, boardNotes, NOTICE_WARNS, projectPathOf, noticesAbout, editNoticeHead, noticesAtTool, NOTICE_TOOL_NAMES, isNoticeTool, noticeTools, noticePostArguments, postedNoticeText, endedNoticeText, readNoticesText, } from './notices.js';
+export { NOTICE_LIMITS, noticePathOk, noticeAboutSchema, noticeToSchema, holdsSecret, NOTICE_SECRET_SAYS, noticeTextSchema, NOTICE_ENDS, NOTICE_END_SAYS, noticeSchema, endedNoticeSchema, OVERLAP_KINDS, overlapSchema, overlapKey, sessionFactsSchema, SESSION_WAITS, workFactsSchema, MET_KINDS, noticeMetSchema, noticesMet, metMessage, overlapsOf, noticeBoardSchema, noticeIsFor, noticeOrder, noticeUntil, noticeEndsNow, noticePostParams, noticePostResult, noticeEndParams, noticeEndResult, noticeReadParams, noticeLine, NOTICES_HEAD, PERSON_NOTICES_HEAD, OVERLAPS_HEAD, overlapLine, noticesLine, boardNotes, NOTICE_WARNS, projectPathOf, noticesAbout, editNoticeHead, noticesAtTool, NOTICE_TOOL_NAMES, isNoticeTool, noticeTools, noticePostArguments, postedNoticeText, endedNoticeText, readNoticesText, } from './notices.js';

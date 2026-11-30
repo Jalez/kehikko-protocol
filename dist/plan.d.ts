@@ -50,7 +50,7 @@ export type PlanPhase = z.infer<typeof planPhaseSchema>;
 export declare const planGateSchema: z.ZodObject<{
     id: z.ZodString;
     title: z.ZodString;
-    kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+    kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
     /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
     ref: z.ZodOptional<z.ZodString>;
     /** For a `ref` another epic owns: that epic's slug. */
@@ -63,7 +63,7 @@ export declare const planGateSchema: z.ZodObject<{
     done: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     id: string;
-    kind: "ref" | "work" | "decision" | "access";
+    kind: "ref" | "decision" | "work" | "access";
     done: boolean;
     title: string;
     waitsOn: string[];
@@ -72,7 +72,7 @@ export declare const planGateSchema: z.ZodObject<{
     owner?: string | undefined;
 }, {
     id: string;
-    kind: "ref" | "work" | "decision" | "access";
+    kind: "ref" | "decision" | "work" | "access";
     title: string;
     epic?: string | undefined;
     done?: boolean | undefined;
@@ -129,7 +129,7 @@ export declare const planStepSchema: z.ZodObject<{
     gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         title: z.ZodString;
-        kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+        kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
         /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
         ref: z.ZodOptional<z.ZodString>;
         /** For a `ref` another epic owns: that epic's slug. */
@@ -142,7 +142,7 @@ export declare const planStepSchema: z.ZodObject<{
         done: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         done: boolean;
         title: string;
         waitsOn: string[];
@@ -151,7 +151,7 @@ export declare const planStepSchema: z.ZodObject<{
         owner?: string | undefined;
     }, {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         title: string;
         epic?: string | undefined;
         done?: boolean | undefined;
@@ -190,7 +190,7 @@ export declare const planStepSchema: z.ZodObject<{
     related: string[];
     gates: {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         done: boolean;
         title: string;
         waitsOn: string[];
@@ -198,10 +198,10 @@ export declare const planStepSchema: z.ZodObject<{
         ref?: string | undefined;
         owner?: string | undefined;
     }[];
-    issue?: string | undefined;
     part?: string | undefined;
-    phase?: string | undefined;
+    issue?: string | undefined;
     under?: string | undefined;
+    phase?: string | undefined;
     doneWhen?: {
         id: string;
         text: string;
@@ -213,14 +213,14 @@ export declare const planStepSchema: z.ZodObject<{
     body?: string | undefined;
     refs?: string[] | undefined;
     after?: string[] | undefined;
-    issue?: string | undefined;
     part?: string | undefined;
-    phase?: string | undefined;
+    issue?: string | undefined;
     related?: string[] | undefined;
     under?: string | undefined;
+    phase?: string | undefined;
     gates?: {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         title: string;
         epic?: string | undefined;
         done?: boolean | undefined;
@@ -277,7 +277,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
-            kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+            kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
             /** For a `ref` another epic owns: that epic's slug. */
@@ -290,7 +290,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -299,7 +299,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             owner?: string | undefined;
         }, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -338,7 +338,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -346,10 +346,10 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -361,14 +361,14 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -392,7 +392,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -400,10 +400,10 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -423,14 +423,14 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -460,7 +460,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -468,10 +468,10 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -491,14 +491,14 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -528,7 +528,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -536,10 +536,10 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -559,14 +559,14 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -631,7 +631,7 @@ export declare const providedStepSchema: z.ZodObject<{
     gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         title: z.ZodString;
-        kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+        kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
         /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
         ref: z.ZodOptional<z.ZodString>;
         /** For a `ref` another epic owns: that epic's slug. */
@@ -644,7 +644,7 @@ export declare const providedStepSchema: z.ZodObject<{
         done: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         done: boolean;
         title: string;
         waitsOn: string[];
@@ -653,7 +653,7 @@ export declare const providedStepSchema: z.ZodObject<{
         owner?: string | undefined;
     }, {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         title: string;
         epic?: string | undefined;
         done?: boolean | undefined;
@@ -695,7 +695,7 @@ export declare const providedStepSchema: z.ZodObject<{
     related: string[];
     gates: {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         done: boolean;
         title: string;
         waitsOn: string[];
@@ -703,10 +703,10 @@ export declare const providedStepSchema: z.ZodObject<{
         ref?: string | undefined;
         owner?: string | undefined;
     }[];
-    issue?: string | undefined;
     part?: string | undefined;
-    phase?: string | undefined;
+    issue?: string | undefined;
     under?: string | undefined;
+    phase?: string | undefined;
     doneWhen?: {
         id: string;
         text: string;
@@ -719,14 +719,14 @@ export declare const providedStepSchema: z.ZodObject<{
     body?: string | undefined;
     refs?: string[] | undefined;
     after?: string[] | undefined;
-    issue?: string | undefined;
     part?: string | undefined;
-    phase?: string | undefined;
+    issue?: string | undefined;
     related?: string[] | undefined;
     under?: string | undefined;
+    phase?: string | undefined;
     gates?: {
         id: string;
-        kind: "ref" | "work" | "decision" | "access";
+        kind: "ref" | "decision" | "work" | "access";
         title: string;
         epic?: string | undefined;
         done?: boolean | undefined;
@@ -769,14 +769,14 @@ export declare const stepsProviderSchema: z.ZodObject<{
     fallback: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     module: string;
-    fallback?: boolean | undefined;
     goal?: string | undefined;
     measure?: string | undefined;
+    fallback?: boolean | undefined;
 }, {
     module: string;
-    fallback?: boolean | undefined;
     goal?: string | undefined;
     measure?: string | undefined;
+    fallback?: boolean | undefined;
 }>;
 export type StepsProvider = z.infer<typeof stepsProviderSchema>;
 /**
@@ -810,7 +810,7 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
-            kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+            kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
             /** For a `ref` another epic owns: that epic's slug. */
@@ -823,7 +823,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -832,7 +832,7 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
         }, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -874,7 +874,7 @@ export declare const stepsListResult: z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -882,10 +882,10 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -898,14 +898,14 @@ export declare const stepsListResult: z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -940,14 +940,14 @@ export declare const stepsListResult: z.ZodObject<{
         fallback: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }>, "many">>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     steps: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -973,7 +973,7 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
-            kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+            kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
             /** For a `ref` another epic owns: that epic's slug. */
@@ -986,7 +986,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -995,7 +995,7 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
         }, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -1037,7 +1037,7 @@ export declare const stepsListResult: z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -1045,10 +1045,10 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -1061,14 +1061,14 @@ export declare const stepsListResult: z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -1103,14 +1103,14 @@ export declare const stepsListResult: z.ZodObject<{
         fallback: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }>, "many">>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     steps: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -1136,7 +1136,7 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
-            kind: z.ZodEnum<["ref" | "work" | "decision" | "access", ...("ref" | "work" | "decision" | "access")[]]>;
+            kind: z.ZodEnum<["ref" | "decision" | "work" | "access", ...("ref" | "decision" | "work" | "access")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
             /** For a `ref` another epic owns: that epic's slug. */
@@ -1149,7 +1149,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -1158,7 +1158,7 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
         }, {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -1200,7 +1200,7 @@ export declare const stepsListResult: z.ZodObject<{
         related: string[];
         gates: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             done: boolean;
             title: string;
             waitsOn: string[];
@@ -1208,10 +1208,10 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
         }[];
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         doneWhen?: {
             id: string;
             text: string;
@@ -1224,14 +1224,14 @@ export declare const stepsListResult: z.ZodObject<{
         body?: string | undefined;
         refs?: string[] | undefined;
         after?: string[] | undefined;
-        issue?: string | undefined;
         part?: string | undefined;
-        phase?: string | undefined;
+        issue?: string | undefined;
         related?: string[] | undefined;
         under?: string | undefined;
+        phase?: string | undefined;
         gates?: {
             id: string;
-            kind: "ref" | "work" | "decision" | "access";
+            kind: "ref" | "decision" | "work" | "access";
             title: string;
             epic?: string | undefined;
             done?: boolean | undefined;
@@ -1266,14 +1266,14 @@ export declare const stepsListResult: z.ZodObject<{
         fallback: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }, {
         module: string;
-        fallback?: boolean | undefined;
         goal?: string | undefined;
         measure?: string | undefined;
+        fallback?: boolean | undefined;
     }>, "many">>;
 }, z.ZodTypeAny, "passthrough">>;
 export type StepsListResult = z.infer<typeof stepsListResult>;

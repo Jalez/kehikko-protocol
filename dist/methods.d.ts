@@ -35,7 +35,7 @@ export declare const CAPABILITIES: {
      * back (`view.expand`): only on the person's press in the module's page. Moves, resizes and saves
      * nothing in the arrangement; the page is not reloaded.
      */
-    readonly 'view:expand': "Show this container large over the canvas when you press to, and put it back. Nothing in your arrangement changes.";
+    readonly 'view:expand': "Show this container large over the canvas when you press to, and put it back; or show a page it made in a separate window, when you press to and then say Open to Kehikot, every time. Nothing in your arrangement changes.";
     /**
      * Say which references the person has picked out. A SHARED write: the selection goes into the
      * context every framed module receives.
@@ -205,6 +205,12 @@ export declare const METHODS: {
     readonly 'view.fold': "view:fold";
     /** This container shown large over the canvas, or put back (2.58.0). */
     readonly 'view.expand': "view:expand";
+    /**
+     * A page the module made, shown in a window of its own outside the canvas (2.117.0). Under `view:expand`: what
+     * this container shows, shown elsewhere on the person's press. A capability of its own would keep every
+     * older host from framing a module that declares it (`fitOf`), over something such a module can do without.
+     */
+    readonly 'page.window': "view:expand";
     readonly 'selection.set': "selection:set";
     readonly 'passage.set': "passage:set";
     readonly 'location.set': "location:set";
@@ -554,6 +560,17 @@ export declare const methodParams: {
         expand: boolean;
     }, {
         expand?: boolean | undefined;
+    }>;
+    /** 2.117.0. From a page only, on the person's press, and the host asks them every time: answered with `pageWindowResult`. See `page-window.ts`. */
+    readonly 'page.window': z.ZodObject<{
+        title: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
+        html: z.ZodEffects<z.ZodString, string, string>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        html: string;
+    }, {
+        title: string;
+        html: string;
     }>;
     /**
      * Say which references the person has picked out. Refs only, never their kinds: the host relays
@@ -1611,9 +1628,9 @@ export declare const methodParams: {
             path: string;
             status: number | null;
             kind: string;
+            host: string;
             reason: string | null;
             ok: boolean | null;
-            host: string;
             ms: number | null;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
@@ -1637,9 +1654,9 @@ export declare const methodParams: {
             path: string;
             status: number | null;
             kind: string;
+            host: string;
             reason: string | null;
             ok: boolean | null;
-            host: string;
             ms: number | null;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
@@ -2495,15 +2512,34 @@ export declare const methodParams: {
         outcome: z.ZodEnum<["started", "failed"]>;
         conversation: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         why: z.ZodDefault<z.ZodString>;
+        step: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            epic: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string;
+            module: string;
+        }, {
+            id: string;
+            epic: string;
+            module: string;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         why: string;
         session: string;
         outcome: "failed" | "started";
         conversation: string | null;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | undefined;
     }, {
         session: string;
         outcome: "failed" | "started";
         why?: string | undefined;
+        step?: unknown;
         conversation?: string | null | undefined;
     }>;
     /** 2.110.0. From a work queue's server: the restart held under a token may go, or was cancelled; answered with `restartReleaseResult`. See `services.ts`. */
@@ -2592,26 +2628,26 @@ export declare const methodParams: {
         id: string;
         module: string;
         project?: number | undefined;
-        choice?: string | undefined;
         answer?: string | undefined;
+        choice?: string | undefined;
     }, {
         id: string;
         module: string;
         project?: number | undefined;
-        choice?: string | undefined;
         answer?: string | undefined;
+        choice?: string | undefined;
     }>, {
         id: string;
         module: string;
         project?: number | undefined;
-        choice?: string | undefined;
         answer?: string | undefined;
+        choice?: string | undefined;
     }, {
         id: string;
         module: string;
         project?: number | undefined;
-        choice?: string | undefined;
         answer?: string | undefined;
+        choice?: string | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press (or a host's `next`): answered with `inboxOpenResult`. */
     readonly 'inbox.open': z.ZodObject<{
@@ -3496,8 +3532,8 @@ export declare const partsGetResult: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     parts: {
@@ -3514,8 +3550,8 @@ export declare const partsGetResult: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }[];
 }>;
 export type PartsGetResult = z.infer<typeof partsGetResult>;

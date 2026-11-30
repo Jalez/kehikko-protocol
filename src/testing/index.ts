@@ -6,6 +6,8 @@ export {
   type AgentConformance,
   type AgentConformanceOptions,
   type AgentDoor,
+  type AgentFolderConformance,
+  type AgentProgramRun,
   type AgentTasksConformance,
   type FakeHost,
   type StandInProgram,
@@ -23,6 +25,16 @@ export {
   type ProviderBehaviour,
   type ServiceConformanceOptions,
 } from './services.js'
+/* 2.117.0. A page in a window of its own: a stand-in host, and what a host is held to. */
+export {
+  expectPageWindowConformance,
+  fakePageWindowHost,
+  pageWindowConformance,
+  type FakePageWindowHost,
+  type FakePageWindowHostOptions,
+  type FakeWindowQuestion,
+  type PageWindowConformanceOptions,
+} from './page-window.js'
 /* 2.104.0. A test run starts without the running app's environment. */
 export { APP_ENV_PREFIXES, clearAppEnvironment } from './env.js'
 /* 2.105.0. Following the place, and waiting for what a test does not control. */

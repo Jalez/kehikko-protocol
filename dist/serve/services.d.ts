@@ -1,4 +1,4 @@
-import { type Service, type ServiceDescriptor } from '../services.js';
+import { type Service, type ServiceDescriptor, type TaskStep } from '../services.js';
 import { type NeighbourOptions } from './neighbours.js';
 /**
  * 2.83.0. Using a service from a module's SERVER, and proving who calls one. Node-only, like the rest of
@@ -117,6 +117,8 @@ export interface AcceptTaskOptions {
     module: string;
     /** A line for the module's log, when it has one. */
     log?: (line: string) => void;
+    /** 2.117.0. The step the start named (`agentTaskStartParams.step`): said back in the report, as a hint. */
+    step?: TaskStep;
     env?: Record<string, string | undefined>;
     fetch?: typeof fetch;
 }

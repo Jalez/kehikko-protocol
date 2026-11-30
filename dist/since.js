@@ -20,6 +20,7 @@ export const METHOD_SINCE = {
     'view.goto': SINCE_FLOOR,
     'view.fold': '1.1.0',
     'view.expand': '2.58.0',
+    'page.window': '2.117.0',
     'selection.set': SINCE_FLOOR,
     'passage.set': SINCE_FLOOR,
     'location.set': '2.13.0',
@@ -313,6 +314,8 @@ export const SESSION_FIELD_SINCE = {
     /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
     notices: '2.114.0',
     facts: '2.114.0',
+    /** What a conversation waits for the person for, in its `facts` (2.117.0). */
+    waits: '2.117.0',
     closed: '2.114.0',
 };
 /**

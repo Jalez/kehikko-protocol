@@ -967,8 +967,8 @@ export declare const contextSchema: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }>, "many">>;
     /**
      * 2.89.0. The space the person stands in (`spaces.ts`): its id, its path from the top-level space,
@@ -1049,6 +1049,7 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null;
+    projectPath: string | null;
     address: {
         url: string;
         intent: "show";
@@ -1062,7 +1063,6 @@ export declare const contextSchema: z.ZodObject<{
         at: string | null;
         refreshing: boolean;
     };
-    projectPath: string | null;
     theme: "light" | "dark";
     selection: string[];
     passage: {
@@ -1143,8 +1143,8 @@ export declare const contextSchema: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
         id: number;
@@ -1159,6 +1159,7 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    projectPath?: string | null | undefined;
     scope?: unknown;
     address?: {
         url: string;
@@ -1173,7 +1174,6 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
     } | undefined;
-    projectPath?: string | null | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;
     selection?: string[] | undefined;

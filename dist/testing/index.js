@@ -2,6 +2,8 @@
 export { agentConformance, expectAgentConformance, fakeHost, } from './agent.js';
 /* 2.116.0. A service called through the host: a stand-in host, a stand-in provider, and what a provider's route is held to. */
 export { expectServiceConformance, fakeServiceHost, fakeServiceProvider, serviceConformance, } from './services.js';
+/* 2.117.0. A page in a window of its own: a stand-in host, and what a host is held to. */
+export { expectPageWindowConformance, fakePageWindowHost, pageWindowConformance, } from './page-window.js';
 /* 2.104.0. A test run starts without the running app's environment. */
 export { APP_ENV_PREFIXES, clearAppEnvironment } from './env.js';
 /* 2.105.0. Following the place, and waiting for what a test does not control. */

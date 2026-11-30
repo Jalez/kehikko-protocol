@@ -64,8 +64,8 @@ export declare const notificationPayload: z.ZodObject<{
         kehikko?: string | undefined;
     } | undefined;
     refs?: string[] | undefined;
-    level?: "attention" | "done" | "info" | "blocked" | undefined;
     step?: number | undefined;
+    level?: "attention" | "done" | "info" | "blocked" | undefined;
 }>;
 export type NotificationPayload = z.infer<typeof notificationPayload>;
 /**

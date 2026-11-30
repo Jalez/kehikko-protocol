@@ -224,18 +224,20 @@ service nobody knows.
 
 | Operation | `confirm` | The caller says | The HOST says | The caller is given |
 | --- | --- | --- | --- | --- |
-| `agent.tasks.start` | `person` | `brief` (1 to 8000 characters), `title` (one line, at most 200) | `project`, `place`, `folder`, `branch`, `checkout`, `provider`, `asker` | `outcome`, `pending`, `why`; not the conversation's id |
+| `agent.tasks.start` | `person` | `brief` (1 to 8000 characters), `title` (one line, at most 200), `step?` (`{ epic, id }`, 2.117.0) | `project`, `place`, `folder`, `branch`, `checkout`, `provider`, `asker` | `outcome`, `pending`, `why`; not the conversation's id |
 
 - **What the host says, a caller can never say.** A body with one of those keys is declined, naming it, with
-  any value at all: it is not overwritten in silence. That holds for `folder`, `branch` and `checkout` in this
-  version too, though nothing sends them yet: where a task works is the host's to make, inside the project.
-  Over a body that got that far the host writes its own all the same (`serviceRequest`).
+  any value at all: it is not overwritten in silence. `folder`, `branch` and `checkout` are among them: where a
+  task works is the host's to make, from the project. Over a body that got that far the host writes its own all the same (`serviceRequest`).
   - `project`: from a page, the project its frame stands in; from a server, the one the token's
     conversation is in. A server question that names another is declined.
   - `place`: that frame's place, or the conversation's.
   - the provider: the one the person has in use. A descriptor, an id or a name in the body picks nothing.
   - `asker`: `{ module, session? }`, the module that asked as the host knows it, and the conversation the
     token names. With no `session`, the person pressed for it in that module's page.
+- **`step` (2.117.0) is the caller's own.** The body names an epic and a step's id and nothing else (any other key in
+  it declines). The host writes the module, the one that calls, and declines a step the plan that module publishes
+  now does not have (`stepOfCall`). A body has no way to say another module's step.
 - **A key the operation does not know is left out**, so a caller of a later version is read by an earlier host.
 - **What is shown is what is sent.** Control characters, marks that turn the reading direction round, tag
   characters, zero-width spaces and halves of characters are taken out when the body is read
@@ -289,6 +291,7 @@ provider that answers late, never, twice, too much, elsewhere or not at all.
   after the app.
 - **A provider before 2.116.0** reads past `asker` and starts the task as ever.
 - **A module before 2.116.0** is asked nothing new.
+- **A host of 2.116.0** leaves `step` out and starts the task without it.
 
 ## The host as a consumer (2.88.0)
 
@@ -316,9 +319,9 @@ from outside its CLI's own folders.
 
 ### `agent.tasks`
 
-`{ name, program, start, view }`.
+`{ name, program, start, view, takes? }`.
 
-- `POST <start> { project, brief, place, title, asker? }` (`asker` since 2.116.0, see below) → `{ outcome, session, why }`: a NEW conversation fed
+- `POST <start> { project, brief, place, title, asker?, step?, folder?, branch? }` (`asker` since 2.116.0; the last three since 2.117.0, see below) → `{ outcome, session, why }`: a NEW conversation fed
   `brief` on launch, filed under `place`, kept in the module's records like any other.
 - `view`: the module's page for that one conversation, `/app?…{session}…` (`agentTaskView`), which the
   host frames in its dialog while the task runs.
@@ -344,6 +347,50 @@ conversation started anyway, unseen. The conformance harness (`expectAgentConfor
 start, program }`) starts a task against a stand-in program that takes 20 s to boot and fails a module
 that does not answer within the second, or whose failures and starts do not reach the host;
 `kehikot-check-agent` fails a module providing `agent.tasks` whose conformance test gives no `tasks`.
+
+#### A step, and the folder a task runs in (2.117.0)
+
+`step { module, epic, id }` (`taskStepSchema`) is the step of a plan the task is for, written by the host. It is data to
+record and to show. A step that cannot be read is none, and declines nothing. A module may say it back in
+`tasks.report` (`acceptTask`'s `step`): a hint only, since the host knows what it started.
+
+`folder` is where the program RUNS, instead of in `project`: a linked worktree the host made for the task, by its
+real path, with `branch` checked out there. `project` stays what it was: the project its place, its records and its
+doors are of.
+
+- **A host sends `folder` and `branch` only to a module whose descriptor says `takes: ['folder']`** (`tasksTake`,
+  `taskTaken`; `serviceRequest` sends none unless it is given what the provider takes). To any other, the task starts
+  in the project folder and the brief says where to work: a module from before reads past a `folder`, and would
+  have run the task in the project without a word. The host's dialog says which it is.
+- **A folder that is no good DECLINES.** It is never read leniently, and a task never starts in the project folder
+  because the folder it was sent to was no good. The shape is the schema's (absolute, no `..`, one line); whether it IS
+  one is `taskFolder(project, folder)` in `/serve`, asked at every start **and at every resume**:
+
+  | it is | |
+  | --- | --- |
+  | a linked git worktree: its `.git` FILE names an entry of a repository, and that entry's `gitdir` names the folder back | else `not-a-worktree` or `broken` |
+  | of which the MAIN working tree is, by real path, the project folder or a repository directly in it | else `other-repository` |
+  | reached through no symbolic link, in any component (the host sends its real path) | else `link` |
+  | there | else `gone` |
+
+  It may stand inside the project or beside it; where is the host's to choose. Why the both ways: in a folder
+  whose `.git` is missing, git acts on the repository ABOVE it. Measured: a `commit -a` there landed on the main branch.
+- **Run the program with the folder as its working folder, and with `GIT_CEILING_DIRECTORIES` set to the folder's
+  parent** (`taskFolder` answers it as `env`). Git then finds that worktree or nothing, also when the worktree is
+  taken away while the program runs.
+- **A `.kehikot` inside the checkout is never read as a project.** A repository may have its project data
+  committed, so a worktree has a copy of it. The project is the one `start` named: a module files the
+  conversation, its records, its places and every read of `.kehikot` there, and issues no place token in the folder.
+- **Resume in the same folder, or not at all.** Gone, it is refused in words, and not resumed in the project: "That
+  folder is gone: its worktree was removed." A module knows the branch from the start and may say it.
+
+`expectAgentConformance`: `tasks.step: true` holds a module to the first; `tasks.folder { worktree, ran, resume }`, which a
+module that says it takes `folder` must give and no other may, holds it to the rest in both layouts (the working folder and
+the ceiling of every run, eleven folders that are no good, a resume, a folder that is gone and one with nothing of
+its worktree left in it). A module that says neither is held to nothing new.
+
+**Older ones.** A host before 2.117.0 sends none of the three and reads past `takes`. A module before it reads past `step`
+and is sent no `folder`. A `takes` that cannot be read is none; a word in it that a host does not know means nothing to it.
 
 ### `agent.setup` (2.91.0)
 

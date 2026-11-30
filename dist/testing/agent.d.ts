@@ -26,6 +26,13 @@
  *      (`started`, a session, `pending: true`);
  *    - with a program that fails, the failure reaches the host as `tasks.report` `failed`, with why;
  *    - with a program that boots, `tasks.report` `started` names the conversation.
+ *    - (2.117.0) with `tasks.step`: a start that names a step is taken, one whose step cannot be read is taken
+ *      as one that names none, and a report says no other step than the start did;
+ *    - (2.117.0) with `tasks.folder`, which a module whose `takes` says `folder` is given and no other: the
+ *      program runs in the folder, with git kept in it, and again when the conversation is resumed, for a
+ *      worktree inside the project and for one beside it; a folder that is none
+ *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
+ *      neither does the program run anywhere at all.
  * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
  *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
  * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
@@ -86,6 +93,36 @@ export interface AgentTasksConformance {
      * returned function puts things back and ends whatever the stand-in left running.
      */
     program(behaviour: StandInProgram): Promise<() => Promise<void> | void>;
+    /** 2.117.0. Hold it to a start that names a step (`agentTaskStartParams.step`). */
+    step?: true;
+    /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
+    folder?: AgentFolderConformance;
+}
+/** 2.117.0. One run of the stand-in program. */
+export interface AgentProgramRun {
+    cwd: string;
+    ceiling: string | null;
+}
+/** 2.117.0. What the conformance needs of a module that runs a task in the folder it is sent. */
+export interface AgentFolderConformance {
+    /**
+     * A linked worktree of the test project's repository (`git worktree add`), by its real path, and what removes
+     * it, leaving nothing there. Both layouts are held: `inside` the project folder, and `beside` it.
+     */
+    worktree(where: 'inside' | 'beside'): Promise<{
+        folder: string;
+        branch: string;
+        remove(): Promise<void> | void;
+    }>;
+    /** Every run of the stand-in program so far, the oldest first: its working folder, and the `GIT_CEILING_DIRECTORIES` it saw. */
+    ran(): Promise<readonly AgentProgramRun[]> | readonly AgentProgramRun[];
+    /** Run the program again for a conversation that is asleep, as the module does when the person opens it: or why it would not. */
+    resume(conversation: string): Promise<{
+        ok: true;
+    } | {
+        ok: false;
+        why: string;
+    }>;
 }
 export interface AgentConformanceOptions {
     /** The module's manifest, as it exports it. */

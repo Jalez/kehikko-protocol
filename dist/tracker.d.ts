@@ -381,12 +381,12 @@ export declare const trackerDetailSchema: z.ZodObject<{
     readAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     body: string;
-    bodyClipped: boolean;
     files: {
         path: string;
         additions?: number | undefined;
         deletions?: number | undefined;
     }[];
+    bodyClipped: boolean;
     filesClipped: boolean;
     readAt: string;
     headSha?: string | null | undefined;
@@ -430,12 +430,12 @@ export declare const trackerDetailSchema: z.ZodObject<{
 }, {
     readAt: string;
     body?: string | undefined;
-    bodyClipped?: boolean | undefined;
     files?: {
         path: string;
         additions?: number | undefined;
         deletions?: number | undefined;
     }[] | undefined;
+    bodyClipped?: boolean | undefined;
     filesClipped?: boolean | undefined;
     headSha?: string | null | undefined;
     approvedBy?: string[] | undefined;
@@ -1170,12 +1170,12 @@ export declare const trackerRowSchema: z.ZodObject<{
         readAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         body: string;
-        bodyClipped: boolean;
         files: {
             path: string;
             additions?: number | undefined;
             deletions?: number | undefined;
         }[];
+        bodyClipped: boolean;
         filesClipped: boolean;
         readAt: string;
         headSha?: string | null | undefined;
@@ -1219,12 +1219,12 @@ export declare const trackerRowSchema: z.ZodObject<{
     }, {
         readAt: string;
         body?: string | undefined;
-        bodyClipped?: boolean | undefined;
         files?: {
             path: string;
             additions?: number | undefined;
             deletions?: number | undefined;
         }[] | undefined;
+        bodyClipped?: boolean | undefined;
         filesClipped?: boolean | undefined;
         headSha?: string | null | undefined;
         approvedBy?: string[] | undefined;
@@ -1238,13 +1238,13 @@ export declare const trackerRowSchema: z.ZodObject<{
     }>>;
 }, "strip", z.ZodTypeAny, {
     number: number;
-    kind: "change" | "issue";
+    kind: "issue" | "change";
     url: string;
     state: "open" | "merged" | "closed";
     title: string;
     ref: string;
-    repo: string;
     host: string;
+    repo: string;
     readAt: string;
     tracker: "github" | "gitlab";
     labels: string[];
@@ -1257,12 +1257,12 @@ export declare const trackerRowSchema: z.ZodObject<{
     }[];
     detail?: {
         body: string;
-        bodyClipped: boolean;
         files: {
             path: string;
             additions?: number | undefined;
             deletions?: number | undefined;
         }[];
+        bodyClipped: boolean;
         filesClipped: boolean;
         readAt: string;
         headSha?: string | null | undefined;
@@ -1305,6 +1305,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         } | undefined;
     } | undefined;
     author?: string | null | undefined;
+    createdAt?: string | null | undefined;
     column?: {
         name: string;
         board: string;
@@ -1315,7 +1316,6 @@ export declare const trackerRowSchema: z.ZodObject<{
     review?: "required" | "approved" | "changes-requested" | undefined;
     stateReason?: string | null | undefined;
     closedByMerge?: boolean | undefined;
-    createdAt?: string | null | undefined;
     closedAt?: string | null | undefined;
     mergedAt?: string | null | undefined;
     contributes?: string[] | undefined;
@@ -1372,24 +1372,24 @@ export declare const trackerRowSchema: z.ZodObject<{
     }[] | undefined;
 }, {
     number: number;
-    kind: "change" | "issue";
+    kind: "issue" | "change";
     url: string;
     state: "open" | "merged" | "closed";
     title: string;
     ref: string;
-    repo: string;
     host: string;
+    repo: string;
     readAt: string;
     tracker: "github" | "gitlab";
     detail?: {
         readAt: string;
         body?: string | undefined;
-        bodyClipped?: boolean | undefined;
         files?: {
             path: string;
             additions?: number | undefined;
             deletions?: number | undefined;
         }[] | undefined;
+        bodyClipped?: boolean | undefined;
         filesClipped?: boolean | undefined;
         headSha?: string | null | undefined;
         approvedBy?: string[] | undefined;
@@ -1402,6 +1402,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         fork?: unknown;
     } | undefined;
     author?: string | null | undefined;
+    createdAt?: string | null | undefined;
     column?: {
         name: string;
         board: string;
@@ -1414,7 +1415,6 @@ export declare const trackerRowSchema: z.ZodObject<{
     closedByMerge?: boolean | undefined;
     labels?: string[] | undefined;
     assignees?: string[] | undefined;
-    createdAt?: string | null | undefined;
     closedAt?: string | null | undefined;
     mergedAt?: string | null | undefined;
     links?: {
@@ -1500,16 +1500,16 @@ export declare const trackerSourceSchema: z.ZodObject<{
     refreshing: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     at: string | null;
-    repo: string;
     host: string;
+    repo: string;
     default: boolean;
     tracker: "github" | "gitlab";
     listed: boolean;
     error: string | null;
     refreshing: boolean;
 }, {
-    repo: string;
     host: string;
+    repo: string;
     tracker: "github" | "gitlab";
     at?: string | null | undefined;
     default?: boolean | undefined;
@@ -1568,16 +1568,16 @@ export declare const trackerReadingResult: z.ZodObject<{
         refreshing: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         at: string | null;
-        repo: string;
         host: string;
+        repo: string;
         default: boolean;
         tracker: "github" | "gitlab";
         listed: boolean;
         error: string | null;
         refreshing: boolean;
     }, {
-        repo: string;
         host: string;
+        repo: string;
         tracker: "github" | "gitlab";
         at?: string | null | undefined;
         default?: boolean | undefined;
@@ -2080,12 +2080,12 @@ export declare const trackerReadingResult: z.ZodObject<{
             readAt: z.ZodString;
         }, "strip", z.ZodTypeAny, {
             body: string;
-            bodyClipped: boolean;
             files: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[];
+            bodyClipped: boolean;
             filesClipped: boolean;
             readAt: string;
             headSha?: string | null | undefined;
@@ -2129,12 +2129,12 @@ export declare const trackerReadingResult: z.ZodObject<{
         }, {
             readAt: string;
             body?: string | undefined;
-            bodyClipped?: boolean | undefined;
             files?: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[] | undefined;
+            bodyClipped?: boolean | undefined;
             filesClipped?: boolean | undefined;
             headSha?: string | null | undefined;
             approvedBy?: string[] | undefined;
@@ -2148,13 +2148,13 @@ export declare const trackerReadingResult: z.ZodObject<{
         }>>;
     }, "strip", z.ZodTypeAny, {
         number: number;
-        kind: "change" | "issue";
+        kind: "issue" | "change";
         url: string;
         state: "open" | "merged" | "closed";
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
         labels: string[];
@@ -2167,12 +2167,12 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[];
         detail?: {
             body: string;
-            bodyClipped: boolean;
             files: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[];
+            bodyClipped: boolean;
             filesClipped: boolean;
             readAt: string;
             headSha?: string | null | undefined;
@@ -2215,6 +2215,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             } | undefined;
         } | undefined;
         author?: string | null | undefined;
+        createdAt?: string | null | undefined;
         column?: {
             name: string;
             board: string;
@@ -2225,7 +2226,6 @@ export declare const trackerReadingResult: z.ZodObject<{
         review?: "required" | "approved" | "changes-requested" | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
-        createdAt?: string | null | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
@@ -2282,24 +2282,24 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
     }, {
         number: number;
-        kind: "change" | "issue";
+        kind: "issue" | "change";
         url: string;
         state: "open" | "merged" | "closed";
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
         detail?: {
             readAt: string;
             body?: string | undefined;
-            bodyClipped?: boolean | undefined;
             files?: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[] | undefined;
+            bodyClipped?: boolean | undefined;
             filesClipped?: boolean | undefined;
             headSha?: string | null | undefined;
             approvedBy?: string[] | undefined;
@@ -2312,6 +2312,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             fork?: unknown;
         } | undefined;
         author?: string | null | undefined;
+        createdAt?: string | null | undefined;
         column?: {
             name: string;
             board: string;
@@ -2324,7 +2325,6 @@ export declare const trackerReadingResult: z.ZodObject<{
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
         assignees?: string[] | undefined;
-        createdAt?: string | null | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         links?: {
@@ -2400,13 +2400,13 @@ export declare const trackerReadingResult: z.ZodObject<{
     at: string | null;
     rows: {
         number: number;
-        kind: "change" | "issue";
+        kind: "issue" | "change";
         url: string;
         state: "open" | "merged" | "closed";
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
         labels: string[];
@@ -2419,12 +2419,12 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[];
         detail?: {
             body: string;
-            bodyClipped: boolean;
             files: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[];
+            bodyClipped: boolean;
             filesClipped: boolean;
             readAt: string;
             headSha?: string | null | undefined;
@@ -2467,6 +2467,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             } | undefined;
         } | undefined;
         author?: string | null | undefined;
+        createdAt?: string | null | undefined;
         column?: {
             name: string;
             board: string;
@@ -2477,7 +2478,6 @@ export declare const trackerReadingResult: z.ZodObject<{
         review?: "required" | "approved" | "changes-requested" | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
-        createdAt?: string | null | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
@@ -2536,8 +2536,8 @@ export declare const trackerReadingResult: z.ZodObject<{
     refreshing: boolean;
     sources: {
         at: string | null;
-        repo: string;
         host: string;
+        repo: string;
         default: boolean;
         tracker: "github" | "gitlab";
         listed: boolean;
@@ -2552,24 +2552,24 @@ export declare const trackerReadingResult: z.ZodObject<{
     at?: string | null | undefined;
     rows?: {
         number: number;
-        kind: "change" | "issue";
+        kind: "issue" | "change";
         url: string;
         state: "open" | "merged" | "closed";
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
         detail?: {
             readAt: string;
             body?: string | undefined;
-            bodyClipped?: boolean | undefined;
             files?: {
                 path: string;
                 additions?: number | undefined;
                 deletions?: number | undefined;
             }[] | undefined;
+            bodyClipped?: boolean | undefined;
             filesClipped?: boolean | undefined;
             headSha?: string | null | undefined;
             approvedBy?: string[] | undefined;
@@ -2582,6 +2582,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             fork?: unknown;
         } | undefined;
         author?: string | null | undefined;
+        createdAt?: string | null | undefined;
         column?: {
             name: string;
             board: string;
@@ -2594,7 +2595,6 @@ export declare const trackerReadingResult: z.ZodObject<{
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
         assignees?: string[] | undefined;
-        createdAt?: string | null | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         links?: {
@@ -2658,8 +2658,8 @@ export declare const trackerReadingResult: z.ZodObject<{
     }[] | undefined;
     refreshing?: boolean | undefined;
     sources?: {
-        repo: string;
         host: string;
+        repo: string;
         tracker: "github" | "gitlab";
         at?: string | null | undefined;
         default?: boolean | undefined;

@@ -11,6 +11,31 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.117.0 — 2026-11-30
+
+Kind: feature
+
+A page shown in a window of its own, and a task started for a step, in a folder the host made for it.
+
+- `page.window { title, html }`, from a module's page only, on the person's fresh press, answered `{ outcome: opened | declined |
+  unavailable | too-big, why }`. The host asks the person EVERY time, in its own dialog, one question at a time, and opens the
+  page in a separate program. Not a server method, nothing for agents, names no module: the asker, its frame and its project
+  are what the host knows. 5 MB of page, a title of one line and 80 characters with what is not seen taken out (`plainWords`).
+- It is under `view:expand`, with no capability of its own, so that every older host goes on framing a module that asks
+  for it: the module finds it in `hello.answers` (`pageWindowOffered`) or does without. `view:expand`'s sentence says it.
+- `readPageWindow`, `pageWindowSaid`; `openPageWindow` in `/client`; `fakePageWindowHost` and `expectPageWindowConformance` in `/testing`.
+- `agent.tasks`' descriptor: `takes` (`folder` is read today). A start: `step { module, epic, id }`, `folder`, `branch`. A host sends
+  the last two only to a provider that takes them (`taskTaken`, and `serviceRequest`'s `takes`). A bad `folder` declines the
+  start; it never starts in the project folder instead. `agentTaskStartParams` is refined now, so it has no `.shape`.
+- `services.call` of `agent.tasks.start`: `step { epic, id }`. The host writes the calling module and declines a step the plan it
+  publishes does not have (`stepOfCall`). `tasks.report`: `step`, a hint (`acceptTask`'s `step`).
+- `taskFolder(project, folder)` in `/serve`: a linked worktree that git and its repository both know, of the project's
+  repository or of one directly in it, inside the project or beside it, through no link; in words otherwise.
+- The agent conformance's `tasks.step` and `tasks.folder`, for a module that gives them; nothing new for one that does not.
+- `waits` (`permission`, `answer`, `decision`) in a conversation's facts: what it waits for the person for.
+
+A host, a provider or a module before 2.117.0 goes on as it did. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.116.0 — 2026-11-30
 
 Kind: feature

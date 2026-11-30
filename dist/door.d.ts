@@ -1171,12 +1171,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
             by: "path" | "branch" | "ref";
         }[];
     } | undefined;
-    everywhere?: {
-        name: string;
-        module: string;
-        version: string;
-        origin: string;
-    }[] | undefined;
     host?: {
         version: string;
         changes: {
@@ -1184,6 +1178,12 @@ export declare const placeDoorsSchema: z.ZodObject<{
             lines: string[];
         }[];
     } | undefined;
+    everywhere?: {
+        name: string;
+        module: string;
+        version: string;
+        origin: string;
+    }[] | undefined;
     modules?: {
         name: string;
         module: string;
@@ -1240,8 +1240,8 @@ export declare const placeDoorsSchema: z.ZodObject<{
     }[];
     messages?: unknown;
     notices?: unknown;
-    everywhere?: unknown;
     host?: unknown;
+    everywhere?: unknown;
     modules?: unknown;
     absent?: unknown;
     messagesMore?: unknown;
@@ -1271,6 +1271,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
         facts: z.ZodCatch<z.ZodOptional<z.ZodObject<{
             running: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
             working: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+            waits: z.ZodCatch<z.ZodOptional<z.ZodEnum<["permission", "answer", "decision"]>>>;
             work: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                 folder: z.ZodEffects<z.ZodString, string, string>;
                 checkout: z.ZodCatch<z.ZodOptional<z.ZodEnum<["main", "linked"]>>>;
@@ -1293,6 +1294,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
             working?: boolean | undefined;
             refs?: string[] | undefined;
             running?: boolean | undefined;
+            waits?: "permission" | "answer" | "decision" | undefined;
             work?: {
                 folder: string;
                 branch?: string | undefined;
@@ -1304,6 +1306,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
             working?: unknown;
             refs?: unknown;
             running?: unknown;
+            waits?: unknown;
             work?: unknown;
             warned?: unknown;
         }>>>;
@@ -1317,6 +1320,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
             working?: boolean | undefined;
             refs?: string[] | undefined;
             running?: boolean | undefined;
+            waits?: "permission" | "answer" | "decision" | undefined;
             work?: {
                 folder: string;
                 branch?: string | undefined;
@@ -1350,6 +1354,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
             working?: boolean | undefined;
             refs?: string[] | undefined;
             running?: boolean | undefined;
+            waits?: "permission" | "answer" | "decision" | undefined;
             work?: {
                 folder: string;
                 branch?: string | undefined;

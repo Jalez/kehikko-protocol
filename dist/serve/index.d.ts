@@ -45,6 +45,7 @@ export { attach, eventFrame, events, publish, streams, watching, EVENTS_BAD_TOPI
 export { personEnv, utf8Locale, HOST_PATH_ENV, type PersonEnvOptions } from './person.js';
 export { MAX_TOOL_STREAMS, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, wantsToolStream, } from './tools-changed.js';
 export { checkoutOf, checkoutRootOf } from './checkout.js';
+export { taskFolder, TASK_FOLDER_SAYS, type TaskFolder, type TaskFolderRefusal } from './task-folder.js';
 export { workFactsOf } from './work.js';
 export { checkToolCall, checkNotices } from './tools.js';
 export { runUninstall, removeOwned, type UninstallOutcome, type UninstallStep } from './uninstall.js';

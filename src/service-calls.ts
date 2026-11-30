@@ -1,7 +1,9 @@
 import { z } from 'zod'
 
 import { LIMITS } from './limits.js'
-import { agentTaskStartParams, agentTaskStartResult, serviceAskerSchema, serviceName, type Service, type ServiceAsker } from './services.js'
+import { plainWords, whySaid } from './plain.js'
+import type { Plan } from './plan.js'
+import { agentTaskStartParams, agentTaskStartResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken, type Service, type ServiceAsker, type TaskStep } from './services.js'
 
 /**
  * 2.116.0. A module calls another module's SERVICE through the host (`services.call`), by the service's
@@ -27,19 +29,7 @@ export function jsonBytes(value: unknown): number {
   }
 }
 
-/**
- * Text somebody else wrote as a person is shown it and as it is sent on: the same text. Line breaks and
- * tabs stay; what is not seen but is read (control characters, marks that turn the reading direction
- * round, tag characters, zero-width spaces, halves of characters) is taken out. The joiners that scripts
- * and emoji need stay.
- */
-export function plainWords(text: string): string {
-  return text
-    .replace(/\r\n?|[\x85\u2028\u2029]/g, '\n')
-    .replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\xad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g, '')
-    .replace(/[\u{e0000}-\u{e0fff}]/gu, '')
-    .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '')
-}
+export { plainWords, whySaid }
 
 const words = (most: number) =>
   z
@@ -52,8 +42,16 @@ const words = (most: number) =>
 /** The longest brief a MODULE may have a task started with: what a person can read in a dialog. */
 export const AGENT_TASK_CALL_BRIEF_MAX = 8000
 
-/** `agent.tasks.start` as a module calls it: these two, and nothing else of it. */
-export const agentTaskCallBody = z.object({ brief: words(AGENT_TASK_CALL_BRIEF_MAX), title: words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }) })
+/**
+ * `agent.tasks.start` as a module calls it: these, and nothing else of it. `step` (2.117.0): the step of the
+ * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
+ * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
+ */
+export const agentTaskCallBody = z.object({
+  brief: words(AGENT_TASK_CALL_BRIEF_MAX),
+  title: words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }),
+  step: taskStepSchema.omit({ module: true }).strict().optional(),
+})
 export type AgentTaskCallBody = z.infer<typeof agentTaskCallBody>
 
 /** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
@@ -151,13 +149,6 @@ export const servicesCallResult = z
   .refine((said) => said.answer === null || jsonBytes(said.answer) <= LIMITS.SERVICE_CALL_BYTES, { message: `the answer is at most ${LIMITS.SERVICE_CALL_BYTES} bytes as JSON`, path: ['answer'] })
 export type ServicesCallResult = z.infer<typeof servicesCallResult>
 
-/** A sentence somebody else wrote, as a `why`: one line, seen as it is read, not over `LIMITS.REASON`. */
-export function whySaid(text: unknown, otherwise: string): string {
-  const said = typeof text === 'string' ? plainWords(text).replace(/\s+/g, ' ').trim() : ''
-  const chosen = said || otherwise
-  return chosen.length <= LIMITS.REASON ? chosen : `${plainWords(chosen.slice(0, LIMITS.REASON - 1))}…`
-}
-
 const no = (outcome: 'declined' | 'unavailable', why: string): ServicesCallResult => ({ outcome, why: whySaid(why, 'It gave no reason.'), answer: null })
 /** A call declined, in words. */
 export const callDeclined = (why: string): ServicesCallResult => no('declined', why)
@@ -178,6 +169,7 @@ export const SERVICE_CALL_SAYS = {
   noPress: 'Nothing was done: this takes a press in the module’s page, just before.',
   noPlace: 'Nothing was done: a module’s server may call this only for a conversation whose place Kehikot knows.',
   pageToken: 'Nothing was done: a page calls for the person, and passes no conversation’s token.',
+  noStep: 'Nothing was done: the plan this module publishes has no such step.',
   none: 'Nothing on this computer that is in use provides that.',
   late: 'It did not answer in time, so it is not known whether it was done.',
   silent: 'It did not answer.',
@@ -211,11 +203,28 @@ export function readServiceCall(raw: unknown, from: ServiceCallFrom): ServiceCal
 }
 
 /**
- * What the provider is sent: the caller's body, then what the host says over it, then who asked. Null when
- * that does not fit the operation, which is the host's own mistake.
+ * 2.117.0. The step a call's body names, as the host takes it: one of the CALLING module's own plan, as it
+ * publishes it now for the project the call is about (`plans`: that module's `epics` of `readPlans`; null when
+ * it publishes none). `step` null: the body names none. Declined in words when the plan has no such step. Pure.
  */
-export function serviceRequest(call: { spec: ServiceOp; body: Record<string, unknown> }, host: Record<string, unknown>, asker: ServiceAsker): Record<string, unknown> | null {
-  const read = call.spec.request.safeParse({ ...call.body, ...host, asker })
+export function stepOfCall(body: Record<string, unknown>, module: string, plans: Readonly<Record<string, Pick<Plan, 'steps'>>> | null | undefined): { ok: true; step: TaskStep | null } | { ok: false; result: ServicesCallResult } {
+  if (body.step === undefined) return { ok: true, step: null }
+  const step = taskStepSchema.safeParse({ ...(body.step as object | null), module })
+  const plan = step.success && plans && Object.hasOwn(plans, step.data.epic) ? plans[step.data.epic] : undefined
+  if (!step.success || !plan?.steps.some((one) => one.id === step.data.id)) return { ok: false, result: callDeclined(SERVICE_CALL_SAYS.noStep) }
+  return { ok: true, step: step.data }
+}
+
+/**
+ * What the provider is sent: the caller's body, then what the host says over it, then who asked. A `step` in
+ * the body (2.117.0) is sent as the asker's own, whatever it says. `takes`: what the provider's descriptor
+ * says it takes; what it does not (`folder`, `branch`) is not sent to it (`taskTaken`), and with no `takes`
+ * given nothing of the kind is. Null when the rest does not fit the operation, which is the host's own mistake.
+ */
+export function serviceRequest(call: { spec: ServiceOp; body: Record<string, unknown> }, host: Record<string, unknown>, asker: ServiceAsker, takes: readonly string[] = []): Record<string, unknown> | null {
+  const { step } = call.body
+  const own = step && typeof step === 'object' ? { step: { ...step, module: asker.module } } : {}
+  const read = call.spec.request.safeParse(taskTaken({ ...call.body, ...own, ...host, asker }, takes))
   return read.success ? (read.data as Record<string, unknown>) : null
 }
 

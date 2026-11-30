@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { LIMITS } from '../limits.js';
 import { SERVER_ASK_PATH, serverAskSchema } from '../server-ask.js';
-import { callDeclined, callUnavailable, refuseRelayed, askerIn, readServiceCall, serviceAnswer, serviceRequest, openOp, SERVICE_CALL_SAYS, } from '../service-calls.js';
+import { callDeclined, callUnavailable, refuseRelayed, askerIn, readServiceCall, serviceAnswer, serviceRequest, openOp, SERVICE_CALL_SAYS, stepOfCall, } from '../service-calls.js';
 import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams } from '../services.js';
 import { vouchHost } from '../serve/services.js';
 import { relayServiceCall } from '../serve/service-call.js';
@@ -47,11 +47,11 @@ async function listening(answer) {
         }),
     };
 }
-/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`). */
+/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`); `takes` (2.117.0), what its descriptor says it takes. */
 export async function fakeServiceProvider(options) {
     const started = [];
     const refused = [];
-    const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}' };
+    const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}) };
     const bring = '/api/conversations/bring';
     const provider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, refused, close: async () => { } };
     const accepted = { outcome: 'started', session: 'stand-in-conversation', pending: true, why: '', origin: 'http://127.0.0.1:1/never-said' };
@@ -122,7 +122,7 @@ export async function fakeServiceHost(options = {}) {
         const provider = options.provider?.() ?? null;
         if (!provider)
             return callUnavailable(SERVICE_CALL_SAYS.none);
-        const request = serviceRequest(call, host, asker);
+        const request = serviceRequest(call, { ...host, ...(options.checkout?.() ?? {}) }, asker, provider.takes);
         if (!request)
             return callUnavailable('Kehikot could not put that call together.');
         relayed.push({ module: asker.module, service: call.service, op: call.op, request });
@@ -136,6 +136,9 @@ export async function fakeServiceHost(options = {}) {
             return call.result;
         if (project !== undefined && project !== known.project)
             return callDeclined('Nothing was done: that conversation is in another project.');
+        const step = stepOfCall(call.body, module, options.plans?.(module));
+        if (!step.ok)
+            return step.result;
         if (byConversations >= (options.most ?? 4))
             return callDeclined('Nothing was done: conversations have started as many tasks here as they may for now. Ask the person.');
         byConversations += 1;
@@ -170,6 +173,9 @@ export async function fakeServiceHost(options = {}) {
             const call = readServiceCall(params, { kind: 'page', pressed: from.pressed ?? false });
             if (!call.ok)
                 return call.result;
+            const step = stepOfCall(call.body, module, options.plans?.(module));
+            if (!step.ok)
+                return step.result;
             if (waiting)
                 return callDeclined('Nothing was done: you are being asked about another one.');
             if (!options.provider?.())

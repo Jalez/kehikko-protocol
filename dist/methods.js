@@ -14,6 +14,7 @@ import { TRACKER_DETAILS, trackerColumnsResult, trackerImageResult, trackerReadi
 import { PART_ID, partListSchema, partsSchema } from './parts.js';
 import { dispositionSchema } from './context.js';
 import { stepsListResult } from './plan.js';
+import { pageWindowParams, pageWindowResult } from './page-window.js';
 import { gotoProject, showAskSchema } from './show.js';
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js';
 import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult } from './inbox.js';
@@ -57,7 +58,7 @@ export const CAPABILITIES = {
      * back (`view.expand`): only on the person's press in the module's page. Moves, resizes and saves
      * nothing in the arrangement; the page is not reloaded.
      */
-    'view:expand': 'Show this container large over the canvas when you press to, and put it back. Nothing in your arrangement changes.',
+    'view:expand': 'Show this container large over the canvas when you press to, and put it back; or show a page it made in a separate window, when you press to and then say Open to Kehikot, every time. Nothing in your arrangement changes.',
     /**
      * Say which references the person has picked out. A SHARED write: the selection goes into the
      * context every framed module receives.
@@ -227,6 +228,12 @@ export const METHODS = {
     'view.fold': 'view:fold',
     /** This container shown large over the canvas, or put back (2.58.0). */
     'view.expand': 'view:expand',
+    /**
+     * A page the module made, shown in a window of its own outside the canvas (2.117.0). Under `view:expand`: what
+     * this container shows, shown elsewhere on the person's press. A capability of its own would keep every
+     * older host from framing a module that declares it (`fitOf`), over something such a module can do without.
+     */
+    'page.window': 'view:expand',
     'selection.set': 'selection:set',
     'passage.set': 'passage:set',
     'location.set': 'location:set',
@@ -445,6 +452,8 @@ export const methodParams = {
      * keeps running: the host moves the frame, never reloads it.
      */
     'view.expand': z.object({ expand: z.boolean().default(true) }),
+    /** 2.117.0. From a page only, on the person's press, and the host asks them every time: answered with `pageWindowResult`. See `page-window.ts`. */
+    'page.window': pageWindowParams,
     /**
      * Say which references the person has picked out. Refs only, never their kinds: the host relays
      * this into the context every module receives, and a module that needs the kind asks `live.get`.
@@ -909,6 +918,7 @@ export const methodResults = {
     'view.goto': navigationResult,
     'view.fold': foldResult,
     'view.expand': expandResult,
+    'page.window': pageWindowResult,
     'projects.pick': projectPickResult,
     /**
      * The tracker reading is specified though it is a host's material, and the

@@ -8,6 +8,9 @@ export { mailbox, makeMailbox, KEEP } from './mailbox.js';
 /* When the page fails (2.59.0): every uncaught error, said to the host, and a way to say one yourself. */
 export { pageErrors, makePageErrors, reportPageError, describeError, trimStack, PAGE_ERRORS_MAX, PAGE_ERRORS_GLOBAL, STACK_LINES, NO_MESSAGE, } from './errors.js';
 export { connect, mayGreet, pageOrigins, HostRefused, ANSWER_WITHIN_MS, PERSON_ANSWERS_WITHIN_MS, GOTO_BACKSTOP_MS, PRESS_BACKSTOP_MS, NOBODY_TO_ASK, POINTER_SLOP_PX, ROWS_ADVICE_AFTER_MS, } from './connect.js';
+/* 2.117.0: a page shown in a window of its own, on a press, on every host. */
+export { openPageWindow } from './page-window.js';
+export { PAGE_WINDOW_SAYS, pageWindowFits, pageWindowOffered } from '../page-window.js';
 /* 2.69.0: the client's own search of a page's visible text, the default answer to the host's find bar. */
 export { pageFind, FIND_HIGHLIGHT, FIND_HIGHLIGHT_CURRENT, FIND_MARK_ATTRIBUTE, FIND_SKIP_ATTRIBUTE, FIND_STYLE_ID, FIND_RECOUNT_MS, FIND_MARK_MAX, FIND_CSS, } from './find.js';
 export { findMatches, stepMatch } from '../find.js';

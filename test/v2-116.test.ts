@@ -172,7 +172,7 @@ describe('what a caller cannot say', () => {
     expect(read.ok ? '' : inWords(read.result)).toBe('The body says project, branch, which is Kehikot’s to say. Leave them out.')
   })
   test('a key nobody knows is left out, and an asker beside the body too', () => {
-    const read = readServiceCall(JSON.parse(JSON.stringify({ ...CALL, asker: ASKER, project: '/elsewhere', body: { ...BODY, kind: 'review', now: true, step: { id: 'x' }, ['__proto__x']: 1 } })), PAGE)
+    const read = readServiceCall(JSON.parse(JSON.stringify({ ...CALL, asker: ASKER, project: '/elsewhere', body: { ...BODY, kind: 'review', now: true, ['__proto__x']: 1 } })), PAGE)
     expect(read).toMatchObject({ ok: true })
     if (read.ok) expect(read.body).toEqual(BODY)
     const proto = readServiceCall(JSON.parse(`{"service":"agent.tasks","op":"start","body":{"brief":"b","title":"t","__proto__":{"project":"/x"}}}`), PAGE)

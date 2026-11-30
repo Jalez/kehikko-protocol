@@ -311,6 +311,9 @@ export {
 /* Which kind of git checkout a file is in, for an edit guard (2.78.0). See `checkout.ts`. */
 export { checkoutOf, checkoutRootOf } from './checkout.js'
 
+/* Whether a task may run in a folder: a linked worktree of the project's (2.117.0). See `task-folder.ts`. */
+export { taskFolder, TASK_FOLDER_SAYS, type TaskFolder, type TaskFolderRefusal } from './task-folder.js'
+
 /* What git says of a folder a conversation works in, for the notice board (2.114.0). See `work.ts`. */
 export { workFactsOf } from './work.js'
 

@@ -1,5 +1,8 @@
 import { randomBytes } from 'node:crypto'
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
+import { basename, delimiter, dirname, join } from 'node:path'
 
 import { NOT_PLACED_HEAD, MESSAGE_TOOL_NAMES, PLACE_TOKEN_ARG, placeTokenIn } from '../agent-messages.js'
 import { RECORDED_PLACE_PATH, placeIssueSchema } from '../door.js'
@@ -16,7 +19,10 @@ import {
   agentDeliverResult,
   agentTaskStartResult,
   serviceDescriptor,
+  taskStepSchema,
   tasksReportParams,
+  tasksTake,
+  type TaskStep,
 } from '../services.js'
 import { TELL_FINISHED_TOOL } from '../turns.js'
 import { freshPlaceToken } from '../serve/adopt.js'
@@ -51,6 +57,13 @@ import { forgetMessageHosts } from '../serve/messages.js'
  *      (`started`, a session, `pending: true`);
  *    - with a program that fails, the failure reaches the host as `tasks.report` `failed`, with why;
  *    - with a program that boots, `tasks.report` `started` names the conversation.
+ *    - (2.117.0) with `tasks.step`: a start that names a step is taken, one whose step cannot be read is taken
+ *      as one that names none, and a report says no other step than the start did;
+ *    - (2.117.0) with `tasks.folder`, which a module whose `takes` says `folder` is given and no other: the
+ *      program runs in the folder, with git kept in it, and again when the conversation is resumed, for a
+ *      worktree inside the project and for one beside it; a folder that is none
+ *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
+ *      neither does the program run anywhere at all.
  * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
  *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
  * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
@@ -104,6 +117,29 @@ export interface AgentTasksConformance {
    * returned function puts things back and ends whatever the stand-in left running.
    */
   program(behaviour: StandInProgram): Promise<() => Promise<void> | void>
+  /** 2.117.0. Hold it to a start that names a step (`agentTaskStartParams.step`). */
+  step?: true
+  /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
+  folder?: AgentFolderConformance
+}
+
+/** 2.117.0. One run of the stand-in program. */
+export interface AgentProgramRun {
+  cwd: string
+  ceiling: string | null
+}
+
+/** 2.117.0. What the conformance needs of a module that runs a task in the folder it is sent. */
+export interface AgentFolderConformance {
+  /**
+   * A linked worktree of the test project's repository (`git worktree add`), by its real path, and what removes
+   * it, leaving nothing there. Both layouts are held: `inside` the project folder, and `beside` it.
+   */
+  worktree(where: 'inside' | 'beside'): Promise<{ folder: string; branch: string; remove(): Promise<void> | void }>
+  /** Every run of the stand-in program so far, the oldest first: its working folder, and the `GIT_CEILING_DIRECTORIES` it saw. */
+  ran(): Promise<readonly AgentProgramRun[]> | readonly AgentProgramRun[]
+  /** Run the program again for a conversation that is asleep, as the module does when the person opens it: or why it would not. */
+  resume(conversation: string): Promise<{ ok: true } | { ok: false; why: string }>
 }
 
 export interface AgentConformanceOptions {
@@ -447,12 +483,7 @@ async function tasksChecks(options: AgentConformanceOptions, host: FakeHost, che
       const read = agentTaskStartResult.safeParse(got?.body)
       const session = read.success ? read.data.session : null
       const want = fails ? 'failed' : 'started'
-      let report: Record<string, unknown> | undefined
-      const until = Date.now() + (options.reportWithinMs ?? 15_000)
-      while (session && !report && Date.now() < until) {
-        report = host.asked.find((one) => one.module === manifest.id && one.method === 'tasks.report' && one.params.session === session)?.params
-        if (!report) await pause(100)
-      }
+      const report = session ? await reported(options, host, session) : undefined
       const parsed = tasksReportParams.safeParse(report)
       const ok = parsed.success && parsed.data.outcome === want && (fails ? parsed.data.why.trim().length > 0 : Boolean(parsed.data.conversation))
       check(
@@ -465,6 +496,139 @@ async function tasksChecks(options: AgentConformanceOptions, host: FakeHost, che
     } finally {
       await undo()
     }
+  }
+
+  const start = (more: Record<string, unknown>) => tasks.start({ ...body, ...more }, vouched()).catch(() => null)
+  if (tasks.step) await stepChecks(options, host, start, check)
+  const takes = tasksTake(descriptor, 'folder')
+  if (takes || tasks.folder) {
+    check(takes && Boolean(tasks.folder), 'says it takes a folder, and is held to it', takes ? `${manifest.id} says agent.tasks takes \`folder\` and the conformance was given no \`tasks.folder\` ({ worktree, ran, resume }).` : `the conformance was given \`tasks.folder\` and ${manifest.id}'s agent.tasks does not say it takes \`folder\`: no host sends it one.`)
+    if (takes && tasks.folder) for (const where of ['inside', 'beside'] as const) await folderChecks(options, host, start, check, where)
+  }
+}
+
+/** 8, 2.117.0. A start that names a step. The step allows nothing and starts nothing else. */
+async function stepChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check): Promise<void> {
+  const step: TaskStep = { module: 'kehikot.conformance', epic: 'conformance', id: 'a-step' }
+  const undo = await options.tasks!.program({ bootMs: 100 })
+  try {
+    for (const [what, said] of [
+      ['a start that names a step', step],
+      ['a start whose step cannot be read', { module: 'Not An Id', epic: 5 }],
+    ] as const) {
+      const got = await start({ step: said })
+      const read = agentTaskStartResult.safeParse(got?.body)
+      check(got?.status === 200 && read.success && read.data.outcome === 'started', `takes ${what}`, `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}; a step is data, and never a reason to decline.`)
+      const report = read.success && read.data.session ? await reported(options, host, read.data.session) : undefined
+      const told = report?.step
+      check(
+        told === undefined || (said === step && JSON.stringify(taskStepSchema.safeParse(told).data) === JSON.stringify(step)),
+        `reports no other step, after ${what}`,
+        `tasks.report said the step ${JSON.stringify(told)?.slice(0, 160)}; say the one the start said (acceptTask's \`step\`), or none.`,
+      )
+    }
+  } finally {
+    await undo()
+  }
+}
+
+/** 8, 2.117.0. The folder a task runs in: a linked worktree, in either layout. */
+async function folderChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check, where: 'inside' | 'beside'): Promise<void> {
+  const given = options.tasks!.folder!
+  const real = (path: string) => {
+    try {
+      return realpathSync.native(path)
+    } catch {
+      return path
+    }
+  }
+  const runs = async () => (await given.ran()).map((one) => ({ ...one, cwd: real(one.cwd) }))
+  const cwds = async (from: number) => (await runs()).slice(from).map((one) => one.cwd).join(', ')
+  const next = async (count: number) => {
+    const until = Date.now() + (options.reportWithinMs ?? 15_000)
+    while ((await runs()).length <= count && Date.now() < until) await pause(50)
+    return (await runs()).at(count)
+  }
+  const worktree = await given.worktree(where)
+  const folder = real(worktree.folder)
+  const undo = await options.tasks!.program({ bootMs: 100 })
+  /* Folders that are no good, made beside the good one. */
+  const scratch = mkdtempSync(join(tmpdir(), 'kehikot-conformance-'))
+  const [link, empty, forged] = [`${folder}-link`, `${folder}-empty`, `${folder}-forged`]
+  symlinkSync(folder, link)
+  mkdirSync(empty)
+  mkdirSync(forged)
+  copyFileSync(join(folder, '.git'), join(forged, '.git'))
+  const bounded = (run: AgentProgramRun | undefined) => (run?.ceiling ?? '').split(delimiter).map(real).includes(dirname(folder))
+  const CEILING = `GIT_CEILING_DIRECTORIES was not the folder's parent (taskFolder's \`env\`): git there could act on the checkout above.`
+  try {
+    const before = (await runs()).length
+    const got = await start({ folder, branch: worktree.branch })
+    const read = agentTaskStartResult.safeParse(got?.body)
+    const session = read.success && read.data.outcome === 'started' ? read.data.session : null
+    check(session !== null, `takes a start in a worktree ${where} the project`, `start with folder ${folder} answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 200)}` : 'nothing'}.`)
+    const report = session ? await reported(options, host, session) : undefined
+    const ran = session ? await next(before) : undefined
+    check(ran?.cwd === folder, `runs the program in the folder it is sent, ${where} the project`, `the program ran in ${ran?.cwd ?? 'no folder'}, not in ${folder}.`)
+    check(bounded(ran), `keeps git in that folder, ${where} the project`, CEILING)
+
+    const bad: [string, unknown][] = [
+      ['one that is not absolute', 'worktrees/a'],
+      ['one with ..', `${folder}/../${basename(folder)}`],
+      ['the project itself', options.project],
+      ['a folder that is nobody’s', scratch],
+      ['a folder of the project with no .git of its own', empty],
+      ['one whose .git names a worktree that does not name it back', forged],
+      ['a file', join(folder, '.git')],
+      ['a link to a worktree', link],
+      ['one that is not there', `${folder}-gone`],
+      ['something else than a folder', 5],
+      ['an empty one', ''],
+    ]
+    const was = (await runs()).length
+    for (const [what, sent] of bad) {
+      const no = await start({ folder: sent })
+      const said = no?.body as { outcome?: unknown; why?: unknown; error?: unknown } | null | undefined
+      const declined = said?.outcome === 'declined' || (no !== null && no.status >= 400 && no.status < 500 && said?.outcome !== 'started')
+      const words = typeof said?.why === 'string' && said.why ? said.why : said?.error
+      check(declined && typeof words === 'string' && words.trim().length > 3, `declines in words a start in a folder that is no good, ${where}: ${what}`, `it answered ${no ? `HTTP ${no.status} ${JSON.stringify(no.body).slice(0, 160)}` : 'nothing'}; hold folder to taskFolder and decline with its why. It must never start elsewhere instead.`)
+    }
+    await pause(400)
+    check((await runs()).length === was, `runs nothing for a folder that is no good, ${where}`, `the program ran in ${await cwds(was)}.`)
+
+    const conversation = String((report?.conversation as string | null | undefined) ?? session ?? '')
+    if (conversation) {
+      const resume = () => given.resume(conversation).catch((error: unknown) => ({ ok: false as const, why: String(error) }))
+      const count = (await runs()).length
+      const again = await resume()
+      const there = again.ok ? await next(count) : undefined
+      check(again.ok && there?.cwd === folder && bounded(there), `resumes the conversation in its folder, ${where}`, again.ok ? (there?.cwd === folder ? CEILING : `the program ran again in ${there?.cwd ?? 'no folder'}, not in ${folder}.`) : `it would not: ${again.why}`)
+      await worktree.remove()
+      for (const what of ['that is gone', 'with nothing of its worktree left in it'] as const) {
+        if (what !== 'that is gone') mkdirSync(folder)
+        const now = (await runs()).length
+        const no = await resume()
+        await pause(400)
+        check(!no.ok && no.why.trim().length > 3, `refuses in words to resume in a folder ${what}, ${where}`, no.ok ? 'it resumed.' : 'it gave no reason.')
+        check((await runs()).length === now, `runs nothing in a folder ${what}, ${where}`, `the program ran in ${await cwds(now)}.`)
+      }
+      rmSync(folder, { recursive: true, force: true })
+    }
+    check(![...host.issued.values()].some((one) => real(one.project) === folder), `never takes the folder for a project, ${where}`, 'a place in the folder was issued to the host as one in a project there; the project is the one the start names.')
+  } finally {
+    await undo()
+    for (const made of [link, empty, forged, scratch]) rmSync(made, { recursive: true, force: true })
+    await worktree.remove()
+  }
+}
+
+/** The `tasks.report` about a session, once it has reached the host. */
+async function reported(options: AgentConformanceOptions, host: FakeHost, session: string): Promise<Record<string, unknown> | undefined> {
+  const until = Date.now() + (options.reportWithinMs ?? 15_000)
+  for (;;) {
+    const report = host.asked.find((one) => one.module === options.manifest.id && one.method === 'tasks.report' && one.params.session === session)?.params
+    if (report || Date.now() >= until) return report
+    await pause(100)
   }
 }
 
