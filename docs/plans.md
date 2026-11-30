@@ -29,7 +29,7 @@ writePlan(projectPath, 'kehikot.my-planner', 'the-posting-seam', {
 // → { file: '<project>/.kehikot/my-planner/steps.json', changed: true, dropped: [] }
 ```
 
-The file is `{ version: 1, module: '<id>', epics: { <epic slug>: Plan } }`. `writePlan` replaces one epic's plan and leaves every other epic, and every key it does not know, as it was; `null` takes the epic out. A plan that does not fit `planSchema` is refused whole, with the issue; an `under`, `after` or `phase` that names nothing in the plan is dropped and listed in `dropped`. The write is atomic, stays inside the project (a `.kehikot` or module folder that is a link out of it is refused), and sets aside an unreadable file as `steps.json.unreadable` rather than writing over it.
+The file is `{ version: 1, module: '<id>', epics: { <epic slug>: Plan } }`. `writePlan` replaces one epic's plan and leaves every other epic, and every key it does not know, as it was (2.116.0: also inside that plan, on the plan itself and on each phase, step, gate and outcome by its id, from the file and from what is given; a key it knows and is not given is taken out); `null` takes the epic out. A plan that does not fit `planSchema` is refused whole, with the issue; an `under`, `after` or `phase` that names nothing in the plan is dropped and listed in `dropped`. The write is atomic, stays inside the project (a `.kehikot` or module folder that is a link out of it is refused), and sets aside an unreadable file as `steps.json.unreadable` rather than writing over it.
 
 A module that publishes steps says so in its manifest, `declares.provides: ['steps']` (see [the manifest](manifest.md#what-a-module-provides-2210)): that is how a skill that needs steps finds it, and how a host knows its changes are changes to the steps.
 
@@ -52,6 +52,7 @@ Plan = {
     phase?: phaseId,                 // absent: the phase of the nearest step above it (phaseOf)
     gates: { id, title, kind: 'decision' | 'access' | 'work' | 'ref',
              ref?, epic?, owner?, waitsOn: ref[], done: boolean }[],
+    doneWhen?: { id, text, done }[], // 2.116.0: the outcomes that say what the step is for
   }[],
 }
 ```
@@ -60,6 +61,7 @@ Plan = {
 - **A step that is one part's step** uses `part`; it may use the part's id as its own id too.
 - **`under` and `after`** name steps of the same plan. A plan is meant to be a tree with an order (no step a prerequisite of itself); a reader guards against a loop anyway. An `after` or a gate on a step that others are `under` holds those too.
 - **Gates** are what holds a step that is not another step: a decision, access somebody must grant, work with no issue yet, or a `ref` — an issue or change that is no step of this plan, here or in another epic (`epic`). A gate that holds two steps is listed on both under one `id`, so a reader that draws each gate once keys them by id. A `ref` gate is done when its row closes, whatever `done` says.
+- **Done when** (`doneWhen`, 2.116.0): at most 20 outcomes, each one line of at most 200 characters with an id unique in the step. Ticking one is the person's, or an agent's for them. **Ticking completes nothing by itself**, not even the last one: a step whose outcomes are all ticked is exactly that, for a reader to say. What a step's status is, is worked out where it is read; the rule for that is not part of this version. Absent means the publisher keeps no such list, which is not the same as an empty one. Read leniently (`planIn`): a bad outcome, one with an id met before and those past the twentieth are left out, `done` is true only when it says `true`, and a list that is none is absent; the step and the plan stay.
 - **Bounds** are `LIMITS.PLAN_*`: 256 steps, 32 phases, 32 gates a step, 64 refs a list, 32 `after`s, 4000 characters of body.
 
 ### Reading: `steps.list`
@@ -96,7 +98,7 @@ A 2.21.0 host still reads `.kehikot/journeys/journeys.json` as a **fallback prov
 
 #### `planSchema` and `planIn`
 
-The writer's shape and the reader's reading of it. `planSchema` refuses two steps or two phases with one id; `planIn` takes anything, never throws, reads entry by entry (a bad step, phase, gate or ref costs that entry), keeps the first of two ids, and drops an `under`, `after` or `phase` that names nothing in the plan or the step itself.
+The writer's shape and the reader's reading of it. `planSchema` refuses two steps or two phases with one id; `planIn` takes anything, never throws, reads entry by entry (a bad step, phase, gate, outcome or ref costs that entry), keeps the first of two ids, and drops an `under`, `after` or `phase` that names nothing in the plan or the step itself.
 
 #### `plansIn`
 

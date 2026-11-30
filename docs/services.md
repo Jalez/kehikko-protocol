@@ -1,4 +1,4 @@
-# Services (2.81.0, 2.83.0, 2.85.0, 2.86.0, 2.88.0)
+# Services (2.81.0, 2.83.0, 2.85.0, 2.86.0, 2.88.0, 2.116.0)
 
 One module PROVIDES a service; others CONSUME it; neither names the other. A consumer never hard-codes
 a provider's id, name, program path or tool names, and a provider never knows who consumes it. What
@@ -187,12 +187,112 @@ started from a session uses it instead of reading the agent module's own folder.
 
 An entry in `SERVICES` with its `says` and its `schema`, the readers it needs, a row here, and a minor
 version. Nothing changes in a host: it carries the descriptor and answers `services.find` for any name.
-A service whose consumers CALL the provider (not only read its descriptor) will get a call path through
-the host by service and operation — never by module id or tool name — when the first one needs it.
+A service whose operation a module may have called THROUGH the host gets an entry in `SERVICE_OPS` too
+(below); without one it is closed.
+
+## A call through the host: `services.call` (2.116.0)
+
+A module asks the host for one operation of a service, by the service's name and the operation's. Only the
+host answers; it relays to the provider the person has in use, and the caller never learns which module
+that is, or where, unless the service's own answer says it.
+
+`services.call { service, op, body, token? }`, under **`services:call`**, from a page or a server
+(`servicesCallParams`), answered `{ outcome, why, answer }` (`servicesCallResult`):
+
+| `outcome` | means |
+| --- | --- |
+| `asked` | The host's dialog is open and the person decides. This is the one answer: what they choose is not sent. |
+| `answered` | The provider answered, in `answer`: the operation's own shape, whose own outcome may be a no. |
+| `declined` | The host, or the provider, would not. |
+| `unavailable` | Nothing in use provides it, or what does gave no answer that could be used. A call that ran out of time may have been done: ask once, never again on your own. |
+
+A no always has a `why`: one line of words, at most 400 characters, never a code or an address. A provider's
+refusal is said in the provider's words.
+
+```ts
+// a page, in the handler of the person's press
+const said = serviceCalled(AGENT_TASKS, 'start', await host.request('services.call', { service: AGENT_TASKS, op: 'start', body: { brief, title } }))
+// a server, for the conversation whose place token came with the request
+const said = await callService(AGENT_TASKS, 'start', { brief, title }, { module: ID, token })
+```
+
+### What is open: a closed table
+
+`SERVICE_OPS` in `src/service-calls.ts`, per service, in code. No manifest opens anything. What is not in it
+is closed and refused in words: `conversations.finder.bring`, every operation of every other service, and a
+service nobody knows.
+
+| Operation | `confirm` | The caller says | The HOST says | The caller is given |
+| --- | --- | --- | --- | --- |
+| `agent.tasks.start` | `person` | `brief` (1 to 8000 characters), `title` (one line, at most 200) | `project`, `place`, `folder`, `branch`, `checkout`, `provider`, `asker` | `outcome`, `pending`, `why`; not the conversation's id |
+
+- **What the host says, a caller can never say.** A body with one of those keys is declined, naming it, with
+  any value at all: it is not overwritten in silence. That holds for `folder`, `branch` and `checkout` in this
+  version too, though nothing sends them yet: where a task works is the host's to make, inside the project.
+  Over a body that got that far the host writes its own all the same (`serviceRequest`).
+  - `project`: from a page, the project its frame stands in; from a server, the one the token's
+    conversation is in. A server question that names another is declined.
+  - `place`: that frame's place, or the conversation's.
+  - the provider: the one the person has in use. A descriptor, an id or a name in the body picks nothing.
+  - `asker`: `{ module, session? }`, the module that asked as the host knows it, and the conversation the
+    token names. With no `session`, the person pressed for it in that module's page.
+- **A key the operation does not know is left out**, so a caller of a later version is read by an earlier host.
+- **What is shown is what is sent.** Control characters, marks that turn the reading direction round, tag
+  characters, zero-width spaces and halves of characters are taken out when the body is read
+  (`plainWords`), before anybody sees it; the dialog shows the body in full, as plain text.
+
+### `confirm: 'person'`
+
+- **From a page:** a fresh press of the person's in that module's page (the host's own rule for one; none is
+  `declined`), and then **the host's own dialog, on every call**, showing the body and what the host says of
+  it. Nothing is relayed before the person's yes there. There is no "do not ask again". One dialog at a time:
+  a call while one is open is `declined`.
+- **From a server:** only with the place token of a conversation the host knows the place of; the token is
+  the authority, never an id. The person is not asked: the host holds the limits (how many, how often, how
+  deep a started conversation may start another), keeps them through a restart, and declines in words past
+  them. The person's "never" is one of them.
+
+### Sizes and time
+
+| | |
+| --- | --- |
+| the body, the answer | 64 KB each, as JSON (`SERVICE_CALL_BYTES`) |
+| the provider's answer | 3 s (`SERVICE_CALL_PROVIDER_MS`); what comes later changes nothing |
+| a server's wait | 10 s (`SERVICE_CALL_MS`) |
+
+### The host's side
+
+`readServiceCall(params, from)` is the reading of a call (shape, size, open, who, what it may not say, fit),
+pure; `serviceRequest` puts together what is sent; `relayServiceCall` (`/serve`) posts it with the host's pass,
+within the bounds, following no redirect, and answers what the caller is told beside the provider's whole
+answer for the host's own records (the conversation's id, for `tasks.report`). A method is held to its
+capability as every other; `services:call` grants no operation by itself.
+
+### The provider's side
+
+Nothing new is owed. The route answers only the host (`vouchHost`), as before. The request may carry `asker`
+(`agentTaskStartParams`; read with `askerIn`): data to record and to show, and **never a reason to allow
+anything**, since anybody can write it in a body. A provider may hold its closed routes with
+`refuseRelayed(service, op, body)`: a request there that says a module asked is refused in words, whoever
+relayed it.
+
+`kehikot-module-protocol/testing`: `expectServiceConformance` holds a provider's route to this (a stranger, a
+module with its own pass, a forged `asker`, a pass used twice, a closed route); `fakeServiceHost` and
+`fakeServiceProvider` stand in for the two ends in a consumer's tests, with a host that does not relay and a
+provider that answers late, never, twice, too much, elsewhere or not at all.
+
+### Older ones
+
+- **A host before 2.116.0** answers no `services.call`: a page's request is declined `host-too-old`, and
+  `callService` answers `unavailable` in those words. It also does not frame a module that DECLARES
+  `services:call` (`fitOf`: "needs a newer Kehikot"), as for every new capability: release such a module
+  after the app.
+- **A provider before 2.116.0** reads past `asker` and starts the task as ever.
+- **A module before 2.116.0** is asked nothing new.
 
 ## The host as a consumer (2.88.0)
 
-Two services are called by the HOST, not by another module: `conversations.finder` and `agent.tasks`
+Two services are called by the HOST, of its own accord or (2.116.0, `agent.tasks.start` only) relayed for a module: `conversations.finder` and `agent.tasks`
 (and a third, `agent.setup`, is read by it: see below).
 The host's server sends `x-kehikot-caller: kehikko` (`HOST_CALLER`) and a pass it minted; the provider
 holds the route to `vouchHost`, which asks the host at its own origins (`HOST_PASS_PATH`) whether it
@@ -218,7 +318,7 @@ from outside its CLI's own folders.
 
 `{ name, program, start, view }`.
 
-- `POST <start> { project, brief, place, title }` → `{ outcome, session, why }`: a NEW conversation fed
+- `POST <start> { project, brief, place, title, asker? }` (`asker` since 2.116.0, see below) → `{ outcome, session, why }`: a NEW conversation fed
   `brief` on launch, filed under `place`, kept in the module's records like any other.
 - `view`: the module's page for that one conversation, `/app?…{session}…` (`agentTaskView`), which the
   host frames in its dialog while the task runs.

@@ -11,6 +11,28 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.116.0 — 2026-11-30
+
+Kind: feature
+
+A module calls another module's service through the host, and a step says what it is done by (#177, #180).
+
+- `services.call { service, op, body, token? }` under `services:call`, from a page or a server (`SERVER_METHODS`), answered
+  by the host only: `{ outcome: asked | answered | declined | unavailable, why, answer }`. Relayed to the provider in use with the
+  host's pass and `asker { module, session? }`, which is data and allows nothing. The caller never learns who it was.
+- What is open is a closed table in code, `SERVICE_OPS`: `agent.tasks.start` (`brief`, `title`), and nothing else. From
+  a page: a fresh press, and the host's own dialog every time. From a server: for the conversation whose place token it
+  passes, within limits the host holds. `project`, `place`, `folder`, `branch`, `checkout`, `provider` and `asker` are
+  the host's: a body that says one is declined. 64 KB a body and an answer, 3 s for a provider.
+- `readServiceCall`, `serviceRequest`, `serviceCalled`, `askerIn`, `refuseRelayed`, `plainWords`; `callService` and
+  `relayServiceCall` in `/serve`; `fakeServiceHost`, `fakeServiceProvider` and `expectServiceConformance` in `/testing`.
+- `planSchema`'s step takes `doneWhen` (at most 20 `{ id, text, done }`, one line each). Ticking completes nothing.
+- `writePlan` keeps the fields it does not know of the plan and of its phases, steps, gates and outcomes.
+- building-a-module.md, section 3: what is derived is read, never stored (#179).
+
+A host, a provider or a module before 2.116.0 goes on as it did; a host before it does not frame a module that declares
+`services:call` ("needs a newer Kehikot"). **Additive**; `PROTOCOL` is still 2.
+
 ## 2.115.1 — 2026-11-30
 
 Kind: fix

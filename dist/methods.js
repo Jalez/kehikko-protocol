@@ -19,6 +19,7 @@ import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traff
 import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult } from './inbox.js';
 import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js';
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js';
+import { servicesCallParams, servicesCallResult } from './service-calls.js';
 import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js';
 /**
  * The questions a module can ask, by name and by shape: capabilities, methods, each method's
@@ -194,6 +195,11 @@ export const CAPABILITIES = {
      * session and belongs where that session does. Only from a module's server.
      */
     'sessions:place': 'See which epic, parts and kehikko an agent session is working on, by its session id.',
+    /**
+     * 2.116.0. Call another module's service through the host (`services.call`, `service-calls.ts`): only the
+     * operations the protocol opens to modules, and the host asks the person first wherever one starts work.
+     */
+    'services:call': 'Ask Kehikot to have another module do something it offers, such as starting an agent’s conversation. When you press for it here, Kehikot shows you what it would start, every time.',
     /** 2.110.0: a work queue lets an app restart the host asked it to hold go (`restart.release`). */
     'app:restart': 'Let Kehikot restart, when a restart it asked to have held behind other work may go.',
     'inbox:person': 'Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer or go to it.',
@@ -271,6 +277,8 @@ export const METHODS = {
     'messages.notifySession': 'sessions:observe',
     /** Who provides a service here, with each one's descriptor (2.81.0). */
     'services.find': 'services:read',
+    /** Another module's service, called through the host (2.116.0). */
+    'services.call': 'services:call',
     /** Which place a session is filed under, by its own id (2.85.0). */
     'sessions.placeOf': 'sessions:place',
     /**
@@ -675,6 +683,8 @@ export const methodParams = {
     'messages.notifySession': messageNotifySessionParams,
     /** 2.81.0. From a module's server or page: who provides a service here; answered with `servicesFindResult`. See `services.ts`. */
     'services.find': servicesFindParams,
+    /** 2.116.0. From a page on the person's press, or a server for the conversation `token` names: answered with `servicesCallResult`. */
+    'services.call': servicesCallParams,
     /** 2.85.0. From a module's server about one project: the place a session is filed under; answered with `sessionsPlaceOfResult`. */
     'sessions.placeOf': sessionsPlaceOfParams,
     /** 2.99.0. From an agent module's server: what became of a task its `agent.tasks` start accepted; answered with `tasksReportResult`. */
@@ -929,6 +939,7 @@ export const methodResults = {
     'projects.mine': projectsMineResult,
     'messages.notifySession': messageSendResult,
     'services.find': servicesFindResult,
+    'services.call': servicesCallResult,
     'sessions.placeOf': sessionsPlaceOfResult,
     'tasks.report': tasksReportResult,
     'restart.release': restartReleaseResult,

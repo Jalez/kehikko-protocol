@@ -482,6 +482,10 @@ export const LIMITS = {
   PLAN_BODY: 4000,
   /** Who acts on a gate — a person or a role — in characters. */
   PLAN_OWNER: 80,
+  /** How many outcomes one step's `doneWhen` lists (2.116.0). */
+  PLAN_DONE: 20,
+  /** One outcome, in characters: one line (2.116.0). */
+  PLAN_DONE_TEXT: 200,
   /** How many words one manifest may list in `declares.provides` (2.21.0). */
   PROVIDES: 8,
   /** One word of `declares.provides`, and the value of a skill's `{ provides }` need, in characters. */
@@ -494,6 +498,12 @@ export const LIMITS = {
   SERVICE_MARKS: 4,
   /** How many providers one `services.find` answers with (2.81.0). */
   SERVICE_PROVIDERS: 16,
+  /** The body of one `services.call`, and the answer, each in bytes as JSON (2.116.0). */
+  SERVICE_CALL_BYTES: 64 * 1024,
+  /** How long a host waits for the provider of one `services.call`, in ms (2.116.0): under `SERVER_ASK_MS`, so that the caller hears of it. */
+  SERVICE_CALL_PROVIDER_MS: 3000,
+  /** How long a module's server waits for a `services.call`, in ms (2.116.0). */
+  SERVICE_CALL_MS: 10_000,
   /* A page's failure, said to the host (2.59.0). See `pageErrorSchema`. */
   /** The error's message, in characters. Longer is cut, never refused. */
   PAGE_ERROR_MESSAGE: 500,

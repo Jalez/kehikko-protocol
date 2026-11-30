@@ -250,6 +250,8 @@ export {
   type DeliveryState,
   type MessageToolDefinition,
 } from '../agent-messages.js'
+/* Another module's service through the host, and the host's relaying of one (2.116.0). See `service-call.ts`. */
+export { callService, relayServiceCall, type CallThroughHostOptions, type Relayed, type RelayOptions } from './service-call.js'
 /* The projects this module keeps something in, asked at start and on a slow clock, each handed to its own `know` (2.76.0). */
 export {
   watchKnownProjects,

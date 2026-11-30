@@ -49,6 +49,8 @@ export { answerMessageTool, forgetMessageHosts, hostKeepsMessages, hostOnMessage
 /* 2.96.0. One key for a conversation however it started, and the delivery knock. See `adopt.ts`. */
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, } from '../agent-messages.js';
+/* Another module's service through the host, and the host's relaying of one (2.116.0). See `service-call.ts`. */
+export { callService, relayServiceCall } from './service-call.js';
 /* The projects this module keeps something in, asked at start and on a slow clock, each handed to its own `know` (2.76.0). */
 export { watchKnownProjects, KNOWN_PROJECTS_EVERY_MS, KNOWN_PROJECTS_RETRY_MS, } from './known-projects.js';
 /* A question the host is too old for (2.22.0): read it off an `AskedHost`, show the one line. */

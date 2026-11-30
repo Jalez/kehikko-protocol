@@ -347,6 +347,7 @@ and a module that declares none gets none of the methods below.
 | `messages.tell` | `agents:message` |
 | `messages.notifySession` | `sessions:observe` |
 | `services.find` | `services:read` |
+| `services.call` | `services:call` |
 | `sessions.placeOf` | `sessions:place` |
 | `tasks.report` | `activity:report` |
 | `restart.release` | `app:restart` |

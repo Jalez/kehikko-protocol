@@ -36,7 +36,8 @@ export interface PlanWritten {
 }
 /**
  * Publish ONE module's plan for ONE epic: replaces what its `steps.json` said for that epic and leaves
- * every other epic, and every key this does not know, as it was. `null` takes the epic out (the module
+ * every other epic, and every key this does not know, as it was (2.116.0: of this plan and its entries too,
+ * as given or as the file held them; a key it knows and is not given is taken out). `null` takes the epic out (the module
  * no longer says anything about it); a plan with no steps says it has none. The plan is held to
  * `planSchema` and refused whole, with the issue, when it does not fit; an `under`, `after` or `phase`
  * naming nothing in the plan is dropped and reported. Atomic (a temporary file, renamed). Null when

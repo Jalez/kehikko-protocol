@@ -60,6 +60,8 @@ export const SERVER_METHODS = [
     'notices.end',
     /* 2.114.0: the board for the session a token names. The project is the token's. */
     'notices.read',
+    /* 2.116.0: another module's service, through the host, for the conversation a token names. The project is the token's. */
+    'services.call',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are

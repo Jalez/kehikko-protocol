@@ -73,6 +73,23 @@ export const planGateSchema = z.object({
 export type PlanGate = z.infer<typeof planGateSchema>
 
 /**
+ * 2.116.0. One outcome a step is done by: one sentence, and whether somebody ticked it. Ticking is the
+ * person's, or an agent's for them. It completes nothing: a step with every outcome ticked is a step with
+ * every outcome ticked, and what that means for the step is worked out where it is read.
+ */
+export const planDoneSchema = z.object({
+  id: planId,
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(LIMITS.PLAN_DONE_TEXT)
+    .refine((line) => !/[\u0000-\u001f\u007f\u2028\u2029]/.test(line), { message: 'one line of text' }),
+  done: z.boolean().default(false),
+})
+export type PlanDone = z.infer<typeof planDoneSchema>
+
+/**
  * One step: something that has to become true. `refs` deliver it (its issue and the changes that do
  * it); `related` are named beside it without delivering it (prior art, context). `under` is the step
  * it is a prerequisite of, absent for the plan's goal; `after` the steps that must be done before it
@@ -99,6 +116,12 @@ export const planStepSchema = z.object({
   phase: planId.optional(),
   /** What holds it that is not a step. */
   gates: z.array(planGateSchema).max(LIMITS.PLAN_GATES).default([]),
+  /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+  doneWhen: z
+    .array(planDoneSchema)
+    .max(LIMITS.PLAN_DONE)
+    .refine((list) => unique(list), { message: 'two outcomes of one step cannot share an id' })
+    .optional(),
 })
 export type PlanStep = z.infer<typeof planStepSchema>
 export type PlanStepInput = z.input<typeof planStepSchema>
@@ -122,7 +145,7 @@ export type PlanInput = z.input<typeof planSchema>
 
 /**
  * A plan out of anything, or null for a non-object; never throws. Read part by part, so one bad step,
- * phase or gate costs that entry: a step with no usable id or title is left out, an id met twice is
+ * phase, gate or outcome costs that entry: a step with no usable id or title is left out, an id met twice is
  * the first, and an `under`, `after` or `phase` that names nothing in this plan — or the step itself —
  * is dropped. Bounded as `planSchema` is.
  */
@@ -155,7 +178,7 @@ export function planIn(raw: unknown): Plan | null {
   return plan
 }
 
-/** A step as written, with its lists read one entry at a time: a bad gate or ref costs that entry, not the step. */
+/** A step as written, with its lists read one entry at a time: a bad gate, ref or outcome costs that entry, not the step. */
 function lenientStep(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw
   const step = { ...(raw as Record<string, unknown>) }
@@ -171,6 +194,15 @@ function lenientStep(raw: unknown): unknown {
     if (list === undefined) delete step[key]
     else step[key] = key === 'gates' ? list : [...new Set(list as string[])]
   }
+  if (Array.isArray(step.doneWhen)) {
+    const list: PlanDone[] = []
+    for (const one of step.doneWhen) {
+      if (list.length >= LIMITS.PLAN_DONE) break
+      const parsed = planDoneSchema.safeParse(one && typeof one === 'object' ? { ...one, done: (one as { done?: unknown }).done === true } : one)
+      if (parsed.success && !list.some((had) => had.id === parsed.data.id)) list.push(parsed.data)
+    }
+    step.doneWhen = list
+  } else delete step.doneWhen
   for (const key of ['issue', 'part', 'under', 'phase'] as const) {
     if (step[key] !== undefined && !(key === 'issue' ? ref : key === 'part' ? z.string().regex(PART_ID) : planId).safeParse(step[key]).success) delete step[key]
   }

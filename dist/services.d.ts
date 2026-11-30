@@ -1154,6 +1154,22 @@ export declare const conversationsBringResult: z.ZodObject<{
 export type ConversationsBringResult = z.infer<typeof conversationsBringResult>;
 /** Whether two places are the same place (parts in any order); null is no place. */
 export declare function sameConversationPlace(a: ConversationPlace | null | undefined, b: ConversationPlace | null | undefined): boolean;
+/**
+ * 2.116.0. Who asked for a call the host relays (`services.call`, `service-calls.ts`): the module, and the
+ * conversation it asked for, when a module's server did for one. With no `session`, the person pressed for it
+ * in that module's page. The HOST writes it; a provider may record it and shows it as data. It allows nothing.
+ */
+export declare const serviceAskerSchema: z.ZodObject<{
+    module: z.ZodString;
+    session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    module: string;
+    session?: string | undefined;
+}, {
+    module: string;
+    session?: unknown;
+}>;
+export type ServiceAsker = z.infer<typeof serviceAskerSchema>;
 /** Where `session` goes in an `agent.tasks` view. */
 export declare const SERVICE_SESSION = "{session}";
 /**
@@ -1223,6 +1239,17 @@ export declare const agentTaskStartParams: z.ZodObject<{
         kehikko?: string | null | undefined;
     }>>;
     title: z.ZodEffects<z.ZodString, string, string>;
+    /** 2.116.0. The module the host relays this for; absent when the host asks of its own accord, or is older. */
+    asker: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        session?: string | undefined;
+    }, {
+        module: string;
+        session?: unknown;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
     project: string;
     place: {
@@ -1233,6 +1260,10 @@ export declare const agentTaskStartParams: z.ZodObject<{
     } | null;
     title: string;
     brief: string;
+    asker?: {
+        module: string;
+        session?: string | undefined;
+    } | undefined;
 }, {
     project: string;
     place: {
@@ -1243,6 +1274,7 @@ export declare const agentTaskStartParams: z.ZodObject<{
     } | null;
     title: string;
     brief: string;
+    asker?: unknown;
 }>;
 export type AgentTaskStartParams = z.infer<typeof agentTaskStartParams>;
 /**
