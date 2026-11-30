@@ -31,6 +31,9 @@ import { hunksOf, partOf } from './diff.js';
  * in a text that moved under it: it is shown, Accept is held back, Decline and
  * withdraw still work, and a `measure` that finds its words again returns it
  * to `pending`.
+ *
+ * An answer is to the version the person SAW (2.115.0): it carries `proposalRevision`, and is refused
+ * when the filer revised the proposal meanwhile.
  */
 export const PROPOSAL_STATUSES = ['pending', 'stale', 'accepted', 'declined', 'withdrawn'];
 /** Why a pending proposal is held: its quoted text was partly rewritten, is now there more than once, or is gone. */
@@ -90,10 +93,26 @@ export function tokenFits(proposal, token) {
         return false;
     return hashToken(token) === proposal.tokenHash;
 }
-/** The same proposal without the filer's secret. */
+/** The hash a proposal keeps of what the host stamped on its filer's call (2.115.0). */
+export function hashFiler(stamp) {
+    return hashText(`filer\0${stamp}`);
+}
+/** Whether a stamp is the one a proposal was filed under (2.115.0). No stamp is nobody's. */
+export function filerFits(proposal, stamp) {
+    return Boolean(proposal.filerHash) && typeof stamp === 'string' && stamp !== '' && hashFiler(stamp) === proposal.filerHash;
+}
+/** The same proposal without the filer's secrets. */
 export function shown(proposal) {
-    const { tokenHash: _hidden, ...rest } = proposal;
+    const { tokenHash: _hidden, filerHash: _hiddenToo, ...rest } = proposal;
     return rest;
+}
+/**
+ * The version of a proposal a person is looking at (2.115.0): what leaves, what arrives, why, and how
+ * often it was revised. A page works it out from the proposal it drew and sends it with the answer
+ * (`seen`); it says nothing of the text elsewhere, which may move without changing what was seen.
+ */
+export function proposalRevision(proposal) {
+    return `${proposal.revisions ?? 0}-${hashText(JSON.stringify([proposal.scope, proposal.find, proposal.replace, proposal.why]))}`;
 }
 /* ------------------------------------------------------------------------ *
  * Finding the quoted text
@@ -164,6 +183,7 @@ export function file(text, filing) {
         createdAt: now,
         status: 'pending',
         ...(filing.tokenHash ? { tokenHash: filing.tokenHash } : {}),
+        ...(filing.filerHash ? { filerHash: filing.filerHash } : {}),
     };
     return { ok: true, proposal };
 }
@@ -247,6 +267,31 @@ export function apply(text, proposal, final) {
         return { ok: false, stale: true, why: staleSaid(at.reason, proposal.file) };
     return { ok: true, text: text.slice(0, at.from) + written + text.slice(at.to), from: at.from, to: at.to, written };
 }
+/** What an answer to another version than the one waiting is refused with (2.115.0). */
+export const PROPOSAL_SAYS = {
+    revised: 'Nothing was written: this proposal was revised after you saw it. Look at the change as it is now, then answer again.',
+    unseen: 'Nothing was written: this proposal was revised since it was filed, and this page did not say which version you saw. Reload the page and look at it again; declining it still works.',
+};
+/**
+ * The person's answer as a page posts it (2.115.0): `{ decision: 'accept' | 'decline', reason?, final?, hunks?, seen? }`,
+ * read by a module's route so that none of it, `seen` least of all, is left behind. Null when it says neither.
+ */
+export function decisionOf(body) {
+    if (!body || typeof body !== 'object')
+        return null;
+    const { decision, reason, final, hunks, seen } = body;
+    const saw = typeof seen === 'string' && seen ? { seen: seen.slice(0, PROPOSAL_MOST.token) } : {};
+    if (decision === 'decline')
+        return { kind: 'decline', ...(typeof reason === 'string' ? { reason } : {}), ...saw };
+    if (decision !== 'accept')
+        return null;
+    return {
+        kind: 'accept',
+        ...(typeof final === 'string' ? { final } : {}),
+        ...(Array.isArray(hunks) ? { hunks: hunks.filter((one) => typeof one === 'number') } : {}),
+        ...saw,
+    };
+}
 /**
  * The proposal with a decision on it. Accept takes `final` (the person's own
  * wording) or `hunks` (the indexes of the hunks to take, a partial accept) or
@@ -254,6 +299,11 @@ export function apply(text, proposal, final) {
  * proposal that is not pending is refused, except that a stale one can still be
  * declined or withdrawn. Pure: the module applies the text (`apply`, with the
  * returned `final`) and writes it.
+ *
+ * 2.115.0. With `seen`, an answer to another version than the one waiting is refused, whatever it is.
+ * Without it (a page from before 2.115.0): a decline is taken, and so is the person's own wording
+ * (`final`: what is written is what they typed); an accept of what was PROPOSED, whole or by hunk, only
+ * when the proposal was never revised.
  */
 export function decide(proposal, decision) {
     const open = proposal.status === 'pending' || (proposal.status === 'stale' && decision.kind !== 'accept');
@@ -264,6 +314,15 @@ export function decide(proposal, decision) {
                 ? `${proposal.stale?.said ?? 'The text changed under it.'} It can be declined, or withdrawn by its filer, but not accepted.`
                 : `That proposal was already ${proposal.status}.`,
         };
+    }
+    if (decision.kind !== 'withdraw') {
+        if (typeof decision.seen === 'string') {
+            if (decision.seen !== proposalRevision(proposal))
+                return { ok: false, why: PROPOSAL_SAYS.revised, revised: true };
+        }
+        else if (decision.kind === 'accept' && typeof decision.final !== 'string' && (proposal.revisions ?? 0) > 0) {
+            return { ok: false, why: PROPOSAL_SAYS.unseen, revised: true };
+        }
     }
     const now = decision.now ?? Date.now();
     const by = ('by' in decision && decision.by?.trim() ? decision.by.trim() : 'person').slice(0, PROPOSAL_MOST.settled);
@@ -381,20 +440,38 @@ export function decisionNews(proposal) {
         return `Withdrawn — your proposal on ${where}.`;
     return `${outcomeSaid(proposal)} — your proposal on ${where}.`;
 }
-/** One line of `list_proposals`: id, file, the change as old -> new (clipped), the reason, and the state. */
+/** Text as one line of a list holds it: white space flattened. For names and reasons, never for a text that is proposed. */
+const flat = (text) => text.replace(/\s+/g, ' ').trim();
+/** The most hunks one line of `list_proposals` names; the rest are counted. */
+const LINE_HUNKS = 6;
+/**
+ * A change on one line. `find -> replace` as they are, only when both are short and on one line, so
+ * that what is read there IS the stored text. Otherwise the places that differ, as JSON strings, led by
+ * how much of the passage they are part of: never a clipped or flattened text that could be taken for
+ * the whole and filed again (2.115.0).
+ */
+function changeLine(proposal, most) {
+    const bare = (text) => text === '' || (text.length <= most && text === flat(text) && !/^["(]|->/.test(text));
+    if (proposal.scope === 'range' && bare(proposal.find) && bare(proposal.replace))
+        return `${proposal.find || '(nothing)'} -> ${proposal.replace || '(nothing)'}`;
+    const piece = (text) => text === '' ? '(nothing)' : text.length <= most ? JSON.stringify(text) : `${JSON.stringify(text.slice(0, most))} and ${(text.length - most).toLocaleString('en')} more characters`;
+    const hunks = hunksOf(proposal.find, proposal.replace);
+    const named = hunks.slice(0, LINE_HUNKS).map((one) => `${piece(one.oldText)} -> ${piece(one.newText)}`);
+    const more = hunks.length > LINE_HUNKS ? `; and ${hunks.length - LINE_HUNKS} more places` : '';
+    const of = proposal.scope === 'file' ? 'the whole text' : `a passage of ${proposal.find.length.toLocaleString('en')} characters`;
+    return `(${hunks.length === 1 ? '1 place' : `${hunks.length} places`} in ${of}, the rest of it stays; read_proposal has both texts whole) ${named.join('; ')}${more}`;
+}
+/** One line of `list_proposals`: id, file, the change (`changeLine`), the reason, and the state. */
 export function proposalLine(proposal, most = 120) {
-    const clip = (text) => {
-        const one = text.replace(/\s+/g, ' ').trim();
-        return one.length <= most ? one : `${one.slice(0, most - 1)}…`;
-    };
-    const change = proposal.scope === 'file' ? '(the whole text)' : `${clip(proposal.find) || '(nothing)'} -> ${clip(proposal.replace) || '(nothing)'}`;
     const extras = [
         `state: ${outcomeSaid(proposal)}`,
-        `by: ${proposal.by.name}`,
+        `by: ${flat(proposal.by.name)}`,
         proposal.revisions ? `revised ${proposal.revisions}x` : '',
-        proposal.status === 'accepted' && proposal.final !== undefined ? `written: ${clip(proposal.final) || '(nothing)'}` : '',
+        proposal.status === 'accepted' && proposal.final !== undefined
+            ? `written: ${proposal.final === '' ? '(nothing)' : proposal.final.length <= most && proposal.final === flat(proposal.final) ? proposal.final : `${proposal.final.length.toLocaleString('en')} characters, in read_proposal`}`
+            : '',
     ].filter(Boolean);
-    return `${proposal.id}\t${proposal.file}\t${change}\t${proposal.why}\t(${extras.join(', ')})`;
+    return `${proposal.id}\t${flat(proposal.file)}\t${changeLine(proposal, most)}\t${flat(proposal.why)}\t(${extras.join(', ')})`;
 }
 /** How many open proposals there are, as a footer or a list head says it. */
 export function countSaid(open) {

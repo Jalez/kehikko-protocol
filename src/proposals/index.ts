@@ -12,6 +12,7 @@ export {
   STALE_REASONS,
   ACCEPT_WAYS,
   PROPOSAL_MOST,
+  PROPOSAL_SAYS,
   BOOK_KEEPS_SETTLED,
   fingerprint,
   hashText,
@@ -19,6 +20,9 @@ export {
   mintToken,
   hashToken,
   tokenFits,
+  hashFiler,
+  filerFits,
+  proposalRevision,
   shown,
   locate,
   file,
@@ -27,6 +31,7 @@ export {
   staleSaid,
   apply,
   decide,
+  decisionOf,
   proposalHunks,
   emptyBook,
   bookOf,
@@ -51,6 +56,8 @@ export {
 
 export { tokenize, diffBlocks, hunksOf, takeHunks, partOf, type Block, type Hunk } from './diff.js'
 
+export { removedFrom, lostBetween, droppedWords, dropsMuch, changeSaid, WHOLE_DROPS_MOST, CHANGE_SAID_MOST, type Lost } from './kept.js'
+
 export {
   openProposals,
   settledProposals,
@@ -60,11 +67,13 @@ export {
   decideProposal,
   withdrawProposal,
   memoryKeeper,
+  type FilingBy,
+  type NotFiled,
   type ProposalKeeper,
   type ProposalSite,
 } from './site.js'
 
-export { PROPOSAL_TOOL_NAMES, isProposalTool, proposalTools, answerProposalTool, type ProposalToolName, type ProposalToolDefinition, type ProposalDoorOptions } from './door.js'
+export { PROPOSAL_TOOL_NAMES, isProposalTool, proposalTools, answerProposalTool, type ProposalToolName, type ProposalToolDefinition, type ProposalDoorOptions, type ProposalCall } from './door.js'
 
 export {
   DIGEST_QUIET_MS,

@@ -2,8 +2,9 @@ import { Check, ChevronDown, ChevronRight, Pencil, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react'
 
 import type { FooterItemInput } from '../footer.js'
-import { countSaid, outcomeSaid, proposalHunks, type ShownProposal } from '../proposals/core.js'
+import { countSaid, outcomeSaid, proposalHunks, proposalRevision, type ShownProposal } from '../proposals/core.js'
 import type { Hunk } from '../proposals/diff.js'
+import { droppedWords, dropsMuch } from '../proposals/kept.js'
 import { Badge } from './ui/badge.js'
 import { Button } from './ui/button.js'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible.js'
@@ -42,6 +43,8 @@ export const PROPOSAL_WORDS = {
   proposedBy: (name: string) => `proposed by ${name}`,
   revised: (n: number) => `revised ${n}×`,
   whole: 'The whole text is rewritten.',
+  wholeSaid: (places: number, went: number, came: number) => `The whole text is rewritten: ${places === 1 ? '1 place differs' : `${places} places differ`}, ${went} ${went === 1 ? 'word goes' : 'words go'}, ${came} ${came === 1 ? 'comes' : 'come'}.`,
+  drops: (n: number) => `Takes out ${n} words with nothing in their place.`,
   change: 'The change',
   answer: 'Answer',
 } as const
@@ -52,10 +55,13 @@ const NEW = 'block bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dar
 
 export interface ProposalViewProps {
   proposal: ShownProposal
-  /** Accept: as proposed (`{}`), with the person's own text (`final`), or only the chosen hunks (`hunks`, indexes). */
-  onAccept?: (take: { final?: string; hunks?: number[] }) => void | Promise<unknown>
-  /** Decline, with the reason the person typed, or none. */
-  onDecline?: (reason: string) => void | Promise<unknown>
+  /**
+   * Accept: as proposed, with the person's own text (`final`), or only the chosen hunks (`hunks`, indexes).
+   * `seen` (2.115.0) is the version on screen: send it with the answer (`decisionOf` reads it on the server).
+   */
+  onAccept?: (take: { final?: string; hunks?: number[]; seen?: string }) => void | Promise<unknown>
+  /** Decline, with the reason the person typed, or none; and (2.115.0) the version on screen. */
+  onDecline?: (reason: string, seen?: string) => void | Promise<unknown>
   /** Offer "Edit, then accept". Default true. */
   allowEdit?: boolean
   /** Offer a checkbox per hunk, so part of the change can be taken. Default true. */
@@ -97,27 +103,34 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
   const stale = proposal.status === 'stale'
   const settled = !open && !stale
   const [unfolded, setUnfolded] = useState(!settled)
-  useEffect(() => {
+  /* Another version of it: what was typed and picked was for the one before. While rendering, so that no press falls between. */
+  const seen = proposalRevision(proposal)
+  const drawing = `${proposal.id} ${seen}`
+  const [drawn, setDrawn] = useState(drawing)
+  if (drawn !== drawing) {
+    setDrawn(drawing)
     setMode('answer')
     setReason('')
     setDraft(proposal.replace)
     setSkipped(new Set())
-  }, [proposal.id, proposal.revisedAt])
+  }
 
   const whole = proposal.scope === 'file'
+  const size = useMemo(() => droppedWords(proposal.find, proposal.replace), [proposal.find, proposal.replace])
+  const much = dropsMuch(proposal.find, proposal.replace, size)
   const chosen = useMemo(() => hunks.map((_, i) => i).filter((i) => !skipped.has(i)), [hunks, skipped])
   const partial = allowPartial && !whole && hunks.length > 1
 
   const accept = useCallback(() => {
     if (!onAccept) return
-    if (mode === 'edit') return void onAccept(draft === proposal.replace ? {} : { final: draft })
-    if (partial && chosen.length !== hunks.length) return void onAccept({ hunks: chosen })
-    void onAccept({})
-  }, [onAccept, mode, draft, proposal.replace, partial, chosen, hunks.length])
+    if (mode === 'edit') return void onAccept(draft === proposal.replace ? { seen } : { final: draft, seen })
+    if (partial && chosen.length !== hunks.length) return void onAccept({ hunks: chosen, seen })
+    void onAccept({ seen })
+  }, [onAccept, mode, draft, proposal.replace, partial, chosen, hunks.length, seen])
   const decline = useCallback(() => {
     if (!onDecline) return
-    void onDecline(mode === 'reason' ? reason.trim() : '')
-  }, [onDecline, mode, reason])
+    void onDecline(mode === 'reason' ? reason.trim() : '', seen)
+  }, [onDecline, mode, reason, seen])
   const toggle = (i: number) =>
     setSkipped((now) => {
       const next = new Set(now)
@@ -135,26 +148,17 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
       </label>
     ) : (
       <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label={whole ? PROPOSAL_WORDS.whole : PROPOSAL_WORDS.change}>
-        {whole ? (
-          <li data-whole="true">
-            <pre className="m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]">
-              <del className={OLD}>{proposal.find}</del>
-              <ins className={NEW}>{proposal.replace}</ins>
+        {shownHunks.map((one, i) => (
+          <li key={i} {...(whole ? { 'data-whole': 'true' } : {})} data-skipped={skipped.has(i) ? 'true' : 'false'} className={cn('grid items-start gap-x-2', partial && open ? 'grid-cols-[auto_1fr]' : 'grid-cols-1')}>
+            {partial && open ? (
+              <input type="checkbox" className="accent-primary mt-1.5" checked={!skipped.has(i)} onChange={() => toggle(i)} disabled={busy} aria-label={PROPOSAL_WORDS.hunkLabel(i + 1)} />
+            ) : null}
+            <pre className={cn('m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]', skipped.has(i) && '[&_ins]:opacity-40')}>
+              <del className={OLD}>{one.oldText || '(nothing)'}</del>
+              <ins className={NEW}>{one.newText || '(nothing)'}</ins>
             </pre>
           </li>
-        ) : (
-          shownHunks.map((one, i) => (
-            <li key={i} data-skipped={skipped.has(i) ? 'true' : 'false'} className={cn('grid items-start gap-x-2', partial && open ? 'grid-cols-[auto_1fr]' : 'grid-cols-1')}>
-              {partial && open ? (
-                <input type="checkbox" className="accent-primary mt-1.5" checked={!skipped.has(i)} onChange={() => toggle(i)} disabled={busy} aria-label={PROPOSAL_WORDS.hunkLabel(i + 1)} />
-              ) : null}
-              <pre className={cn('m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]', skipped.has(i) && '[&_ins]:opacity-40')}>
-                <del className={OLD}>{one.oldText || '(nothing)'}</del>
-                <ins className={NEW}>{one.newText || '(nothing)'}</ins>
-              </pre>
-            </li>
-          ))
-        )}
+        ))}
       </ul>
     )
 
@@ -231,6 +235,12 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
       {stale && proposal.stale ? (
         <p data-stale="" role="status" className="text-destructive mb-1.5 text-xs">
           {proposal.stale.said}
+        </p>
+      ) : null}
+      {whole || much ? (
+        <p data-drops={much ? 'true' : undefined} className={cn('mb-1.5 text-xs', much ? 'text-destructive' : 'text-muted-foreground')}>
+          {whole ? `${PROPOSAL_WORDS.wholeSaid(hunks.length, size.went, size.came)} ` : ''}
+          {much ? PROPOSAL_WORDS.drops(size.dropped) : ''}
         </p>
       ) : null}
       {diff}

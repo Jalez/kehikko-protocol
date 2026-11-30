@@ -31,6 +31,9 @@ import { type Hunk } from './diff.js';
  * in a text that moved under it: it is shown, Accept is held back, Decline and
  * withdraw still work, and a `measure` that finds its words again returns it
  * to `pending`.
+ *
+ * An answer is to the version the person SAW (2.115.0): it carries `proposalRevision`, and is refused
+ * when the filer revised the proposal meanwhile.
  */
 export declare const PROPOSAL_STATUSES: readonly ["pending", "stale", "accepted", "declined", "withdrawn"];
 export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
@@ -87,9 +90,14 @@ export interface Proposal {
      * is the same filer. Server-side only: `shown` strips it from everything a page or an agent reads.
      */
     tokenHash?: string;
+    /**
+     * 2.115.0. The hash of what the host stamps on the filer's calls (its place token, a session), when
+     * the module passed it: the same filer by that, never by its name. Server-only, as `tokenHash`.
+     */
+    filerHash?: string;
 }
-/** A proposal as a page or an agent sees it: the same, without the filer's secret. */
-export type ShownProposal = Omit<Proposal, 'tokenHash'>;
+/** A proposal as a page or an agent sees it: the same, without the filer's secrets. */
+export type ShownProposal = Omit<Proposal, 'tokenHash' | 'filerHash'>;
 /** The most text one proposal carries on either side. Longer is edited directly, not proposed. */
 export declare const PROPOSAL_MOST: {
     readonly text: 200000;
@@ -119,8 +127,18 @@ export declare function mintToken(): {
 export declare function hashToken(token: string): string;
 /** Whether a token is the one a proposal was filed under. A proposal without a filer's hash is nobody's to withdraw. */
 export declare function tokenFits(proposal: Pick<Proposal, 'tokenHash'>, token: string): boolean;
-/** The same proposal without the filer's secret. */
-export declare function shown<P extends Pick<Proposal, 'tokenHash'>>(proposal: P): Omit<P, 'tokenHash'>;
+/** The hash a proposal keeps of what the host stamped on its filer's call (2.115.0). */
+export declare function hashFiler(stamp: string): string;
+/** Whether a stamp is the one a proposal was filed under (2.115.0). No stamp is nobody's. */
+export declare function filerFits(proposal: Pick<Proposal, 'filerHash'>, stamp: string | null | undefined): boolean;
+/** The same proposal without the filer's secrets. */
+export declare function shown<P extends Pick<Proposal, 'tokenHash' | 'filerHash'>>(proposal: P): Omit<P, 'tokenHash' | 'filerHash'>;
+/**
+ * The version of a proposal a person is looking at (2.115.0): what leaves, what arrives, why, and how
+ * often it was revised. A page works it out from the proposal it drew and sends it with the answer
+ * (`seen`); it says nothing of the text elsewhere, which may move without changing what was seen.
+ */
+export declare function proposalRevision(proposal: Pick<Proposal, 'scope' | 'find' | 'replace' | 'why' | 'revisions'>): string;
 /** Where `find` stands in `text`, when it stands there exactly once; otherwise why not. */
 export declare function locate(text: string, find: string): {
     ok: true;
@@ -139,6 +157,7 @@ export interface Filing {
     why: string;
     by: ProposalAuthor;
     tokenHash?: string;
+    filerHash?: string;
     now?: number;
     id?: string;
 }
@@ -183,21 +202,37 @@ export declare function apply(text: string, proposal: Proposal, final?: string):
     why: string;
     stale: boolean;
 };
-export type Decision = {
+export type Decision = 
+/** `seen` (2.115.0): the `proposalRevision` of what the person was looking at. */
+{
     kind: 'accept';
     by?: string;
     now?: number;
     final?: string;
     hunks?: readonly number[];
+    seen?: string;
 } | {
     kind: 'decline';
     by?: string;
     now?: number;
     reason?: string;
+    seen?: string;
 } | {
     kind: 'withdraw';
     now?: number;
 };
+/** What an answer to another version than the one waiting is refused with (2.115.0). */
+export declare const PROPOSAL_SAYS: {
+    readonly revised: "Nothing was written: this proposal was revised after you saw it. Look at the change as it is now, then answer again.";
+    readonly unseen: "Nothing was written: this proposal was revised since it was filed, and this page did not say which version you saw. Reload the page and look at it again; declining it still works.";
+};
+/**
+ * The person's answer as a page posts it (2.115.0): `{ decision: 'accept' | 'decline', reason?, final?, hunks?, seen? }`,
+ * read by a module's route so that none of it, `seen` least of all, is left behind. Null when it says neither.
+ */
+export declare function decisionOf(body: unknown): Exclude<Decision, {
+    kind: 'withdraw';
+}> | null;
 /**
  * The proposal with a decision on it. Accept takes `final` (the person's own
  * wording) or `hunks` (the indexes of the hunks to take, a partial accept) or
@@ -205,6 +240,11 @@ export type Decision = {
  * proposal that is not pending is refused, except that a stale one can still be
  * declined or withdrawn. Pure: the module applies the text (`apply`, with the
  * returned `final`) and writes it.
+ *
+ * 2.115.0. With `seen`, an answer to another version than the one waiting is refused, whatever it is.
+ * Without it (a page from before 2.115.0): a decline is taken, and so is the person's own wording
+ * (`final`: what is written is what they typed); an accept of what was PROPOSED, whole or by hunk, only
+ * when the proposal was never revised.
  */
 export declare function decide(proposal: Proposal, decision: Decision): {
     ok: true;
@@ -212,6 +252,7 @@ export declare function decide(proposal: Proposal, decision: Decision): {
 } | {
     ok: false;
     why: string;
+    revised?: true;
 };
 /** The hunks a proposal is drawn as: what leaves in red, what arrives in green. */
 export declare function proposalHunks(proposal: Pick<Proposal, 'find' | 'replace'>): Hunk[];
@@ -240,7 +281,7 @@ export declare function outcomeSaid(proposal: Pick<Proposal, 'status' | 'accepte
  * `Declined: <reason>` is the one agents most need to read before proposing again.
  */
 export declare function decisionNews(proposal: Proposal): string;
-/** One line of `list_proposals`: id, file, the change as old -> new (clipped), the reason, and the state. */
+/** One line of `list_proposals`: id, file, the change (`changeLine`), the reason, and the state. */
 export declare function proposalLine(proposal: ShownProposal, most?: number): string;
 /** How many open proposals there are, as a footer or a list head says it. */
 export declare function countSaid(open: number): string;

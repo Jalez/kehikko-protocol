@@ -292,8 +292,9 @@ describe('a module’s site', () => {
   test('the same filer over the same words revises its own proposal under the same token', () => {
     const s = site({ 'a.md': BASE })
     const first = fileProposal(s, '/p', { file: 'a.md', scope: 'range', find: 'lazy dog', replace: 'sleeping dog', why: 'w', by })
-    const second = fileProposal(s, '/p', { file: 'a.md', scope: 'range', find: 'lazy dog', replace: 'old dog', why: 'w2', by })
-    if (!first.ok || !second.ok) throw new Error('filed')
+    if (!first.ok) throw new Error('filed')
+    const second = fileProposal(s, '/p', { file: 'a.md', scope: 'range', find: 'lazy dog', replace: 'old dog', why: 'w2', by, token: first.token })
+    if (!second.ok) throw new Error('filed')
     expect(second.revised).toBe(true)
     expect(second.token).toBeNull()
     expect(second.proposal.id).toBe(first.proposal.id)
@@ -355,7 +356,7 @@ describe('the four tools', () => {
 
     const read = await answerProposalTool(s, options, 'read_proposal', { project: '/p', id })
     expect(read).toContain(`${id} on intro — pending`)
-    expect(read).toContain('--- replaces ---\nlazy dog\n--- with ---\nsleeping dog')
+    expect(read).toContain('--- replaces ---\nlazy dog\n--- with ---\nsleeping dog\n--- end ---')
 
     decideProposal(s, '/p', id, { kind: 'decline', reason: 'The dog is not asleep.' })
     const after = await answerProposalTool(s, options, 'list_proposals', { project: '/p', deck: 'intro' })
@@ -370,7 +371,7 @@ describe('the four tools', () => {
     const first = await answerProposalTool(s, options, 'propose_change', { project: '/p', deck: 'intro', find: 'lazy dog', replace: 'a', why: 'w' })
     const id = /Filed as (p-[0-9a-f]+)/.exec(first!)![1]!
     const token = /Token: ([0-9a-f]+)/.exec(first!)![1]!
-    const second = await answerProposalTool(s, options, 'propose_change', { project: '/p', deck: 'intro', find: 'lazy dog', replace: 'b', why: 'w' })
+    const second = await answerProposalTool(s, options, 'propose_change', { project: '/p', deck: 'intro', find: 'lazy dog', replace: 'b', why: 'w', token })
     expect(second).toContain(`Revised ${id} (revision 1)`)
     expect(second).toContain('still works')
     expect(await answerProposalTool(s, options, 'withdraw_proposal', { project: '/p', id, token })).toBe(`Withdrew ${id}. It is no longer shown to the person.`)

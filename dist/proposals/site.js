@@ -1,4 +1,5 @@
-import { apply, decide, file as fileOne, measureAll, mintToken, openOf, proposalById, settledOf, shown, tokenFits, withProposal, } from './core.js';
+import { apply, decide, file as fileOne, filerFits, hashFiler, measureAll, mintToken, openOf, proposalById, settledOf, shown, tokenFits, withProposal, } from './core.js';
+import { dropsMuch, droppedWords, lostBetween, removedFrom } from './kept.js';
 /** Every open proposal, measured against the texts as they are now (and the book moved on when that changed anything). */
 export function openProposals(site, project, file) {
     const book = measured(site, project);
@@ -30,28 +31,79 @@ export function measured(site, project) {
  * withdraw the proposal later. The same filer proposing again over the same
  * quoted text of the same file REVISES its pending proposal rather than filing
  * a second one.
+ *
+ * 2.115.0. The same filer is the one with the token or with what the host stamps
+ * on its calls (`FilingBy`), never one that gives the same name: two agents over
+ * the same words are two proposals, and `beside` names the others. A revision
+ * that would drop text its earlier version kept is refused without `deletes`
+ * (`lostBetween`), and so is a rewrite of a whole text that drops much of it
+ * (`dropsMuch`); nothing is changed by a refusal.
  */
 export function fileProposal(site, project, filing) {
-    const text = site.text(project, filing.file);
+    const { filer, token, deletes, ...asked } = filing;
+    const text = site.text(project, asked.file);
     if (text === null)
-        return { ok: false, why: `There is no text called ${JSON.stringify(filing.file)} in this project to propose a change to.` };
+        return { ok: false, why: `There is no text called ${JSON.stringify(asked.file)} in this project to propose a change to.` };
     const now = site.now?.() ?? Date.now();
     const book = measured(site, project);
-    /* The same filer over the same words: its pending proposal is revised, under the token it already holds. */
-    const own = openOf(book, filing.file).find((one) => one.by.kind === filing.by.kind && one.by.name === filing.by.name && one.scope === filing.scope && one.find === filing.find);
-    const minted = filing.by.kind === 'agent' && !own?.tokenHash ? mintToken() : null;
+    const over = openOf(book, asked.file).filter((one) => one.by.kind === asked.by.kind && one.scope === asked.scope && one.find === asked.find);
+    /* Its own over the same words: by the token it holds, else by what the host says of who is calling. Never by a name. */
+    const own = token
+        ? over.find((one) => tokenFits(one, token))
+        : over.find((one) => filerFits(one, filer) || (Boolean(asked.by.session) && one.by.session === asked.by.session));
+    if (token && !own) {
+        return { ok: false, why: 'Not filed: that token is not the one of a pending proposal over those words. list_proposals says what became of yours. To file a new proposal, leave the token out.' };
+    }
+    const minted = asked.by.kind === 'agent' && !own?.tokenHash ? mintToken() : null;
     const tokenHash = own?.tokenHash ?? minted?.hash;
-    const made = fileOne(text, { ...filing, now: own?.createdAt ?? now, id: own?.id, ...(tokenHash ? { tokenHash } : {}) });
+    const filerHash = own?.filerHash ?? (filer ? hashFiler(filer) : undefined);
+    const made = fileOne(text, {
+        ...asked,
+        /* A revision is by whoever filed it, whatever name it gives this time. */
+        ...(own ? { by: own.by } : {}),
+        now: own?.createdAt ?? now,
+        id: own?.id,
+        ...(tokenHash ? { tokenHash } : {}),
+        ...(filerHash ? { filerHash } : {}),
+    });
     if (!made.ok)
         return made;
+    let lost = null;
+    if (asked.by.kind !== 'person') {
+        lost = own ? lostBetween(own.find, own.replace, asked.replace) : null;
+        if (own && lost?.shrinks && !deletes) {
+            return { ok: false, why: 'Not revised: it would also delete text your proposal so far keeps. Nothing has changed.', lost, earlier: shown(own) };
+        }
+        /* Against what the text holds, not against the version before: small steps would otherwise add up unsaid. */
+        if (asked.scope === 'file' && !deletes && dropsMuch(asked.find, asked.replace)) {
+            const { dropped, of } = droppedWords(asked.find, asked.replace);
+            /* A revision that drops no more than the version that was let through says nothing new. */
+            if (!own || dropped > droppedWords(own.find, own.replace).dropped)
+                return {
+                    ok: false,
+                    why: `${own ? 'Not revised' : 'Not filed'}: that rewrite of the whole text drops ${dropped} of its ${of} words with nothing in their place. Nothing has changed.`,
+                    lost: { text: removedFrom(asked.find, asked.replace), shrinks: true },
+                    ...(own ? { earlier: shown(own) } : {}),
+                };
+        }
+    }
     const proposal = own ? { ...made.proposal, revisedAt: now, revisions: (own.revisions ?? 0) + 1 } : made.proposal;
     site.keeper.write(project, withProposal(book, proposal));
-    site.onChanged?.(project, filing.file);
-    return { ok: true, proposal: shown(proposal), token: minted?.token ?? null, revised: own !== undefined };
+    site.onChanged?.(project, asked.file);
+    return {
+        ok: true,
+        proposal: shown(proposal),
+        token: minted?.token ?? null,
+        revised: own !== undefined,
+        ...(lost ? { lost } : {}),
+        beside: over.filter((one) => one !== own).map(shown),
+    };
 }
 /**
  * The person's answer. Accept applies the text through `site.write` (refused in
  * words when the text moved, and nothing is written); decline keeps the reason.
+ * 2.115.0: so is an answer to a version the person did not see (`Decision.seen`),
+ * which is `stale` with `revised`: the page reads the proposal again.
  * The settled proposal is told to `onSettled`.
  */
 export function decideProposal(site, project, id, decision) {
@@ -62,7 +114,7 @@ export function decideProposal(site, project, id, decision) {
     const now = site.now?.() ?? Date.now();
     const settled = decide(one, { ...decision, now: decision.now ?? now });
     if (!settled.ok)
-        return { ok: false, why: settled.why, stale: one.status === 'stale' };
+        return { ok: false, why: settled.why, stale: one.status === 'stale' || settled.revised === true, ...(settled.revised ? { revised: true } : {}) };
     if (decision.kind === 'accept') {
         if (!site.write)
             return { ok: false, why: 'This module does not apply proposals; nothing was written.', stale: false };

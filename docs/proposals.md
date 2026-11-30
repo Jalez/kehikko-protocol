@@ -52,7 +52,8 @@ const PROPOSALS = { what: 'a deck', file: { name: 'deck', description: 'The deck
 tools: [...ownTools(), ...proposalTools(PROPOSALS)]
 
 // tools/call: ask the library first, fall through to the module's own
-const said = await answerProposalTool(SITE, PROPOSALS, name, args)
+// `place` (2.115.0): the place token on the door's URL, so that a session revises its own proposal and no other's
+const said = await answerProposalTool(SITE, PROPOSALS, name, args, { place: placeTokenOf(query) })
 if (said !== null) return text(said)
 ```
 
@@ -69,12 +70,15 @@ Two routes, both `PAGE_ONLY` (they take the page's ticket):
 
 ```ts
 // GET  /api/proposals?project=…          → { proposals: openProposals(SITE, project).map(shown), settled: … }
-// POST /api/proposal?project=…  body { id, decision: 'accept' | 'decline', reason?, final?, hunks? }
-const done = decideProposal(SITE, project, id, decision === 'accept' ? { kind: 'accept', final, hunks } : { kind: 'decline', reason })
+// POST /api/proposal?project=…  body { id, decision: 'accept' | 'decline', reason?, final?, hunks?, seen? }
+const decision = decisionOf(body)                        // 2.115.0: null when it says neither
+const done = decideProposal(SITE, project, body.id, decision)
 ```
 
 `decideProposal` measures first, applies through `SITE.write` and refuses in
-words — nothing written — when the text moved under the proposal.
+words — nothing written — when the text moved under the proposal, or when the
+proposal was revised since the person saw it (`stale`, and `revised`): answer
+409 and let the page read the proposals again.
 
 ### 4. The page
 
@@ -88,7 +92,7 @@ const walk = useProposalWalk(proposals)                  // current, at, open, f
 {walk.open.map((p) => (
   <ProposalView key={p.id} proposal={p} current={p.id === walk.current}
     onAccept={(take) => answer(p.id, { decision: 'accept', ...take })}
-    onDecline={(reason) => answer(p.id, { decision: 'decline', reason })} />
+    onDecline={(reason, seen) => answer(p.id, { decision: 'decline', reason, seen })} />
 ))}
 ```
 
@@ -96,7 +100,10 @@ const walk = useProposalWalk(proposals)                  // current, at, open, f
 leaves, green arrives), and the answers: Accept, Decline, Decline with reason
 (a one-line field, Enter sends), Edit then accept (a textarea; what is written
 is what the person typed), and a checkbox per hunk so part of a change is
-taken (`Accept chosen`). A stale proposal says why and offers Decline only. A
+taken (`Accept chosen`). `take.seen` and `seen` are the version on screen
+(`proposalRevision`): send them with the answer. A whole text is drawn as what
+differs, with how many words go and come, and a change that takes out much says
+so above its answers. A stale proposal says why and offers Decline only. A
 settled one shows its outcome as a badge, its change folded. Every string a
 module or an agent wrote is rendered as text.
 
@@ -145,13 +152,15 @@ Proposal
   stale?      { reason: changed | ambiguous | gone, said }
   decidedBy?, decidedAt?, declinedReason?
   acceptedAs? as-proposed | edited | partial;  final?: what was written when not `replace`
-  tokenHash?  server-side only; `shown` strips it
+  tokenHash?, filerHash?  server-side only; `shown` strips them
 ```
 
 - **Filing** (`file`) quotes the text as it is: `find` has to be in it exactly
   once (`range`) or be it (`file`), the proposal has to change something and
   say why. The same filer proposing again over the same quoted text revises its
-  pending proposal (`fileProposal`), under the token it already holds.
+  pending proposal (`fileProposal`), under the token it already holds. The same
+  filer is the one with that token, or with what the host stamps on its calls
+  (2.115.0, below), never one that gives the same name.
 - **Measuring** (`measure`, run on every read by `measured`) compares the hash:
   unchanged is the same proposal; a change elsewhere rebases it onto the new
   hash; the quoted text rewritten in part is `stale: changed`, now there twice
@@ -163,7 +172,8 @@ Proposal
 - **Deciding** (`decide`) is pure: accept as proposed, with `final` (the
   person's wording), or with `hunks` (the indexes to take, `partOf`); decline
   with a reason, one line, 400 characters; withdraw by the filer. A stale
-  proposal can be declined or withdrawn, never accepted.
+  proposal can be declined or withdrawn, never accepted. Each carries the version
+  the person saw (`seen`, 2.115.0).
 - **The book** (`ProposalBook`) is one file per module (or per name), oldest
   first, every settled proposal kept until the newest sixty.
 - **The sentences**: `outcomeSaid` (`declined: <reason>`), `decisionNews`
@@ -178,6 +188,62 @@ each block by the words both sides share at its front and back, so one changed
 word in a long paragraph is one changed word on screen. `takeHunks` and
 `partOf` are the partial accept. The diff runs in a page and in a server; no
 module needs a second one.
+
+## No text is lost unseen (2.115.0)
+
+kehikko-paper#90: an agent took the words a proposal was DRAWN as for the proposal,
+filed it again with only those, and the rest of the passage was deleted on Accept.
+The same fault here had six shapes. The rules, all additive:
+
+1. **A revision keeps what the version before it kept.** `lostBetween(base, earlier,
+   later)` compares words, marks, control sequences and the line breaks that mean
+   something. What the earlier version added may go, what it removed may stay
+   removed, words may be reworded, wrapped prose may be wrapped again. Less put in a
+   place than was taken there, or markup (``\ { } [ ] < > & $ % ^ ~ # | ` *``) or a
+   meaning line break that went, is a deletion: refused, naming it and printing the
+   version that waits, unless the call says `deletes: true`. A break is only wrapping
+   when the line before is prose of 40 characters or more and the next begins as
+   prose; an item, a row, a heading, an indented or a short line is not. Moving text
+   counts as deleting it, so it has to be said. From Paper's `kept.ts`, without its
+   brace count, which is LaTeX's.
+2. **`whole: true` does not delete in silence.** A rewrite that drops more than ten
+   words with nothing in their place, or a twentieth of the text when that is more
+   (`WHOLE_DROPS_MOST`), is refused without `deletes: true`; measured against the
+   text, so small steps do not add up. The page draws what differs rather than the
+   two texts one after the other, and says how much goes.
+3. **`list_proposals` prints no text that is not the stored one.** `find -> replace`
+   as they are when both are short and on one line; otherwise the places that differ,
+   as JSON strings, led by how much they are part of. Nothing is clipped with `…`
+   or flattened.
+4. **`read_proposal` reads back exactly**: `--- replaces ---`, `--- with ---`, (`--- what
+   was actually written ---`,) `--- end ---`, each text between two markers with one
+   line break on each side. When a text holds a line like a marker (or a carriage
+   return), all of them are JSON strings and the markers say `(a JSON string)`.
+5. **A filer is known by a token or a stamp, never by a name.** The token
+   `propose_change` hands out, or `ProposalCall.place`: the place token on the door's
+   URL, which every agent program's session has. Only its hash is kept (`filerHash`).
+   `by.session`, when the module itself sets it, counts too. Two agents over the same
+   words are two proposals; each hears of the other, the person sees both, and
+   accepting one makes the other stale. A token that fits none over those words files
+   nothing. A module that files its own passes `filer` (any constant of its own).
+6. **The person answers what they saw.** `proposalRevision` is what leaves, what
+   arrives, why, and how often it was revised; not the text elsewhere. `decide` refuses
+   an answer whose `seen` is another version, whether accept, hunk, edit or decline.
+
+**A page that sends no `seen`** is held to this: a proposal never revised is accepted
+as before; one that was revised is not accepted as proposed, whole or by hunk
+(`PROPOSAL_SAYS.unseen`); the person's own wording (`final`) is taken, because what is
+written is what they typed over the same quoted words; a decline is taken.
+
+**A module that moves to 2.115.0 changes three lines**: `{ place }` as the fifth
+argument of `answerProposalTool`; `decisionOf(body)` in the answer's route; `seen` on
+`onDecline` (`onAccept`'s `take` already carries it, if the page sends all of it).
+Without the first, an agent that does not pass its token files a second proposal where
+it used to revise. Without the second, a revised proposal can be declined or accepted
+as edited but not accepted as proposed. Without the third, a decline is taken whatever
+was seen. A module that stays on an older version keeps the faults, and its book and a
+newer module's are the same file format: an older `shown` leaves `filerHash` (a hash)
+in what its own page is handed.
 
 ## Where the book lives, and why in the project
 

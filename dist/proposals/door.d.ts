@@ -54,11 +54,21 @@ export interface ProposalDoorOptions {
         why: string;
     };
 }
+/** What a module knows of one call that the call does not say itself (2.115.0). */
+export interface ProposalCall {
+    /**
+     * The place token the host stamped on the door's URL (`placeTokenOf` in `/serve`), or whatever else
+     * names the calling session that the caller cannot choose. What makes a second proposal over the same
+     * words a revision rather than another one; kept only as a hash. Without it, only the token does.
+     */
+    place?: string | null;
+}
 /** The tools, as `tools/list` lists them. */
 export declare function proposalTools(options: ProposalDoorOptions): ProposalToolDefinition[];
 /**
  * Answer one of the four tools, as text for the agent; `null` for a name that is not one of them,
  * so a module asks here first and falls through to its own tools. Synchronous unless the module's
  * `project` resolution is a promise, so a door that answers synchronously can stay that way.
+ * `by` (2.115.0): what the module knows of who is calling.
  */
-export declare function answerProposalTool(site: ProposalSite, options: ProposalDoorOptions, name: string, args: Record<string, unknown>): string | null | Promise<string | null>;
+export declare function answerProposalTool(site: ProposalSite, options: ProposalDoorOptions, name: string, args: Record<string, unknown>, by?: ProposalCall): string | null | Promise<string | null>;

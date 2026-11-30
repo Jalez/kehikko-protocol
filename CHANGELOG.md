@@ -11,6 +11,30 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.115.0 — 2026-11-30
+
+Kind: feature
+
+Proposed changes (`/proposals`) lose no text unseen: six ways a version of a proposal could take what another said, or
+be accepted without having been seen (found with kehikko-paper#90).
+
+- A revision that would drop text its earlier version kept is refused, naming that text, unless the filing says
+  `deletes: true` (`lostBetween`, `kept.ts`; any text, not only LaTeX). So is a rewrite of a whole text (`whole: true`)
+  that drops more than ten words, or a twentieth of them (`dropsMuch`, `WHOLE_DROPS_MOST`). A refusal changes nothing.
+- `propose_change` and `read_proposal` say the change in lines with everything removed named (`changeSaid`). `list_proposals` never clips or
+  flattens a text: a long or many-lined change, a whole text's too, is listed as the places that differ, as JSON strings.
+  `read_proposal` can be read back exactly (an end marker; JSON strings where a text holds a line like a marker).
+- A second proposal over the same words revises the first only by its token (`token` on `propose_change` and
+  `fileProposal`) or by what the host stamps on the call (`ProposalCall.place`, `filer`; kept as `filerHash`, server-only),
+  never by a name. Another agent's stands beside it (`beside`).
+- An answer carries the version the person saw (`seen`, `proposalRevision`; `decisionOf` reads a page's post) and is
+  refused when the proposal was revised since (`revised`, `PROPOSAL_SAYS`). With no `seen`, what was proposed is accepted
+  only when never revised; a decline and the person's own wording are taken. `ProposalView` hands `seen` to `onAccept` and
+  `onDecline`, draws a whole text as what differs, and says when a change takes out much.
+
+A module passes `{ place }` to `answerProposalTool` and reads its route's body with `decisionOf`: docs/proposals.md,
+"2.115.0". A book kept before loads and is answered as it is. `PROPOSAL_FIELD_SINCE`. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.114.0 — 2026-11-30
 
 Kind: feature

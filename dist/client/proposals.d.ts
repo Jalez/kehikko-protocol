@@ -29,18 +29,24 @@ export declare const PROPOSAL_WORDS: {
     readonly proposedBy: (name: string) => string;
     readonly revised: (n: number) => string;
     readonly whole: "The whole text is rewritten.";
+    readonly wholeSaid: (places: number, went: number, came: number) => string;
+    readonly drops: (n: number) => string;
     readonly change: "The change";
     readonly answer: "Answer";
 };
 export interface ProposalViewProps {
     proposal: ShownProposal;
-    /** Accept: as proposed (`{}`), with the person's own text (`final`), or only the chosen hunks (`hunks`, indexes). */
+    /**
+     * Accept: as proposed, with the person's own text (`final`), or only the chosen hunks (`hunks`, indexes).
+     * `seen` (2.115.0) is the version on screen: send it with the answer (`decisionOf` reads it on the server).
+     */
     onAccept?: (take: {
         final?: string;
         hunks?: number[];
+        seen?: string;
     }) => void | Promise<unknown>;
-    /** Decline, with the reason the person typed, or none. */
-    onDecline?: (reason: string) => void | Promise<unknown>;
+    /** Decline, with the reason the person typed, or none; and (2.115.0) the version on screen. */
+    onDecline?: (reason: string, seen?: string) => void | Promise<unknown>;
     /** Offer "Edit, then accept". Default true. */
     allowEdit?: boolean;
     /** Offer a checkbox per hunk, so part of the change can be taken. Default true. */
