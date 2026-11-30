@@ -309,8 +309,13 @@ export declare const LIMITS: {
     readonly SUBJECTS: 8;
     /** The name a module asks its MCP door to be registered under: `mcp.as`. */
     readonly DOOR_NAME: 40;
-    /** How many methods a host's greeting may list as answered (`hello.answers`, 1.4.0). */
+    /**
+     * How many methods a host's greeting may list as answered (`hello.answers`, 1.4.0). Never raise it: a
+     * module already released holds a greeting to 64 and refuses the whole of it over one more.
+     */
     readonly ANSWERS: 64;
+    /** How many more it may list (`hello.answersMore`, 2.118.0). More are left out, never refused. */
+    readonly ANSWERS_MORE: 256;
     /** How many items one `activity.set` may list (1.5.0). */
     readonly ACTIVITY_ITEMS: 64;
     /** The id of one activity item (1.5.0): a session id, a run id. */

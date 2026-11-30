@@ -362,6 +362,33 @@ From 1.5.0 `answers` also tells a module whether it will be drawn as busy: `answ
 ([activity](activity.md)). A module that gets `null` sends the list anyway and is refused as
 `unknown-method` by a host that does not know it; the client does this itself.
 
+#### `helloSchema.answersMore`: more than 64 methods (2.118.0)
+
+2.117.0 had 64 methods, as many as `answers` holds, and `answers` is not lenient: every module released
+before 2.118.0 refuses the WHOLE greeting over a 65th name, and the person sees a container that never
+draws. So:
+
+- **`answers` is frozen.** It may hold the names in `ANSWERS_METHODS`, the 64 of 2.117.0, and no other,
+  however few are granted. `LIMITS.ANSWERS` is never raised.
+- **A newer method is said in `answersMore`**, at most `LIMITS.ANSWERS_MORE` (256) names. A module before
+  2.118.0 strips a field it does not know, so it draws as it did; it was built before the method and has
+  no use for its name.
+- **It never costs the greeting.** Not a list: read as absent. An entry that is no name is dropped, and
+  what is past the most is left out. So the next time there are too many, nothing breaks.
+- **A host** makes both fields with `splitAnswers(methods)` and sends EVERY module the same. It does not
+  go by the version in a module's manifest: the page in the frame may be older than the server that
+  printed the manifest, and the version is optional. One rule that is safe for every version needs none.
+- **A module** reads both as one list: `answers` of `connect`, the store and `useHost` is that already, so
+  `answers?.includes(…)` and `pageWindowOffered(answers)` are asked as before. A page that parses the
+  greeting itself asks `readAnswers(hello)`. `null` is still "the host does not say", which is `answers`
+  absent, whatever `answersMore` holds.
+- **A host before 2.118.0** sends no `answersMore`. A host that takes a newer package without
+  `splitAnswers` and cuts its list at 64 leaves out the last of `METHODS`, so a new method goes at the end.
+
+Adding a method: the end of `METHODS`, `ANSWERS_MORE_METHODS`, `METHOD_SINCE`. `test/v2-118.test.ts` fails
+when one of the first two is missed, when `ANSWERS_METHODS` is touched, and when a released version (2.104.0,
+2.115.0, 2.117.0, from their tags) refuses what a host says.
+
 #### `helloSchema.state`
 
 Whatever this module last asked the host to keep for it, verbatim.

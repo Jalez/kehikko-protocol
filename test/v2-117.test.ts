@@ -6,6 +6,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import {
   AGENT_TASKS,
+  ANSWERS_METHODS,
   CAPABILITIES,
   LIMITS,
   MESSAGE,
@@ -123,8 +124,9 @@ describe('page.window, the method', () => {
     /* What a capability of its own would have done. */
     expect(fitOf({ ...manifest, declares: { uses: ['view:expand', 'page:window'] } }, { version: '2.116.0' }).fit).toBe('host-too-old')
   })
-  test('the greeting still has room for every method', () => {
-    expect(Object.keys(METHODS).length).toBeLessThanOrEqual(LIMITS.ANSWERS)
+  test('said in the greeting’s `answers`, which has room for it', () => {
+    expect((ANSWERS_METHODS as readonly string[]).includes('page.window')).toBe(true)
+    expect(ANSWERS_METHODS.length).toBeLessThanOrEqual(LIMITS.ANSWERS)
   })
   test('the version and the docs', () => {
     expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.117.0')

@@ -303,7 +303,8 @@ naming the capability. A name `METHODS` does not have is not a
 capability question and is `unknown-method`. The protocol itself still grants
 and checks nothing: shapes only, the check is the host's, and a host before
 the one that made it may answer everything. What the host WILL answer for a
-module is told in the greeting from 1.4.0 (`hello.answers`, see the wire notes).
+module is told in the greeting from 1.4.0 (`hello.answers`, and
+`hello.answersMore` from 2.118.0; see the wire notes).
 
 The two reasons the names exist are unchanged: `declares.uses` can say
 something a person can read at a glance — "this program reads the epics and
@@ -660,7 +661,9 @@ The shapes, the aggregation and the host's contract are in [activity](activity.m
 
 #### `METHODS`
 
-Every method, and the capability it belongs to.
+Every method, and the capability it belongs to. A new one goes at the end, and into
+`ANSWERS_MORE_METHODS`: the greeting's `answers` has no room for another (see [the wire](wire.md),
+`helloSchema.answersMore`).
 
 A plain object, and therefore a lookup hazard: `METHODS[method]` where
 `method` is a string out of a frame answers with something inherited when the

@@ -63,7 +63,7 @@ export declare const NOBODY_TO_ASK = "Nothing has greeted this page, so there is
  * host before 1.4.0, which is "unknown", not "no".
  */
 export interface HostFacts {
-    /** The methods this host will answer for this module, or `null`. `answers?.includes('parts.set')`. */
+    /** The methods this host will answer for this module, or `null`. `answers?.includes('parts.set')`. Both of the greeting's fields (2.118.0). */
     answers: readonly string[] | null;
     /** Whether this host draws the module's header in its own menus, or `null`. */
     header: boolean | null;

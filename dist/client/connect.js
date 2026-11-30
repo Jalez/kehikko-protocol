@@ -2,6 +2,7 @@ import { pageBuild } from './build.js';
 import { HOLD_COVER_MS, MESSAGE, PROTOCOL, clampHeight, } from '../constants.js';
 import { LIMITS } from '../limits.js';
 import { activityItemsSchema } from '../activity.js';
+import { readAnswers } from '../answers.js';
 import { footerItemsSchema, footerPressRefusal, headerItemsSchema, hostMessageSchema, looksLikeWireMessage, pressRefusal, } from '../wire.js';
 import { FILE_DRAG_TYPE, fileDragSchema } from '../file-drag.js';
 import { tooOldOf } from '../fit.js';
@@ -470,7 +471,7 @@ export function connect(id, events = {}, options = {}) {
                 send({ type: MESSAGE.HEADER, items: heading });
             if (footing !== null)
                 send({ type: MESSAGE.FOOTER, items: footing });
-            answered = message.answers ?? null;
+            answered = readAnswers(message);
             activityTaken = null;
             byProject = false;
             projectNow = projectOf(message.context);
@@ -484,7 +485,7 @@ export function connect(id, events = {}, options = {}) {
             /* 2.59.0. A greeting handler that throws is said to the host (`kehikot.page.error`, `greeting`),
                not left to break the mailbox's other listeners: `ready` has gone, and the page may be blank. */
             try {
-                events.onHello?.(message.context, message.state, { answers: message.answers ?? null, header: message.header ?? null, footer: message.footer ?? null, carries: message.carries ?? null, footerKinds: message.footerKinds ?? null, find: message.find ?? null });
+                events.onHello?.(message.context, message.state, { answers: answered, header: message.header ?? null, footer: message.footer ?? null, carries: message.carries ?? null, footerKinds: message.footerKinds ?? null, find: message.find ?? null });
             }
             catch (error) {
                 console.error(error);

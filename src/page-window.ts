@@ -115,8 +115,8 @@ export function readPageWindow(raw: unknown, from: PageWindowFrom): PageWindowRe
 }
 
 /**
- * Whether this host answers `page.window` for this module, from the greeting (`hello.answers`; the client's
- * `answers`). False for a host before 2.117.0, for one that did not grant it, for none, and before the
+ * Whether this host answers `page.window` for this module, from the greeting (the client's `answers`, or
+ * `readAnswers(hello)`). False for a host before 2.117.0, for one that did not grant it, for none, and before the
  * greeting: offer no press then, or offer what the module can do without it.
  */
 export const pageWindowOffered = (answers: readonly string[] | null | undefined): boolean => answers?.includes('page.window') === true

@@ -2593,8 +2593,16 @@ export declare const helloSchema: z.ZodObject<{
      * host and granted by the manifest's `declares.uses`. Absent from a host before 1.4.0, which is
      * "unknown", not "none": ask and be refused, as before. An empty list is a host that answers
      * nothing for this module. Order carries no meaning; names are not checked against `METHODS`.
+     *
+     * FROZEN since 2.118.0: a host says here only the names in `ANSWERS_METHODS`, and the rest in
+     * `answersMore` (`splitAnswers`). A module before 2.118.0 refuses the whole greeting over a 65th name.
      */
     answers: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * 2.118.0. The methods newer than 2.117.0 this host answers for this module, beside `answers`. Never
+     * costs the greeting (`answersMoreSchema`). Absent: none. Read both with `readAnswers`.
+     */
+    answersMore: z.ZodEffects<z.ZodUnknown, string[] | undefined, unknown>;
     /**
      * 1.4.0. Whether this host draws the module's declared header (`kehikot.header`) in its own menus.
      * Absent from a host before 1.4.0: unknown. `false` is a host that does not, so the module keeps
@@ -2750,6 +2758,7 @@ export declare const helloSchema: z.ZodObject<{
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
+    answersMore?: string[] | undefined;
     header?: boolean | undefined;
     footer?: boolean | undefined;
     carries?: string[] | undefined;
@@ -2871,6 +2880,7 @@ export declare const helloSchema: z.ZodObject<{
     find?: boolean | undefined;
     answers?: string[] | undefined;
     state?: string | null | undefined;
+    answersMore?: unknown;
     header?: boolean | undefined;
     footer?: boolean | undefined;
     carries?: string[] | undefined;
@@ -5118,8 +5128,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
      * host and granted by the manifest's `declares.uses`. Absent from a host before 1.4.0, which is
      * "unknown", not "none": ask and be refused, as before. An empty list is a host that answers
      * nothing for this module. Order carries no meaning; names are not checked against `METHODS`.
+     *
+     * FROZEN since 2.118.0: a host says here only the names in `ANSWERS_METHODS`, and the rest in
+     * `answersMore` (`splitAnswers`). A module before 2.118.0 refuses the whole greeting over a 65th name.
      */
     answers: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * 2.118.0. The methods newer than 2.117.0 this host answers for this module, beside `answers`. Never
+     * costs the greeting (`answersMoreSchema`). Absent: none. Read both with `readAnswers`.
+     */
+    answersMore: z.ZodEffects<z.ZodUnknown, string[] | undefined, unknown>;
     /**
      * 1.4.0. Whether this host draws the module's declared header (`kehikot.header`) in its own menus.
      * Absent from a host before 1.4.0: unknown. `false` is a host that does not, so the module keeps
@@ -5275,6 +5293,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
+    answersMore?: string[] | undefined;
     header?: boolean | undefined;
     footer?: boolean | undefined;
     carries?: string[] | undefined;
@@ -5396,6 +5415,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     find?: boolean | undefined;
     answers?: string[] | undefined;
     state?: string | null | undefined;
+    answersMore?: unknown;
     header?: boolean | undefined;
     footer?: boolean | undefined;
     carries?: string[] | undefined;

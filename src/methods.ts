@@ -226,6 +226,9 @@ export const CAPABILITY_NAMES = Object.keys(CAPABILITIES) as Capability[]
  * Every method, and the capability it belongs to. A plain object: never index it with a string out
  * of a frame (`constructor` answers with something inherited). Use `own()` from `./ids.js`, or a
  * `Map`.
+ *
+ * A new method goes at the END, and into `ANSWERS_MORE_METHODS` (`answers.ts`): a module before 2.118.0
+ * refuses a greeting with a 65th name, and a host that takes this package without `splitAnswers` cuts at 64.
  */
 export const METHODS = {
   'epics.list': 'epics:read',
