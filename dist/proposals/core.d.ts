@@ -1,4 +1,5 @@
 import { type Hunk } from './diff.js';
+import { type Beside } from './words.js';
 /**
  * A change somebody has PROPOSED to a text a module keeps — a markdown file, a
  * plain-text file, one document among several — which is a different thing from
@@ -95,6 +96,11 @@ export interface Proposal {
      * the module passed it: the same filer by that, never by its name. Server-only, as `tokenHash`.
      */
     filerHash?: string;
+    /**
+     * 2.115.2, with `scope: 'range'`. What of a word stood beside `find` when it was filed or revised (`words.ts`):
+     * it is found again only where the same stands there. Absent in one filed before: it has to stand whole.
+     */
+    beside?: Beside;
 }
 /** A proposal as a page or an agent sees it: the same, without the filer's secrets. */
 export type ShownProposal = Omit<Proposal, 'tokenHash' | 'filerHash'>;
@@ -139,7 +145,7 @@ export declare function shown<P extends Pick<Proposal, 'tokenHash' | 'filerHash'
  * (`seen`); it says nothing of the text elsewhere, which may move without changing what was seen.
  */
 export declare function proposalRevision(proposal: Pick<Proposal, 'scope' | 'find' | 'replace' | 'why' | 'revisions'>): string;
-/** Where `find` stands in `text`, when it stands there exactly once; otherwise why not. */
+/** Where `find` stands in `text` as characters, when it stands there exactly once; otherwise why not. A proposal's place is `standing`. */
 export declare function locate(text: string, find: string): {
     ok: true;
     from: number;
@@ -147,6 +153,23 @@ export declare function locate(text: string, find: string): {
 } | {
     ok: false;
     reason: 'ambiguous' | 'gone';
+};
+/**
+ * Where a range proposal's quote stands in `text` (2.115.2): there exactly once, AND as the words it was,
+ * not inside longer ones. The one place a proposal is found for measuring and for applying. `inside`: it is
+ * there once and in other words, with the sentence that says so.
+ */
+export declare function standing(text: string, proposal: Pick<Proposal, 'file' | 'find' | 'beside'>): {
+    ok: true;
+    from: number;
+    to: number;
+} | {
+    ok: false;
+    reason: 'ambiguous' | 'gone';
+} | {
+    ok: false;
+    reason: 'inside';
+    said: string;
 };
 export interface Filing {
     file: string;
@@ -178,7 +201,7 @@ export declare function staleSaid(reason: StaleReason, file: string): string;
 /**
  * A pending (or stale) proposal measured against the text as it is NOW. The same
  * proposal when the hash still matches; rebased onto the new hash when its
- * quoted text is still there exactly once; otherwise `stale`, with why. A stale
+ * quoted text is still there exactly once and whole (`standing`); otherwise `stale`, with why. A stale
  * proposal whose words are back is pending again. A settled proposal is returned
  * as it is. `text` null — the file is gone or unreadable — is `stale: gone`.
  */
@@ -189,7 +212,7 @@ export declare function measureAll(proposals: readonly Proposal[], read: (file: 
  * The text with the proposal applied: `final` (the person's wording, or a
  * partial take) where given, else `replace`, in place of `find`. Refused, with
  * the reason, when the text is not the one the proposal was measured on, or the
- * quoted text is not there exactly once. Pure: the caller writes it.
+ * quoted text is not there exactly once and whole. Pure: the caller writes it.
  */
 export declare function apply(text: string, proposal: Proposal, final?: string): {
     ok: true;
@@ -260,12 +283,20 @@ export declare function proposalHunks(proposal: Pick<Proposal, 'find' | 'replace
 export interface ProposalBook {
     version: 1;
     proposals: Proposal[];
+    /**
+     * 2.115.2. What else was in the list and is not a proposal: an entry with a field missing or of another
+     * kind, or one with an id that was taken. Not listed and not answered, and kept as it is: a keeper
+     * writes it back. Absent when there is none.
+     */
+    odd?: unknown[];
 }
 /** How many settled proposals a book keeps, newest kept: the agent's "what became of mine". */
 export declare const BOOK_KEEPS_SETTLED = 60;
 export declare const emptyBook: () => ProposalBook;
-/** A book as read from a file: anything that is not a list of proposals is an empty book. */
+/** A book as read from a file: anything that is not a list of proposals is an empty book; an entry that is not one is `odd`. */
 export declare function bookOf(value: unknown): ProposalBook;
+/** The sentence for a book's odd entries, or null when there is none. */
+export declare function oddSaid(book: ProposalBook): string | null;
 /** The book with one proposal put in (by id: replaced where it is, else appended), settled ones beyond the bound forgotten. */
 export declare function withProposal(book: ProposalBook, proposal: Proposal): ProposalBook;
 /** The open proposals (pending and stale), oldest first; of one file when named. */

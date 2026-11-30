@@ -42,7 +42,7 @@ export function measured(site, project) {
     const moved = next.some((one, i) => one !== book.proposals[i]);
     if (!moved)
         return book;
-    const kept = { version: 1, proposals: next };
+    const kept = { ...book, version: 1, proposals: next };
     site.keeper.write(project, kept);
     site.onChanged?.(project);
     return kept;
@@ -98,6 +98,11 @@ function filed(site, project, filing) {
     });
     if (!made.ok)
         return made;
+    /* Its words are in the text once and it is out of date all the same: they stand in other words than it quoted.
+       To take that for what its filer means now would be to guess. */
+    if (own?.status === 'stale' && own.scope === 'range') {
+        return { ok: false, why: `Not revised: ${own.stale?.said ?? 'the text changed under it.'} Read the text as it is now and quote whole words of it, or withdraw ${own.id} with its token and propose over these words again.`, earlier: shown(own) };
+    }
     let lost = null;
     if (asked.by.kind !== 'person') {
         lost = own ? lostBetween(own.find, own.replace, asked.replace) : null;

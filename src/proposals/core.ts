@@ -1,4 +1,5 @@
 import { hunksOf, partOf, type Hunk } from './diff.js'
+import { besideAt, keptBeside, sameBeside, wordAt, type Beside } from './words.js'
 
 /**
  * A change somebody has PROPOSED to a text a module keeps — a markdown file, a
@@ -98,6 +99,11 @@ export interface Proposal {
    * the module passed it: the same filer by that, never by its name. Server-only, as `tokenHash`.
    */
   filerHash?: string
+  /**
+   * 2.115.2, with `scope: 'range'`. What of a word stood beside `find` when it was filed or revised (`words.ts`):
+   * it is found again only where the same stands there. Absent in one filed before: it has to stand whole.
+   */
+  beside?: Beside
 }
 
 /** A proposal as a page or an agent sees it: the same, without the filer's secrets. */
@@ -194,13 +200,36 @@ export function proposalRevision(proposal: Pick<Proposal, 'scope' | 'find' | 're
  * Finding the quoted text
  * ------------------------------------------------------------------------ */
 
-/** Where `find` stands in `text`, when it stands there exactly once; otherwise why not. */
+/** Where `find` stands in `text` as characters, when it stands there exactly once; otherwise why not. A proposal's place is `standing`. */
 export function locate(text: string, find: string): { ok: true; from: number; to: number } | { ok: false; reason: 'ambiguous' | 'gone' } {
   if (!find) return { ok: false, reason: 'gone' }
   const first = text.indexOf(find)
   if (first === -1) return { ok: false, reason: 'gone' }
   if (text.indexOf(find, first + 1) !== -1) return { ok: false, reason: 'ambiguous' }
   return { ok: true, from: first, to: first + find.length }
+}
+
+/**
+ * Where a range proposal's quote stands in `text` (2.115.2): there exactly once, AND as the words it was,
+ * not inside longer ones. The one place a proposal is found for measuring and for applying. `inside`: it is
+ * there once and in other words, with the sentence that says so.
+ */
+export function standing(
+  text: string,
+  proposal: Pick<Proposal, 'file' | 'find' | 'beside'>,
+): { ok: true; from: number; to: number } | { ok: false; reason: 'ambiguous' | 'gone' } | { ok: false; reason: 'inside'; said: string } {
+  const at = locate(text, proposal.find)
+  if (!at.ok) return at
+  const kept = keptBeside(proposal.beside)
+  if (sameBeside(besideAt(text, at.from, at.to), kept)) return at
+  const word = JSON.stringify(wordAt(text, at.from, at.to, kept))
+  return {
+    ok: false,
+    reason: 'inside',
+    said: kept
+      ? `${proposal.file} changed and a word this begins or ends with is another word now (${word}).`
+      : `What this quotes begins or ends inside a word of ${proposal.file} (${word}), and it was filed before it was kept whether it always did. Filed again, it can be accepted.`,
+  }
 }
 
 /** The shortest stretch of a quote worth pointing at: shorter than this matches by accident. */
@@ -260,6 +289,7 @@ export function file(text: string, filing: Filing): { ok: true; proposal: Propos
     }
   }
   if (find === replace) return { ok: false, why: 'That changes nothing: the replacement is the text that is there.' }
+  const at = filing.scope === 'file' ? null : locate(text, find)
   const now = filing.now ?? Date.now()
   const proposal: Proposal = {
     id: filing.id ?? mintProposalId(),
@@ -274,6 +304,7 @@ export function file(text: string, filing: Filing): { ok: true; proposal: Propos
     status: 'pending',
     ...(filing.tokenHash ? { tokenHash: filing.tokenHash } : {}),
     ...(filing.filerHash ? { filerHash: filing.filerHash } : {}),
+    ...(at?.ok ? { beside: besideAt(text, at.from, at.to) } : {}),
   }
   return { ok: true, proposal }
 }
@@ -290,29 +321,31 @@ export function staleSaid(reason: StaleReason, file: string): string {
 /**
  * A pending (or stale) proposal measured against the text as it is NOW. The same
  * proposal when the hash still matches; rebased onto the new hash when its
- * quoted text is still there exactly once; otherwise `stale`, with why. A stale
+ * quoted text is still there exactly once and whole (`standing`); otherwise `stale`, with why. A stale
  * proposal whose words are back is pending again. A settled proposal is returned
  * as it is. `text` null — the file is gone or unreadable — is `stale: gone`.
  */
 export function measure(proposal: Proposal, text: string | null): Proposal {
   if (proposal.status !== 'pending' && proposal.status !== 'stale') return proposal
-  const held = (reason: StaleReason): Proposal => ({
-    ...proposal,
-    status: 'stale',
-    stale: { reason, said: staleSaid(reason, proposal.file) },
-    ...(text === null ? {} : { baseHash: hashText(text) }),
-  })
+  const hash = text === null ? proposal.baseHash : hashText(text)
+  const held = (reason: StaleReason, said = staleSaid(reason, proposal.file)): Proposal =>
+    /* Held already, for this and over this text: the same one, so that reading a book does not write it. */
+    proposal.status === 'stale' && proposal.baseHash === hash && proposal.stale?.reason === reason && proposal.stale.said === said
+      ? proposal
+      : { ...proposal, status: 'stale', stale: { reason, said }, baseHash: hash }
   if (text === null) return held('gone')
-  const hash = hashText(text)
-  if (hash === proposal.baseHash && proposal.status === 'pending') return proposal
+  const same = hash === proposal.baseHash && proposal.status === 'pending'
+  if (same && proposal.scope === 'file') return proposal
   const fresh = (): Proposal => {
     const { stale: _was, ...rest } = proposal
     return { ...rest, status: 'pending', baseHash: hash }
   }
   if (proposal.scope === 'file') return text === proposal.find ? fresh() : held('changed')
-  const at = locate(text, proposal.find)
-  if (at.ok) return fresh()
+  /* Looked for also when the hash is the one it was measured at: versions before 2.115.2 measured by characters. */
+  const at = standing(text, proposal)
+  if (at.ok) return same ? proposal : fresh()
   if (at.reason === 'ambiguous') return held('ambiguous')
+  if (at.reason === 'inside') return held('changed', at.said)
   return held(partlyThere(text, proposal.find) ? 'changed' : 'gone')
 }
 
@@ -330,7 +363,7 @@ export function measureAll(proposals: readonly Proposal[], read: (file: string) 
  * The text with the proposal applied: `final` (the person's wording, or a
  * partial take) where given, else `replace`, in place of `find`. Refused, with
  * the reason, when the text is not the one the proposal was measured on, or the
- * quoted text is not there exactly once. Pure: the caller writes it.
+ * quoted text is not there exactly once and whole. Pure: the caller writes it.
  */
 export function apply(
   text: string,
@@ -350,8 +383,8 @@ export function apply(
   const written = final ?? proposal.replace
   if (written.length > PROPOSAL_MOST.text || written.includes('\0')) return { ok: false, stale: false, why: 'That text cannot be written: too long, or it holds a NUL byte.' }
   if (proposal.scope === 'file') return { ok: true, text: written, from: 0, to: text.length, written }
-  const at = locate(text, proposal.find)
-  if (!at.ok) return { ok: false, stale: true, why: staleSaid(at.reason, proposal.file) }
+  const at = standing(text, proposal)
+  if (!at.ok) return { ok: false, stale: true, why: at.reason === 'inside' ? at.said : staleSaid(at.reason, proposal.file) }
   return { ok: true, text: text.slice(0, at.from) + written + text.slice(at.to), from: at.from, to: at.to, written }
 }
 
@@ -459,6 +492,12 @@ export function proposalHunks(proposal: Pick<Proposal, 'find' | 'replace'>): Hun
 export interface ProposalBook {
   version: 1
   proposals: Proposal[]
+  /**
+   * 2.115.2. What else was in the list and is not a proposal: an entry with a field missing or of another
+   * kind, or one with an id that was taken. Not listed and not answered, and kept as it is: a keeper
+   * writes it back. Absent when there is none.
+   */
+  odd?: unknown[]
 }
 
 /** How many settled proposals a book keeps, newest kept: the agent's "what became of mine". */
@@ -466,29 +505,56 @@ export const BOOK_KEEPS_SETTLED = 60
 
 export const emptyBook = (): ProposalBook => ({ version: 1, proposals: [] })
 
-/** A book as read from a file: anything that is not a list of proposals is an empty book. */
+/** A book as read from a file: anything that is not a list of proposals is an empty book; an entry that is not one is `odd`. */
 export function bookOf(value: unknown): ProposalBook {
   if (!value || typeof value !== 'object' || !Array.isArray((value as { proposals?: unknown }).proposals)) return emptyBook()
-  const list = ((value as { proposals: unknown[] }).proposals).filter(isProposal)
-  return { version: 1, proposals: list }
+  const { proposals, odd: oddBefore } = value as { proposals: unknown[]; odd?: unknown }
+  const list: Proposal[] = []
+  const odd: unknown[] = []
+  const ids = new Set<string>()
+  for (const one of Array.isArray(oddBefore) ? [...proposals, ...oddBefore] : proposals) {
+    if (isProposal(one) && !ids.has(one.id)) {
+      ids.add(one.id)
+      list.push(one)
+    } else odd.push(one)
+  }
+  return { version: 1, proposals: list, ...(odd.length ? { odd } : {}) }
 }
+
+/** The sentence for a book's odd entries, or null when there is none. */
+export function oddSaid(book: ProposalBook): string | null {
+  const many = book.odd?.length ?? 0
+  return many === 0 ? null : `${many === 1 ? '1 entry' : `${many} entries`} of the proposals kept here cannot be read: ${many === 1 ? 'it is' : 'they are'} kept as ${many === 1 ? 'it is' : 'they are'}, and cannot be answered.`
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string'
+/** A moment a `Date` can say. */
+const isTime = (value: unknown): value is number => typeof value === 'number' && Math.abs(value) <= 8.64e15
+const orAbsent = (value: unknown, kind: (value: unknown) => boolean): boolean => value === undefined || kind(value)
 
 function isProposal(value: unknown): value is Proposal {
   if (!value || typeof value !== 'object') return false
   const p = value as Partial<Proposal>
   return (
-    typeof p.id === 'string'
-    && typeof p.file === 'string'
+    isText(p.id)
+    && isText(p.file)
     && (p.scope === 'file' || p.scope === 'range')
-    && typeof p.find === 'string'
-    && typeof p.replace === 'string'
-    && typeof p.baseHash === 'string'
-    && typeof p.why === 'string'
+    && isText(p.find)
+    && isText(p.replace)
+    && isText(p.baseHash)
+    && isText(p.why)
     && !!p.by
     && typeof p.by === 'object'
-    && typeof p.by.name === 'string'
-    && typeof p.createdAt === 'number'
+    && isText(p.by.name)
+    && orAbsent(p.by.kind, isText)
+    && orAbsent(p.by.session, isText)
+    && isTime(p.createdAt)
     && (PROPOSAL_STATUSES as readonly string[]).includes(p.status as string)
+    /* What is said of one is read off these: of another kind, one entry would be the end of the whole list. */
+    && [p.revisedAt, p.decidedAt].every((one) => orAbsent(one, isTime))
+    && orAbsent(p.revisions, (one) => typeof one === 'number')
+    && [p.decidedBy, p.declinedReason, p.acceptedAs, p.final].every((one) => orAbsent(one, isText))
+    && orAbsent(p.stale, (one) => !!one && typeof one === 'object' && isText((one as { reason?: unknown }).reason) && isText((one as { said?: unknown }).said))
   )
 }
 
@@ -496,7 +562,7 @@ function isProposal(value: unknown): value is Proposal {
 export function withProposal(book: ProposalBook, proposal: Proposal): ProposalBook {
   const had = book.proposals.some((one) => one.id === proposal.id)
   const list = had ? book.proposals.map((one) => (one.id === proposal.id ? proposal : one)) : [...book.proposals, proposal]
-  return { version: 1, proposals: trimSettled(list) }
+  return { ...book, version: 1, proposals: trimSettled(list) }
 }
 
 function trimSettled(list: readonly Proposal[]): Proposal[] {

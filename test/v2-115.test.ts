@@ -449,5 +449,5 @@ describe('what a version takes out of a text', () => {
 })
 
 test('the fields say since when', () => {
-  expect(PROPOSAL_FIELD_SINCE).toEqual({ filerHash: '2.115.0', filer: '2.115.0', token: '2.115.0', deletes: '2.115.0', seen: '2.115.0', revised: '2.115.0' })
+  expect(PROPOSAL_FIELD_SINCE).toEqual({ filerHash: '2.115.0', filer: '2.115.0', token: '2.115.0', deletes: '2.115.0', seen: '2.115.0', revised: '2.115.0', beside: '2.115.2' })
 })
