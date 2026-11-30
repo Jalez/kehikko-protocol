@@ -256,6 +256,16 @@ for all of it — and because what became of a proposal (declined, and why) is a
 record about the text that should travel with the text. A module that disagrees
 hands `ProposalSite` another `ProposalKeeper`.
 
+**A book that cannot be read is not an empty one (2.115.1).** A git merge left in
+the file, half a file, JSON of another shape, no permission: `fileKeeper` throws
+`ProposalsUnreadable`, whose message names the file and says that it is kept. No
+write goes over it or removes it. `fileProposal`, `decideProposal` and
+`withdrawProposal` refuse with that sentence (`unreadable: true`; nothing is written
+to the text either), the tools say it, and `openProposals`, `settledProposals`,
+`proposalOf` and `measured` throw it: a module's page route lets it fail (a 500,
+and the page keeps what it last read) or answers its message, never an empty list.
+Only a missing file is an empty book. A keeper of a module's own does the same.
+
 ## Telling the filer
 
 `list_proposals` is the push path every module has: an agent that filed three

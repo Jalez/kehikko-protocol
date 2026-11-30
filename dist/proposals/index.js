@@ -9,6 +9,6 @@
 export { PROPOSAL_STATUSES, STALE_REASONS, ACCEPT_WAYS, PROPOSAL_MOST, PROPOSAL_SAYS, BOOK_KEEPS_SETTLED, fingerprint, hashText, mintProposalId, mintToken, hashToken, tokenFits, hashFiler, filerFits, proposalRevision, shown, locate, file, measure, measureAll, staleSaid, apply, decide, decisionOf, proposalHunks, emptyBook, bookOf, withProposal, openOf, settledOf, proposalById, outcomeSaid, decisionNews, proposalLine, countSaid, } from './core.js';
 export { tokenize, diffBlocks, hunksOf, takeHunks, partOf } from './diff.js';
 export { removedFrom, lostBetween, droppedWords, dropsMuch, changeSaid, WHOLE_DROPS_MOST, CHANGE_SAID_MOST } from './kept.js';
-export { openProposals, settledProposals, proposalOf, measured, fileProposal, decideProposal, withdrawProposal, memoryKeeper, } from './site.js';
+export { openProposals, settledProposals, proposalOf, measured, fileProposal, decideProposal, withdrawProposal, memoryKeeper, ProposalsUnreadable, } from './site.js';
 export { PROPOSAL_TOOL_NAMES, isProposalTool, proposalTools, answerProposalTool } from './door.js';
 export { DIGEST_QUIET_MS, DIGEST_REASONS_MOST, filerKey, digestNews, proposalDigester, } from './digest.js';

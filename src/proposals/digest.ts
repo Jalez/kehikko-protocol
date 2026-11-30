@@ -114,7 +114,14 @@ export function proposalDigester(options: ProposalDigesterOptions): ProposalDige
   const waiting = new Map<string, { project: string; file: string; by: ProposalAuthor; proposals: Proposal[]; timer: unknown }>()
 
   const keyOf = (project: string, file: string, by: ProposalAuthor) => JSON.stringify([project, file, filerKey(by)])
-  const stillOpen = (project: string, file: string, by: ProposalAuthor) => open(project, file).some((one) => filerKey(one.by) === filerKey(by))
+  const stillOpen = (project: string, file: string, by: ProposalAuthor): boolean => {
+    try {
+      return open(project, file).some((one) => filerKey(one.by) === filerKey(by))
+    } catch {
+      /* What is open cannot be read now (`ProposalsUnreadable`): the digest waits, as it does for an open one. */
+      return true
+    }
+  }
 
   async function release(key: string, force = false): Promise<void> {
     const one = waiting.get(key)

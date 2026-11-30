@@ -30,8 +30,33 @@ import { dropsMuch, droppedWords, lostBetween, removedFrom, type Lost } from './
 
 /** Where the book is kept: per project. The file store is `fileKeeper` in `/proposals/store`. */
 export interface ProposalKeeper {
+  /** The book; an empty one when there is none yet. Throws `ProposalsUnreadable` when there is one that cannot be read. */
   read(project: string): ProposalBook
+  /** Throws `ProposalsUnreadable` rather than write over a book that cannot be read. */
   write(project: string, book: ProposalBook): void
+}
+
+/**
+ * The book is there and cannot be read (2.115.1): a git merge left in it, half a file, no permission.
+ * That is not "no proposals": nothing is listed as empty, nothing is filed or answered, and the file is
+ * kept as it is. Filing, answering and withdrawing return it as their refusal (`unreadable`), the tools
+ * say its `message`, and a read (`openProposals`, `settledProposals`, `proposalOf`, `measured`) throws it.
+ */
+export class ProposalsUnreadable extends Error {
+  override name = 'ProposalsUnreadable'
+  constructor(
+    /** What cannot be read: the file. */
+    readonly path: string,
+    reason: string,
+  ) {
+    super(`The proposals kept in ${path} cannot be read: ${reason} Nothing was written and that file is kept as it is. Put it right or move it away, then try again.`)
+  }
+}
+
+/** The refusal for a book that cannot be read; anything else goes on. */
+function unreadable(error: unknown): { ok: false; why: string; unreadable: true } {
+  if (error instanceof ProposalsUnreadable) return { ok: false, why: error.message, unreadable: true }
+  throw error
 }
 
 export interface ProposalSite {
@@ -95,6 +120,8 @@ export interface NotFiled {
   why: string
   lost?: Lost
   earlier?: ShownProposal
+  /** 2.115.1. The book cannot be read (`ProposalsUnreadable`). */
+  unreadable?: true
 }
 
 /**
@@ -116,6 +143,14 @@ export function fileProposal(
   project: string,
   filing: Omit<Filing, 'tokenHash' | 'filerHash' | 'id' | 'now'> & FilingBy,
 ): { ok: true; proposal: ShownProposal; token: string | null; revised: boolean; lost?: Lost; beside: ShownProposal[] } | NotFiled {
+  try {
+    return filed(site, project, filing)
+  } catch (error) {
+    return unreadable(error)
+  }
+}
+
+function filed(site: ProposalSite, project: string, filing: Parameters<typeof fileProposal>[2]): ReturnType<typeof fileProposal> {
   const { filer, token, deletes, ...asked } = filing
   const text = site.text(project, asked.file)
   if (text === null) return { ok: false, why: `There is no text called ${JSON.stringify(asked.file)} in this project to propose a change to.` }
@@ -185,7 +220,15 @@ export function decideProposal(
   project: string,
   id: string,
   decision: Exclude<Decision, { kind: 'withdraw' }>,
-): { ok: true; proposal: ShownProposal; stale: false } | { ok: false; why: string; stale: boolean; revised?: true } {
+): { ok: true; proposal: ShownProposal; stale: false } | { ok: false; why: string; stale: boolean; revised?: true; unreadable?: true } {
+  try {
+    return decided(site, project, id, decision)
+  } catch (error) {
+    return { ...unreadable(error), stale: false }
+  }
+}
+
+function decided(site: ProposalSite, project: string, id: string, decision: Parameters<typeof decideProposal>[3]): ReturnType<typeof decideProposal> {
   const book = measured(site, project)
   const one = proposalById(book, id)
   if (!one) return { ok: false, why: 'There is no proposal by that id here.', stale: false }
@@ -207,7 +250,15 @@ export function decideProposal(
 }
 
 /** The filer takes it back, proving itself with the token it was handed. */
-export function withdrawProposal(site: ProposalSite, project: string, id: string, token: string): { ok: true; proposal: ShownProposal } | { ok: false; why: string } {
+export function withdrawProposal(site: ProposalSite, project: string, id: string, token: string): { ok: true; proposal: ShownProposal } | { ok: false; why: string; unreadable?: true } {
+  try {
+    return withdrawn(site, project, id, token)
+  } catch (error) {
+    return unreadable(error)
+  }
+}
+
+function withdrawn(site: ProposalSite, project: string, id: string, token: string): ReturnType<typeof withdrawProposal> {
   const book = measured(site, project)
   const one = proposalById(book, id)
   if (!one) return { ok: false, why: 'There is no proposal by that id in this project. list_proposals shows what there is.' }

@@ -1,4 +1,4 @@
-import type { ProposalKeeper } from './site.js';
+import { type ProposalKeeper } from './site.js';
 /**
  * The node half of proposals (2.71.0): the book kept as a file in the module's
  * own folder of the project, and texts read and written under a folder with
@@ -17,7 +17,10 @@ export declare function bookPath(project: string | null | undefined, moduleId: s
 /**
  * The keeper over that file. `name` picks a book per kind of text a module has
  * several of (`fileKeeper(ID, { name: epic })` keeps one per epic); the default
- * is one book for the project. An empty book removes the file.
+ * is one book for the project. An empty book removes the file. A file that is
+ * there and is not a book (2.115.1: not JSON, JSON of another shape, no
+ * permission to read it) is `ProposalsUnreadable`, on a read and on a write:
+ * it is never taken for an empty one, and never written over or removed.
  */
 export declare function fileKeeper(moduleId: string, options?: {
     name?: string | ((project: string) => string);

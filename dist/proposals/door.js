@@ -1,7 +1,7 @@
 import { DOOR_ARGUMENTS } from '../door.js';
 import { PROPOSAL_MOST, countSaid, outcomeSaid, proposalLine, shown } from './core.js';
 import { CHANGE_SAID_MOST, changeSaid, stretchesSaid } from './kept.js';
-import { fileProposal, openProposals, proposalOf, settledProposals, withdrawProposal } from './site.js';
+import { ProposalsUnreadable, fileProposal, openProposals, proposalOf, settledProposals, withdrawProposal } from './site.js';
 /**
  * The four tools a module mounts on its MCP door so agents can propose changes
  * to its texts and learn what became of them (2.71.0): `propose_change`,
@@ -153,6 +153,17 @@ function notFiledSaid(refused, file, find, replace) {
     ].join('\n');
 }
 function answerResolved(site, options, name, args, project, call) {
+    try {
+        return answered(site, options, name, args, project, call);
+    }
+    catch (error) {
+        /* A book that cannot be read is said, never listed as empty. */
+        if (error instanceof ProposalsUnreadable)
+            return error.message;
+        throw error;
+    }
+}
+function answered(site, options, name, args, project, call) {
     const fileName = options.file?.name ?? 'file';
     const anonymous = options.anonymous ?? 'an agent';
     if (name === 'propose_change') {

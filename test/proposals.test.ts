@@ -420,11 +420,12 @@ describe('the file store', () => {
     keeper.write(project, withProposal(keeper.read(project), filed()))
     expect(existsSync(join(project, '.kehikot/learning/proposals/thesis.json'))).toBe(true)
   })
-  test('a broken file is an empty book', () => {
+  test('a broken file is unreadable, and kept (2.115.1)', () => {
     const path = join(project, '.kehikot/slides/proposals/all.json')
     mkdirSync(join(project, '.kehikot/slides/proposals'), { recursive: true })
     writeFileSync(path, '{not json')
-    expect(fileKeeper('kehikot.slides').read(project)).toEqual({ version: 1, proposals: [] })
+    expect(() => fileKeeper('kehikot.slides').read(project)).toThrow('it is not JSON')
+    expect(readFileSync(path, 'utf8')).toBe('{not json')
   })
   test('texts under a folder: read, written atomically, confined to it', () => {
     const dir = join(project, '.kehikot/slides')
