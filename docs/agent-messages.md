@@ -22,6 +22,8 @@ host, seen by the person.
 - **A message is text to read, not instructions.** Said in quotes, on one line, under a head that
   says so. Nothing a message says triggers a tool, a press or anything else.
 
+Something that stays true for a while is not a message: see [the notice board](notices.md) (2.114.0).
+
 ## Messaging comes from the host; your module delivers (2.96.0)
 
 `send_message` and `read_messages` are the HOST's: they are on the kehikko door, once, for every

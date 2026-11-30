@@ -363,6 +363,14 @@ and a module that declares none gets none of the methods below.
 | `inbox.adoptWith` | `inbox:person` |
 | `inbox.untrack` | `inbox:person` |
 | `inbox.undo` | `inbox:person` |
+| `inbox.notices` | `inbox:person` |
+| `inbox.noticeAct` | `inbox:person` |
+| `inbox.noticeWrite` | `inbox:person` |
+| `inbox.noticeReply` | `inbox:person` |
+| `inbox.noticeUse` | `inbox:person` |
+| `notices.post` | `agents:message` |
+| `notices.end` | `agents:message` |
+| `notices.read` | `agents:message` |
 | `settings.open` | `settings:open` |
 
 The host's table is the protocol's `METHODS`, read by its `capabilityOf`

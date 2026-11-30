@@ -87,32 +87,32 @@ export interface WorkWant {
  */
 export declare const workQueueSchema: z.ZodObject<{
     name: z.ZodEffects<z.ZodString, string, string>;
-    run: z.ZodEffects<z.ZodObject<Record<"test" | "typecheck" | "build" | "install", z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>>, "strip", z.ZodTypeAny, {
+    run: z.ZodEffects<z.ZodObject<Record<"test" | "build" | "install" | "typecheck", z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>>, "strip", z.ZodTypeAny, {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     }, {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     }>, {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     }, {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     }>;
     cli: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     tool: z.ZodOptional<z.ZodString>;
     direct: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     marks: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
-    wants: z.ZodOptional<z.ZodObject<Record<"test" | "typecheck" | "build" | "install", z.ZodOptional<z.ZodObject<{
+    wants: z.ZodOptional<z.ZodObject<Record<"test" | "build" | "install" | "typecheck", z.ZodOptional<z.ZodObject<{
         minCpu: z.ZodOptional<z.ZodNumber>;
         sustainedSeconds: z.ZodOptional<z.ZodNumber>;
         wholeSuiteOnly: z.ZodOptional<z.ZodBoolean>;
@@ -130,17 +130,17 @@ export declare const workQueueSchema: z.ZodObject<{
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
-        typecheck?: {
-            minCpu?: number | undefined;
-            sustainedSeconds?: number | undefined;
-            wholeSuiteOnly?: boolean | undefined;
-        } | undefined;
         build?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
         install?: {
+            minCpu?: number | undefined;
+            sustainedSeconds?: number | undefined;
+            wholeSuiteOnly?: boolean | undefined;
+        } | undefined;
+        typecheck?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
@@ -151,17 +151,17 @@ export declare const workQueueSchema: z.ZodObject<{
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
-        typecheck?: {
-            minCpu?: number | undefined;
-            sustainedSeconds?: number | undefined;
-            wholeSuiteOnly?: boolean | undefined;
-        } | undefined;
         build?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
         install?: {
+            minCpu?: number | undefined;
+            sustainedSeconds?: number | undefined;
+            wholeSuiteOnly?: boolean | undefined;
+        } | undefined;
+        typecheck?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
@@ -172,21 +172,14 @@ export declare const workQueueSchema: z.ZodObject<{
     name: string;
     run: {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     };
     marks: string[];
-    cli?: string | undefined;
     tool?: string | undefined;
-    direct?: string | undefined;
     wants?: {
         test?: {
-            minCpu?: number | undefined;
-            sustainedSeconds?: number | undefined;
-            wholeSuiteOnly?: boolean | undefined;
-        } | undefined;
-        typecheck?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
@@ -201,27 +194,26 @@ export declare const workQueueSchema: z.ZodObject<{
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
+        typecheck?: {
+            minCpu?: number | undefined;
+            sustainedSeconds?: number | undefined;
+            wholeSuiteOnly?: boolean | undefined;
+        } | undefined;
     } | undefined;
+    cli?: string | undefined;
+    direct?: string | undefined;
     hold?: string | undefined;
 }, {
     name: string;
     run: {
         test?: string | undefined;
-        typecheck?: string | undefined;
         build?: string | undefined;
         install?: string | undefined;
+        typecheck?: string | undefined;
     };
-    cli?: string | undefined;
     tool?: string | undefined;
-    direct?: string | undefined;
-    marks?: string[] | undefined;
     wants?: {
         test?: {
-            minCpu?: number | undefined;
-            sustainedSeconds?: number | undefined;
-            wholeSuiteOnly?: boolean | undefined;
-        } | undefined;
-        typecheck?: {
             minCpu?: number | undefined;
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
@@ -236,7 +228,15 @@ export declare const workQueueSchema: z.ZodObject<{
             sustainedSeconds?: number | undefined;
             wholeSuiteOnly?: boolean | undefined;
         } | undefined;
+        typecheck?: {
+            minCpu?: number | undefined;
+            sustainedSeconds?: number | undefined;
+            wholeSuiteOnly?: boolean | undefined;
+        } | undefined;
     } | undefined;
+    cli?: string | undefined;
+    direct?: string | undefined;
+    marks?: string[] | undefined;
     hold?: string | undefined;
 }>;
 export type WorkQueue = z.infer<typeof workQueueSchema>;
@@ -357,8 +357,8 @@ export declare const documentProposalsSchema: z.ZodObject<{
     }>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    root: string;
     main: string;
+    root: string;
     tools: {
         sections: string;
         source: string;
@@ -367,8 +367,8 @@ export declare const documentProposalsSchema: z.ZodObject<{
     };
 }, {
     name: string;
-    root: string;
     main: string;
+    root: string;
     tools: {
         sections: string;
         source: string;
@@ -451,16 +451,16 @@ export declare const checklistHolderSchema: z.ZodObject<{
         hold: z.ZodString;
         check: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        hold: string;
-        list: string;
-        create: string;
         add: string;
+        create: string;
+        list: string;
+        hold: string;
         check: string;
     }, {
-        hold: string;
-        list: string;
-        create: string;
         add: string;
+        create: string;
+        list: string;
+        hold: string;
         check: string;
     }>;
     /**
@@ -472,20 +472,20 @@ export declare const checklistHolderSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     name: string;
     tools: {
-        hold: string;
-        list: string;
-        create: string;
         add: string;
+        create: string;
+        list: string;
+        hold: string;
         check: string;
     };
     formats?: "json"[] | undefined;
 }, {
     name: string;
     tools: {
-        hold: string;
-        list: string;
-        create: string;
         add: string;
+        create: string;
+        list: string;
+        hold: string;
         check: string;
     };
     formats?: "json"[] | undefined;
@@ -712,15 +712,15 @@ export declare const cueTargetSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     says: string;
     tool: string;
-    args: Record<string, string>;
     stop: boolean;
+    args: Record<string, string>;
     reader?: string | undefined;
 }, {
     says: string;
     tool: string;
+    stop?: boolean | undefined;
     args?: Record<string, string> | undefined;
     reader?: string | undefined;
-    stop?: boolean | undefined;
 }>;
 export type CueTarget = z.infer<typeof cueTargetSchema>;
 /**
@@ -743,23 +743,23 @@ export declare const cueTargetsSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         says: string;
         tool: string;
-        args: Record<string, string>;
         stop: boolean;
+        args: Record<string, string>;
         reader?: string | undefined;
     }, {
         says: string;
         tool: string;
+        stop?: boolean | undefined;
         args?: Record<string, string> | undefined;
         reader?: string | undefined;
-        stop?: boolean | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     name: string;
     cues: {
         says: string;
         tool: string;
-        args: Record<string, string>;
         stop: boolean;
+        args: Record<string, string>;
         reader?: string | undefined;
     }[];
 }, {
@@ -767,9 +767,9 @@ export declare const cueTargetsSchema: z.ZodObject<{
     cues: {
         says: string;
         tool: string;
+        stop?: boolean | undefined;
         args?: Record<string, string> | undefined;
         reader?: string | undefined;
-        stop?: boolean | undefined;
     }[];
 }>;
 export type CueTargets = z.infer<typeof cueTargetsSchema>;
@@ -941,20 +941,20 @@ export declare const conversationCandidateSchema: z.ZodObject<{
         space?: string[] | undefined;
     } | null;
     title: string;
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     folder: string;
-    lastActive: number;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-    reason: string;
     running: boolean;
+    lastActive: number;
+    reason: string;
 }, {
     session: string;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     place?: unknown;
     title?: unknown;
     folder?: unknown;
+    running?: unknown;
     lastActive?: unknown;
     reason?: unknown;
-    running?: unknown;
 }>;
 export type ConversationCandidate = z.infer<typeof conversationCandidateSchema>;
 export declare const conversationsFindResult: z.ZodObject<{
@@ -991,20 +991,20 @@ export declare const conversationsFindResult: z.ZodObject<{
             space?: string[] | undefined;
         } | null;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
-        lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-        reason: string;
         running: boolean;
+        lastActive: number;
+        reason: string;
     }, {
         session: string;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         place?: unknown;
         title?: unknown;
         folder?: unknown;
+        running?: unknown;
         lastActive?: unknown;
         reason?: unknown;
-        running?: unknown;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     conversations: {
@@ -1016,22 +1016,22 @@ export declare const conversationsFindResult: z.ZodObject<{
             space?: string[] | undefined;
         } | null;
         title: string;
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
-        lastActive: number;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-        reason: string;
         running: boolean;
+        lastActive: number;
+        reason: string;
     }[];
 }, {
     conversations: {
         session: string;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         place?: unknown;
         title?: unknown;
         folder?: unknown;
+        running?: unknown;
         lastActive?: unknown;
         reason?: unknown;
-        running?: unknown;
     }[];
 }>;
 export type ConversationsFindResult = z.infer<typeof conversationsFindResult>;
@@ -1191,13 +1191,13 @@ export declare const agentTasksSchema: z.ZodObject<{
     view: z.ZodEffects<z.ZodString, string, string>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    program: string;
     start: string;
+    program: string;
     view: string;
 }, {
     name: string;
-    program: string;
     start: string;
+    program: string;
     view: string;
 }>;
 export type AgentTasks = z.infer<typeof agentTasksSchema>;
@@ -1373,10 +1373,14 @@ export type AgentDelivery = z.infer<typeof agentDeliverySchema>;
 /** What the host posts to `agent.delivery`'s `deliver`. */
 export declare const agentDeliverParams: z.ZodObject<{
     project: z.ZodString;
+    /** 2.114.0. The project's notice board changed (`notices.read`): what a live session is handed at its next hook may be old. Never a reason to type into or wake one. */
+    notices: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
 }, "strip", z.ZodTypeAny, {
     project: string;
+    notices?: boolean | undefined;
 }, {
     project: string;
+    notices?: unknown;
 }>;
 export type AgentDeliverParams = z.infer<typeof agentDeliverParams>;
 /**
@@ -1409,32 +1413,32 @@ export declare const SERVICES: {
         readonly says: "Runs heavy work — test suites, typechecks, builds, big installs — in turn, so sessions on this computer do not collide.";
         readonly schema: z.ZodObject<{
             name: z.ZodEffects<z.ZodString, string, string>;
-            run: z.ZodEffects<z.ZodObject<Record<"test" | "typecheck" | "build" | "install", z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>>, "strip", z.ZodTypeAny, {
+            run: z.ZodEffects<z.ZodObject<Record<"test" | "build" | "install" | "typecheck", z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>>, "strip", z.ZodTypeAny, {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             }, {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             }>, {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             }, {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             }>;
             cli: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
             tool: z.ZodOptional<z.ZodString>;
             direct: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
             marks: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
-            wants: z.ZodOptional<z.ZodObject<Record<"test" | "typecheck" | "build" | "install", z.ZodOptional<z.ZodObject<{
+            wants: z.ZodOptional<z.ZodObject<Record<"test" | "build" | "install" | "typecheck", z.ZodOptional<z.ZodObject<{
                 minCpu: z.ZodOptional<z.ZodNumber>;
                 sustainedSeconds: z.ZodOptional<z.ZodNumber>;
                 wholeSuiteOnly: z.ZodOptional<z.ZodBoolean>;
@@ -1452,17 +1456,17 @@ export declare const SERVICES: {
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
-                typecheck?: {
-                    minCpu?: number | undefined;
-                    sustainedSeconds?: number | undefined;
-                    wholeSuiteOnly?: boolean | undefined;
-                } | undefined;
                 build?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
                 install?: {
+                    minCpu?: number | undefined;
+                    sustainedSeconds?: number | undefined;
+                    wholeSuiteOnly?: boolean | undefined;
+                } | undefined;
+                typecheck?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
@@ -1473,17 +1477,17 @@ export declare const SERVICES: {
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
-                typecheck?: {
-                    minCpu?: number | undefined;
-                    sustainedSeconds?: number | undefined;
-                    wholeSuiteOnly?: boolean | undefined;
-                } | undefined;
                 build?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
                 install?: {
+                    minCpu?: number | undefined;
+                    sustainedSeconds?: number | undefined;
+                    wholeSuiteOnly?: boolean | undefined;
+                } | undefined;
+                typecheck?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
@@ -1494,21 +1498,14 @@ export declare const SERVICES: {
             name: string;
             run: {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             };
             marks: string[];
-            cli?: string | undefined;
             tool?: string | undefined;
-            direct?: string | undefined;
             wants?: {
                 test?: {
-                    minCpu?: number | undefined;
-                    sustainedSeconds?: number | undefined;
-                    wholeSuiteOnly?: boolean | undefined;
-                } | undefined;
-                typecheck?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
@@ -1523,27 +1520,26 @@ export declare const SERVICES: {
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
+                typecheck?: {
+                    minCpu?: number | undefined;
+                    sustainedSeconds?: number | undefined;
+                    wholeSuiteOnly?: boolean | undefined;
+                } | undefined;
             } | undefined;
+            cli?: string | undefined;
+            direct?: string | undefined;
             hold?: string | undefined;
         }, {
             name: string;
             run: {
                 test?: string | undefined;
-                typecheck?: string | undefined;
                 build?: string | undefined;
                 install?: string | undefined;
+                typecheck?: string | undefined;
             };
-            cli?: string | undefined;
             tool?: string | undefined;
-            direct?: string | undefined;
-            marks?: string[] | undefined;
             wants?: {
                 test?: {
-                    minCpu?: number | undefined;
-                    sustainedSeconds?: number | undefined;
-                    wholeSuiteOnly?: boolean | undefined;
-                } | undefined;
-                typecheck?: {
                     minCpu?: number | undefined;
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
@@ -1558,7 +1554,15 @@ export declare const SERVICES: {
                     sustainedSeconds?: number | undefined;
                     wholeSuiteOnly?: boolean | undefined;
                 } | undefined;
+                typecheck?: {
+                    minCpu?: number | undefined;
+                    sustainedSeconds?: number | undefined;
+                    wholeSuiteOnly?: boolean | undefined;
+                } | undefined;
             } | undefined;
+            cli?: string | undefined;
+            direct?: string | undefined;
+            marks?: string[] | undefined;
             hold?: string | undefined;
         }>;
     };
@@ -1586,8 +1590,8 @@ export declare const SERVICES: {
             }>;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            root: string;
             main: string;
+            root: string;
             tools: {
                 sections: string;
                 source: string;
@@ -1596,8 +1600,8 @@ export declare const SERVICES: {
             };
         }, {
             name: string;
-            root: string;
             main: string;
+            root: string;
             tools: {
                 sections: string;
                 source: string;
@@ -1653,16 +1657,16 @@ export declare const SERVICES: {
                 hold: z.ZodString;
                 check: z.ZodString;
             }, "strip", z.ZodTypeAny, {
-                hold: string;
-                list: string;
-                create: string;
                 add: string;
+                create: string;
+                list: string;
+                hold: string;
                 check: string;
             }, {
-                hold: string;
-                list: string;
-                create: string;
                 add: string;
+                create: string;
+                list: string;
+                hold: string;
                 check: string;
             }>;
             /**
@@ -1674,20 +1678,20 @@ export declare const SERVICES: {
         }, "strip", z.ZodTypeAny, {
             name: string;
             tools: {
-                hold: string;
-                list: string;
-                create: string;
                 add: string;
+                create: string;
+                list: string;
+                hold: string;
                 check: string;
             };
             formats?: "json"[] | undefined;
         }, {
             name: string;
             tools: {
-                hold: string;
-                list: string;
-                create: string;
                 add: string;
+                create: string;
+                list: string;
+                hold: string;
                 check: string;
             };
             formats?: "json"[] | undefined;
@@ -1748,23 +1752,23 @@ export declare const SERVICES: {
             }, "strip", z.ZodTypeAny, {
                 says: string;
                 tool: string;
-                args: Record<string, string>;
                 stop: boolean;
+                args: Record<string, string>;
                 reader?: string | undefined;
             }, {
                 says: string;
                 tool: string;
+                stop?: boolean | undefined;
                 args?: Record<string, string> | undefined;
                 reader?: string | undefined;
-                stop?: boolean | undefined;
             }>, "many">;
         }, "strip", z.ZodTypeAny, {
             name: string;
             cues: {
                 says: string;
                 tool: string;
-                args: Record<string, string>;
                 stop: boolean;
+                args: Record<string, string>;
                 reader?: string | undefined;
             }[];
         }, {
@@ -1772,9 +1776,9 @@ export declare const SERVICES: {
             cues: {
                 says: string;
                 tool: string;
+                stop?: boolean | undefined;
                 args?: Record<string, string> | undefined;
                 reader?: string | undefined;
-                stop?: boolean | undefined;
             }[];
         }>;
     };
@@ -1839,13 +1843,13 @@ export declare const SERVICES: {
             view: z.ZodEffects<z.ZodString, string, string>;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            program: string;
             start: string;
+            program: string;
             view: string;
         }, {
             name: string;
-            program: string;
             start: string;
+            program: string;
             view: string;
         }>;
     };

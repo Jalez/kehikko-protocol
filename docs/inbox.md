@@ -24,6 +24,7 @@ All of them are page methods: asked through the frame (`ask`), answered by the h
 | `inbox.adoptWith` (2.88.0) | `{ module, id, project? }` | `inboxAdoptWithResult` |
 | `inbox.untrack` (2.88.0) | `{ module, id, project? }` | `inboxUntrackResult` |
 | `inbox.undo` (2.88.0) | `{ module, id, project? }` | `inboxUndoResult` |
+| `inbox.notices`, `inbox.noticeAct`, `inbox.noticeWrite`, `inbox.noticeReply`, `inbox.noticeUse` (2.114.0) | see [notices](notices.md) | the project's notice board |
 
 Every string in an answer is text. A page never renders a label, a place or a question as markup or
 a link, and never opens a URL from one.
@@ -117,6 +118,13 @@ place is never moved and is said instead. The item then carries `after.said` ("A
 Claude Code conversation came along"), and Undo takes back the ref and those conversations' places.
 
 The page is shown titles and reasons only, never a conversation's content.
+
+## The notice board (2.114.0)
+
+A page may show the project's notice board in a Notices section ([notices](notices.md)). A notice is not an
+Inbox item: no sound, not counted. The one exception is an item with `notice: { id, rev }`: its author
+proposes to make that notice permanent. A page draws the notice's whole text with Keep and Decline
+(`inbox.noticeAct` with that `rev`).
 
 ## `kehikot.inbox`
 

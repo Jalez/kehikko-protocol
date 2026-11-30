@@ -62,6 +62,14 @@ export declare const METHOD_SINCE: {
     readonly 'inbox.adoptWith': "2.88.0";
     readonly 'inbox.untrack': "2.88.0";
     readonly 'inbox.undo': "2.88.0";
+    readonly 'inbox.notices': "2.114.0";
+    readonly 'inbox.noticeAct': "2.114.0";
+    readonly 'inbox.noticeWrite': "2.114.0";
+    readonly 'inbox.noticeReply': "2.114.0";
+    readonly 'inbox.noticeUse': "2.114.0";
+    readonly 'notices.post': "2.114.0";
+    readonly 'notices.end': "2.114.0";
+    readonly 'notices.read': "2.114.0";
     readonly 'settings.open': "2.90.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
@@ -122,6 +130,9 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'sessions.placeOf': "2.85.0";
     readonly 'tasks.report': "2.99.0";
     readonly 'restart.release': "2.110.0";
+    readonly 'notices.post': "2.114.0";
+    readonly 'notices.end': "2.114.0";
+    readonly 'notices.read': "2.114.0";
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -224,6 +235,7 @@ export declare const INBOX_ITEM_FIELD_SINCE: {
     readonly icon: "2.112.0";
     readonly heard: "2.113.0";
     readonly quiet: "2.113.0";
+    readonly notice: "2.114.0";
 };
 export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE;
 /**
@@ -287,6 +299,10 @@ export declare const SESSION_FIELD_SINCE: {
     readonly host: "2.62.0";
     readonly version: "2.62.0";
     readonly changes: "2.62.0";
+    /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
+    readonly notices: "2.114.0";
+    readonly facts: "2.114.0";
+    readonly closed: "2.114.0";
 };
 export type SessionField = keyof typeof SESSION_FIELD_SINCE;
 /**
@@ -371,6 +387,14 @@ export declare const SINCE: {
         readonly 'inbox.adoptWith': "2.88.0";
         readonly 'inbox.untrack': "2.88.0";
         readonly 'inbox.undo': "2.88.0";
+        readonly 'inbox.notices': "2.114.0";
+        readonly 'inbox.noticeAct': "2.114.0";
+        readonly 'inbox.noticeWrite': "2.114.0";
+        readonly 'inbox.noticeReply': "2.114.0";
+        readonly 'inbox.noticeUse': "2.114.0";
+        readonly 'notices.post': "2.114.0";
+        readonly 'notices.end': "2.114.0";
+        readonly 'notices.read': "2.114.0";
         readonly 'settings.open': "2.90.0";
     };
     readonly capabilities: {
@@ -429,6 +453,9 @@ export declare const SINCE: {
         readonly 'sessions.placeOf': "2.85.0";
         readonly 'tasks.report': "2.99.0";
         readonly 'restart.release': "2.110.0";
+        readonly 'notices.post': "2.114.0";
+        readonly 'notices.end': "2.114.0";
+        readonly 'notices.read': "2.114.0";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "1.1.0";
@@ -491,6 +518,10 @@ export declare const SINCE: {
         readonly host: "2.62.0";
         readonly version: "2.62.0";
         readonly changes: "2.62.0";
+        /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
+        readonly notices: "2.114.0";
+        readonly facts: "2.114.0";
+        readonly closed: "2.114.0";
     };
     readonly wire: {
         readonly 'kehikot.footer': "2.38.0";

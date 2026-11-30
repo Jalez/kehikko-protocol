@@ -302,8 +302,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         }[]>>;
     }, "strip", z.ZodTypeAny, {
         url: string;
-        transport: "http" | "sse" | "stdio";
         about: string;
+        transport: "http" | "sse" | "stdio";
         subjects: {
             kind: string;
             about: string;
@@ -314,8 +314,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         as?: string | undefined;
     }, {
         url: string;
-        transport?: "http" | "sse" | "stdio" | undefined;
         about?: string | undefined;
+        transport?: "http" | "sse" | "stdio" | undefined;
         as?: string | undefined;
         subjects?: {
             kind: string;
@@ -448,13 +448,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     guards: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodUnknown, {
         id: string;
         why: string;
+        tool: "shell" | "edit";
         match: {
             commands: string[];
             scripts?: string[] | undefined;
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        tool: "edit" | "shell";
         action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
@@ -508,7 +508,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                 label: z.ZodString;
                 shapes: z.ZodArray<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"pane">;
                     x: z.ZodNumber;
@@ -522,7 +522,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }, {
                     kind: "pane";
@@ -531,11 +531,11 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"box">;
                     x: z.ZodNumber;
@@ -551,7 +551,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -562,13 +562,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"rows">;
                     x: z.ZodNumber;
@@ -582,7 +582,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }, {
                     kind: "rows";
@@ -591,11 +591,11 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"dot">;
                     x: z.ZodNumber;
@@ -607,7 +607,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }, {
                     kind: "dot";
@@ -615,11 +615,11 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"line">;
                     x: z.ZodNumber;
@@ -634,7 +634,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 }, {
@@ -644,12 +644,12 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"text">;
                     x: z.ZodNumber;
@@ -665,7 +665,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -676,13 +676,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
                 }>, z.ZodObject<{
                     tone: z.ZodOptional<z.ZodEnum<["card", "muted", "faint", "text", "strong", "ok", "busy", "warn", "danger"]>>;
-                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin")[]]>>;
+                    motion: z.ZodOptional<z.ZodEnum<["pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin", ...("pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin")[]]>>;
                     delay: z.ZodOptional<z.ZodNumber>;
                     kind: z.ZodLiteral<"pointer">;
                     x: z.ZodNumber;
@@ -692,14 +692,14 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }, {
                     kind: "pointer";
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 }>]>, "many">;
             }, "strip", z.ZodTypeAny, {
@@ -711,7 +711,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -720,7 +720,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -731,7 +731,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -739,7 +739,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -748,7 +748,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -758,7 +758,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -767,7 +767,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             }, {
@@ -779,7 +779,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -788,7 +788,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -799,7 +799,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -807,7 +807,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -816,7 +816,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -826,7 +826,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -835,7 +835,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             }>>>;
@@ -851,7 +851,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -860,7 +860,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -871,7 +871,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -879,7 +879,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -888,7 +888,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -898,7 +898,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -907,7 +907,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             } | undefined;
@@ -929,7 +929,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -938,7 +938,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -949,7 +949,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -957,7 +957,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -966,7 +966,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -976,7 +976,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -985,7 +985,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             } | undefined;
@@ -1143,7 +1143,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             scope: z.ZodDefault<z.ZodEnum<["project", "machine"]>>;
             personOnly: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1155,7 +1155,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             }[] | undefined;
             default?: unknown;
         }, {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             choices?: {
@@ -1167,7 +1167,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             default?: unknown;
             personOnly?: boolean | undefined;
         }>, {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1179,7 +1179,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             }[] | undefined;
             default?: unknown;
         }, {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             choices?: {
@@ -1191,7 +1191,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             default?: unknown;
             personOnly?: boolean | undefined;
         }>, "many">, {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1203,7 +1203,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             }[] | undefined;
             default?: unknown;
         }[], {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             choices?: {
@@ -1231,7 +1231,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         storage: boolean;
         provides?: string[] | undefined;
         settings?: {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1306,7 +1306,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         storage: boolean;
         provides?: string[] | undefined;
         settings?: {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1351,10 +1351,24 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     }[];
     opens?: string[] | undefined;
     holds?: string[] | undefined;
+    build?: {
+        started: string;
+        version: string;
+        commit: string | null;
+        protocol: string;
+        start?: string | undefined;
+    } | undefined;
+    help?: {
+        sections: {
+            title: string;
+            points: string[];
+        }[];
+        summary: string;
+    } | undefined;
     mcp?: {
         url: string;
-        transport: "http" | "sse" | "stdio";
         about: string;
+        transport: "http" | "sse" | "stdio";
         subjects: {
             kind: string;
             about: string;
@@ -1366,33 +1380,19 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: Record<string, unknown> | undefined;
     icon?: string | undefined;
-    build?: {
-        started: string;
-        version: string;
-        commit: string | null;
-        protocol: string;
-        start?: string | undefined;
-    } | undefined;
     shows?: string[] | undefined;
-    help?: {
-        sections: {
-            title: string;
-            points: string[];
-        }[];
-        summary: string;
-    } | undefined;
     agentSays?: string | undefined;
     absentSays?: string | undefined;
     guards?: {
         id: string;
         why: string;
+        tool: "shell" | "edit";
         match: {
             commands: string[];
             scripts?: string[] | undefined;
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        tool: "edit" | "shell";
         action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
@@ -1420,7 +1420,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -1429,7 +1429,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -1440,7 +1440,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -1448,7 +1448,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -1457,7 +1457,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -1467,7 +1467,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -1476,7 +1476,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             } | undefined;
@@ -1496,6 +1496,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     }[];
     opens?: unknown;
     holds?: unknown;
+    build?: unknown;
+    help?: unknown;
     declares?: {
         provides?: unknown;
         uses?: string[] | undefined;
@@ -1516,8 +1518,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     reacts?: string[] | undefined;
     mcp?: {
         url: string;
-        transport?: "http" | "sse" | "stdio" | undefined;
         about?: string | undefined;
+        transport?: "http" | "sse" | "stdio" | undefined;
         as?: string | undefined;
         subjects?: {
             kind: string;
@@ -1529,11 +1531,9 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: unknown;
     icon?: string | undefined;
-    build?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
     shows?: unknown;
-    help?: unknown;
     agentSays?: unknown;
     absentSays?: unknown;
     guards?: unknown;
@@ -1560,7 +1560,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         storage: boolean;
         provides?: string[] | undefined;
         settings?: {
-            type: "string" | "number" | "boolean" | "choice" | "list";
+            type: "string" | "number" | "boolean" | "list" | "choice";
             key: string;
             label: string;
             scope: "project" | "machine";
@@ -1605,10 +1605,24 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     }[];
     opens?: string[] | undefined;
     holds?: string[] | undefined;
+    build?: {
+        started: string;
+        version: string;
+        commit: string | null;
+        protocol: string;
+        start?: string | undefined;
+    } | undefined;
+    help?: {
+        sections: {
+            title: string;
+            points: string[];
+        }[];
+        summary: string;
+    } | undefined;
     mcp?: {
         url: string;
-        transport: "http" | "sse" | "stdio";
         about: string;
+        transport: "http" | "sse" | "stdio";
         subjects: {
             kind: string;
             about: string;
@@ -1620,33 +1634,19 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: Record<string, unknown> | undefined;
     icon?: string | undefined;
-    build?: {
-        started: string;
-        version: string;
-        commit: string | null;
-        protocol: string;
-        start?: string | undefined;
-    } | undefined;
     shows?: string[] | undefined;
-    help?: {
-        sections: {
-            title: string;
-            points: string[];
-        }[];
-        summary: string;
-    } | undefined;
     agentSays?: string | undefined;
     absentSays?: string | undefined;
     guards?: {
         id: string;
         why: string;
+        tool: "shell" | "edit";
         match: {
             commands: string[];
             scripts?: string[] | undefined;
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        tool: "edit" | "shell";
         action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
@@ -1674,7 +1674,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "box";
@@ -1683,7 +1683,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     w: number;
                     h: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     round?: number | undefined;
                     dashed?: boolean | undefined;
@@ -1694,7 +1694,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     widths: number[];
                     gap?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "dot";
@@ -1702,7 +1702,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     r: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 } | {
                     kind: "line";
@@ -1711,7 +1711,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x2: number;
                     y2: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     dashed?: boolean | undefined;
                 } | {
@@ -1721,7 +1721,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     y: number;
                     size?: number | undefined;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                     middle?: boolean | undefined;
                     mono?: boolean | undefined;
@@ -1730,7 +1730,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                     x: number;
                     y: number;
                     tone?: "busy" | "text" | "muted" | "ok" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
-                    motion?: "pop" | "fill" | "drop" | "rise" | "draw" | "pulse" | "blink" | "ping" | "narrow" | "chip" | "spin" | undefined;
+                    motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                     delay?: number | undefined;
                 })[];
             } | undefined;
@@ -1750,6 +1750,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     }[];
     opens?: unknown;
     holds?: unknown;
+    build?: unknown;
+    help?: unknown;
     declares?: {
         provides?: unknown;
         uses?: string[] | undefined;
@@ -1770,8 +1772,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     reacts?: string[] | undefined;
     mcp?: {
         url: string;
-        transport?: "http" | "sse" | "stdio" | undefined;
         about?: string | undefined;
+        transport?: "http" | "sse" | "stdio" | undefined;
         as?: string | undefined;
         subjects?: {
             kind: string;
@@ -1783,11 +1785,9 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: unknown;
     icon?: string | undefined;
-    build?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
     shows?: unknown;
-    help?: unknown;
     agentSays?: unknown;
     absentSays?: unknown;
     guards?: unknown;

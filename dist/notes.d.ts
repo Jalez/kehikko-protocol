@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { type AgentMessage } from './agent-messages.js';
+import { type BoardTold, type NoticeBoard } from './notices.js';
 import type { KehikkoSkill } from './kehikko-skills.js';
 /**
  * 2.36.0. What an agent session is told about the modules around it, in ONE wording for every module
@@ -247,6 +248,13 @@ export interface NotesInput {
      * what changed since the session was told (`changedSince`), once. Null or absent: the host did not say.
      */
     host?: HostChanges | null;
+    /**
+     * 2.114.0. The project's notice board for this session, as the host handed it (`notices` in its answer
+     * to `POST /host/place` asked with `notices: true`). Said whole at a start (`boardNotes`), and at a
+     * prompt only what appeared, changed or ended since. Null or absent: the host did not say, and nothing
+     * is said about notices.
+     */
+    board?: NoticeBoard | null;
 }
 /**
  * 2.37.0. The version of the notes' wording and content. Bump it WHENEVER the text a session is told
@@ -263,6 +271,8 @@ export interface NotesInput {
  * session is told once and its record starts keeping them. 10 (2.75.0): what the markers typed
  * messages come under mean (`markersNote`), said once instead of after every delivery. 11 (2.92.0): the
  * place is said as a space (`spaceWords`), and the message lines say a space where they said an epic.
+ * Not bumped by 2.114.0 (the notice board): no other text changed, and a running session with no board
+ * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
  */
 export declare const NOTES_VERSION = 11;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
@@ -298,6 +308,8 @@ export interface NotesTold {
     versions?: Record<string, string>;
     /** 2.62.0. Kehikot's own version it was told about (`HostChanges.version`), the same way. */
     host?: string;
+    /** 2.114.0. What it was told of the notice board. Absent: nothing yet (it is told whole). Handed to `noticesAtTool` too, and kept back from it. */
+    board?: BoardTold;
 }
 /** `start`: a session starts, resumes, is cleared or compacted. `prompt`: the person sent a prompt. */
 export type NotesEvent = 'start' | 'prompt';
@@ -396,7 +408,7 @@ export declare function guardLine(one: {
  * module's line reaches it. `guards` are the host's (`guards` in `placeDoorsSchema`); absent or null:
  * none said.
  */
-export declare function subagentNotes(input: Pick<NotesInput, 'place' | 'modules' | 'absent' | 'hostDoor' | 'self' | 'holds' | 'kehikkoSkills' | 'loadsKehikkoSkills' | 'host'>, guards?: readonly Parameters<typeof guardLine>[0][] | null, 
+export declare function subagentNotes(input: Pick<NotesInput, 'place' | 'modules' | 'absent' | 'hostDoor' | 'self' | 'holds' | 'kehikkoSkills' | 'loadsKehikkoSkills' | 'host' | 'board'>, guards?: readonly Parameters<typeof guardLine>[0][] | null, 
 /**
  * 2.62.0. What the session it works for was last told (its `NotesTold`): what changed for agents
  * since then (`changedSince`) is said to the subagent too, whose brief may predate it. The session

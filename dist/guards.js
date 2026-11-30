@@ -726,15 +726,25 @@ export function toolCallDecision(guards, call, facts = {}) {
     }
     if (!guards.some((one) => one.guard.tool === 'edit'))
         return { action: 'pass' };
-    const raws = 'patch' in reading ? patchPaths(input[reading.patch]) : reading.paths.map((key) => input[key]).filter((v) => typeof v === 'string' && v !== '');
-    const cwd = typeof call.cwd === 'string' ? plainPath(call.cwd) : null;
-    for (const raw of raws) {
-        const path = raw.startsWith('/') ? plainPath(raw) : cwd ? plainPath(`${cwd}/${raw}`) : null;
-        if (!path)
-            continue;
+    for (const path of editedFiles(call)) {
         const decision = editDecision(guards, path, { home: facts.home ?? null, checkout: facts.checkoutOf ? facts.checkoutOf(path) : null, env: facts.env });
         if (decision.action === 'deny')
             return decision;
     }
     return { action: 'pass' };
+}
+/**
+ * 2.114.0. The files a tool call edits, absolute and plain, in order: an edit tool's paths, or a patch's
+ * files (`CLI_TOOLS`), a relative one read against `cwd` (none: left out). Empty for any other tool — a
+ * shell command that writes a file is not read for it. What `toolCallDecision` holds and
+ * `noticesAtTool` warns about. Pure.
+ */
+export function editedFiles(call) {
+    const reading = toolReading(call?.cli, call?.tool);
+    const input = record(call?.input);
+    if (!reading || reading.kind !== 'edit' || !input)
+        return [];
+    const raws = 'patch' in reading ? patchPaths(input[reading.patch]) : reading.paths.map((key) => input[key]).filter((v) => typeof v === 'string' && v !== '');
+    const cwd = typeof call.cwd === 'string' ? plainPath(call.cwd) : null;
+    return raws.map((raw) => (raw.startsWith('/') ? plainPath(raw) : cwd ? plainPath(`${cwd}/${raw}`) : null)).filter((path) => path !== null);
 }

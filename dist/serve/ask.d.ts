@@ -6,6 +6,7 @@ import type { StepsListResult } from '../plan.js';
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js';
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js';
 import type { Reply } from './doors.js';
+import type { NoticeBoard, NoticeEndResult, NoticePostResult } from '../notices.js';
 /** A new pass for one question, good once for `LIMITS.SERVER_PASS_MS`. `askHost` mints its own. */
 export declare function mintServerPass(now?: number): string;
 /** Whether this process minted `pass` and it is still good; spent by asking, so a second ask says no. */
@@ -43,6 +44,12 @@ export interface ServerAnswers {
     'messages.tell': MessageSendResult;
     /** 2.76.0. The person's projects in which this module keeps its own folder. */
     'projects.mine': ProjectsMineResult;
+    /** 2.114.0. What became of a module's own notice on a project's board. */
+    'notices.post': NoticePostResult;
+    /** 2.114.0. What became of taking one of them down. */
+    'notices.end': NoticeEndResult;
+    /** 2.114.0. The board for the session a token names. */
+    'notices.read': NoticeBoard;
     /** 2.81.0. What became of a module's notice to one session found by its own id. */
     'messages.notifySession': MessageSendResult;
     /** 2.81.0. Who provides a service here, with each one's descriptor. */

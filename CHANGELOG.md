@@ -11,6 +11,33 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.114.0 — 2026-11-30
+
+Kind: feature
+
+A project's notice board (`notices.ts`, docs/notices.md): what agent sessions, modules and the person say is true there
+now, so that one agent workflow takes the others into account. A notice warns and never blocks; it is text to read,
+never an instruction. Kept by the host per project, never in the project. Temporary (8 hours, at most 7 days, or until
+its refs, branch or session are gone: `noticeEndsNow`) unless the PERSON keeps it. `noticeSchema`, `noticeBoardSchema`,
+`NOTICE_LIMITS`, `noticeIsFor`, and the tools for a host's door, `noticeTools` (`post_notice`, `end_notice`,
+`read_notices`).
+
+- Sessions are told it: `notices: true` in `placeIssueSchema`, `notices` in `placeDoorsSchema` (`met`, too), `NotesInput.board` and
+  `NotesTold.board` (`boardNotes`), whole at a start, then each change once; `checkNotices` in `/serve`
+  (`noticesAtTool`) is an extra for a module with a hook: it warns at an edit a notice covers, once, deciding nothing
+  (`NOTICE_WARNS`). `checkoutRootOf`, `projectPathOf`, `editedFiles`. `NOTES_VERSION` stays 11.
+- The base warning works in every agent module: from the `facts` it says of a session (`workFactsOf` in `/serve`), the
+  host finds the notices its work meets (`noticesMet`) and says each once, as its own message (`metMessage`) or in the notes.
+- `overlapsOf`: two live sessions sharing a space, linked worktree, branch or ref, from facts a module may now say beside
+  a recorded place (`facts`, `sessionFactsSchema`, asked with `PLACE_FACTS_PARAM`); `closed` there says a conversation is closed for good.
+- A module's server: `notices.post`, `notices.end`, `notices.read`, under `agents:message` (`SERVER_METHODS`).
+- The person, from a page with `inbox:person`, on their press: `inbox.notices` (a read), `inbox.noticeAct` (keep,
+  decline, end; a keep names the `rev` they read), `inbox.noticeWrite`, `inbox.noticeReply`, `inbox.noticeUse`.
+  `notice` on an Inbox item: a proposal to keep one, the only notice counted there. `agent.delivery`'s knock may say
+  `notices: true`.
+
+All optional. An older host hands no board, and an older module asks for none. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.113.0 — 2026-11-29
 
 Kind: feature

@@ -4,6 +4,8 @@ import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js';
 import { kehikkoSchema } from './fragments.js';
 import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic, spaceNodeSchema, spacePathSchema } from './spaces.js';
 import { ACTIVITY_PRIORITIES, ACTIVITY_STATES } from './activity.js';
+import { NOTICE_LIMITS, aNotice, noticeAboutSchema, noticeTextSchema, noticeToSchema, overlapSchema } from './notices.js';
+import { agentSessionRefSchema } from './agent-messages.js';
 /**
  * 2.79.0. The person's Inbox, shown by a module's PAGE: the host keeps ONE record of what modules
  * need, are doing and have said (what `activity.set` reports), and a module that declares
@@ -35,9 +37,15 @@ export const PERSON_METHODS = [
     'inbox.adoptWith',
     'inbox.untrack',
     'inbox.undo',
+    /* 2.114.0: the project's notice board (`notices.ts`), read and acted on for the person. */
+    'inbox.notices',
+    'inbox.noticeAct',
+    'inbox.noticeWrite',
+    'inbox.noticeReply',
+    'inbox.noticeUse',
 ];
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
-export const PRESSED_METHODS = ['inbox.act', 'inbox.answer', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo'];
+export const PRESSED_METHODS = ['inbox.act', 'inbox.answer', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo', 'inbox.noticeAct', 'inbox.noticeWrite', 'inbox.noticeReply', 'inbox.noticeUse'];
 /** Whether an act is taken only on the person's fresh press: every one but `seen`. */
 export const actNeedsPress = (method, params) => PRESSED_METHODS.includes(method) &&
     !(method === 'inbox.act' && typeof params === 'object' && params !== null && params.do === 'seen');
@@ -155,6 +163,12 @@ export const inboxItemSchema = z.object({
      * conversation came along"), and whether `inbox.undo` takes it back. Text, like every string here.
      */
     after: z.object({ said: z.string().max(LIMITS.REASON), undo: z.boolean().default(false) }).optional(),
+    /**
+     * 2.114.0. This item is a notice whose author proposes to make it permanent, at the `rev` the item
+     * says: a page offers Keep and Decline (`inbox.noticeAct`). The only notice that is an Inbox item, and
+     * so the only one counted; it has no sound. Dropped, not fatal, when it does not parse.
+     */
+    notice: z.object({ id: z.number().int().min(1), rev: z.number().int().min(1) }).optional().catch(undefined),
 });
 /** How many items an answer carries at most, per project. */
 export const INBOX_ITEMS_MAX = 500;
@@ -467,3 +481,93 @@ export const inboxUntrackResult = inboxActResult;
 /** `inbox.undo`: take back the last adopt or untrack of this item. */
 export const inboxUndoParams = inboxItemKeyParams;
 export const inboxUndoResult = inboxActResult;
+/* ---------------------------------------------------------------- the notice board (2.114.0) */
+/**
+ * 2.114.0. The project's notice board (`notices.ts`), as the Inbox's page shows it. Reading needs no
+ * press; keeping, declining, ending, writing, replying and turning a module's notices off are the
+ * person's alone, each on a fresh press. A notice is not an Inbox item: it makes no sound and is not
+ * counted, but for a proposal to make one permanent (`inboxItemSchema.notice`). A host says
+ * `kehikot.inbox` `changed` when the board changes too.
+ */
+export const inboxNoticesParams = z.object({ project: inboxProject.optional() });
+/**
+ * A notice as the page draws it: its fields, and the host's words about it. `here`: it is for the kehikko
+ * or space the frame stands in (or the project). `place`, `icon`: its author's, as an Inbox item's.
+ * `replies`: its session can be written to now (`inbox.noticeReply`).
+ */
+export const inboxNoticeSchema = aNotice({
+    here: z.boolean().default(true),
+    place: inboxPlaceSchema.optional().catch(undefined),
+    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
+    replies: z.boolean().default(false),
+});
+/** Two live sessions that share something, seen from outside both: `one` and the other (`with`). Facts, shown apart from the notices. */
+export const inboxOverlapSchema = overlapSchema.extend({ one: agentSessionRefSchema.extend({ name: z.string().max(80).catch('') }) });
+/** How many notices and overlaps an answer carries at most. */
+export const INBOX_NOTICES_MAX = 200;
+/**
+ * `inbox.notices`: `rev` the board's; `notices` every open one, in `noticeOrder`; `overlaps`; `off` the
+ * modules whose notices the person turned off; `ended` how many ended in `NOTICE_LIMITS.ENDED_KEPT_MS`.
+ */
+export const inboxNoticesResult = z.object({
+    rev: z.number().int().min(0),
+    notices: z.array(inboxNoticeSchema).max(INBOX_NOTICES_MAX).default([]),
+    overlaps: z.array(inboxOverlapSchema).max(INBOX_NOTICES_MAX).default([]),
+    off: z.array(z.object({ id: inboxModule, name: z.string().max(LIMITS.TITLE) })).max(200).default([]),
+    ended: z.number().int().min(0).default(0),
+});
+const noticeId = z.number().int().min(1);
+const noticeRev = z.number().int().min(1);
+/**
+ * The person's act on one notice, on their press. `keep`: it is permanent from now on (proposed or not),
+ * frozen as it reads. `decline`: the proposal is taken off; it stays temporary. `end`: it is taken down,
+ * whoever posted it. `rev` is the one the page DREW: a host that holds another answers `changed` and does
+ * nothing, so that what is kept is what the person read. `end` takes it as it is.
+ */
+export const INBOX_NOTICE_ACTS = ['keep', 'decline', 'end'];
+export const inboxNoticeActParams = z
+    .object({ do: z.enum(INBOX_NOTICE_ACTS), id: noticeId, rev: noticeRev.optional(), project: inboxProject.optional() })
+    .refine((act) => act.do === 'end' || act.rev !== undefined, { message: 'keep and decline name the rev the person read', path: ['rev'] });
+export const inboxNoticeActResult = z.object({
+    outcome: z.enum(['done', 'changed', 'declined', 'no-such-notice']),
+    why: z.string().max(LIMITS.REASON).default(''),
+});
+/**
+ * A notice the PERSON writes (`from.person`), on their press: `permanent`, or for `minutes` (default as
+ * any). With `id` and the `rev` drawn: change one they wrote, whole. Never another's: that is ended.
+ */
+export const inboxNoticeWriteParams = z
+    .object({
+    text: noticeTextSchema,
+    about: noticeAboutSchema.optional(),
+    to: noticeToSchema.optional(),
+    minutes: z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIMITS.MINUTES_MOST).optional(),
+    permanent: z.boolean().default(false),
+    id: noticeId.optional(),
+    rev: noticeRev.optional(),
+    project: inboxProject.optional(),
+})
+    .refine((one) => !one.permanent || one.minutes === undefined, { message: 'a permanent notice has no time', path: ['minutes'] })
+    .refine((one) => (one.id === undefined) === (one.rev === undefined), { message: 'a change names the notice and the rev the person read', path: ['rev'] });
+export const inboxNoticeWriteResult = z.object({
+    outcome: z.enum(['posted', 'changed', 'declined', 'no-such-notice']),
+    id: noticeId.nullable().default(null),
+    why: z.string().max(LIMITS.REASON).default(''),
+});
+/**
+ * The person's reply to a notice's author, on their press: sent to its session as the person's own
+ * message (as `inbox.answer` is: `from.person`, by `INBOX_VIA`, `answers` the notice's text). Declined for
+ * one with no session (a module's own, the person's) or one closed for good. The notice stays.
+ */
+export const inboxNoticeReplyParams = z.object({ id: noticeId, body: z.string().trim().min(1).max(LIMITS.MESSAGE_BODY), project: inboxProject.optional() });
+export const inboxNoticeReplyResult = z.object({
+    outcome: z.enum(['sent', 'declined', 'no-such-notice']),
+    why: z.string().max(LIMITS.REASON).default(''),
+});
+/**
+ * The person's "notices" switch for one module, machine-wide, on their press. `use: false`: the host takes
+ * no notice from it or its sessions, shows theirs to no session (they are still listed here, and end as
+ * any), and hands its sessions no board. `true`: as before.
+ */
+export const inboxNoticeUseParams = z.object({ module: inboxModule, use: z.boolean() });
+export const inboxNoticeUseResult = inboxActResult;

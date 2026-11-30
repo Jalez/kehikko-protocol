@@ -16,7 +16,8 @@ import { dispositionSchema } from './context.js';
 import { stepsListResult } from './plan.js';
 import { gotoProject, showAskSchema } from './show.js';
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js';
-import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult } from './inbox.js';
+import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult } from './inbox.js';
+import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js';
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js';
 import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js';
 /**
@@ -301,6 +302,24 @@ export const METHODS = {
     'inbox.untrack': 'inbox:person',
     /** Take back the last adopt or untrack of an item, on the person's press (2.88.0). */
     'inbox.undo': 'inbox:person',
+    /** The project's notice board, read by a module's page (2.114.0). */
+    'inbox.notices': 'inbox:person',
+    /** Keep, decline or end a notice, from a page on the person's press (2.114.0). */
+    'inbox.noticeAct': 'inbox:person',
+    /** A notice the person writes, from a page on their press (2.114.0). */
+    'inbox.noticeWrite': 'inbox:person',
+    /** The person's reply to a notice's author, from a page on their press (2.114.0). */
+    'inbox.noticeReply': 'inbox:person',
+    /** A module's notices on or off, from a page on the person's press (2.114.0). */
+    'inbox.noticeUse': 'inbox:person',
+    /**
+     * A module's own notice on a project's board, ended, and the board for one of its sessions, from its
+     * server (2.114.0). Under `agents:message`, which every module that has anything to tell agent
+     * sessions declares already, so an older host is asked for no capability it does not know.
+     */
+    'notices.post': 'agents:message',
+    'notices.end': 'agents:message',
+    'notices.read': 'agents:message',
     /** This module's settings, opened in the host at one setting, on the person's press (2.90.0). */
     'settings.open': 'settings:open',
 };
@@ -684,6 +703,22 @@ export const methodParams = {
     'inbox.untrack': inboxUntrackParams,
     /** 2.88.0. From a page only, on the person's press: answered with `inboxUndoResult`. */
     'inbox.undo': inboxUndoParams,
+    /** 2.114.0. From a page only; a read: answered with `inboxNoticesResult`. */
+    'inbox.notices': inboxNoticesParams,
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeActResult`. */
+    'inbox.noticeAct': inboxNoticeActParams,
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeWriteResult`. */
+    'inbox.noticeWrite': inboxNoticeWriteParams,
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeReplyResult`. */
+    'inbox.noticeReply': inboxNoticeReplyParams,
+    /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeUseResult`. */
+    'inbox.noticeUse': inboxNoticeUseParams,
+    /** 2.114.0. From a module's server, about one project: its own notice; answered with `noticePostResult`. */
+    'notices.post': noticePostParams,
+    /** 2.114.0. From a module's server, about one project: one of its own taken down; answered with `noticeEndResult`. */
+    'notices.end': noticeEndParams,
+    /** 2.114.0. From the server of the module that runs the session `token` names: its board; answered with `noticeBoardSchema`. */
+    'notices.read': noticeReadParams,
     /**
      * 2.90.0. Ask the host to open the asking module's own settings, scrolled to the setting `key`
      * names (one of the keys it declared in `declares.settings`) and focused there; without `key`, at
@@ -908,6 +943,14 @@ export const methodResults = {
     'inbox.adoptWith': inboxAdoptWithResult,
     'inbox.untrack': inboxUntrackResult,
     'inbox.undo': inboxUndoResult,
+    'inbox.notices': inboxNoticesResult,
+    'inbox.noticeAct': inboxNoticeActResult,
+    'inbox.noticeWrite': inboxNoticeWriteResult,
+    'inbox.noticeReply': inboxNoticeReplyResult,
+    'inbox.noticeUse': inboxNoticeUseResult,
+    'notices.post': noticePostResult,
+    'notices.end': noticeEndResult,
+    'notices.read': noticeBoardSchema,
     'settings.open': settingsOpenResult,
 };
 /** The schema for one method's answer, or nothing — which means unspecified. */

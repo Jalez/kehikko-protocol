@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { spaceWords } from './spaces.js';
 import { messagesNotes, markersNote, messagingLine } from './agent-messages.js';
+import { boardNotes } from './notices.js';
 import { versionParts } from './since.js';
 /**
  * 2.36.0. What an agent session is told about the modules around it, in ONE wording for every module
@@ -126,6 +127,8 @@ export const absentModuleSchema = z.object({
  * session is told once and its record starts keeping them. 10 (2.75.0): what the markers typed
  * messages come under mean (`markersNote`), said once instead of after every delivery. 11 (2.92.0): the
  * place is said as a space (`spaceWords`), and the message lines say a space where they said an epic.
+ * Not bumped by 2.114.0 (the notice board): no other text changed, and a running session with no board
+ * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
  */
 export const NOTES_VERSION = 11;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
@@ -352,8 +355,14 @@ export function sessionNotes(input, event, told) {
     const next = { ...said.told, ...versionsTold(input, told) };
     /* 2.62.0: what changed for agents in what was updated since it was told; never at a start, which is the new versions' own. */
     const changed = event === 'prompt' && told ? changedSince(input, told) : null;
+    /* 2.114.0: the notice board — whole with a start's notes, else what changed; nothing for a session at no place. */
+    const board = input.board && input.place ? boardNotes(input.board, told?.board ?? null, { full: said.kind === 'start', door: input.hostDoor || 'kehikko' }) : null;
+    if (board)
+        next.board = board.told;
+    else if (told?.board)
+        next.board = told.board;
     const messages = messagesNotes(input.messages, Math.max(0, Number(input.messagesMore) || 0), Boolean(input.actOnMessages));
-    const text = [said.text, changed, messages].filter((one) => Boolean(one)).join('\n') || null;
+    const text = [said.text, changed, board?.text, messages].filter((one) => Boolean(one)).join('\n') || null;
     return { text, kind: said.kind ?? (text ? 'change' : null), told: next };
 }
 /** 2.62.0. The versions to keep: what was kept, with each module's and Kehikot's as the host says them now. */
@@ -503,5 +512,9 @@ told) {
     const changed = told ? changedSince(input, told) : null;
     if (changed)
         lines.push(changed);
+    /* 2.114.0: a subagent edits files too, and starts with only its brief. Nothing is kept as told. */
+    const board = input.board ? boardNotes(input.board, null, { full: true, door: host }).text : null;
+    if (board)
+        lines.push(board);
     return lines.join('\n');
 }

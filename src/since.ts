@@ -68,6 +68,14 @@ export const METHOD_SINCE = {
   'inbox.adoptWith': '2.88.0',
   'inbox.untrack': '2.88.0',
   'inbox.undo': '2.88.0',
+  'inbox.notices': '2.114.0',
+  'inbox.noticeAct': '2.114.0',
+  'inbox.noticeWrite': '2.114.0',
+  'inbox.noticeReply': '2.114.0',
+  'inbox.noticeUse': '2.114.0',
+  'notices.post': '2.114.0',
+  'notices.end': '2.114.0',
+  'notices.read': '2.114.0',
   'settings.open': '2.90.0',
 } as const satisfies Record<Method, string>
 
@@ -130,6 +138,9 @@ export const SERVER_METHOD_SINCE = {
   'sessions.placeOf': '2.85.0',
   'tasks.report': '2.99.0',
   'restart.release': '2.110.0',
+  'notices.post': '2.114.0',
+  'notices.end': '2.114.0',
+  'notices.read': '2.114.0',
 } as const satisfies Record<ServerMethod, string>
 
 /**
@@ -238,6 +249,7 @@ export const INBOX_ITEM_FIELD_SINCE = {
   icon: '2.112.0',
   heard: '2.113.0',
   quiet: '2.113.0',
+  notice: '2.114.0',
 } as const
 export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE
 
@@ -305,6 +317,10 @@ export const SESSION_FIELD_SINCE = {
   host: '2.62.0',
   version: '2.62.0',
   changes: '2.62.0',
+  /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
+  notices: '2.114.0',
+  facts: '2.114.0',
+  closed: '2.114.0',
 } as const
 export type SessionField = keyof typeof SESSION_FIELD_SINCE
 

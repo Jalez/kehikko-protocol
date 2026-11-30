@@ -2117,10 +2117,14 @@ export type MessageReadResult = z.infer<typeof messageReadResult>;
  * outside the BMP (an emoji) cut in half would be written as U+FFFD, or refused by a strict encoder.
  */
 export declare function clipText(text: string, most: number): string;
+/** Words from another program as one line of text, at most `max` characters. Shared with `notices.ts`; not exported from the package. */
+export declare const flat: (text: unknown, max: number) => string;
 /** A message's body as it is said: one line, in quotes, so nothing in it can start another line or close the quote. */
 export declare const quotedBody: (body: string) => string;
 /** Who a message is for, in words, as the reader of the notes is told it. */
 export declare function messageToWords(to: MessageTo, you?: AgentSessionRef | null): string;
+/** Where a sender was, in a few words. 2.92.0: as a space (`spaceWords`), `space auth › login`. */
+export declare function fromPlaceWords(place: AgentMessage['from']['place']): string;
 /** 2.50.0. Whether the host stamped a message as the person's (`from.person`). */
 export declare const isPersonMessage: (message: Pick<AgentMessage, "from">) => boolean;
 /**
@@ -2259,6 +2263,62 @@ export interface MessageToolDefinition {
         openWorldHint: boolean;
     };
 }
+export declare const TO_SCHEMA: {
+    type: string;
+    description: string;
+    properties: {
+        project: {
+            type: string;
+            const: boolean;
+            description: string;
+        };
+        place: {
+            type: string;
+            description: string;
+            properties: {
+                space: {
+                    type: string;
+                    items: {
+                        type: string;
+                    };
+                    description: string;
+                };
+                epic: {
+                    type: string;
+                    description: string;
+                };
+                parts: {
+                    type: string;
+                    items: {
+                        type: string;
+                    };
+                    description: string;
+                };
+                kehikko: {
+                    type: string;
+                    description: string;
+                };
+            };
+        };
+        module: {
+            type: string;
+            description: string;
+        };
+        session: {
+            type: string;
+            description: string;
+            properties: {
+                module: {
+                    type: string;
+                };
+                session: {
+                    type: string;
+                };
+            };
+            required: string[];
+        };
+    };
+};
 /**
  * `send_message` and `read_messages`, as every agent module lists them. Their calls go to the host
  * (`answerMessageTool` in `/serve`). `act` (2.43.0): the person allowed this module's sessions to act
