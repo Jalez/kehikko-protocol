@@ -172,6 +172,11 @@ export declare const CAPABILITIES: {
      * session and belongs where that session does. Only from a module's server.
      */
     readonly 'sessions:place': "See which epic, parts and kehikko an agent session is working on, by its session id.";
+    /**
+     * 2.116.0. Call another module's service through the host (`services.call`, `service-calls.ts`): only the
+     * operations the protocol opens to modules, and the host asks the person first wherever one starts work.
+     */
+    readonly 'services:call': "Ask Kehikot to have another module do something it offers, such as starting an agent’s conversation. When you press for it here, Kehikot shows you what it would start, every time.";
     /** 2.110.0: a work queue lets an app restart the host asked it to hold go (`restart.release`). */
     readonly 'app:restart': "Let Kehikot restart, when a restart it asked to have held behind other work may go.";
     readonly 'inbox:person': "Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer or go to it.";
@@ -250,6 +255,8 @@ export declare const METHODS: {
     readonly 'messages.notifySession': "sessions:observe";
     /** Who provides a service here, with each one's descriptor (2.81.0). */
     readonly 'services.find': "services:read";
+    /** Another module's service, called through the host (2.116.0). */
+    readonly 'services.call': "services:call";
     /** Which place a session is filed under, by its own id (2.85.0). */
     readonly 'sessions.placeOf': "sessions:place";
     /**
@@ -2456,6 +2463,23 @@ export declare const methodParams: {
     }, {
         service: string;
         kehikko?: string | undefined;
+    }>;
+    /** 2.116.0. From a page on the person's press, or a server for the conversation `token` names: answered with `servicesCallResult`. */
+    readonly 'services.call': z.ZodObject<{
+        service: z.ZodString;
+        op: z.ZodString;
+        body: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>;
+        token: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        body: Record<string, unknown>;
+        service: string;
+        op: string;
+        token?: string | undefined;
+    }, {
+        body: Record<string, unknown>;
+        service: string;
+        op: string;
+        token?: string | undefined;
     }>;
     /** 2.85.0. From a module's server about one project: the place a session is filed under; answered with `sessionsPlaceOfResult`. */
     readonly 'sessions.placeOf': z.ZodObject<{

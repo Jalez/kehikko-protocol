@@ -48,6 +48,7 @@ export declare const METHOD_SINCE: {
     readonly 'projects.mine': "2.76.0";
     readonly 'messages.notifySession': "2.81.0";
     readonly 'services.find': "2.81.0";
+    readonly 'services.call': "2.116.0";
     readonly 'sessions.placeOf': "2.85.0";
     readonly 'tasks.report': "2.99.0";
     readonly 'restart.release': "2.110.0";
@@ -106,6 +107,7 @@ export declare const CAPABILITY_SINCE: {
     readonly 'settings:open': "2.90.0";
     readonly 'sessions:observe': "2.81.0";
     readonly 'services:read': "2.81.0";
+    readonly 'services:call': "2.116.0";
     readonly 'sessions:place': "2.85.0";
     readonly 'app:restart': "2.110.0";
 };
@@ -127,6 +129,7 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'projects.mine': "2.76.0";
     readonly 'messages.notifySession': "2.81.0";
     readonly 'services.find': "2.81.0";
+    readonly 'services.call': "2.116.0";
     readonly 'sessions.placeOf': "2.85.0";
     readonly 'tasks.report': "2.99.0";
     readonly 'restart.release': "2.110.0";
@@ -389,6 +392,7 @@ export declare const SINCE: {
         readonly 'projects.mine': "2.76.0";
         readonly 'messages.notifySession': "2.81.0";
         readonly 'services.find': "2.81.0";
+        readonly 'services.call': "2.116.0";
         readonly 'sessions.placeOf': "2.85.0";
         readonly 'tasks.report': "2.99.0";
         readonly 'restart.release': "2.110.0";
@@ -446,6 +450,7 @@ export declare const SINCE: {
         readonly 'settings:open': "2.90.0";
         readonly 'sessions:observe': "2.81.0";
         readonly 'services:read': "2.81.0";
+        readonly 'services:call': "2.116.0";
         readonly 'sessions:place': "2.85.0";
         readonly 'app:restart': "2.110.0";
     };
@@ -466,6 +471,7 @@ export declare const SINCE: {
         readonly 'projects.mine': "2.76.0";
         readonly 'messages.notifySession': "2.81.0";
         readonly 'services.find': "2.81.0";
+        readonly 'services.call': "2.116.0";
         readonly 'sessions.placeOf': "2.85.0";
         readonly 'tasks.report': "2.99.0";
         readonly 'restart.release': "2.110.0";
@@ -603,6 +609,7 @@ export declare const PIECE_SAID: {
         readonly 'settings:open': "opening its settings at a setting";
         readonly 'sessions:observe': "notices to agent sessions it sees working on this computer";
         readonly 'services:read': "which modules here provide a service to other modules";
+        readonly 'services:call': "calls of other modules’ services through Kehikot";
         readonly 'sessions:place': "which epic, parts and kehikko an agent session is on";
         readonly 'app:restart': "letting Kehikot restart when it may";
     };

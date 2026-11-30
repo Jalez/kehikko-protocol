@@ -52,7 +52,7 @@ export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded,
 export { HOLDINGS_FILE, HOLDINGS_VERSION, HOLDING_KINDS, spokenIn, } from './holdings.js';
 export { JOURNEYS_MODULE, JOURNEYS_FILE, journeyStepSchema, journeyGroupSchema, stepsFromSchema, journeyRecordSchema, journeysDocumentSchema, journeyIn, journeySlugs, stepsOf, stepPart, partIdsOf, partsOf, planOfJourney, } from './journey.js';
 /* An epic's plan — steps, phases, order and gates — as any module publishes it in `steps.json`, and the union a host answers `steps.list` with (2.21.0). See `plan.ts`; the file is opened behind `/serve`. */
-export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, } from './plan.js';
+export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, } from './plan.js';
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
@@ -64,7 +64,11 @@ HOST_CALLER, HOST_PASS_PATH, CONVERSATIONS_FINDER, AGENT_TASKS, conversationsFin
 /* 2.85.0 */
 PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueTargetSchema, cueTargetsSchema, ownedFolderSchema, moduleFoldersSchema, foldersOwned, CHECKLIST_JSON, checklistItemJson, checklistJson, checklistListsJson, holderTakesJson, checklistJsonIn, sessionsPlaceOfParams, sessionsPlaceOfResult, 
 /* 2.86.0 */
-workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DELIVERY, agentDeliverySchema, agentDeliverParams, agentDeliverResult, adoptWays, } from './services.js';
+workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DELIVERY, agentDeliverySchema, agentDeliverParams, agentDeliverResult, adoptWays, 
+/* 2.116.0 */
+serviceAskerSchema, } from './services.js';
+/* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
+export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceRequest, servicesCallParams, servicesCallResult, whySaid, } from './service-calls.js';
 export { CONTENT_HOST, CONTENT_STEPS, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';

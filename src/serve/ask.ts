@@ -18,6 +18,7 @@ import type { DispositionsGetResult, EpicsListResult, PartsGetResult, ProjectsMi
 import type { StepsListResult } from '../plan.js'
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js'
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js'
+import type { ServicesCallResult } from '../service-calls.js'
 import type { Reply } from './doors.js'
 import { askedHosts } from './host-door.js'
 import type { NoticeBoard, NoticeEndResult, NoticePostResult } from '../notices.js'
@@ -105,6 +106,8 @@ export interface ServerAnswers {
   'messages.notifySession': MessageSendResult
   /** 2.81.0. Who provides a service here, with each one's descriptor. */
   'services.find': ServicesFindResult
+  /** 2.116.0. What became of a call of another module's service. `callService` asks it. */
+  'services.call': ServicesCallResult
   /** 2.85.0. The place an agent session is filed under in a project, by its own id. */
   'sessions.placeOf': SessionsPlaceOfResult
   /** 2.99.0. Whether the host took what became of an accepted task. */

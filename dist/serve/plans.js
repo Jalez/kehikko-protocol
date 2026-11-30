@@ -2,7 +2,7 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSy
 import { isAbsolute } from 'node:path';
 import { EPIC_SLUG } from '../ids.js';
 import { LIMITS } from '../limits.js';
-import { PLAN_FILE, PLAN_VERSION, planIn, planSchema, plansIn } from '../plan.js';
+import { PLAN_FILE, PLAN_VERSION, planDoneSchema, planGateSchema, planIn, planPhaseSchema, planSchema, planStepSchema, plansIn } from '../plan.js';
 import { MODULE_FOLDER, PROJECT_FILE, kehikotDir, moduleDir, moduleFile, moduleFolder, within } from '../project.js';
 /**
  * The file `plan.ts` describes, opened (2.21.0): a module writes its own (`writePlan`), a host reads
@@ -76,9 +76,39 @@ export function readPlansFor(projectPath, epic) {
         return [];
     return readPlans(projectPath).flatMap(({ folder, module, epics }) => Object.hasOwn(epics, epic) ? [{ folder, module, plan: epics[epic] }] : []);
 }
+/** The lists of a plan, and of a step: entries with an id, so that what one held before is found again. */
+const LISTS = {
+    plan: { phases: planPhaseSchema, steps: planStepSchema },
+    step: { gates: planGateSchema, doneWhen: planDoneSchema },
+};
+const KNOWN = new Map([planPhaseSchema, planStepSchema, planGateSchema, planDoneSchema].map((schema) => [schema, new Set(Object.keys(schema.shape))]));
+const PLAN_KEYS = new Set(['goal', 'measure', 'phases', 'steps']);
+const objectOf = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+const entryOf = (list, id) => objectOf(Array.isArray(list) ? list.find((one) => objectOf(one).id === id) : null);
+/**
+ * 2.116.0. A plan as it is written: what this package knows of it (`said`), and every key it does not, of the
+ * plan and of each entry with an id, from what the file held and then from what was given. A field a later
+ * version of this package adds is not lost by a writer that does not know it.
+ */
+function withUnknown(said, before, given, lists = LISTS.plan, known = PLAN_KEYS) {
+    const out = { ...said };
+    for (const [key, schema] of Object.entries(lists)) {
+        const list = out[key];
+        if (!Array.isArray(list))
+            continue;
+        out[key] = list.map((one) => withUnknown(one, entryOf(objectOf(before)[key], one.id), entryOf(objectOf(given)[key], one.id), schema === planStepSchema ? LISTS.step : {}, KNOWN.get(schema)));
+    }
+    for (const source of [objectOf(before), objectOf(given)]) {
+        for (const [key, value] of Object.entries(source))
+            if (!known.has(key) && key !== '__proto__' && value !== undefined)
+                out[key] = value;
+    }
+    return out;
+}
 /**
  * Publish ONE module's plan for ONE epic: replaces what its `steps.json` said for that epic and leaves
- * every other epic, and every key this does not know, as it was. `null` takes the epic out (the module
+ * every other epic, and every key this does not know, as it was (2.116.0: of this plan and its entries too,
+ * as given or as the file held them; a key it knows and is not given is taken out). `null` takes the epic out (the module
  * no longer says anything about it); a plan with no steps says it has none. The plan is held to
  * `planSchema` and refused whole, with the issue, when it does not fit; an `under`, `after` or `phase`
  * naming nothing in the plan is dropped and reported. Atomic (a temporary file, renamed). Null when
@@ -149,16 +179,17 @@ export function writePlan(projectPath, moduleId, epic, plan) {
         }
     }
     const kept = whole.epics && typeof whole.epics === 'object' && !Array.isArray(whole.epics) ? whole.epics : {};
+    const publish = said === null ? null : withUnknown(said, Object.hasOwn(kept, epic) ? kept[epic] : null, plan);
     /* In place where the epic was already said, so a write of the same plan is the same file. */
     const epics = {};
     for (const [slug, value] of Object.entries(kept)) {
         if (slug !== epic)
             epics[slug] = value;
         else if (said !== null)
-            epics[slug] = said;
+            epics[slug] = publish;
     }
     if (said !== null && !Object.hasOwn(epics, epic))
-        epics[epic] = said;
+        epics[epic] = publish;
     if (Object.keys(epics).length > LIMITS.HOLDINGS_EPICS) {
         throw new Error(`${moduleId} already publishes plans for ${LIMITS.HOLDINGS_EPICS} epics; take one out before adding another.`);
     }

@@ -121,6 +121,17 @@ If the module asks for a method the host does not have yet, the call comes back 
 show `FIT_SAYS.tooOld(since)` ("This needs Kehikot with protocol 2.21 or later.") beside the
 control. Doing so is optional.
 
+### What is derived is read, never stored
+
+A state that follows from something else — whose turn it is, "needs you", working,
+done, connected, how many are open — is worked out **on every read**, from live
+facts and the few things the person did. Those are saved the moment they happen;
+what follows from them is not saved at all. A stored copy drifts: it outlives a
+restart, a conversation ended elsewhere, an answer given in another window, and
+then it is wrong in front of somebody. Keep one only with the reason written beside
+it (it costs too much to work out, and how it is thrown away), and tell every reader
+with `content.changed` when an input changes rather than write the result down.
+
 ### The header is the host's to draw
 
 Declare items with `host.header(items)` and the host draws them in the

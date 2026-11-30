@@ -1,0 +1,297 @@
+import { z } from 'zod';
+import { type Service, type ServiceAsker } from './services.js';
+/** An operation's name: the key the service's descriptor gives it under. */
+export declare const SERVICE_OP: RegExp;
+/** How many bytes a value is as JSON (UTF-8); `Infinity` for one that is not JSON. */
+export declare function jsonBytes(value: unknown): number;
+/**
+ * Text somebody else wrote as a person is shown it and as it is sent on: the same text. Line breaks and
+ * tabs stay; what is not seen but is read (control characters, marks that turn the reading direction
+ * round, tag characters, zero-width spaces, halves of characters) is taken out. The joiners that scripts
+ * and emoji need stay.
+ */
+export declare function plainWords(text: string): string;
+/** The longest brief a MODULE may have a task started with: what a person can read in a dialog. */
+export declare const AGENT_TASK_CALL_BRIEF_MAX = 8000;
+/** `agent.tasks.start` as a module calls it: these two, and nothing else of it. */
+export declare const agentTaskCallBody: z.ZodObject<{
+    brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
+    title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    brief: string;
+}, {
+    title: string;
+    brief: string;
+}>;
+export type AgentTaskCallBody = z.infer<typeof agentTaskCallBody>;
+/** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
+export declare const agentTaskCallAnswer: z.ZodObject<Pick<{
+    outcome: z.ZodEnum<["started", "declined"]>;
+    session: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    why: z.ZodDefault<z.ZodString>;
+    pending: z.ZodDefault<z.ZodBoolean>;
+}, "why" | "outcome" | "pending">, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "declined" | "started";
+    pending: boolean;
+}, {
+    outcome: "declined" | "started";
+    why?: string | undefined;
+    pending?: boolean | undefined;
+}>;
+export type AgentTaskCallAnswer = z.infer<typeof agentTaskCallAnswer>;
+/** One operation a module may call. */
+export interface ServiceOp {
+    /** What it does, for the host's dialog. */
+    says: string;
+    /**
+     * `person`: from a page only on a fresh press, and the host's own dialog shows the body EVERY time before
+     * anything is relayed; from a server only for the conversation whose place token it passes, without
+     * asking, within limits the host holds.
+     */
+    confirm: 'person';
+    /**
+     * The body fields the HOST says. A call whose body has one is declined: a caller can never choose them,
+     * and is never left to think it did. They are refused whether or not this version sends them.
+     */
+    hostSays: readonly string[];
+    /** What a caller says: the rest of the body, read with this. A key it does not know is left out. */
+    body: z.ZodTypeAny;
+    /** What the provider is sent: the body, what the host says, and `asker`. */
+    request: z.ZodTypeAny;
+    /** What of the provider's answer the caller is given: what this does not know is left out. */
+    answer: z.ZodTypeAny;
+}
+/**
+ * What a module may call, per service: a closed table, in code. A manifest opens nothing, an entry here
+ * does, and whatever is not here is closed — `conversations.finder.bring`, every other operation of every
+ * other service, and one this package has never heard of.
+ */
+export declare const SERVICE_OPS: {
+    readonly 'agent.tasks': {
+        readonly start: {
+            readonly says: "Starts a new conversation with an agent, fed this brief.";
+            readonly confirm: "person";
+            readonly hostSays: readonly ["asker", "provider", "project", "place", "folder", "branch", "checkout"];
+            readonly body: z.ZodObject<{
+                brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
+                title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                title: string;
+                brief: string;
+            }, {
+                title: string;
+                brief: string;
+            }>;
+            readonly request: z.ZodObject<{
+                project: z.ZodString;
+                brief: z.ZodString;
+                place: z.ZodNullable<z.ZodObject<{
+                    epic: z.ZodNullable<z.ZodString>;
+                    parts: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+                    kehikko: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+                    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                }, "strip", z.ZodTypeAny, {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | undefined;
+                }, {
+                    epic: string | null;
+                    space?: string[] | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | null | undefined;
+                }>>;
+                title: z.ZodEffects<z.ZodString, string, string>;
+                asker: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+                }, "strip", z.ZodTypeAny, {
+                    module: string;
+                    session?: string | undefined;
+                }, {
+                    module: string;
+                    session?: unknown;
+                }>>>;
+            }, "strip", z.ZodTypeAny, {
+                project: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | undefined;
+                } | null;
+                title: string;
+                brief: string;
+                asker?: {
+                    module: string;
+                    session?: string | undefined;
+                } | undefined;
+            }, {
+                project: string;
+                place: {
+                    epic: string | null;
+                    space?: string[] | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | null | undefined;
+                } | null;
+                title: string;
+                brief: string;
+                asker?: unknown;
+            }>;
+            readonly answer: z.ZodObject<Pick<{
+                outcome: z.ZodEnum<["started", "declined"]>;
+                session: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+                why: z.ZodDefault<z.ZodString>;
+                pending: z.ZodDefault<z.ZodBoolean>;
+            }, "why" | "outcome" | "pending">, "strip", z.ZodTypeAny, {
+                why: string;
+                outcome: "declined" | "started";
+                pending: boolean;
+            }, {
+                outcome: "declined" | "started";
+                why?: string | undefined;
+                pending?: boolean | undefined;
+            }>;
+        };
+    };
+};
+/** The operation, when a module may call it; null for every other one. */
+export declare function openOp(service: string, op: string): ServiceOp | null;
+/** What a call of a closed operation is declined with. */
+export declare const closedSaid: (service: string, op: string) => string;
+/**
+ * `services.call`'s params, from a module's page or server under `services:call`: the service, the
+ * operation, and the operation's body. `token`: from a server only, the place token that came with the
+ * request the call is for (the `kehikot-place` on its door's URL, any issuer's), which is who asks and
+ * says the project; a question naming another project is declined.
+ */
+export declare const servicesCallParams: z.ZodObject<{
+    service: z.ZodString;
+    op: z.ZodString;
+    body: z.ZodEffects<z.ZodRecord<z.ZodString, z.ZodUnknown>, Record<string, unknown>, Record<string, unknown>>;
+    token: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    body: Record<string, unknown>;
+    service: string;
+    op: string;
+    token?: string | undefined;
+}, {
+    body: Record<string, unknown>;
+    service: string;
+    op: string;
+    token?: string | undefined;
+}>;
+export type ServicesCallParams = z.infer<typeof servicesCallParams>;
+/**
+ * - `asked`: the host's dialog is open; whether it starts is the person's. This is the call's one answer:
+ *   what they choose is not sent to the module.
+ * - `answered`: the provider answered, in `answer` (the operation's own shape, whose outcome may be a no).
+ * - `declined`: the host, or the provider, would not.
+ * - `unavailable`: nothing here provides it, or what does gave no answer that could be used.
+ */
+export declare const SERVICE_CALL_OUTCOMES: readonly ["asked", "answered", "declined", "unavailable"];
+export type ServiceCallOutcome = (typeof SERVICE_CALL_OUTCOMES)[number];
+/** A call's answer. `why`, in words, whenever it is a no; `answer` only with `answered`. */
+export declare const servicesCallResult: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    outcome: z.ZodEnum<["asked", "answered", "declined", "unavailable"]>;
+    why: z.ZodDefault<z.ZodString>;
+    answer: z.ZodDefault<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    answer: Record<string, unknown> | null;
+}, {
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    why?: string | undefined;
+    answer?: Record<string, unknown> | null | undefined;
+}>, {
+    why: string;
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    answer: Record<string, unknown> | null;
+}, {
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    why?: string | undefined;
+    answer?: Record<string, unknown> | null | undefined;
+}>, {
+    why: string;
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    answer: Record<string, unknown> | null;
+}, {
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    why?: string | undefined;
+    answer?: Record<string, unknown> | null | undefined;
+}>, {
+    why: string;
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    answer: Record<string, unknown> | null;
+}, {
+    outcome: "declined" | "answered" | "asked" | "unavailable";
+    why?: string | undefined;
+    answer?: Record<string, unknown> | null | undefined;
+}>;
+export type ServicesCallResult = z.infer<typeof servicesCallResult>;
+/** A sentence somebody else wrote, as a `why`: one line, seen as it is read, not over `LIMITS.REASON`. */
+export declare function whySaid(text: unknown, otherwise: string): string;
+/** A call declined, in words. */
+export declare const callDeclined: (why: string) => ServicesCallResult;
+/** A call nothing here could answer, in words. */
+export declare const callUnavailable: (why: string) => ServicesCallResult;
+/** How the call reached the host. `pressed`: the person pressed in that page just now. `placed`: the host knows the conversation the token names, and its place. */
+export type ServiceCallFrom = {
+    kind: 'page';
+    pressed: boolean;
+} | {
+    kind: 'server';
+    placed: boolean;
+};
+export type ServiceCallRead = {
+    ok: true;
+    service: Service;
+    op: string;
+    spec: ServiceOp;
+    body: Record<string, unknown>;
+    next: 'ask' | 'relay';
+} | {
+    ok: false;
+    result: ServicesCallResult;
+};
+/** The words a call is declined with before anything is asked or relayed. */
+export declare const SERVICE_CALL_SAYS: {
+    readonly malformed: "That is not a call Kehikot can read: it names a service, an operation and a body.";
+    readonly tooLarge: `The body is larger than ${number} KB, so it was not sent.`;
+    readonly noPress: "Nothing was done: this takes a press in the module’s page, just before.";
+    readonly noPlace: "Nothing was done: a module’s server may call this only for a conversation whose place Kehikot knows.";
+    readonly pageToken: "Nothing was done: a page calls for the person, and passes no conversation’s token.";
+    readonly none: "Nothing on this computer that is in use provides that.";
+    readonly late: "It did not answer in time, so it is not known whether it was done.";
+    readonly silent: "It did not answer.";
+    readonly unreadable: "It answered with something that cannot be read, so it is not known whether it was done.";
+    readonly oversized: "It answered with more than can be taken, so it is not known whether it was done.";
+};
+/**
+ * A call as a host reads it, before anything else is done with it: the shape and the size, that the
+ * operation is open, who it came from, that the body says nothing the host says, and that it fits. `next`:
+ * put it to the person (`ask`), or relay it once the host's limits allow (`relay`). Pure; never throws.
+ */
+export declare function readServiceCall(raw: unknown, from: ServiceCallFrom): ServiceCallRead;
+/**
+ * What the provider is sent: the caller's body, then what the host says over it, then who asked. Null when
+ * that does not fit the operation, which is the host's own mistake.
+ */
+export declare function serviceRequest(call: {
+    spec: ServiceOp;
+    body: Record<string, unknown>;
+}, host: Record<string, unknown>, asker: ServiceAsker): Record<string, unknown> | null;
+/** A provider's answer as the caller is given it: the operation's shape and nothing beside it. Null when it is not one. */
+export declare function serviceAnswer(spec: ServiceOp, answer: unknown): Record<string, unknown> | null;
+/** `services.call`'s answer read by the module that asked: never throws, and an answer that does not fit the operation is `unavailable`. */
+export declare function serviceCalled(service: string, op: string, data: unknown): ServicesCallResult;
+/** Who a relayed request says asked, or null: the host itself did. Data to record, never a reason to allow anything: the host's pass (`vouchHost`) is that. */
+export declare function askerIn(body: unknown): ServiceAsker | null;
+/**
+ * Why a provider refuses a request it got for this operation, or null: the operation is not open to modules
+ * and the request says a module asked (an `asker` of any kind). A host that keeps the table never sends one.
+ */
+export declare function refuseRelayed(service: string, op: string, body: unknown): string | null;

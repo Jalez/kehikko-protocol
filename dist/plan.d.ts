@@ -82,6 +82,25 @@ export declare const planGateSchema: z.ZodObject<{
 }>;
 export type PlanGate = z.infer<typeof planGateSchema>;
 /**
+ * 2.116.0. One outcome a step is done by: one sentence, and whether somebody ticked it. Ticking is the
+ * person's, or an agent's for them. It completes nothing: a step with every outcome ticked is a step with
+ * every outcome ticked, and what that means for the step is worked out where it is read.
+ */
+export declare const planDoneSchema: z.ZodObject<{
+    id: z.ZodString;
+    text: z.ZodEffects<z.ZodString, string, string>;
+    done: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    text: string;
+    done: boolean;
+}, {
+    id: string;
+    text: string;
+    done?: boolean | undefined;
+}>;
+export type PlanDone = z.infer<typeof planDoneSchema>;
+/**
  * One step: something that has to become true. `refs` deliver it (its issue and the changes that do
  * it); `related` are named beside it without delivering it (prior art, context). `under` is the step
  * it is a prerequisite of, absent for the plan's goal; `after` the steps that must be done before it
@@ -140,6 +159,28 @@ export declare const planStepSchema: z.ZodObject<{
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
     }>, "many">>;
+    /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+    doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        text: z.ZodEffects<z.ZodString, string, string>;
+        done: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        text: string;
+        done: boolean;
+    }, {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
+    }>, "many">, {
+        id: string;
+        text: string;
+        done: boolean;
+    }[], {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
+    }[]>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     body: string;
@@ -161,6 +202,11 @@ export declare const planStepSchema: z.ZodObject<{
     part?: string | undefined;
     phase?: string | undefined;
     under?: string | undefined;
+    doneWhen?: {
+        id: string;
+        text: string;
+        done: boolean;
+    }[] | undefined;
 }, {
     id: string;
     title: string;
@@ -181,6 +227,11 @@ export declare const planStepSchema: z.ZodObject<{
         ref?: string | undefined;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
+    }[] | undefined;
+    doneWhen?: {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
     }[] | undefined;
 }>;
 export type PlanStep = z.infer<typeof planStepSchema>;
@@ -256,6 +307,28 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
         }>, "many">>;
+        /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+        doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            text: z.ZodEffects<z.ZodString, string, string>;
+            done: z.ZodDefault<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            text: string;
+            done: boolean;
+        }, {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }>, "many">, {
+            id: string;
+            text: string;
+            done: boolean;
+        }[], {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }[]>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         body: string;
@@ -277,6 +350,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }, {
         id: string;
         title: string;
@@ -297,6 +375,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
@@ -321,6 +404,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }[];
     phases: {
         id: string;
@@ -349,6 +437,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }[] | undefined;
     goal?: string | undefined;
@@ -379,6 +472,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }[];
     phases: {
         id: string;
@@ -407,6 +505,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }[] | undefined;
     goal?: string | undefined;
@@ -437,6 +540,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }[];
     phases: {
         id: string;
@@ -465,6 +573,11 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }[] | undefined;
     goal?: string | undefined;
@@ -478,7 +591,7 @@ export type Plan = z.infer<typeof planSchema>;
 export type PlanInput = z.input<typeof planSchema>;
 /**
  * A plan out of anything, or null for a non-object; never throws. Read part by part, so one bad step,
- * phase or gate costs that entry: a step with no usable id or title is left out, an id met twice is
+ * phase, gate or outcome costs that entry: a step with no usable id or title is left out, an id met twice is
  * the first, and an `under`, `after` or `phase` that names nothing in this plan — or the step itself —
  * is dropped. Bounded as `planSchema` is.
  */
@@ -548,6 +661,28 @@ export declare const providedStepSchema: z.ZodObject<{
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
     }>, "many">>;
+    /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+    doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        text: z.ZodEffects<z.ZodString, string, string>;
+        done: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        text: string;
+        done: boolean;
+    }, {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
+    }>, "many">, {
+        id: string;
+        text: string;
+        done: boolean;
+    }[], {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
+    }[]>>;
 } & {
     module: z.ZodString;
 }, "strip", z.ZodTypeAny, {
@@ -572,6 +707,11 @@ export declare const providedStepSchema: z.ZodObject<{
     part?: string | undefined;
     phase?: string | undefined;
     under?: string | undefined;
+    doneWhen?: {
+        id: string;
+        text: string;
+        done: boolean;
+    }[] | undefined;
 }, {
     id: string;
     module: string;
@@ -593,6 +733,11 @@ export declare const providedStepSchema: z.ZodObject<{
         ref?: string | undefined;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
+    }[] | undefined;
+    doneWhen?: {
+        id: string;
+        text: string;
+        done?: boolean | undefined;
     }[] | undefined;
 }>;
 export type ProvidedStep = z.infer<typeof providedStepSchema>;
@@ -695,6 +840,28 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
         }>, "many">>;
+        /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+        doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            text: z.ZodEffects<z.ZodString, string, string>;
+            done: z.ZodDefault<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            text: string;
+            done: boolean;
+        }, {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }>, "many">, {
+            id: string;
+            text: string;
+            done: boolean;
+        }[], {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }[]>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -719,6 +886,11 @@ export declare const stepsListResult: z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }, {
         id: string;
         module: string;
@@ -740,6 +912,11 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -826,6 +1003,28 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
         }>, "many">>;
+        /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+        doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            text: z.ZodEffects<z.ZodString, string, string>;
+            done: z.ZodDefault<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            text: string;
+            done: boolean;
+        }, {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }>, "many">, {
+            id: string;
+            text: string;
+            done: boolean;
+        }[], {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }[]>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -850,6 +1049,11 @@ export declare const stepsListResult: z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }, {
         id: string;
         module: string;
@@ -871,6 +1075,11 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -957,6 +1166,28 @@ export declare const stepsListResult: z.ZodObject<{
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
         }>, "many">>;
+        /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
+        doneWhen: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            text: z.ZodEffects<z.ZodString, string, string>;
+            done: z.ZodDefault<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            text: string;
+            done: boolean;
+        }, {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }>, "many">, {
+            id: string;
+            text: string;
+            done: boolean;
+        }[], {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
+        }[]>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -981,6 +1212,11 @@ export declare const stepsListResult: z.ZodObject<{
         part?: string | undefined;
         phase?: string | undefined;
         under?: string | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done: boolean;
+        }[] | undefined;
     }, {
         id: string;
         module: string;
@@ -1002,6 +1238,11 @@ export declare const stepsListResult: z.ZodObject<{
             ref?: string | undefined;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
+        }[] | undefined;
+        doneWhen?: {
+            id: string;
+            text: string;
+            done?: boolean | undefined;
         }[] | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{

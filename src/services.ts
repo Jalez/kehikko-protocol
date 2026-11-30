@@ -555,6 +555,17 @@ export function sameConversationPlace(a: ConversationPlace | null | undefined, b
   return a.epic === b.epic && (a.kehikko ?? null) === (b.kehikko ?? null) && [...a.parts].sort().join('+') === [...b.parts].sort().join('+')
 }
 
+/**
+ * 2.116.0. Who asked for a call the host relays (`services.call`, `service-calls.ts`): the module, and the
+ * conversation it asked for, when a module's server did for one. With no `session`, the person pressed for it
+ * in that module's page. The HOST writes it; a provider may record it and shows it as data. It allows nothing.
+ */
+export const serviceAskerSchema = z.object({
+  module: z.string().regex(MODULE_ID),
+  session: z.string().trim().min(1).max(LIMITS.SESSION).optional().catch(undefined),
+})
+export type ServiceAsker = z.infer<typeof serviceAskerSchema>
+
 /** Where `session` goes in an `agent.tasks` view. */
 export const SERVICE_SESSION = '{session}'
 
@@ -606,6 +617,8 @@ export const agentTaskStartParams = z.object({
   brief: z.string().min(1).max(AGENT_TASK_BRIEF_MAX),
   place: conversationPlaceSchema.nullable(),
   title: oneLine(LIMITS.TITLE),
+  /** 2.116.0. The module the host relays this for; absent when the host asks of its own accord, or is older. */
+  asker: serviceAskerSchema.optional().catch(undefined),
 })
 export type AgentTaskStartParams = z.infer<typeof agentTaskStartParams>
 
