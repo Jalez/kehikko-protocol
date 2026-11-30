@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { LIMITS } from '../limits.js'
 import { MODULE_ID } from '../ids.js'
 import { SERVER_PASS, SERVER_PASS_PATH } from '../server-ask.js'
-import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, SERVICES, providerOf, type Service, type ServiceDescriptor } from '../services.js'
+import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, SERVICES, providerOf, type Service, type ServiceDescriptor, type TaskStep } from '../services.js'
 import { askHost, hostAskUrls, mintServerPass } from './ask.js'
 import { SERVER_ASK_PATH } from '../server-ask.js'
 import { readNeighbour, type NeighbourOptions } from './neighbours.js'
@@ -209,6 +209,8 @@ export interface AcceptTaskOptions {
   module: string
   /** A line for the module's log, when it has one. */
   log?: (line: string) => void
+  /** 2.117.0. The step the start named (`agentTaskStartParams.step`): said back in the report, as a hint. */
+  step?: TaskStep
   env?: Record<string, string | undefined>
   fetch?: typeof fetch
 }
@@ -225,7 +227,7 @@ export interface AcceptTaskOptions {
  */
 export function acceptTask(handle: string, starting: () => Promise<TaskStarting>, options: AcceptTaskOptions): { outcome: 'started'; session: string; why: string; pending: true } {
   const report = async (params: { outcome: 'started' | 'failed'; conversation?: string | null; why?: string }) => {
-    const said = await askHost('tasks.report', { session: handle, conversation: params.conversation ?? null, outcome: params.outcome, why: (params.why ?? '').slice(0, LIMITS.REASON) }, { module: options.module, env: options.env, fetch: options.fetch }).catch(
+    const said = await askHost('tasks.report', { session: handle, conversation: params.conversation ?? null, outcome: params.outcome, why: (params.why ?? '').slice(0, LIMITS.REASON), ...(options.step ? { step: options.step } : {}) }, { module: options.module, env: options.env, fetch: options.fetch }).catch(
       (error: unknown) => ({ ok: false as const, why: error instanceof Error ? error.message : String(error) }),
     )
     if (!said.ok) options.log?.(`the host was not told what became of task ${handle} (${said.why})`)

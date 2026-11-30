@@ -483,6 +483,14 @@ export declare const LIMITS: {
     readonly SERVICE_CALL_PROVIDER_MS: 3000;
     /** How long a module's server waits for a `services.call`, in ms (2.116.0). */
     readonly SERVICE_CALL_MS: 10000;
+    /** How many words `agent.tasks`' `takes` lists (2.117.0). */
+    readonly TASK_TAKES: 8;
+    /**
+     * The page of one `page.window`, in bytes of UTF-8 (2.117.0). Larger is `too-big`, never cut.
+     */
+    readonly PAGE_WINDOW_HTML: number;
+    /** Its title, in characters (2.117.0): short, so that what the host puts beside it in the title bar stays in sight. */
+    readonly PAGE_WINDOW_TITLE: 80;
     /** The error's message, in characters. Longer is cut, never refused. */
     readonly PAGE_ERROR_MESSAGE: 500;
     /** Where it was caught (`PAGE_ERROR_WHERE`), in characters. */

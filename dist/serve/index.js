@@ -66,6 +66,8 @@ export { personEnv, utf8Locale, HOST_PATH_ENV } from './person.js';
 export { MAX_TOOL_STREAMS, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, wantsToolStream, } from './tools-changed.js';
 /* Which kind of git checkout a file is in, for an edit guard (2.78.0). See `checkout.ts`. */
 export { checkoutOf, checkoutRootOf } from './checkout.js';
+/* Whether a task may run in a folder: a linked worktree of the project's (2.117.0). See `task-folder.ts`. */
+export { taskFolder, TASK_FOLDER_SAYS } from './task-folder.js';
 /* What git says of a folder a conversation works in, for the notice board (2.114.0). See `work.ts`. */
 export { workFactsOf } from './work.js';
 /* The one call every agent module makes before any tool runs, under every guard kind (2.80.0). See `tools.ts`. */

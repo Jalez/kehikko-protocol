@@ -504,6 +504,14 @@ export const LIMITS = {
   SERVICE_CALL_PROVIDER_MS: 3000,
   /** How long a module's server waits for a `services.call`, in ms (2.116.0). */
   SERVICE_CALL_MS: 10_000,
+  /** How many words `agent.tasks`' `takes` lists (2.117.0). */
+  TASK_TAKES: 8,
+  /**
+   * The page of one `page.window`, in bytes of UTF-8 (2.117.0). Larger is `too-big`, never cut.
+   */
+  PAGE_WINDOW_HTML: 5 * 1024 * 1024,
+  /** Its title, in characters (2.117.0): short, so that what the host puts beside it in the title bar stays in sight. */
+  PAGE_WINDOW_TITLE: 80,
   /* A page's failure, said to the host (2.59.0). See `pageErrorSchema`. */
   /** The error's message, in characters. Longer is cut, never refused. */
   PAGE_ERROR_MESSAGE: 500,

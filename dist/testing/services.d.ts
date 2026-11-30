@@ -1,4 +1,5 @@
 import { type ServicesCallResult } from '../service-calls.js';
+import type { Plan } from '../plan.js';
 import { type ServiceAsker } from '../services.js';
 /**
  * How the stand-in provider answers: `accepts`, `declines` (its own answer, a no), `refuses` (an HTTP refusal
@@ -14,6 +15,7 @@ export interface FakeServiceProvider {
         program: string;
         start: string;
         view: string;
+        takes?: string[];
     };
     bring: string;
     behaviour: ProviderBehaviour;
@@ -29,11 +31,12 @@ export interface FakeServiceProvider {
     }[];
     close(): Promise<void>;
 }
-/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`). */
+/** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`); `takes` (2.117.0), what its descriptor says it takes. */
 export declare function fakeServiceProvider(options: {
     hosts(): string;
     behaviour?: ProviderBehaviour;
     lateMs?: number;
+    takes?: string[];
 }): Promise<FakeServiceProvider>;
 /** A dialog the stand-in host shows for a call from a page: what would be started, and the person's answer. */
 export interface FakeDialog {
@@ -70,6 +73,7 @@ export interface FakeServiceHostOptions {
     provider?: () => {
         origin: string;
         start: string;
+        takes?: readonly string[];
     } | null;
     /** What the host says of a page's frame, and the conversations it knows by their tokens. */
     project?: string;
@@ -84,6 +88,13 @@ export interface FakeServiceHostOptions {
     }>;
     /** Which modules declared `services:call`. Default: every one. */
     grants?: (module: string) => boolean;
+    /** 2.117.0. What a module publishes as its plan in the project (`readPlans`' `epics`). Default: none. */
+    plans?: (module: string) => Readonly<Record<string, Pick<Plan, 'steps'>>> | null;
+    /** 2.117.0. The checkout the host made for a task, and its branch. Default: none, so a task runs in the project. */
+    checkout?: () => {
+        folder: string;
+        branch?: string;
+    } | null;
     /** How many tasks conversations may start without the person being asked. Default 4. */
     most?: number;
     providerMs?: number;

@@ -164,7 +164,7 @@ export async function vouchHost(headers, options = {}) {
  */
 export function acceptTask(handle, starting, options) {
     const report = async (params) => {
-        const said = await askHost('tasks.report', { session: handle, conversation: params.conversation ?? null, outcome: params.outcome, why: (params.why ?? '').slice(0, LIMITS.REASON) }, { module: options.module, env: options.env, fetch: options.fetch }).catch((error) => ({ ok: false, why: error instanceof Error ? error.message : String(error) }));
+        const said = await askHost('tasks.report', { session: handle, conversation: params.conversation ?? null, outcome: params.outcome, why: (params.why ?? '').slice(0, LIMITS.REASON), ...(options.step ? { step: options.step } : {}) }, { module: options.module, env: options.env, fetch: options.fetch }).catch((error) => ({ ok: false, why: error instanceof Error ? error.message : String(error) }));
         if (!said.ok)
             options.log?.(`the host was not told what became of task ${handle} (${said.why})`);
     };

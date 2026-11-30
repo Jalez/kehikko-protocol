@@ -50,6 +50,10 @@ export {
   type KeyTarget,
 } from './connect.js'
 
+/* 2.117.0: a page shown in a window of its own, on a press, on every host. */
+export { openPageWindow, type PageWindowHost } from './page-window.js'
+export { PAGE_WINDOW_SAYS, pageWindowFits, pageWindowOffered, type PageWindowResult } from '../page-window.js'
+
 /* 2.69.0: the client's own search of a page's visible text, the default answer to the host's find bar. */
 export {
   pageFind,

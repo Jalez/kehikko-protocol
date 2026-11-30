@@ -2319,8 +2319,8 @@ export declare const helloSchema: z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }>, "many">>;
         space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
             id: z.ZodString;
@@ -2395,6 +2395,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null;
+        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
@@ -2408,7 +2409,6 @@ export declare const helloSchema: z.ZodObject<{
             at: string | null;
             refreshing: boolean;
         };
-        projectPath: string | null;
         theme: "light" | "dark";
         selection: string[];
         passage: {
@@ -2489,8 +2489,8 @@ export declare const helloSchema: z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
@@ -2505,6 +2505,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
@@ -2519,7 +2520,6 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
         } | undefined;
-        projectPath?: string | null | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
         selection?: string[] | undefined;
@@ -2668,6 +2668,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null;
+        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
@@ -2681,7 +2682,6 @@ export declare const helloSchema: z.ZodObject<{
             at: string | null;
             refreshing: boolean;
         };
-        projectPath: string | null;
         theme: "light" | "dark";
         selection: string[];
         passage: {
@@ -2774,8 +2774,8 @@ export declare const helloSchema: z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
@@ -2790,6 +2790,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
@@ -2804,7 +2805,6 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
         } | undefined;
-        projectPath?: string | null | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
         selection?: string[] | undefined;
@@ -3346,8 +3346,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }>, "many">>;
     space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
@@ -3426,6 +3426,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null;
+    projectPath: string | null;
     address: {
         url: string;
         intent: "show";
@@ -3439,7 +3440,6 @@ export declare const contextMessageSchema: z.ZodObject<{
         at: string | null;
         refreshing: boolean;
     };
-    projectPath: string | null;
     theme: "light" | "dark";
     protocol: number;
     selection: string[];
@@ -3523,8 +3523,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
         id: number;
@@ -3539,6 +3539,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    projectPath?: string | null | undefined;
     scope?: unknown;
     address?: {
         url: string;
@@ -3553,7 +3554,6 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
     } | undefined;
-    projectPath?: string | null | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;
     selection?: string[] | undefined;
@@ -4844,8 +4844,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }>, "many">>;
         space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
             id: z.ZodString;
@@ -4920,6 +4920,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null;
+        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
@@ -4933,7 +4934,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at: string | null;
             refreshing: boolean;
         };
-        projectPath: string | null;
         theme: "light" | "dark";
         selection: string[];
         passage: {
@@ -5014,8 +5014,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
@@ -5030,6 +5030,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
@@ -5044,7 +5045,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
         } | undefined;
-        projectPath?: string | null | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
         selection?: string[] | undefined;
@@ -5193,6 +5193,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null;
+        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
@@ -5206,7 +5207,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at: string | null;
             refreshing: boolean;
         };
-        projectPath: string | null;
         theme: "light" | "dark";
         selection: string[];
         passage: {
@@ -5299,8 +5299,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             picked?: boolean | undefined;
             refs?: string[] | undefined;
             documents?: string[] | undefined;
-            files?: string[] | undefined;
             heading?: string | undefined;
+            files?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
@@ -5315,6 +5315,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
@@ -5329,7 +5330,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
         } | undefined;
-        projectPath?: string | null | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
         selection?: string[] | undefined;
@@ -5865,8 +5865,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }>, "many">>;
     space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
@@ -5945,6 +5945,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null;
+    projectPath: string | null;
     address: {
         url: string;
         intent: "show";
@@ -5958,7 +5959,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at: string | null;
         refreshing: boolean;
     };
-    projectPath: string | null;
     theme: "light" | "dark";
     protocol: number;
     selection: string[];
@@ -6042,8 +6042,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         picked?: boolean | undefined;
         refs?: string[] | undefined;
         documents?: string[] | undefined;
-        files?: string[] | undefined;
         heading?: string | undefined;
+        files?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
         id: number;
@@ -6058,6 +6058,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    projectPath?: string | null | undefined;
     scope?: unknown;
     address?: {
         url: string;
@@ -6072,7 +6073,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
     } | undefined;
-    projectPath?: string | null | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;
     selection?: string[] | undefined;

@@ -1168,6 +1168,7 @@ export declare const inboxLogResult: z.ZodObject<{
     total: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
     more: boolean;
+    total: number;
     rows: {
         at: number;
         id: string;
@@ -1187,9 +1188,9 @@ export declare const inboxLogResult: z.ZodObject<{
         } | undefined;
         icon?: string | undefined;
     }[];
-    total: number;
 }, {
     more: boolean;
+    total: number;
     rows: {
         at: number;
         id: string;
@@ -1203,7 +1204,6 @@ export declare const inboxLogResult: z.ZodObject<{
         icon?: unknown;
         where?: string | undefined;
     }[];
-    total: number;
 }>;
 export type InboxLogResult = z.infer<typeof inboxLogResult>;
 /**
@@ -1294,26 +1294,26 @@ export declare const inboxAnswerParams: z.ZodEffects<z.ZodObject<{
     id: string;
     module: string;
     project?: number | undefined;
-    choice?: string | undefined;
     answer?: string | undefined;
+    choice?: string | undefined;
 }, {
     id: string;
     module: string;
     project?: number | undefined;
-    choice?: string | undefined;
     answer?: string | undefined;
+    choice?: string | undefined;
 }>, {
     id: string;
     module: string;
     project?: number | undefined;
-    choice?: string | undefined;
     answer?: string | undefined;
+    choice?: string | undefined;
 }, {
     id: string;
     module: string;
     project?: number | undefined;
-    choice?: string | undefined;
     answer?: string | undefined;
+    choice?: string | undefined;
 }>;
 /** `sent`: the answer went and the item is marked answered. `declined`: it did not, and why. */
 export declare const inboxAnswerResult: z.ZodObject<{
@@ -1537,16 +1537,16 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         url: string;
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         branch?: string | undefined;
         author?: string | undefined;
     }, {
         url: string;
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         branch?: string | undefined;
         author?: string | undefined;
     }>>>;
@@ -1725,8 +1725,8 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         url: string;
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         branch?: string | undefined;
         author?: string | undefined;
     } | null;
@@ -1785,8 +1785,8 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         url: string;
         title: string;
         ref: string;
-        repo: string;
         host: string;
+        repo: string;
         branch?: string | undefined;
         author?: string | undefined;
     } | null | undefined;

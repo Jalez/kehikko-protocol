@@ -112,9 +112,15 @@ module without one loses nothing but that.
 1. The host asks each running session's module for its recorded place with `&facts=1`
    (`PLACE_FACTS_PARAM`), at most once a minute a session, only while the board holds a notice that names
    paths, a branch or refs.
-2. The module answers `facts`: `running`, `working`, and `work`, each folder the conversation works in as
+2. The module answers `facts`: `running`, `working`, `waits` (2.117.0) and `work`, each folder the conversation works in as
    git says it. Every module fills it with the one helper `workFactsOf(folder, { project, base })`
    (`/serve`): checkout, branch, and the project's files changed there. Read-only git, no lock, no fetch.
+   `waits` (`SESSION_WAITS`) says what the conversation waits for the PERSON for, now: `permission` (leave its
+   program asked for, trust in a folder among them), `answer` (a question it asked; also what a program says that cannot
+   tell the two apart) or `decision` (what it ended its turn with, `tell_finished`). It is said whatever `working`
+   says, since a program that stopped to ask may count its turn as running: a reader goes by `waits` first.
+   Absent is "not said", never "waits for nothing"; a word a host does not know is absent. It ends nothing and tells
+   nobody by itself.
 3. `noticesMet` says which notices that work meets: a changed file, the branch, or a change it made.
 4. To a session that is `working`, the host keeps one message of its OWN (`metMessage`), as it does tracker
    news (the host's server/messages/messageRoutes.ts:275 at c5c80e7, `TRACKER_NEWS_FROM`): `⟦Notices ·

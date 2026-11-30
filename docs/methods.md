@@ -66,6 +66,10 @@ canvas for a while, or puts it back (`{ expand: false }`), and answers with `exp
 the person's fresh press in the page; nothing in the arrangement changes and the page is not
 reloaded. See [asking](asking.md#showing-the-container-large-viewexpand).
 
+`page.window` (2.117.0, under `view:expand` too) shows a page the module made in a window of its own outside
+the canvas, only on the person's fresh press and only after their yes in the host's own dialog, every time.
+See [a page in a window of its own](page-window.md).
+
 ### Asking the host to edit an epic's list of parts
 
 `parts.set` (1.2.0, capability `parts:set`) is how a module, or the host's own
@@ -319,6 +323,7 @@ and a module that declares none gets none of the methods below.
 | `view.goto` | `view:navigate` |
 | `view.fold` | `view:fold` |
 | `view.expand` | `view:expand` |
+| `page.window` | `view:expand` |
 | `selection.set` | `selection:set` |
 | `passage.set` | `passage:set` |
 | `location.set` | `location:set` |

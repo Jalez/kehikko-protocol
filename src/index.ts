@@ -1121,7 +1121,36 @@ export {
   /* 2.116.0 */
   serviceAskerSchema,
   type ServiceAsker,
+  /* 2.117.0 */
+  TASK_TAKES,
+  taskBranchSchema,
+  taskFolderSchema,
+  taskStepSchema,
+  taskTaken,
+  tasksTake,
+  type TaskStep,
+  type TaskTakes,
 } from './services.js'
+
+/* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
+export {
+  PAGE_WINDOW_OUTCOMES,
+  PAGE_WINDOW_SAYS,
+  pageBytes,
+  pageWindowDeclined,
+  pageWindowFits,
+  pageWindowOffered,
+  pageWindowParams,
+  pageWindowResult,
+  pageWindowSaid,
+  pageWindowUnavailable,
+  readPageWindow,
+  type PageWindowFrom,
+  type PageWindowOutcome,
+  type PageWindowParams,
+  type PageWindowRead,
+  type PageWindowResult,
+} from './page-window.js'
 
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
 export {
@@ -1146,6 +1175,7 @@ export {
   serviceRequest,
   servicesCallParams,
   servicesCallResult,
+  stepOfCall,
   whySaid,
   type AgentTaskCallAnswer,
   type AgentTaskCallBody,
@@ -1721,6 +1751,8 @@ export {
   type Overlap,
   overlapKey,
   sessionFactsSchema,
+  SESSION_WAITS,
+  type SessionWaits,
   workFactsSchema,
   type WorkFacts,
   MET_KINDS,

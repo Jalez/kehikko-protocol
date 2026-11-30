@@ -255,9 +255,20 @@ export const workFactsSchema = z.object({
 export type WorkFacts = z.infer<typeof workFactsSchema>
 
 /**
+ * 2.117.0. What a conversation waits for the PERSON for, now: leave to do something its program asked leave
+ * for (`permission`, a folder it must be trusted in among them), the answer to a question it asked (`answer`),
+ * or a decision it ended its turn with (`decision`, `tell_finished`). A program that cannot tell the first
+ * two apart says `answer`.
+ */
+export const SESSION_WAITS = ['permission', 'answer', 'decision'] as const
+export type SessionWaits = (typeof SESSION_WAITS)[number]
+
+/**
  * What an agent module knows about a conversation it runs, beside its place: `facts` in
  * `recordedPlaceResult` (door.ts), when the host asks with `PLACE_FACTS_PARAM`. Every field optional:
- * absent is "not said", never "none". `running`: its process runs now; `working`: a turn runs. `work`: the
+ * absent is "not said", never "none". `running`: its process runs now; `working`: a turn runs.
+ * `waits` (2.117.0, `SESSION_WAITS`): it waits for the person, and for what; whatever `working` says, since
+ * a program that stopped to ask may count its turn as running. `work`: the
  * folders it works in (at least the one its process runs in, which every module knows). `refs`: changes
  * it made or pushed (`confidentMatch`). `warned`: the notices an edit of its was warned about already
  * (`BoardTold.warned`), so the host does not say them again.
@@ -265,6 +276,7 @@ export type WorkFacts = z.infer<typeof workFactsSchema>
 export const sessionFactsSchema = z.object({
   running: z.boolean().optional().catch(undefined),
   working: z.boolean().optional().catch(undefined),
+  waits: z.enum(SESSION_WAITS).optional().catch(undefined),
   work: z.array(workFactsSchema).max(NOTICE_LIMITS.WORK).optional().catch(undefined),
   refs: z.array(noticeRef).max(NOTICE_LIMITS.REFS).optional().catch(undefined),
   warned: z.array(z.number().int().min(1)).max(NOTICE_LIMITS.WARNED).optional().catch(undefined),

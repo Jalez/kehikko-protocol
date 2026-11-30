@@ -18,6 +18,7 @@ export declare const METHOD_SINCE: {
     readonly 'view.goto': "0.25.0";
     readonly 'view.fold': "1.1.0";
     readonly 'view.expand': "2.58.0";
+    readonly 'page.window': "2.117.0";
     readonly 'selection.set': "0.25.0";
     readonly 'passage.set': "0.25.0";
     readonly 'location.set': "2.13.0";
@@ -321,6 +322,8 @@ export declare const SESSION_FIELD_SINCE: {
     /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
     readonly notices: "2.114.0";
     readonly facts: "2.114.0";
+    /** What a conversation waits for the person for, in its `facts` (2.117.0). */
+    readonly waits: "2.117.0";
     readonly closed: "2.114.0";
 };
 export type SessionField = keyof typeof SESSION_FIELD_SINCE;
@@ -362,6 +365,7 @@ export declare const SINCE: {
         readonly 'view.goto': "0.25.0";
         readonly 'view.fold': "1.1.0";
         readonly 'view.expand': "2.58.0";
+        readonly 'page.window': "2.117.0";
         readonly 'selection.set': "0.25.0";
         readonly 'passage.set': "0.25.0";
         readonly 'location.set': "2.13.0";
@@ -543,6 +547,8 @@ export declare const SINCE: {
         /** The notice board for the session, when the module asked with `notices: true` (2.114.0); and what a module says of one it runs, for overlaps and for a notice's end. */
         readonly notices: "2.114.0";
         readonly facts: "2.114.0";
+        /** What a conversation waits for the person for, in its `facts` (2.117.0). */
+        readonly waits: "2.117.0";
         readonly closed: "2.114.0";
     };
     readonly wire: {

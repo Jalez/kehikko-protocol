@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js';
+import { plainWords } from './plain.js';
+import { PLAN_ID } from './plan.js';
 import { CONVERSATION_MATCHES, conversationPlaceSchema } from './inbox.js';
 /**
  * 2.81.0. SERVICES: one module provides a service, others consume it, and neither names the other.
@@ -490,6 +492,9 @@ export const SERVICE_SESSION = '{session}';
  *   answering `agentTaskStartResult` with the new conversation's id. Only the host (`vouchHost`).
  * - `view`: the module's page showing that one conversation, `/app?…{session}…`, which a host frames in
  *   its own dialog while the task runs.
+ * - `takes` (2.117.0): which of the request's later fields the module acts on, each one word. `folder` is the
+ *   one there is (`TASK_TAKES`); words of a later version are kept. A host sends `folder` and `branch` to a
+ *   module that says `folder` and to no other (`taskTaken`), which would run the task in the project folder.
  *
  * ## `start` answers at once (2.99.0)
  *
@@ -518,17 +523,71 @@ export const agentTasksSchema = z.object({
         .max(200)
         .regex(/^\/app(?:\?[A-Za-z0-9_\-.=&{}%]*)?$/, 'the module\'s page, /app?…')
         .refine((path) => path.includes(SERVICE_SESSION), { message: 'the view says where the conversation goes: {session}' }),
+    /** 2.117.0. What of a start it acts on, beside the rest. A list that does not parse is dropped: it takes nothing more. */
+    takes: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,30}$/)).max(LIMITS.TASK_TAKES).optional().catch(undefined),
 });
 /** The longest brief a task is started with. */
 export const AGENT_TASK_BRIEF_MAX = 32_000;
-export const agentTaskStartParams = z.object({
+/**
+ * 2.117.0. The step of a plan a task is for: the module that publishes the plan, the epic, the step's id. The
+ * HOST writes it, from what the module publishes. Data to record and to show; it allows nothing.
+ */
+export const taskStepSchema = z.object({
+    module: z.string().regex(MODULE_ID),
+    epic: z.string().regex(EPIC_SLUG),
+    id: z.string().regex(PLAN_ID),
+});
+/**
+ * 2.117.0. The folder a task runs in, as the host sends it: its real path, absolute, at most `LIMITS.PATH`, no `..`, nothing
+ * that is not seen. Whether it is one is `taskFolder`'s to say (`/serve`): a spelling says nothing.
+ */
+export const taskFolderSchema = z
+    .string()
+    .max(LIMITS.PATH)
+    .refine((path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path), { message: 'the folder is absolute' })
+    .refine((path) => !path.split(/[\\/]/).includes('..'), { message: 'no .. in a folder' })
+    .refine((path) => !/[\n\t]/.test(path) && plainWords(path) === path, { message: 'a folder is one line, as it is read' });
+/** 2.117.0. The branch checked out in that folder, as the host made it: one line, never read as an option. */
+export const taskBranchSchema = z
+    .string()
+    .min(1)
+    .max(LIMITS.BRANCH)
+    .refine((name) => !name.startsWith('-'), { message: 'a branch name does not start with -' })
+    .refine((name) => !/\s/.test(name) && plainWords(name) === name, { message: 'a branch name is one word, as it is read' });
+/**
+ * What `start` is asked. `folder` (2.117.0): where the program runs, and runs again whenever the conversation
+ * is resumed, instead of in `project`, which stays the project its place, its records and its doors are of.
+ * Only from a host, only to a module whose descriptor `takes` it. Never read leniently: a `folder` that does
+ * not fit, like one `taskFolder` refuses, DECLINES the start. A task never starts in the project folder
+ * because the folder it was sent to was no good.
+ */
+export const agentTaskStartParams = z
+    .object({
     project: z.string().min(1).max(1024),
     brief: z.string().min(1).max(AGENT_TASK_BRIEF_MAX),
     place: conversationPlaceSchema.nullable(),
     title: oneLine(LIMITS.TITLE),
     /** 2.116.0. The module the host relays this for; absent when the host asks of its own accord, or is older. */
     asker: serviceAskerSchema.optional().catch(undefined),
-});
+    /** 2.117.0. The step it is for; absent when it is for none, or the host is older. */
+    step: taskStepSchema.optional().catch(undefined),
+    folder: taskFolderSchema.optional(),
+    branch: taskBranchSchema.optional(),
+})
+    .refine((asked) => asked.branch === undefined || asked.folder !== undefined, { message: 'a branch goes with the folder it is checked out in', path: ['branch'] });
+/** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. */
+export const TASK_TAKES = { folder: ['folder', 'branch'] };
+/** 2.117.0. Whether a module that starts tasks acts on this of a start (`takes`). */
+export const tasksTake = (tasks, what) => tasks?.takes?.includes(what) === true;
+/** 2.117.0. A start as THIS module is sent it: without the fields it did not say it takes, whatever they hold. For whoever sends one. */
+export function taskTaken(request, takes) {
+    const out = { ...request };
+    for (const [what, fields] of Object.entries(TASK_TAKES))
+        if (!takes?.includes(what))
+            for (const field of fields)
+                delete out[field];
+    return out;
+}
 /**
  * `start`'s answer. `started` with `pending: true` (2.99.0) is an acceptance: the module has the task and
  * is starting its conversation, and says what became of it with `tasks.report`. `started` without it is a
@@ -555,6 +614,8 @@ export const tasksReportParams = z.object({
     outcome: z.enum(['started', 'failed']),
     conversation: z.string().trim().min(1).max(128).nullable().default(null),
     why: z.string().max(LIMITS.REASON).default(''),
+    /** 2.117.0. The step it was started for, as the start said it. A hint only: the host knows what it started, and goes by that. */
+    step: taskStepSchema.optional().catch(undefined),
 });
 /** `told`: the host took it; `unknown`: it started no such task with this module (or forgot it). */
 export const tasksReportResult = z.object({
