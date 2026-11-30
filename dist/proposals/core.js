@@ -1,4 +1,5 @@
 import { hunksOf, partOf } from './diff.js';
+import { besideAt, keptBeside, sameBeside, wordAt } from './words.js';
 /**
  * A change somebody has PROPOSED to a text a module keeps — a markdown file, a
  * plain-text file, one document among several — which is a different thing from
@@ -117,7 +118,7 @@ export function proposalRevision(proposal) {
 /* ------------------------------------------------------------------------ *
  * Finding the quoted text
  * ------------------------------------------------------------------------ */
-/** Where `find` stands in `text`, when it stands there exactly once; otherwise why not. */
+/** Where `find` stands in `text` as characters, when it stands there exactly once; otherwise why not. A proposal's place is `standing`. */
 export function locate(text, find) {
     if (!find)
         return { ok: false, reason: 'gone' };
@@ -127,6 +128,27 @@ export function locate(text, find) {
     if (text.indexOf(find, first + 1) !== -1)
         return { ok: false, reason: 'ambiguous' };
     return { ok: true, from: first, to: first + find.length };
+}
+/**
+ * Where a range proposal's quote stands in `text` (2.115.2): there exactly once, AND as the words it was,
+ * not inside longer ones. The one place a proposal is found for measuring and for applying. `inside`: it is
+ * there once and in other words, with the sentence that says so.
+ */
+export function standing(text, proposal) {
+    const at = locate(text, proposal.find);
+    if (!at.ok)
+        return at;
+    const kept = keptBeside(proposal.beside);
+    if (sameBeside(besideAt(text, at.from, at.to), kept))
+        return at;
+    const word = JSON.stringify(wordAt(text, at.from, at.to, kept));
+    return {
+        ok: false,
+        reason: 'inside',
+        said: kept
+            ? `${proposal.file} changed and a word this begins or ends with is another word now (${word}).`
+            : `What this quotes begins or ends inside a word of ${proposal.file} (${word}), and it was filed before it was kept whether it always did. Filed again, it can be accepted.`,
+    };
 }
 /** The shortest stretch of a quote worth pointing at: shorter than this matches by accident. */
 const MIN_ANCHOR = 12;
@@ -170,6 +192,7 @@ export function file(text, filing) {
     }
     if (find === replace)
         return { ok: false, why: 'That changes nothing: the replacement is the text that is there.' };
+    const at = filing.scope === 'file' ? null : locate(text, find);
     const now = filing.now ?? Date.now();
     const proposal = {
         id: filing.id ?? mintProposalId(),
@@ -184,6 +207,7 @@ export function file(text, filing) {
         status: 'pending',
         ...(filing.tokenHash ? { tokenHash: filing.tokenHash } : {}),
         ...(filing.filerHash ? { filerHash: filing.filerHash } : {}),
+        ...(at?.ok ? { beside: besideAt(text, at.from, at.to) } : {}),
     };
     return { ok: true, proposal };
 }
@@ -198,23 +222,23 @@ export function staleSaid(reason, file) {
 /**
  * A pending (or stale) proposal measured against the text as it is NOW. The same
  * proposal when the hash still matches; rebased onto the new hash when its
- * quoted text is still there exactly once; otherwise `stale`, with why. A stale
+ * quoted text is still there exactly once and whole (`standing`); otherwise `stale`, with why. A stale
  * proposal whose words are back is pending again. A settled proposal is returned
  * as it is. `text` null — the file is gone or unreadable — is `stale: gone`.
  */
 export function measure(proposal, text) {
     if (proposal.status !== 'pending' && proposal.status !== 'stale')
         return proposal;
-    const held = (reason) => ({
-        ...proposal,
-        status: 'stale',
-        stale: { reason, said: staleSaid(reason, proposal.file) },
-        ...(text === null ? {} : { baseHash: hashText(text) }),
-    });
+    const hash = text === null ? proposal.baseHash : hashText(text);
+    const held = (reason, said = staleSaid(reason, proposal.file)) => 
+    /* Held already, for this and over this text: the same one, so that reading a book does not write it. */
+    proposal.status === 'stale' && proposal.baseHash === hash && proposal.stale?.reason === reason && proposal.stale.said === said
+        ? proposal
+        : { ...proposal, status: 'stale', stale: { reason, said }, baseHash: hash };
     if (text === null)
         return held('gone');
-    const hash = hashText(text);
-    if (hash === proposal.baseHash && proposal.status === 'pending')
+    const same = hash === proposal.baseHash && proposal.status === 'pending';
+    if (same && proposal.scope === 'file')
         return proposal;
     const fresh = () => {
         const { stale: _was, ...rest } = proposal;
@@ -222,11 +246,14 @@ export function measure(proposal, text) {
     };
     if (proposal.scope === 'file')
         return text === proposal.find ? fresh() : held('changed');
-    const at = locate(text, proposal.find);
+    /* Looked for also when the hash is the one it was measured at: versions before 2.115.2 measured by characters. */
+    const at = standing(text, proposal);
     if (at.ok)
-        return fresh();
+        return same ? proposal : fresh();
     if (at.reason === 'ambiguous')
         return held('ambiguous');
+    if (at.reason === 'inside')
+        return held('changed', at.said);
     return held(partlyThere(text, proposal.find) ? 'changed' : 'gone');
 }
 /** Every proposal measured, in order. Settled ones pass through. */
@@ -244,7 +271,7 @@ export function measureAll(proposals, read) {
  * The text with the proposal applied: `final` (the person's wording, or a
  * partial take) where given, else `replace`, in place of `find`. Refused, with
  * the reason, when the text is not the one the proposal was measured on, or the
- * quoted text is not there exactly once. Pure: the caller writes it.
+ * quoted text is not there exactly once and whole. Pure: the caller writes it.
  */
 export function apply(text, proposal, final) {
     if (proposal.status !== 'pending') {
@@ -262,9 +289,9 @@ export function apply(text, proposal, final) {
         return { ok: false, stale: false, why: 'That text cannot be written: too long, or it holds a NUL byte.' };
     if (proposal.scope === 'file')
         return { ok: true, text: written, from: 0, to: text.length, written };
-    const at = locate(text, proposal.find);
+    const at = standing(text, proposal);
     if (!at.ok)
-        return { ok: false, stale: true, why: staleSaid(at.reason, proposal.file) };
+        return { ok: false, stale: true, why: at.reason === 'inside' ? at.said : staleSaid(at.reason, proposal.file) };
     return { ok: true, text: text.slice(0, at.from) + written + text.slice(at.to), from: at.from, to: at.to, written };
 }
 /** What an answer to another version than the one waiting is refused with (2.115.0). */
@@ -359,35 +386,62 @@ export function proposalHunks(proposal) {
 /** How many settled proposals a book keeps, newest kept: the agent's "what became of mine". */
 export const BOOK_KEEPS_SETTLED = 60;
 export const emptyBook = () => ({ version: 1, proposals: [] });
-/** A book as read from a file: anything that is not a list of proposals is an empty book. */
+/** A book as read from a file: anything that is not a list of proposals is an empty book; an entry that is not one is `odd`. */
 export function bookOf(value) {
     if (!value || typeof value !== 'object' || !Array.isArray(value.proposals))
         return emptyBook();
-    const list = (value.proposals).filter(isProposal);
-    return { version: 1, proposals: list };
+    const { proposals, odd: oddBefore } = value;
+    const list = [];
+    const odd = [];
+    const ids = new Set();
+    for (const one of Array.isArray(oddBefore) ? [...proposals, ...oddBefore] : proposals) {
+        if (isProposal(one) && !ids.has(one.id)) {
+            ids.add(one.id);
+            list.push(one);
+        }
+        else
+            odd.push(one);
+    }
+    return { version: 1, proposals: list, ...(odd.length ? { odd } : {}) };
 }
+/** The sentence for a book's odd entries, or null when there is none. */
+export function oddSaid(book) {
+    const many = book.odd?.length ?? 0;
+    return many === 0 ? null : `${many === 1 ? '1 entry' : `${many} entries`} of the proposals kept here cannot be read: ${many === 1 ? 'it is' : 'they are'} kept as ${many === 1 ? 'it is' : 'they are'}, and cannot be answered.`;
+}
+const isText = (value) => typeof value === 'string';
+/** A moment a `Date` can say. */
+const isTime = (value) => typeof value === 'number' && Math.abs(value) <= 8.64e15;
+const orAbsent = (value, kind) => value === undefined || kind(value);
 function isProposal(value) {
     if (!value || typeof value !== 'object')
         return false;
     const p = value;
-    return (typeof p.id === 'string'
-        && typeof p.file === 'string'
+    return (isText(p.id)
+        && isText(p.file)
         && (p.scope === 'file' || p.scope === 'range')
-        && typeof p.find === 'string'
-        && typeof p.replace === 'string'
-        && typeof p.baseHash === 'string'
-        && typeof p.why === 'string'
+        && isText(p.find)
+        && isText(p.replace)
+        && isText(p.baseHash)
+        && isText(p.why)
         && !!p.by
         && typeof p.by === 'object'
-        && typeof p.by.name === 'string'
-        && typeof p.createdAt === 'number'
-        && PROPOSAL_STATUSES.includes(p.status));
+        && isText(p.by.name)
+        && orAbsent(p.by.kind, isText)
+        && orAbsent(p.by.session, isText)
+        && isTime(p.createdAt)
+        && PROPOSAL_STATUSES.includes(p.status)
+        /* What is said of one is read off these: of another kind, one entry would be the end of the whole list. */
+        && [p.revisedAt, p.decidedAt].every((one) => orAbsent(one, isTime))
+        && orAbsent(p.revisions, (one) => typeof one === 'number')
+        && [p.decidedBy, p.declinedReason, p.acceptedAs, p.final].every((one) => orAbsent(one, isText))
+        && orAbsent(p.stale, (one) => !!one && typeof one === 'object' && isText(one.reason) && isText(one.said)));
 }
 /** The book with one proposal put in (by id: replaced where it is, else appended), settled ones beyond the bound forgotten. */
 export function withProposal(book, proposal) {
     const had = book.proposals.some((one) => one.id === proposal.id);
     const list = had ? book.proposals.map((one) => (one.id === proposal.id ? proposal : one)) : [...book.proposals, proposal];
-    return { version: 1, proposals: trimSettled(list) };
+    return { ...book, version: 1, proposals: trimSettled(list) };
 }
 function trimSettled(list) {
     const settled = list.filter((one) => one.status !== 'pending' && one.status !== 'stale');

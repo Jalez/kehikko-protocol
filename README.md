@@ -223,6 +223,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.115.2 | 2026-11-30 | Fix. A proposed change is found again as the words it quoted, never inside longer ones (`beside`, `standing`); an odd entry of a proposals book is kept through every write and costs the others nothing. See [proposals](docs/proposals.md). |
 | 2.115.1 | 2026-11-30 | Fix. A proposals book that cannot be read is kept as it is and said, never taken for an empty one or written over (`ProposalsUnreadable`). See [proposals](docs/proposals.md). |
 | 2.115.0 | 2026-11-30 | Additive. Proposed changes lose no text unseen: a revision or a whole rewrite that drops kept text is refused without `deletes: true`; the same filer is known by its token or the host's stamp, never a name; an answer carries the version the person saw (`seen`, `proposalRevision`, `decisionOf`); listed and read texts are exact. `lostBetween`, `changeSaid`, `PROPOSAL_FIELD_SINCE`. See [proposals](docs/proposals.md). |
 | 2.114.0 | 2026-11-30 | Additive. A project's notice board: what agent sessions, modules and the person say is true there now, told to every session it is for and warned about at an edit, never blocking; overlaps between live sessions from facts; `noticeSchema`, `noticeTools`, `boardNotes`, `checkNotices`, `overlapsOf`, `notices.post` / `notices.end` / `notices.read`, `inbox.notices` and the person's acts. See [notices](docs/notices.md). |

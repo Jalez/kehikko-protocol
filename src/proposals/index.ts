@@ -25,6 +25,7 @@ export {
   proposalRevision,
   shown,
   locate,
+  standing,
   file,
   measure,
   measureAll,
@@ -35,6 +36,7 @@ export {
   proposalHunks,
   emptyBook,
   bookOf,
+  oddSaid,
   withProposal,
   openOf,
   settledOf,
@@ -53,6 +55,8 @@ export {
   type Decision,
   type ProposalBook,
 } from './core.js'
+
+export { besideAt, BESIDE_MOST, type Beside } from './words.js'
 
 export { tokenize, diffBlocks, hunksOf, takeHunks, partOf, type Block, type Hunk } from './diff.js'
 

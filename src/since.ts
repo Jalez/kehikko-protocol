@@ -248,6 +248,7 @@ export const PROPOSAL_FIELD_SINCE = {
   deletes: '2.115.0',
   seen: '2.115.0',
   revised: '2.115.0',
+  beside: '2.115.2',
 } as const
 export type ProposalField = keyof typeof PROPOSAL_FIELD_SINCE
 

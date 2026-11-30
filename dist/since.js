@@ -231,6 +231,7 @@ export const PROPOSAL_FIELD_SINCE = {
     deletes: '2.115.0',
     seen: '2.115.0',
     revised: '2.115.0',
+    beside: '2.115.2',
 };
 /**
  * The fields of an Inbox item (`inboxItemSchema`) added after `inbox.read` first had a shape (2.79.0),

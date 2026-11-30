@@ -11,6 +11,26 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.115.2 — 2026-11-30
+
+Kind: fix
+
+A proposed change is found again as the words it quoted, never inside longer ones: "two agents want" was found in "two
+agents wanted" (after another was accepted, or a change on disk) and accepting it wrote "one agent wantsed".
+
+- A range proposal keeps what of a word stands beside its quote when it is filed (`beside`, `besideAt`; Unicode words,
+  one letter in a script without spaces) and is pending, and applied, only where the same stands there (`standing`).
+  Otherwise it is `stale: changed` with the word that is the matter, and back when the word is. A quote of half a word
+  is accepted while the word is the same; `propose_change` says that it is one.
+- One filed before is held to whole words: over half a word it is held with why, never dropped, until it is filed
+  again. One an older version had moved onto a longer word is held too. `measure` looks again whatever the hash says.
+- A held proposal is not revised in words it was not filed over; and it no longer writes its book on every read.
+- An entry of a book that is not a proposal (a field missing or of another kind, an id that was taken) is kept in the
+  file through every write (`ProposalBook.odd`) and counted in `list_proposals`; it used to be lost on the next one.
+  So are the file's other fields. One whose optional field had another kind could break the whole list.
+
+Books of earlier versions read unchanged, and an older module reads a newer one. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.115.1 — 2026-11-30
 
 Kind: fix
