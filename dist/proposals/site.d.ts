@@ -1,4 +1,5 @@
 import { type Decision, type Filing, type Proposal, type ProposalBook, type ShownProposal } from './core.js';
+import { type Lost } from './kept.js';
 /**
  * A module's proposals, kept and answered: the one set of operations its MCP door
  * (`./door.ts`), its page's routes and its tests all go through (2.71.0). Pure
@@ -40,25 +41,49 @@ export declare function settledProposals(site: ProposalSite, project: string, fi
 export declare function proposalOf(site: ProposalSite, project: string, id: string): Proposal | null;
 /** The book with every open proposal measured; written back when any moved. */
 export declare function measured(site: ProposalSite, project: string): ProposalBook;
+/** Who is filing, and what it says of its filing (2.115.0): what makes a filing a revision, and what it may delete. */
+export interface FilingBy {
+    /** What the HOST stamps on the filer's calls (its place token, a session; a module's own constant for what it files itself). Never anything the filer says of itself. */
+    filer?: string | null;
+    /** The token handed out when the proposal was filed: the filer revises that one, whatever it is called now. */
+    token?: string | null;
+    /** The filer says it means to delete: a revision may drop what its earlier version kept, a whole rewrite may drop much. */
+    deletes?: boolean;
+}
+/** Why a filing is not taken. `lost`: what it would delete unseen; `earlier`: the pending proposal it would have replaced. */
+export interface NotFiled {
+    ok: false;
+    why: string;
+    lost?: Lost;
+    earlier?: ShownProposal;
+}
 /**
  * File a proposal over a text as it is now. Hands back the proposal as the
  * filer sees it and, when the filing is an agent's, the token that lets it
  * withdraw the proposal later. The same filer proposing again over the same
  * quoted text of the same file REVISES its pending proposal rather than filing
  * a second one.
+ *
+ * 2.115.0. The same filer is the one with the token or with what the host stamps
+ * on its calls (`FilingBy`), never one that gives the same name: two agents over
+ * the same words are two proposals, and `beside` names the others. A revision
+ * that would drop text its earlier version kept is refused without `deletes`
+ * (`lostBetween`), and so is a rewrite of a whole text that drops much of it
+ * (`dropsMuch`); nothing is changed by a refusal.
  */
-export declare function fileProposal(site: ProposalSite, project: string, filing: Omit<Filing, 'tokenHash' | 'id' | 'now'>): {
+export declare function fileProposal(site: ProposalSite, project: string, filing: Omit<Filing, 'tokenHash' | 'filerHash' | 'id' | 'now'> & FilingBy): {
     ok: true;
     proposal: ShownProposal;
     token: string | null;
     revised: boolean;
-} | {
-    ok: false;
-    why: string;
-};
+    lost?: Lost;
+    beside: ShownProposal[];
+} | NotFiled;
 /**
  * The person's answer. Accept applies the text through `site.write` (refused in
  * words when the text moved, and nothing is written); decline keeps the reason.
+ * 2.115.0: so is an answer to a version the person did not see (`Decision.seen`),
+ * which is `stale` with `revised`: the page reads the proposal again.
  * The settled proposal is told to `onSettled`.
  */
 export declare function decideProposal(site: ProposalSite, project: string, id: string, decision: Exclude<Decision, {
@@ -71,6 +96,7 @@ export declare function decideProposal(site: ProposalSite, project: string, id: 
     ok: false;
     why: string;
     stale: boolean;
+    revised?: true;
 };
 /** The filer takes it back, proving itself with the token it was handed. */
 export declare function withdrawProposal(site: ProposalSite, project: string, id: string, token: string): {

@@ -236,6 +236,22 @@ export const TRACKER_ACTIVITY_FIELD_SINCE = {
 export type TrackerActivityField = keyof typeof TRACKER_ACTIVITY_FIELD_SINCE
 
 /**
+ * The fields of a proposal, of a filing and of an answer to one (`/proposals`) added after proposals
+ * first had a shape (2.71.0), and the version that added each. All optional: a book kept before them is
+ * read and answered, a page that sends no `seen` is held to `decide`'s rule for one, and a filing with
+ * neither `filer` nor `token` is another filer's.
+ */
+export const PROPOSAL_FIELD_SINCE = {
+  filerHash: '2.115.0',
+  filer: '2.115.0',
+  token: '2.115.0',
+  deletes: '2.115.0',
+  seen: '2.115.0',
+  revised: '2.115.0',
+} as const
+export type ProposalField = keyof typeof PROPOSAL_FIELD_SINCE
+
+/**
  * The fields of an Inbox item (`inboxItemSchema`) added after `inbox.read` first had a shape (2.79.0),
  * and the version that added each. A host before a field leaves it out: an item with no `place` still
  * has its `where`, one with no `icon` is drawn with a neutral one, and one with no `heard` or `quiet`

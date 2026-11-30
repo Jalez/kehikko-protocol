@@ -1,7 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { Check, ChevronDown, ChevronRight, Pencil, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { countSaid, outcomeSaid, proposalHunks } from '../proposals/core.js';
+import { countSaid, outcomeSaid, proposalHunks, proposalRevision } from '../proposals/core.js';
+import { droppedWords, dropsMuch } from '../proposals/kept.js';
 import { Badge } from './ui/badge.js';
 import { Button } from './ui/button.js';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible.js';
@@ -38,6 +39,8 @@ export const PROPOSAL_WORDS = {
     proposedBy: (name) => `proposed by ${name}`,
     revised: (n) => `revised ${n}×`,
     whole: 'The whole text is rewritten.',
+    wholeSaid: (places, went, came) => `The whole text is rewritten: ${places === 1 ? '1 place differs' : `${places} places differ`}, ${went} ${went === 1 ? 'word goes' : 'words go'}, ${came} ${came === 1 ? 'comes' : 'come'}.`,
+    drops: (n) => `Takes out ${n} words with nothing in their place.`,
     change: 'The change',
     answer: 'Answer',
 };
@@ -68,29 +71,36 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
     const stale = proposal.status === 'stale';
     const settled = !open && !stale;
     const [unfolded, setUnfolded] = useState(!settled);
-    useEffect(() => {
+    /* Another version of it: what was typed and picked was for the one before. While rendering, so that no press falls between. */
+    const seen = proposalRevision(proposal);
+    const drawing = `${proposal.id} ${seen}`;
+    const [drawn, setDrawn] = useState(drawing);
+    if (drawn !== drawing) {
+        setDrawn(drawing);
         setMode('answer');
         setReason('');
         setDraft(proposal.replace);
         setSkipped(new Set());
-    }, [proposal.id, proposal.revisedAt]);
+    }
     const whole = proposal.scope === 'file';
+    const size = useMemo(() => droppedWords(proposal.find, proposal.replace), [proposal.find, proposal.replace]);
+    const much = dropsMuch(proposal.find, proposal.replace, size);
     const chosen = useMemo(() => hunks.map((_, i) => i).filter((i) => !skipped.has(i)), [hunks, skipped]);
     const partial = allowPartial && !whole && hunks.length > 1;
     const accept = useCallback(() => {
         if (!onAccept)
             return;
         if (mode === 'edit')
-            return void onAccept(draft === proposal.replace ? {} : { final: draft });
+            return void onAccept(draft === proposal.replace ? { seen } : { final: draft, seen });
         if (partial && chosen.length !== hunks.length)
-            return void onAccept({ hunks: chosen });
-        void onAccept({});
-    }, [onAccept, mode, draft, proposal.replace, partial, chosen, hunks.length]);
+            return void onAccept({ hunks: chosen, seen });
+        void onAccept({ seen });
+    }, [onAccept, mode, draft, proposal.replace, partial, chosen, hunks.length, seen]);
     const decline = useCallback(() => {
         if (!onDecline)
             return;
-        void onDecline(mode === 'reason' ? reason.trim() : '');
-    }, [onDecline, mode, reason]);
+        void onDecline(mode === 'reason' ? reason.trim() : '', seen);
+    }, [onDecline, mode, reason, seen]);
     const toggle = (i) => setSkipped((now) => {
         const next = new Set(now);
         if (next.has(i))
@@ -100,7 +110,7 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
         return next;
     });
     const shownHunks = hunks.length ? hunks : [{ oldFrom: 0, oldTo: 0, newFrom: 0, newTo: 0, oldText: proposal.find, newText: proposal.replace }];
-    const diff = mode === 'edit' ? (_jsxs("label", { className: "block", children: [_jsx("span", { className: "text-muted-foreground mb-1 block text-xs", children: PROPOSAL_WORDS.editLabel }), _jsx(Textarea, { value: draft, onChange: (event) => setDraft(event.target.value), disabled: busy, "aria-label": PROPOSAL_WORDS.editLabel, className: "min-h-24 font-mono text-xs" })] })) : (_jsx("ul", { className: "m-0 flex list-none flex-col gap-1 p-0", "aria-label": whole ? PROPOSAL_WORDS.whole : PROPOSAL_WORDS.change, children: whole ? (_jsx("li", { "data-whole": "true", children: _jsxs("pre", { className: "m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]", children: [_jsx("del", { className: OLD, children: proposal.find }), _jsx("ins", { className: NEW, children: proposal.replace })] }) })) : (shownHunks.map((one, i) => (_jsxs("li", { "data-skipped": skipped.has(i) ? 'true' : 'false', className: cn('grid items-start gap-x-2', partial && open ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'), children: [partial && open ? (_jsx("input", { type: "checkbox", className: "accent-primary mt-1.5", checked: !skipped.has(i), onChange: () => toggle(i), disabled: busy, "aria-label": PROPOSAL_WORDS.hunkLabel(i + 1) })) : null, _jsxs("pre", { className: cn('m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]', skipped.has(i) && '[&_ins]:opacity-40'), children: [_jsx("del", { className: OLD, children: one.oldText || '(nothing)' }), _jsx("ins", { className: NEW, children: one.newText || '(nothing)' })] })] }, i)))) }));
+    const diff = mode === 'edit' ? (_jsxs("label", { className: "block", children: [_jsx("span", { className: "text-muted-foreground mb-1 block text-xs", children: PROPOSAL_WORDS.editLabel }), _jsx(Textarea, { value: draft, onChange: (event) => setDraft(event.target.value), disabled: busy, "aria-label": PROPOSAL_WORDS.editLabel, className: "min-h-24 font-mono text-xs" })] })) : (_jsx("ul", { className: "m-0 flex list-none flex-col gap-1 p-0", "aria-label": whole ? PROPOSAL_WORDS.whole : PROPOSAL_WORDS.change, children: shownHunks.map((one, i) => (_jsxs("li", { ...(whole ? { 'data-whole': 'true' } : {}), "data-skipped": skipped.has(i) ? 'true' : 'false', className: cn('grid items-start gap-x-2', partial && open ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'), children: [partial && open ? (_jsx("input", { type: "checkbox", className: "accent-primary mt-1.5", checked: !skipped.has(i), onChange: () => toggle(i), disabled: busy, "aria-label": PROPOSAL_WORDS.hunkLabel(i + 1) })) : null, _jsxs("pre", { className: cn('m-0 whitespace-pre-wrap rounded-md px-1.5 py-1 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]', skipped.has(i) && '[&_ins]:opacity-40'), children: [_jsx("del", { className: OLD, children: one.oldText || '(nothing)' }), _jsx("ins", { className: NEW, children: one.newText || '(nothing)' })] })] }, i))) }));
     const acts = [];
     if (open && onAccept) {
         const label = mode === 'edit' ? PROPOSAL_WORDS.acceptEdited : partial && chosen.length !== hunks.length ? PROPOSAL_WORDS.acceptChosen : PROPOSAL_WORDS.accept;
@@ -125,7 +135,7 @@ export function ProposalView({ proposal, onAccept, onDecline, allowEdit = true, 
     if (mode !== 'answer') {
         acts.push(_jsx(Button, { size: "sm", variant: "ghost", onClick: () => setMode('answer'), disabled: busy, children: PROPOSAL_WORDS.cancel }, "cancel"));
     }
-    const body = (_jsxs(_Fragment, { children: [stale && proposal.stale ? (_jsx("p", { "data-stale": "", role: "status", className: "text-destructive mb-1.5 text-xs", children: proposal.stale.said })) : null, diff, acts.length ? (_jsx("div", { role: "group", "aria-label": PROPOSAL_WORDS.answer, className: "mt-2 flex flex-wrap items-center gap-1.5", children: acts })) : null, said ? (_jsx("p", { role: "status", className: "text-muted-foreground mt-1.5 text-xs", children: said })) : null, children] }));
+    const body = (_jsxs(_Fragment, { children: [stale && proposal.stale ? (_jsx("p", { "data-stale": "", role: "status", className: "text-destructive mb-1.5 text-xs", children: proposal.stale.said })) : null, whole || much ? (_jsxs("p", { "data-drops": much ? 'true' : undefined, className: cn('mb-1.5 text-xs', much ? 'text-destructive' : 'text-muted-foreground'), children: [whole ? `${PROPOSAL_WORDS.wholeSaid(hunks.length, size.went, size.came)} ` : '', much ? PROPOSAL_WORDS.drops(size.dropped) : ''] })) : null, diff, acts.length ? (_jsx("div", { role: "group", "aria-label": PROPOSAL_WORDS.answer, className: "mt-2 flex flex-wrap items-center gap-1.5", children: acts })) : null, said ? (_jsx("p", { role: "status", className: "text-muted-foreground mt-1.5 text-xs", children: said })) : null, children] }));
     return (_jsxs("section", { "data-proposal": proposal.id, "data-status": proposal.status, "data-current": current ? 'true' : 'false', "aria-label": `Proposal on ${proposal.file}`, tabIndex: -1, className: cn('bg-card text-card-foreground my-2 rounded-md border px-2.5 py-2 text-sm outline-none', current && 'ring-ring ring-2 ring-offset-1', settled && 'opacity-80', className), children: [bare ? null : (_jsxs("header", { className: "mb-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1", children: [_jsx("b", { className: "font-semibold", children: proposal.file }), _jsx("span", { className: "text-muted-foreground text-xs", children: PROPOSAL_WORDS.proposedBy(proposal.by.name) }), proposal.revisions ? _jsx("span", { className: "text-muted-foreground text-xs", children: PROPOSAL_WORDS.revised(proposal.revisions) }) : null, settled || stale ? (_jsx(Badge, { variant: STATUS_BADGE[proposal.status], "data-outcome": proposal.status, className: "ml-auto", children: outcomeSaid(proposal) })) : null] })), bare ? null : _jsx("p", { className: "mb-1.5 [overflow-wrap:anywhere]", children: proposal.why }), settled ? (_jsxs(Collapsible, { open: unfolded, onOpenChange: setUnfolded, children: [_jsx(CollapsibleTrigger, { asChild: true, children: _jsxs(Button, { variant: "ghost", size: "sm", className: "mb-1 -ml-2 h-7 px-2 text-xs", children: [unfolded ? _jsx(ChevronDown, { "aria-hidden": "true" }) : _jsx(ChevronRight, { "aria-hidden": "true" }), PROPOSAL_WORDS.change] }) }), _jsx(CollapsibleContent, { children: body })] })) : (body)] }));
 }
 /** What is waiting, one line each: the file, the reason, the state; the current one marked; separators between. */

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-import { file, type ShownProposal } from '../src/proposals/index.js'
+import { file, proposalRevision, type ShownProposal } from '../src/proposals/index.js'
 import { PROPOSAL_FOOT, PROPOSAL_WORDS, ProposalList, ProposalView, proposalsFooter, proposalsFooterPress, stepWalk, useProposalWalk } from '../src/client/proposals.js'
 import { Badge, Button, Collapsible, ScrollArea, Separator, Textarea, Tooltip, cn } from '../src/client/ui/index.js'
 import { footerItemsSchema } from '../src/index.js'
@@ -58,17 +58,19 @@ describe('ProposalView', () => {
 
   test('Accept as proposed, and Accept chosen after a hunk is unticked', () => {
     const taken: unknown[] = []
-    const node = mount(createElement(ProposalView, { proposal: proposal(), onAccept: (take) => void taken.push(take) }))
+    const p = proposal()
+    const seen = proposalRevision(p)
+    const node = mount(createElement(ProposalView, { proposal: p, onAccept: (take) => void taken.push(take) }))
     expect(byText(node, PROPOSAL_WORDS.accept)).toBeDefined()
     click(byText(node, PROPOSAL_WORDS.accept))
-    expect(taken).toEqual([{}])
+    expect(taken).toEqual([{ seen }])
     const boxes = [...node.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
     expect(boxes).toHaveLength(2)
     expect(boxes[1]?.getAttribute('aria-label')).toBe('Take change 2')
     act(() => boxes[1]!.click())
     expect(byText(node, PROPOSAL_WORDS.acceptChosen)).toBeDefined()
     click(byText(node, PROPOSAL_WORDS.acceptChosen))
-    expect(taken[1]).toEqual({ hunks: [0] })
+    expect(taken[1]).toEqual({ hunks: [0], seen })
     act(() => boxes[0]!.click())
     expect((byText(node, PROPOSAL_WORDS.acceptChosen) as HTMLButtonElement).disabled).toBe(true)
   })
@@ -92,19 +94,21 @@ describe('ProposalView', () => {
 
   test('Edit, then accept hands over the edited text; unchanged is as proposed', () => {
     const taken: unknown[] = []
-    const node = mount(createElement(ProposalView, { proposal: proposal(), onAccept: (take) => void taken.push(take) }))
+    const p = proposal()
+    const seen = proposalRevision(p)
+    const node = mount(createElement(ProposalView, { proposal: p, onAccept: (take) => void taken.push(take) }))
     click(byText(node, PROPOSAL_WORDS.edit))
     const area = node.querySelector<HTMLTextAreaElement>('textarea')!
     expect(area.value).toBe('B\nc\nD')
     click(byText(node, PROPOSAL_WORDS.acceptEdited))
-    expect(taken[0]).toEqual({})
+    expect(taken[0]).toEqual({ seen })
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
       setter.call(node.querySelector('textarea')!, 'B\nC\nD')
       node.querySelector('textarea')!.dispatchEvent(new Event('input', { bubbles: true }))
     })
     click(byText(node, PROPOSAL_WORDS.acceptEdited))
-    expect(taken[1]).toEqual({ final: 'B\nC\nD' })
+    expect(taken[1]).toEqual({ final: 'B\nC\nD', seen })
     click(byText(node, PROPOSAL_WORDS.cancel))
     expect(byText(node, PROPOSAL_WORDS.accept)).toBeDefined()
   })
@@ -128,13 +132,43 @@ describe('ProposalView', () => {
     expect(settled.querySelector('section')?.getAttribute('data-status')).toBe('declined')
   })
 
-  test('a whole-text proposal is one block, no checkboxes', () => {
-    const made = file(BASE, { file: 'notes.md', scope: 'file', find: BASE, replace: 'new\n', why: 'w', by: { kind: 'agent', name: 'c' } })
+  test('a whole-text proposal is drawn as what differs, with how much goes, and no checkboxes', () => {
+    const made = file(BASE, { file: 'notes.md', scope: 'file', find: BASE, replace: 'a\nB\nc\nd\n', why: 'w', by: { kind: 'agent', name: 'c' } })
     if (!made.ok) throw new Error(made.why)
     const node = mount(createElement(ProposalView, { proposal: made.proposal, onAccept: () => {} }))
     expect(node.querySelectorAll('input[type=checkbox]')).toHaveLength(0)
-    expect(node.querySelector('del')?.textContent).toBe(BASE)
-    expect(node.querySelector('ins')?.textContent).toBe('new\n')
+    expect([...node.querySelectorAll('del')].map((d) => d.textContent)).toEqual(['b'])
+    expect([...node.querySelectorAll('ins')].map((d) => d.textContent)).toEqual(['B'])
+    expect(node.textContent).toContain(PROPOSAL_WORDS.wholeSaid(1, 1, 1))
+    expect(node.querySelector('[data-drops]')).toBeNull()
+  })
+
+  test('a change that takes out much says so before its Accept', () => {
+    const long = Array.from({ length: 30 }, (_, i) => `word${i}`).join(' ')
+    const made = file(long, { file: 'notes.md', scope: 'file', find: long, replace: 'word0', why: 'w', by: { kind: 'agent', name: 'c' } })
+    if (!made.ok) throw new Error(made.why)
+    const node = mount(createElement(ProposalView, { proposal: made.proposal, onAccept: () => {} }))
+    expect(node.querySelector('[data-drops]')?.textContent).toContain(PROPOSAL_WORDS.drops(29))
+    expect(node.querySelector('del')?.textContent).toContain('word29')
+  })
+
+  test('a revision drawn in the place of the version before drops what was picked, typed and opened, though no clock moved', () => {
+    const taken: unknown[] = []
+    const said: unknown[] = []
+    const p = proposal()
+    const draw = (one: ShownProposal) => createElement(ProposalView, { proposal: one, onAccept: (take) => void taken.push(take), onDecline: (why, seen) => void said.push([why, seen]) })
+    const node = mount(draw(p))
+    act(() => [...node.querySelectorAll<HTMLInputElement>('input[type=checkbox]')][1]!.click())
+    const next = { ...p, replace: 'bee\nc\ndee', revisions: 1 }
+    act(() => root!.render(draw(next)))
+    expect([...node.querySelectorAll<HTMLInputElement>('input[type=checkbox]')].every((box) => box.checked)).toBe(true)
+    click(byText(node, PROPOSAL_WORDS.accept))
+    expect(taken).toEqual([{ seen: proposalRevision(next) }])
+    expect(proposalRevision(next)).not.toBe(proposalRevision(p))
+    click(byText(node, PROPOSAL_WORDS.decline))
+    expect(said).toEqual([['', proposalRevision(next)]])
+    click(byText(node, PROPOSAL_WORDS.edit))
+    expect(node.querySelector('textarea')!.value).toBe('bee\nc\ndee')
   })
 })
 

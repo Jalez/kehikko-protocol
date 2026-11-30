@@ -1377,6 +1377,8 @@ export {
   type TrackerCommentField,
   TRACKER_ACTIVITY_FIELD_SINCE,
   type TrackerActivityField,
+  PROPOSAL_FIELD_SINCE,
+  type ProposalField,
   INBOX_ITEM_FIELD_SINCE,
   type InboxItemField,
   INBOX_LOG_ROW_FIELD_SINCE,

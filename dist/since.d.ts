@@ -222,6 +222,21 @@ export declare const TRACKER_ACTIVITY_FIELD_SINCE: {
 };
 export type TrackerActivityField = keyof typeof TRACKER_ACTIVITY_FIELD_SINCE;
 /**
+ * The fields of a proposal, of a filing and of an answer to one (`/proposals`) added after proposals
+ * first had a shape (2.71.0), and the version that added each. All optional: a book kept before them is
+ * read and answered, a page that sends no `seen` is held to `decide`'s rule for one, and a filing with
+ * neither `filer` nor `token` is another filer's.
+ */
+export declare const PROPOSAL_FIELD_SINCE: {
+    readonly filerHash: "2.115.0";
+    readonly filer: "2.115.0";
+    readonly token: "2.115.0";
+    readonly deletes: "2.115.0";
+    readonly seen: "2.115.0";
+    readonly revised: "2.115.0";
+};
+export type ProposalField = keyof typeof PROPOSAL_FIELD_SINCE;
+/**
  * The fields of an Inbox item (`inboxItemSchema`) added after `inbox.read` first had a shape (2.79.0),
  * and the version that added each. A host before a field leaves it out: an item with no `place` still
  * has its `where`, one with no `icon` is drawn with a neutral one, and one with no `heard` or `quiet`
