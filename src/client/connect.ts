@@ -7,6 +7,7 @@ import {
 } from '../constants.js'
 import { LIMITS } from '../limits.js'
 import { activityItemsSchema, type ActivityItem } from '../activity.js'
+import { readAnswers } from '../answers.js'
 import {
   footerItemsSchema,
   footerPressRefusal,
@@ -122,7 +123,7 @@ export const NOBODY_TO_ASK = 'Nothing has greeted this page, so there is nobody 
  * host before 1.4.0, which is "unknown", not "no".
  */
 export interface HostFacts {
-  /** The methods this host will answer for this module, or `null`. `answers?.includes('parts.set')`. */
+  /** The methods this host will answer for this module, or `null`. `answers?.includes('parts.set')`. Both of the greeting's fields (2.118.0). */
   answers: readonly string[] | null
   /** Whether this host draws the module's header in its own menus, or `null`. */
   header: boolean | null
@@ -843,7 +844,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
       if (refreshing !== null) send({ type: MESSAGE.REFRESHABLE, ...refreshing })
       if (heading !== null) send({ type: MESSAGE.HEADER, items: heading })
       if (footing !== null) send({ type: MESSAGE.FOOTER, items: footing })
-      answered = message.answers ?? null
+      answered = readAnswers(message)
       activityTaken = null
       byProject = false
       projectNow = projectOf(message.context)
@@ -856,7 +857,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
       /* 2.59.0. A greeting handler that throws is said to the host (`kehikot.page.error`, `greeting`),
          not left to break the mailbox's other listeners: `ready` has gone, and the page may be blank. */
       try {
-        events.onHello?.(message.context, message.state, { answers: message.answers ?? null, header: message.header ?? null, footer: message.footer ?? null, carries: message.carries ?? null, footerKinds: message.footerKinds ?? null, find: message.find ?? null })
+        events.onHello?.(message.context, message.state, { answers: answered, header: message.header ?? null, footer: message.footer ?? null, carries: message.carries ?? null, footerKinds: message.footerKinds ?? null, find: message.find ?? null })
       } catch (error) {
         console.error(error)
         reportPageError(error, 'greeting')

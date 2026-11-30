@@ -11,6 +11,26 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.118.0 — 2026-11-30
+
+Kind: feature
+
+Room for more than 64 methods in a greeting, without breaking a module already released.
+
+2.117.0 had 64 methods, as many as `hello.answers` holds. A module before this version refuses the WHOLE greeting over a
+65th name, so its container never draws.
+
+- `hello.answers` is frozen: the 64 names of 2.117.0 (`ANSWERS_METHODS`). `LIMITS.ANSWERS` is never raised.
+- `hello.answersMore`: the methods added since (`ANSWERS_MORE_METHODS`, none yet), at most `LIMITS.ANSWERS_MORE` (256). An older
+  module strips it. It never costs the greeting: not a list is absent, an odd entry is dropped, too many are cut.
+- `splitAnswers(methods)`: a host's two fields, the same for every module whatever its version.
+- `readAnswers(hello)`: both as one list. `answers` of `connect`, the store and `useHost` is that already, so a module's
+  `answers?.includes(…)` and `pageWindowOffered(answers)` need no change.
+- A new method goes at the end of `METHODS` and into `ANSWERS_MORE_METHODS`; a test fails otherwise. CI reads the greeting with the
+  released 2.104.0, 2.115.0 and 2.117.0.
+
+A host or a module before 2.118.0 goes on as it did. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.117.0 — 2026-11-30
 
 Kind: feature

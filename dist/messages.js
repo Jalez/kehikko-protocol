@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MESSAGE, MESSAGE_PREFIX, PROTOCOL } from './constants.js';
 import { LIMITS } from './limits.js';
 import { EPIC_SLUG, MODULE_ID, PROTOCOL_VERSION } from './ids.js';
+import { answersMoreSchema } from './answers.js';
 import { buildSchema } from './build.js';
 import { contextSchema } from './context.js';
 import { filterGroupSchema } from './filters.js';
@@ -171,8 +172,16 @@ export const helloSchema = z.object({
      * host and granted by the manifest's `declares.uses`. Absent from a host before 1.4.0, which is
      * "unknown", not "none": ask and be refused, as before. An empty list is a host that answers
      * nothing for this module. Order carries no meaning; names are not checked against `METHODS`.
+     *
+     * FROZEN since 2.118.0: a host says here only the names in `ANSWERS_METHODS`, and the rest in
+     * `answersMore` (`splitAnswers`). A module before 2.118.0 refuses the whole greeting over a 65th name.
      */
     answers: z.array(z.string().min(1).max(LIMITS.METHOD)).max(LIMITS.ANSWERS).optional(),
+    /**
+     * 2.118.0. The methods newer than 2.117.0 this host answers for this module, beside `answers`. Never
+     * costs the greeting (`answersMoreSchema`). Absent: none. Read both with `readAnswers`.
+     */
+    answersMore: answersMoreSchema,
     /**
      * 1.4.0. Whether this host draws the module's declared header (`kehikot.header`) in its own menus.
      * Absent from a host before 1.4.0: unknown. `false` is a host that does not, so the module keeps

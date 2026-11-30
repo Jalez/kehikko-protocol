@@ -1132,6 +1132,9 @@ export {
   type TaskTakes,
 } from './services.js'
 
+/* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
+export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js'
+
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
 export {
   PAGE_WINDOW_OUTCOMES,

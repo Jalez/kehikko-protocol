@@ -69,6 +69,8 @@ workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DEL
 serviceAskerSchema, 
 /* 2.117.0 */
 TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasksTake, } from './services.js';
+/* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
+export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
 export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */

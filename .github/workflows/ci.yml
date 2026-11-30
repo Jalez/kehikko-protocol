@@ -49,6 +49,10 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # The released versions test/v2-118.test.ts reads a greeting with: it fails here without them.
+      - name: Fetch the released versions a greeting is read with
+        run: git fetch --no-tags --depth=1 origin refs/tags/v2.104.0:refs/tags/v2.104.0 refs/tags/v2.115.0:refs/tags/v2.115.0 refs/tags/v2.117.0:refs/tags/v2.117.0
+
       - name: Build
         run: bun run build
 
