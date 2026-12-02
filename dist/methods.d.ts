@@ -1386,6 +1386,7 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             }>>>;
+            session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             state: "working" | "attention" | "done";
@@ -1399,6 +1400,7 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
+            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1418,6 +1420,7 @@ export declare const methodParams: {
             state: "working" | "attention" | "done";
             label: string;
             question?: unknown;
+            session?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1445,6 +1448,7 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
+            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1464,6 +1468,7 @@ export declare const methodParams: {
             state: "working" | "attention" | "done";
             label: string;
             question?: unknown;
+            session?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1491,6 +1496,7 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
+            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1510,6 +1516,7 @@ export declare const methodParams: {
             state: "working" | "attention" | "done";
             label: string;
             question?: unknown;
+            session?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1539,6 +1546,7 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
+            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1560,6 +1568,7 @@ export declare const methodParams: {
             state: "working" | "attention" | "done";
             label: string;
             question?: unknown;
+            session?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;

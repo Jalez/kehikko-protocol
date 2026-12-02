@@ -8,6 +8,14 @@ import { z } from 'zod';
  * withdraws it once its session has the answer. `to.module` is the reporting module's own, or —
  * for a module that relays sessions' questions and declares `messages:as-person` — another's.
  * The same limits as a message's choices (2.50.0). A host before 2.55.0 strips it.
+ *
+ * 2.119.0: questions are answered in their conversation, not from the Inbox. A host from 2.119.0
+ * shows a module's question as text only (`inboxItemSchema.asks`) beside its Go to it button, which
+ * takes the person to the conversation; it answers none of them. `text` and `to` stay: the
+ * conversation's own tile (`tileStateOf`) still shows the question from them. DEPRECATED, still
+ * parsed so a module or a cached tool list that sends them is never refused: `choices` (ignored),
+ * `replyTo` (ignored), and a `to` naming another module's session (a relay's), which a host from
+ * 2.119.0 neither files under that session nor answers.
  */
 export declare const activityQuestionSchema: z.ZodObject<{
     text: z.ZodString;
@@ -41,7 +49,10 @@ export declare const activityQuestionSchema: z.ZodObject<{
     replyTo?: number | undefined;
 }>;
 export type ActivityQuestion = z.infer<typeof activityQuestionSchema>;
-/** 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox". */
+/**
+ * 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox".
+ * 2.119.0: kept so the answers a host sent before it stopped answering modules' questions read as they did.
+ */
 export declare const INBOX_VIA = "Inbox";
 /**
  * What a module's things are doing right now (1.5.0): the list `activity.set` carries, and the one
@@ -215,7 +226,11 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
      * strips it. An item is still one of the states: an event names a case, it is not a new state.
      */
     event: z.ZodOptional<z.ZodString>;
-    /** 2.55.0. A question the person can answer from the Inbox (`activityQuestionSchema`), on an `attention` item. One that does not parse is dropped and the item kept. */
+    /**
+     * 2.55.0. A question the item asks (`activityQuestionSchema`), on an `attention` item. One that does
+     * not parse is dropped and the item kept. 2.119.0: shown as text and answered in its conversation,
+     * never from the Inbox (see the schema).
+     */
     question: z.ZodCatch<z.ZodOptional<z.ZodObject<{
         text: z.ZodString;
         choices: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>;
@@ -247,6 +262,15 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>>>;
+    /**
+     * 2.119.0. The reporting module's OWN conversation the item is about (an agent session's id, as its
+     * `question.to.session` would say it). A host groups the items of one conversation into one row ("3
+     * questions"), and its Go to it takes the person there. A host reads it as the reporter's own,
+     * whatever it says: it never names another module's session. Absent: the question's `to.session`
+     * when `to.module` is the reporter (`reportedSession`), else none. Dropped, not fatal, when it does
+     * not parse. A host before 2.119.0 strips it.
+     */
+    session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     state: "working" | "attention" | "done";
@@ -260,6 +284,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
+    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -279,6 +304,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     state: "working" | "attention" | "done";
     label: string;
     question?: unknown;
+    session?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -306,6 +332,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
+    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -325,6 +352,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     state: "working" | "attention" | "done";
     label: string;
     question?: unknown;
+    session?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -406,7 +434,11 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
      * strips it. An item is still one of the states: an event names a case, it is not a new state.
      */
     event: z.ZodOptional<z.ZodString>;
-    /** 2.55.0. A question the person can answer from the Inbox (`activityQuestionSchema`), on an `attention` item. One that does not parse is dropped and the item kept. */
+    /**
+     * 2.55.0. A question the item asks (`activityQuestionSchema`), on an `attention` item. One that does
+     * not parse is dropped and the item kept. 2.119.0: shown as text and answered in its conversation,
+     * never from the Inbox (see the schema).
+     */
     question: z.ZodCatch<z.ZodOptional<z.ZodObject<{
         text: z.ZodString;
         choices: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>;
@@ -438,6 +470,15 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>>>;
+    /**
+     * 2.119.0. The reporting module's OWN conversation the item is about (an agent session's id, as its
+     * `question.to.session` would say it). A host groups the items of one conversation into one row ("3
+     * questions"), and its Go to it takes the person there. A host reads it as the reporter's own,
+     * whatever it says: it never names another module's session. Absent: the question's `to.session`
+     * when `to.module` is the reporter (`reportedSession`), else none. Dropped, not fatal, when it does
+     * not parse. A host before 2.119.0 strips it.
+     */
+    session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     state: "working" | "attention" | "done";
@@ -451,6 +492,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
+    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -470,6 +512,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     state: "working" | "attention" | "done";
     label: string;
     question?: unknown;
+    session?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -497,6 +540,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
+    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -516,6 +560,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     state: "working" | "attention" | "done";
     label: string;
     question?: unknown;
+    session?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -543,6 +588,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
+    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -562,6 +608,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     state: "working" | "attention" | "done";
     label: string;
     question?: unknown;
+    session?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -577,6 +624,21 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     projectId?: string | undefined;
     event?: string | undefined;
 }[]>;
+/**
+ * 2.119.0. The reporter's conversation an item is about, or null: its `session` when it gives one,
+ * else its question's `to.session` when the question is addressed to the reporter (`reporter`: the
+ * module the host knows sent the list, never a field of the item). A question addressed to another
+ * module's session is never the reporter's conversation. Pure; never throws.
+ */
+export declare function reportedSession(item: {
+    session?: unknown;
+    question?: {
+        to?: {
+            module?: unknown;
+            session?: unknown;
+        };
+    } | null;
+}, reporter: string): string | null;
 /**
  * The mark of a container that holds these items: the worst state among them, `attention` over
  * `working` over `done`; `null` for none. A host applies this, with the "seen" rule applied first

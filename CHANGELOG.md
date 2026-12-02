@@ -11,6 +11,35 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.119.0 — 2026-12-02
+
+Kind: feature
+
+The Inbox notifies; an agent's or a module's question is answered in its conversation. Additive: every old field still
+parses and nothing that was taken before is refused.
+
+- `activityItemSchema.session` (`ACTIVITY_FIELD_SINCE.session`): the reporting module's own conversation the item is about,
+  so a host groups one conversation's items into one row and Go to it takes the person there. `reportedSession(item,
+  reporter)`: `session`, else the question's `to.session` when `to.module` is the reporter, never another module's.
+- `inboxItemSchema.asks` (`INBOX_ITEM_FIELD_SINCE.asks`, `inboxAsksSchema`): a module's question as text — `text`, `count`
+  (the conversation's open questions), `answered` (an answer sent from the Inbox before this version). Dropped when it
+  does not parse. Not `go`, which an older page would call an offer. `question` on an Inbox item is now the host's own
+  questions only.
+- `INBOX_GO_TO_LABEL` ("Go to it") and `INBOX_ANSWERED_THERE` ("Questions are answered in their conversation. Press Go to
+  it."), the sentence a host declines a module's `inbox.answer` with.
+- `kehikot.opened` may carry `go` (`WIRE_SINCE['opened.go']`), the host's token for one press of Go to it; the page may
+  answer once with the new module message `kehikot.landed` (`landedSchema`, `LANDINGS`: `question`, `conversation`,
+  `none`, with `why`). A host waits `LANDED_WAIT_MS` (1500) and then takes a page that said nothing as having opened the
+  conversation. `connect`'s `onOpened` hands `land(landed, why?)`, which sends it once and only when the host asked.
+- Deprecated, still parsed and never an error: `activityQuestionSchema.choices` and `.replyTo`, `inbox.answer` for a
+  module's item, `tell_finished`'s `choices` (no longer listed; one from a cached tool list is accepted, ignored and said
+  so: `TurnTold.choicesIgnored`), `REFUSAL_CHOICES`.
+- Turns and notes: the agent asks in its own reply, ending with the question on its own line, then calls
+  `needs-decision` with that same line; "The person is notified and answers here." `tellFinishedTool`, `toldReply`,
+  `finishLine`, `stopBlockReason`, a decision's `detail` and a refusal's ("… Answer there.") say so; `turnEnd` and
+  `refusalEnd` ask without choices. "Never leave a question only in your own reply" and the line sending questions to a
+  module on the kehikko by default are gone. `NOTES_VERSION` 12, so running sessions are told once.
+
 ## 2.118.0 — 2026-11-30
 
 Kind: feature

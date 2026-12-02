@@ -216,6 +216,8 @@ export {
   activityQuestionSchema,
   INBOX_VIA,
   type ActivityQuestion,
+  /* 2.119.0: the reporter's own conversation an item is about. */
+  reportedSession,
   activityItemsSchema,
   worstActivity,
   EVENT_ID,
@@ -297,6 +299,12 @@ export {
   pressSchema,
   pressedSchema,
   openedSchema,
+  /* 2.119.0: where a page put the person after Go to it. */
+  landedSchema,
+  type Landed,
+  LANDINGS,
+  type Landing,
+  LANDED_WAIT_MS,
   coveredSchema,
   type CoveredMessage,
   visibleSchema,
@@ -1568,6 +1576,11 @@ export {
   inboxGoSchema,
   type InboxGo,
   INBOX_GO_LABEL,
+  /* 2.119.0: a module's question as text, answered in its conversation. */
+  inboxAsksSchema,
+  type InboxAsks,
+  INBOX_GO_TO_LABEL,
+  INBOX_ANSWERED_THERE,
   INBOX_ITEMS_MAX,
   inboxReadParams,
   inboxReadResult,

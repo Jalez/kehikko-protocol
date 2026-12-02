@@ -62,11 +62,9 @@ describe('2.55.0', () => {
     expect(readTellFinished(null).ok).toBe(false)
     const long = readTellFinished({ event: 'needs-decision', label: 'x'.repeat(5000) })
     expect(long.ok && long.told.label.length).toBe(LIMITS.ACTIVITY_QUESTION)
-    expect(readTellFinished({ event: 'needs-decision', label: 'Which?', choices: ['A', 'B'] })).toEqual({ ok: true, told: { kind: 'needs-decision', label: 'Which?', choices: ['A', 'B'] } })
+    /* 2.119.0: choices are accepted and ignored, never an error (test/v2-119.test.ts). */
+    expect(readTellFinished({ event: 'needs-decision', label: 'Which?', choices: ['A', 'B'] })).toEqual({ ok: true, told: { kind: 'needs-decision', label: 'Which?', choicesIgnored: true } })
     expect(readTellFinished({ event: 'needs-decision', label: 'Which?', choices: [] })).toEqual({ ok: true, told: { kind: 'needs-decision', label: 'Which?' } })
-    expect(readTellFinished({ event: 'needs-decision', label: 'Which?', choices: ['A', 'A'] }).ok).toBe(false)
-    expect(readTellFinished({ event: 'needs-decision', label: 'Which?', choices: ['1', '2', '3', '4', '5', '6', '7'] }).ok).toBe(false)
-    expect(readTellFinished({ event: 'done', choices: ['A'] }).ok).toBe(false)
   })
 
   test('the reply says when the person is told', () => {
@@ -91,11 +89,12 @@ describe('2.55.0', () => {
 
   describe('THE RULE', () => {
     test('a decision is attention with the question', () => {
+      /* 2.119.0: answered in its conversation, without choices. */
       const end = turnEnd({ told: { kind: 'needs-decision', label: 'Merge it?', choices: ['Yes', 'No'] }, waking: 3 })
-      expect(end).toEqual({ state: 'attention', event: 'needs-decision', label: 'Merge it?', detail: 'asks you to decide: answer here or in the session', asks: { text: 'Merge it?', choices: ['Yes', 'No'] } })
+      expect(end).toEqual({ state: 'attention', event: 'needs-decision', label: 'Merge it?', detail: 'asks you to decide: answer in its conversation', asks: { text: 'Merge it?', choices: [] } })
       const to = { module: 'kehikot.claude', session: 'abc' }
-      expect(turnQuestion(end, to)).toEqual({ text: 'Merge it?', choices: ['Yes', 'No'], to })
-      expect(activityItemSchema.safeParse({ id: 'abc', state: 'attention', label: 'Merge it?', question: turnQuestion(end, to) }).data?.question).toEqual({ text: 'Merge it?', choices: ['Yes', 'No'], to })
+      expect(turnQuestion(end, to)).toEqual({ text: 'Merge it?', to })
+      expect(activityItemSchema.safeParse({ id: 'abc', state: 'attention', label: 'Merge it?', question: turnQuestion(end, to) }).data?.question).toEqual({ text: 'Merge it?', to })
       expect(turnQuestion(turnEnd({ told: { kind: 'needs-decision', label: 'Free?' }, waking: 0 }), to)).toEqual({ text: 'Free?', to })
       expect(turnQuestion(turnEnd({ told: null, waking: 0 }), to)).toBeUndefined()
     })
@@ -108,7 +107,8 @@ describe('2.55.0', () => {
       expect(end.state).toBe('attention')
       expect(end.event).toBe('action-refused')
       expect(end.label).toBe('Allow Bash: rm -rf x?')
-      expect(end.asks).toEqual({ text: 'Allow Bash: rm -rf x?', choices: [...REFUSAL_CHOICES] })
+      expect(end.asks).toEqual({ text: 'Allow Bash: rm -rf x?', choices: [] })
+      expect(REFUSAL_CHOICES).toHaveLength(2)
     })
     test('something set up to wake it is paused, not stalled', () => {
       expect(turnEnd({ told: null, waking: 2 })).toEqual({ state: 'done', event: null, label: null, detail: 'turn ended; 2 background tasks still running', asks: null })
@@ -119,8 +119,8 @@ describe('2.55.0', () => {
   })
 
   test('the notes tell the contract, and the stop reason names the door', () => {
-    expect(finishLine(SELF)).toContain('tell_finished({ event: "needs-decision", label, choices })')
-    expect(finishLine(SELF)).toContain('Inbox')
+    expect(finishLine(SELF)).toContain('tell_finished({ event: "needs-decision", label })')
+    expect(finishLine(SELF)).toContain('The person is notified and answers here.')
     expect(finishLine(SELF)).toContain('(kehikko-claude)')
     const said = sessionNotes({ self: SELF, modules: [], place: { project: '/p', epic: null, parts: [], kehikko: null } }, 'start', null)
     expect(said.text).toContain(finishLine(SELF))

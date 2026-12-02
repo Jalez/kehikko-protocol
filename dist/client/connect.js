@@ -3,7 +3,7 @@ import { HOLD_COVER_MS, MESSAGE, PROTOCOL, clampHeight, } from '../constants.js'
 import { LIMITS } from '../limits.js';
 import { activityItemsSchema } from '../activity.js';
 import { readAnswers } from '../answers.js';
-import { footerItemsSchema, footerPressRefusal, headerItemsSchema, hostMessageSchema, looksLikeWireMessage, pressRefusal, } from '../wire.js';
+import { footerItemsSchema, footerPressRefusal, headerItemsSchema, hostMessageSchema, looksLikeWireMessage, pressRefusal, LANDINGS, } from '../wire.js';
 import { FILE_DRAG_TYPE, fileDragSchema } from '../file-drag.js';
 import { tooOldOf } from '../fit.js';
 import { rowsAdvice } from '../rows.js';
@@ -546,7 +546,15 @@ export function connect(id, events = {}, options = {}) {
             return;
         }
         if (message.type === MESSAGE.OPENED) {
-            events.onOpened?.({ item: message.item });
+            const go = message.go;
+            let landed = false;
+            const land = (where, why) => {
+                if (landed || !go || !LANDINGS.includes(where))
+                    return;
+                landed = true;
+                send({ type: MESSAGE.LANDED, protocol: PROTOCOL, item: message.item, go, landed: where, ...(why ? { why: why.slice(0, LIMITS.REASON) } : {}) });
+            };
+            events.onOpened?.({ item: message.item, ...(go ? { go: true } : {}), land });
             return;
         }
         if (message.type === MESSAGE.DROP) {

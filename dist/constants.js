@@ -151,6 +151,12 @@ export const MESSAGE = {
      */
     DRAG: 'kehikot.drag',
     /**
+     * Module → host (2.119.0). "This is where I put the person" after a `kehikot.opened` that carried a
+     * `go` token: on the question, in its conversation, or nowhere, and why. At most once per token; no
+     * answer. A host before 2.119.0 drops it unread. See `landedSchema`.
+     */
+    LANDED: 'kehikot.landed',
+    /**
      * Host → module (2.94.0). "A file was dropped on your page": `{ file, at }`, `at` in this page's
      * own coordinates. Sent only to a module whose manifest says `opens: ['file']`, for a drag another
      * module's page told of (`kehikot.drag`) that nothing took where it ended, over this module's frame.
@@ -254,6 +260,7 @@ export const MODULE_MESSAGES = [
     MESSAGE.DRAWN,
     MESSAGE.LOADING,
     MESSAGE.DRAG,
+    MESSAGE.LANDED,
 ];
 /**
  * How tall a frame may be asked to be, in pixels, bounded on both sides. `clampHeight` restates

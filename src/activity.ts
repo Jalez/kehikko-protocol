@@ -13,6 +13,14 @@ import { agentSessionRefSchema, messageChoicesSchema } from './agent-messages.js
  * withdraws it once its session has the answer. `to.module` is the reporting module's own, or —
  * for a module that relays sessions' questions and declares `messages:as-person` — another's.
  * The same limits as a message's choices (2.50.0). A host before 2.55.0 strips it.
+ *
+ * 2.119.0: questions are answered in their conversation, not from the Inbox. A host from 2.119.0
+ * shows a module's question as text only (`inboxItemSchema.asks`) beside its Go to it button, which
+ * takes the person to the conversation; it answers none of them. `text` and `to` stay: the
+ * conversation's own tile (`tileStateOf`) still shows the question from them. DEPRECATED, still
+ * parsed so a module or a cached tool list that sends them is never refused: `choices` (ignored),
+ * `replyTo` (ignored), and a `to` naming another module's session (a relay's), which a host from
+ * 2.119.0 neither files under that session nor answers.
  */
 export const activityQuestionSchema = z.object({
   text: z.string().trim().min(1).max(LIMITS.ACTIVITY_QUESTION),
@@ -22,7 +30,10 @@ export const activityQuestionSchema = z.object({
 })
 export type ActivityQuestion = z.infer<typeof activityQuestionSchema>
 
-/** 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox". */
+/**
+ * 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox".
+ * 2.119.0: kept so the answers a host sent before it stopped answering modules' questions read as they did.
+ */
 export const INBOX_VIA = 'Inbox'
 
 /**
@@ -159,8 +170,21 @@ export const activityItemSchema = z.object({
    * strips it. An item is still one of the states: an event names a case, it is not a new state.
    */
   event: z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes').optional(),
-  /** 2.55.0. A question the person can answer from the Inbox (`activityQuestionSchema`), on an `attention` item. One that does not parse is dropped and the item kept. */
+  /**
+   * 2.55.0. A question the item asks (`activityQuestionSchema`), on an `attention` item. One that does
+   * not parse is dropped and the item kept. 2.119.0: shown as text and answered in its conversation,
+   * never from the Inbox (see the schema).
+   */
   question: activityQuestionSchema.optional().catch(undefined),
+  /**
+   * 2.119.0. The reporting module's OWN conversation the item is about (an agent session's id, as its
+   * `question.to.session` would say it). A host groups the items of one conversation into one row ("3
+   * questions"), and its Go to it takes the person there. A host reads it as the reporter's own,
+   * whatever it says: it never names another module's session. Absent: the question's `to.session`
+   * when `to.module` is the reporter (`reportedSession`), else none. Dropped, not fatal, when it does
+   * not parse. A host before 2.119.0 strips it.
+   */
+  session: z.string().min(1).max(LIMITS.SHOW_ID).optional().catch(undefined),
 }).refine((item) => item.projectId === undefined || item.project !== undefined, {
   message: 'an activity item that names its project’s id names its folder too (`project`)',
   path: ['project'],
@@ -174,6 +198,18 @@ export const activityItemsSchema = z
   .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {
     message: 'activity items have to have distinct ids',
   })
+
+/**
+ * 2.119.0. The reporter's conversation an item is about, or null: its `session` when it gives one,
+ * else its question's `to.session` when the question is addressed to the reporter (`reporter`: the
+ * module the host knows sent the list, never a field of the item). A question addressed to another
+ * module's session is never the reporter's conversation. Pure; never throws.
+ */
+export function reportedSession(item: { session?: unknown; question?: { to?: { module?: unknown; session?: unknown } } | null }, reporter: string): string | null {
+  if (typeof item.session === 'string' && item.session) return item.session
+  const to = item.question?.to
+  return to && to.module === reporter && typeof to.session === 'string' && to.session ? to.session : null
+}
 
 const RANK: Record<ActivityState, number> = { attention: 3, working: 2, done: 1 }
 

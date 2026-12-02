@@ -273,8 +273,10 @@ export interface NotesInput {
  * place is said as a space (`spaceWords`), and the message lines say a space where they said an epic.
  * Not bumped by 2.114.0 (the notice board): no other text changed, and a running session with no board
  * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
+ * 12 (2.119.0): a question is asked in the agent's own reply and answered in its conversation
+ * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
  */
-export declare const NOTES_VERSION = 11;
+export declare const NOTES_VERSION = 12;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;

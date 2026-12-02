@@ -256,6 +256,7 @@ export declare const INBOX_ITEM_FIELD_SINCE: {
     readonly heard: "2.113.0";
     readonly quiet: "2.113.0";
     readonly notice: "2.114.0";
+    readonly asks: "2.119.0";
 };
 export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE;
 /**
@@ -292,6 +293,7 @@ export declare const ACTIVITY_FIELD_SINCE: {
     readonly project: "1.8.0";
     readonly projectId: "2.1.0";
     readonly event: "2.31.0";
+    readonly session: "2.119.0";
 };
 export type ActivityField = keyof typeof ACTIVITY_FIELD_SINCE;
 /**
@@ -351,6 +353,8 @@ export declare const WIRE_SINCE: {
     readonly 'kehikot.inbox': "2.79.0";
     readonly 'kehikot.loading': "2.84.0";
     readonly 'ready.label': "2.84.0";
+    readonly 'opened.go': "2.119.0";
+    readonly 'kehikot.landed': "2.119.0";
 };
 export type WirePiece = keyof typeof WIRE_SINCE;
 /** Every table, in one place. Plain objects: read them with `sinceOf`, never by indexing with a stranger's string. */
@@ -526,6 +530,7 @@ export declare const SINCE: {
         readonly project: "1.8.0";
         readonly projectId: "2.1.0";
         readonly event: "2.31.0";
+        readonly session: "2.119.0";
     };
     readonly sessionFields: {
         readonly everywhere: "2.23.0";
@@ -568,6 +573,8 @@ export declare const SINCE: {
         readonly 'kehikot.inbox': "2.79.0";
         readonly 'kehikot.loading': "2.84.0";
         readonly 'ready.label': "2.84.0";
+        readonly 'opened.go': "2.119.0";
+        readonly 'kehikot.landed': "2.119.0";
     };
 };
 /** The kinds of piece the tables know. */

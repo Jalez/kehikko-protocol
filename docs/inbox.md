@@ -16,7 +16,7 @@ All of them are page methods: asked through the frame (`ask`), answered by the h
 | `inbox.read` | `{}` | `inboxReadResult`: `rev`, `items`, `next`, `elsewhere`, `earlier`, `muted` |
 | `inbox.log` | `{ scope?, offset?, limit? }` | `inboxLogResult`: Earlier, newest first |
 | `inbox.act` | `{ do: 'seen' \| 'dismiss' \| 'forget' \| 'seen-all', keys?, scope?, project? }` | `inboxActResult` |
-| `inbox.answer` | `{ module, id, choice? \| answer?, project? }` | `inboxAnswerResult` |
+| `inbox.answer` | `{ module, id, choice? \| answer?, project? }` | `inboxAnswerResult`; since 2.119.0 the host's own questions only |
 | `inbox.open` | `{ module, id, project? }` | `inboxOpenResult` |
 | `inbox.use` | `{ module, use }` | `inboxUseResult` |
 | `inbox.adoption` (2.88.0) | `{ module, id, project? }` | `inboxAdoptionResult`: the item, epics, suggestion, conversations, agent, proposal |
@@ -53,6 +53,22 @@ see files an item ("the failing test is in the auth epic, part 3") instead of mo
   an agent's `jump` would (kehikko, epic, parts, step), leaves a Go back mark that restores where the
   person was, and closes the item — an offer is done once taken.
 - Dismiss works as for any item.
+
+## Questions: notified here, answered in their conversation (2.119.0)
+
+A module's question comes as `asks: { text, count, answered? }` — text, never a control. A page draws
+what · who · where and a filled `INBOX_GO_TO_LABEL` ("Go to it") on the row, the whole question (or
+`count` of them) inside it, and Dismiss. No choices, no reply field: the person answers in the
+conversation, where Go to it takes them (`inbox.open`). `answered` is an answer sent from the Inbox
+before 2.119.0: the row says "Answered: …" until the module withdraws it.
+
+- `question` is the host's own questions only (an uninstall, an adoption, a notice to keep), still
+  answered with `inbox.answer`. A host declines `inbox.answer` for any other item with
+  `INBOX_ANSWERED_THERE`, and sends nothing.
+- A page on a host before 2.119.0 gets `question` on modules' items too: it shows it as text unless the
+  item is one of the host's own lists, by exact id.
+- After Go to it the host clears the items of that conversation that were open when the person pressed,
+  once the module's page landed (`kehikot.landed`) or said nothing for `LANDED_WAIT_MS`.
 
 ## Who says an item, and where it is
 

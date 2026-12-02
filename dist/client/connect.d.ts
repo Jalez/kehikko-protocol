@@ -1,5 +1,5 @@
 import { type ActivityItem } from '../activity.js';
-import { type FilterGroup, type FooterItemInput, type Goto, type HeaderItemInput, type ModuleContext, type ModuleEvent, type Press, type ResponseFailureReason, type PagePoint } from '../wire.js';
+import { type Landing, type FilterGroup, type FooterItemInput, type Goto, type HeaderItemInput, type ModuleContext, type ModuleEvent, type Press, type ResponseFailureReason, type PagePoint } from '../wire.js';
 import { type FileDrag } from '../file-drag.js';
 import type { Covered } from '../reveal.js';
 import { type MessageSource } from './mailbox.js';
@@ -162,9 +162,16 @@ export interface HostEvents {
      * toast or with Next, and the host has gone to its place. `item` is the id the module reported.
      * Show that thing and count it as seen; nothing is answered. What the host shows next is still
      * the module's next `activity` list. See `openedSchema`.
+     *
+     * 2.119.0: `land` says where the page put the person (`LANDINGS`) — on the question, in its
+     * conversation, or nowhere, with `why` in the page's words — once; a later call is ignored. It sends
+     * `kehikot.landed` only when the host asked (its `opened` carried a `go` token; `go` is then true),
+     * and does nothing otherwise. Never type into a conversation to land on it.
      */
     onOpened?: (opened: {
         item: string;
+        go?: boolean;
+        land: (landed: Landing, why?: string) => void;
     }) => void;
     /**
      * How much of this page's frame the host's revealed header and footer cover now (2.42.0), in CSS

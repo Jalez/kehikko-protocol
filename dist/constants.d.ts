@@ -151,6 +151,12 @@ export declare const MESSAGE: {
      */
     readonly DRAG: "kehikot.drag";
     /**
+     * Module → host (2.119.0). "This is where I put the person" after a `kehikot.opened` that carried a
+     * `go` token: on the question, in its conversation, or nowhere, and why. At most once per token; no
+     * answer. A host before 2.119.0 drops it unread. See `landedSchema`.
+     */
+    readonly LANDED: "kehikot.landed";
+    /**
      * Host → module (2.94.0). "A file was dropped on your page": `{ file, at }`, `at` in this page's
      * own coordinates. Sent only to a module whose manifest says `opens: ['file']`, for a drag another
      * module's page told of (`kehikot.drag`) that nothing took where it ended, over this module's frame.
@@ -221,7 +227,7 @@ export declare const MESSAGE_PREFIX = "kehikot.";
  */
 export declare const HOST_MESSAGES: readonly ["kehikot.hello", "kehikot.context", "kehikot.response", "kehikot.goto", "kehikot.event", "kehikot.clear", "kehikot.refresh", "kehikot.press", "kehikot.opened", "kehikot.covered", "kehikot.visible", "kehikot.find", "kehikot.inbox", "kehikot.drop"];
 /** And what the module says. */
-export declare const MODULE_MESSAGES: readonly ["kehikot.ready", "kehikot.request", "kehikot.resize", "kehikot.went", "kehikot.filters", "kehikot.clearable", "kehikot.refreshable", "kehikot.header", "kehikot.pressed", "kehikot.footer", "kehikot.pointer", "kehikot.page.error", "kehikot.refused", "kehikot.find.result", "kehikot.find.open", "kehikot.drawn", "kehikot.loading", "kehikot.drag"];
+export declare const MODULE_MESSAGES: readonly ["kehikot.ready", "kehikot.request", "kehikot.resize", "kehikot.went", "kehikot.filters", "kehikot.clearable", "kehikot.refreshable", "kehikot.header", "kehikot.pressed", "kehikot.footer", "kehikot.pointer", "kehikot.page.error", "kehikot.refused", "kehikot.find.result", "kehikot.find.open", "kehikot.drawn", "kehikot.loading", "kehikot.drag", "kehikot.landed"];
 /**
  * How tall a frame may be asked to be, in pixels, bounded on both sides. `clampHeight` restates
  * the host's answer so a module can do the arithmetic on its own side.
