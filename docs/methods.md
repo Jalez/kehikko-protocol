@@ -379,6 +379,7 @@ and a module that declares none gets none of the methods below.
 | `notices.end` | `agents:message` |
 | `notices.read` | `agents:message` |
 | `settings.open` | `settings:open` |
+| `steps.status` | `steps:read` |
 
 The host's table is the protocol's `METHODS`, read by its `capabilityOf`
 (`src/host/grants.ts`): there is no second list to keep in step. A host keeps a

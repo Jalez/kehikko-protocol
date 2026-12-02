@@ -23,6 +23,15 @@ export const CONTENT_HOST = 'host'
  */
 export const CONTENT_STEPS = 'steps'
 
+/**
+ * 2.119.0. The `source` when what `steps.status` answers for an epic may have changed: a host announces it
+ * whenever one of its inputs moves — a plan, a start of a conversation for a step, what an agent module reports
+ * of a conversation, the tracker reading — at most once a second for a project. Nothing of the status is stored,
+ * so this is all there is to follow: `contentStamp(content, { sources: [CONTENT_STEP_STATUS], epic })`, and
+ * re-read on a difference rather than poll.
+ */
+export const CONTENT_STEP_STATUS = 'step-status'
+
 const instant = z.string().datetime({ offset: true })
 
 /**

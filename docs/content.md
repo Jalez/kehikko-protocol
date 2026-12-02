@@ -107,6 +107,15 @@ same epic (or for none, when the host saw a file move and cannot tell which
 epic). An older host never sends it; a module that must also work there keeps
 the provider's id beside it in `sources` until it can drop it.
 
+#### `CONTENT_STEP_STATUS`
+
+2.119.0. `'step-status'`: what `steps.status` answers for an epic may have
+changed. Nothing of a step's status is stored, so there is no file to watch:
+the host moves this source when any of its inputs moves — a plan, a start of a
+conversation for a step, what an agent module reports of a conversation, the
+tracker reading — at most once a second for a project, with `epic: null` when
+it cannot tell which epic. A reader re-reads `steps.status` on a change.
+
 #### `contentChangeSchema`
 
 One source's last change for one epic.

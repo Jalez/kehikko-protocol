@@ -73,6 +73,7 @@ export declare const METHOD_SINCE: {
     readonly 'notices.end': "2.114.0";
     readonly 'notices.read': "2.114.0";
     readonly 'settings.open': "2.90.0";
+    readonly 'steps.status': "2.119.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export declare const CAPABILITY_SINCE: {
@@ -137,6 +138,7 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'notices.post': "2.114.0";
     readonly 'notices.end': "2.114.0";
     readonly 'notices.read': "2.114.0";
+    readonly 'steps.status': "2.119.0";
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -420,6 +422,7 @@ export declare const SINCE: {
         readonly 'notices.end': "2.114.0";
         readonly 'notices.read': "2.114.0";
         readonly 'settings.open': "2.90.0";
+        readonly 'steps.status': "2.119.0";
     };
     readonly capabilities: {
         readonly 'epics:read': "0.25.0";
@@ -482,6 +485,7 @@ export declare const SINCE: {
         readonly 'notices.post': "2.114.0";
         readonly 'notices.end': "2.114.0";
         readonly 'notices.read': "2.114.0";
+        readonly 'steps.status': "2.119.0";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "1.1.0";

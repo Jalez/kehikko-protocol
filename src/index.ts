@@ -958,7 +958,40 @@ export {
   type StepsProvider,
   type StepsListResult,
   type ProvidedPlan,
+  planMarkSchema,
+  planAsideSchema,
+  type PlanMark,
+  type PlanAside,
 } from './plan.js'
+
+/* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
+export {
+  STEP_TURNS,
+  STEP_TURN_NAMES,
+  STEP_RUN_STATES,
+  STEP_RUN_STATE_NAMES,
+  STEP_REF_STATES,
+  stepRunSchema,
+  stepRefSchema,
+  stepStatusSchema,
+  stepsStatusResult,
+  turnOf,
+  stepsStatusOf,
+  stepIsDone,
+  gateOpen,
+  refSettled,
+  runStateOf,
+  type StepTurn,
+  type StepRunState,
+  type StepRefState,
+  type StepRun,
+  type StepRef,
+  type StepStatus,
+  type StepsStatusResult,
+  type TurnInput,
+  type StepsStatusFacts,
+  type StatusStep,
+} from './step-status.js'
 
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export {
@@ -1193,6 +1226,7 @@ export {
 export {
   CONTENT_HOST,
   CONTENT_STEPS,
+  CONTENT_STEP_STATUS,
   contentChangeSchema,
   contentSignalSchema,
   contentStamp,

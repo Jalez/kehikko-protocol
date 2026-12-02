@@ -74,7 +74,10 @@ export const ANSWERS_METHODS = [
     'settings.open',
 ];
 /** Every method added since: a new one goes here, and at the END of `METHODS`. Said in `hello.answersMore`. */
-export const ANSWERS_MORE_METHODS = [];
+export const ANSWERS_MORE_METHODS = [
+    /* 2.119.0 */
+    'steps.status',
+];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */
 const isName = (name) => typeof name === 'string' && name.length > 0 && name.length <= LIMITS.METHOD;

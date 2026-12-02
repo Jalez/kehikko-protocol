@@ -67,6 +67,8 @@ export const SERVER_METHODS = [
   'notices.read',
   /* 2.116.0: another module's service, through the host, for the conversation a token names. The project is the token's. */
   'services.call',
+  /* 2.119.0: whose turn each step of an epic is. About one project, so it names it. */
+  'steps.status',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -88,6 +90,7 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'sessions.placeOf',
   'notices.post',
   'notices.end',
+  'steps.status',
 ]
 
 /** Whether a question with this method has to name its project. */

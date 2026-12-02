@@ -75,6 +75,7 @@ export const METHOD_SINCE = {
     'notices.end': '2.114.0',
     'notices.read': '2.114.0',
     'settings.open': '2.90.0',
+    'steps.status': '2.119.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export const CAPABILITY_SINCE = {
@@ -139,6 +140,7 @@ export const SERVER_METHOD_SINCE = {
     'notices.post': '2.114.0',
     'notices.end': '2.114.0',
     'notices.read': '2.114.0',
+    'steps.status': '2.119.0',
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
