@@ -11,7 +11,7 @@ import { type NotesSelf } from './notes.js';
  *
  * - `done`: the work it was given is finished. A `done` item.
  * - `needs-decision`, with a one-line question: only the person can answer it. An `attention` item
- *   that shows the question, with its own sound, until the person answers in the session. 2.119.0:
+ *   that shows the question, with its own sound, until the person answers in the session. 2.120.0:
  *   the agent asks in its own reply, ending with that line; the Inbox notifies and takes the person
  *   to the conversation, where they answer. Nothing is answered from the Inbox.
  * - `research-complete` (2.31.0's event), with a few words: research finished. A `done` item.
@@ -39,15 +39,15 @@ export interface TurnTold {
     kind: TurnKind;
     label: string;
     /**
-     * DEPRECATED (2.119.0): never set by `readTellFinished` now. A decision is answered in its
+     * DEPRECATED (2.120.0): never set by `readTellFinished` now. A decision is answered in its
      * conversation, in the person's own words; choices are not shown anywhere.
      */
     choices?: string[];
-    /** 2.119.0. The agent sent `choices` (a tool list cached from before 2.119.0): accepted, ignored, and said so in `toldReply`. */
+    /** 2.120.0. The agent sent `choices` (a tool list cached from before 2.120.0): accepted, ignored, and said so in `toldReply`. */
     choicesIgnored?: boolean;
 }
 /**
- * The choices a refused action was asked with before 2.119.0. DEPRECATED: a refusal is answered in the
+ * The choices a refused action was asked with before 2.120.0. DEPRECATED: a refusal is answered in the
  * session, in the person's own words; kept for a module that still imports it.
  */
 export declare const REFUSAL_CHOICES: readonly ["Yes, allow it", "No, do it another way"];
@@ -108,7 +108,7 @@ export interface TurnEnd {
     detail: string;
     /**
      * The question the turn asks (a decision, a refusal), answered in the session: its whole text. Null for
-     * none. `choices` is always empty since 2.119.0 (DEPRECATED, kept for the shape).
+     * none. `choices` is always empty since 2.120.0 (DEPRECATED, kept for the shape).
      */
     asks: {
         text: string;
@@ -117,7 +117,7 @@ export interface TurnEnd {
 }
 /**
  * 2.55.0. A turn's end as the item's `question` (`activityQuestionSchema`): what it asks, addressed to
- * the session the module runs (`to`). Undefined when it asks nothing. 2.119.0: never with choices; a
+ * the session the module runs (`to`). Undefined when it asks nothing. 2.120.0: never with choices; a
  * module sends `session: to.session` beside it.
  */
 export declare function turnQuestion(end: TurnEnd, to: AgentSessionRef): ActivityQuestion | undefined;
@@ -142,7 +142,7 @@ export declare function turnEnd(input: {
 }): TurnEnd;
 /**
  * 2.55.0. A refused action as the item it is, whenever it is said (at once, or at the turn's end):
- * `attention`, `action-refused`, the ask as its label and as a question. 2.119.0: answered in the
+ * `attention`, `action-refused`, the ask as its label and as a question. 2.120.0: answered in the
  * session, without choices.
  */
 export declare function refusalEnd(refused: Refusal, folder?: string | null): TurnEnd;

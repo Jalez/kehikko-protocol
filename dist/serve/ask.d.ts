@@ -3,6 +3,7 @@ import type { TrackerColumns, TrackerReading } from '../tracker.js';
 import type { TrafficNoteResult, TrafficReadResult } from '../traffic.js';
 import type { DispositionsGetResult, EpicsListResult, PartsGetResult, ProjectsMineResult } from '../methods.js';
 import type { StepsListResult } from '../plan.js';
+import type { StepsStatusResult } from '../step-status.js';
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js';
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js';
 import type { ServicesCallResult } from '../service-calls.js';
@@ -31,6 +32,8 @@ export interface ServerAnswers {
     'epic.get': Record<string, unknown>;
     /** 2.21.0. Every provider's steps for the epic (`plansUnion`). */
     'steps.list': StepsListResult;
+    /** 2.119.0. Whose turn each step of the epic is (`stepsStatusOf`). */
+    'steps.status': StepsStatusResult;
     /** 2.21.0. The epic's parts, with what the modules hold. */
     'parts.get': PartsGetResult;
     /** 2.21.0. The project's dispositions. */

@@ -14,6 +14,7 @@ import { TRACKER_DETAILS, trackerColumnsResult, trackerImageResult, trackerReadi
 import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
+import { stepsStatusResult } from './step-status.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -350,6 +351,8 @@ export const METHODS = {
   'notices.read': 'agents:message',
   /** This module's settings, opened in the host at one setting, on the person's press (2.90.0). */
   'settings.open': 'settings:open',
+  /** Whose turn each step of an epic is, worked out on every ask and never stored (2.119.0, `step-status.ts`). */
+  'steps.status': 'steps:read',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -776,6 +779,11 @@ export const methodParams = {
    * fresh press in the page. Answered with `settingsOpenResult`.
    */
   'settings.open': z.object({ key: settingKeySchema.optional() }),
+  /**
+   * 2.119.0. From a page or a server (`SERVER_METHODS`, naming its project): whose turn each step of the epic is;
+   * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
+   */
+  'steps.status': z.object({ epic }),
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1057,6 +1065,8 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'notices.end': noticeEndResult,
   'notices.read': noticeBoardSchema,
   'settings.open': settingsOpenResult,
+  /** 2.119.0: whose turn each step is (`step-status.ts`). */
+  'steps.status': stepsStatusResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */

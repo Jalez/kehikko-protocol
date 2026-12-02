@@ -84,9 +84,9 @@ export type InboxNextKey = z.infer<typeof inboxNextKeySchema>
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
  *
- * 2.119.0: only on a question of the HOST's own (an uninstall, an adoption, a notice to keep) — the
+ * 2.120.0: only on a question of the HOST's own (an uninstall, an adoption, a notice to keep) — the
  * ones it still answers with `inbox.answer`. A module's question comes as `asks`, text only, and is
- * answered in its conversation (Go to it). A page treats a `question` on an item a host before 2.119.0
+ * answered in its conversation (Go to it). A page treats a `question` on an item a host before 2.120.0
  * sent as text, unless the item is one of the host's own lists.
  */
 export const inboxQuestionSchema = z.object({
@@ -108,7 +108,7 @@ export type InboxGo = z.infer<typeof inboxGoSchema>
 export const INBOX_GO_LABEL = 'Take me there'
 
 /**
- * 2.119.0. What a module's question looks like in the Inbox (`inboxItemSchema.asks`): its whole `text`,
+ * 2.120.0. What a module's question looks like in the Inbox (`inboxItemSchema.asks`): its whole `text`,
  * how many questions its conversation has open (`count`, the row is one per conversation: "3
  * questions"), and `answered`, the person's answer when one was sent before this version (from the
  * Inbox, then): the item shows "Answered: …" and no longer counts. TEXT, never a control: a page draws
@@ -128,11 +128,11 @@ export const inboxAsksSchema = z.object({
 })
 export type InboxAsks = z.infer<typeof inboxAsksSchema>
 
-/** 2.119.0. The words on the button that takes the person to a question's conversation (`inbox.open`). */
+/** 2.120.0. The words on the button that takes the person to a question's conversation (`inbox.open`). */
 export const INBOX_GO_TO_LABEL = 'Go to it'
 
 /**
- * 2.119.0. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
+ * 2.120.0. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
  * page shows when a stale draft is refused: questions are answered where they were asked.
  */
 export const INBOX_ANSWERED_THERE = 'Questions are answered in their conversation. Press Go to it.'
@@ -204,12 +204,12 @@ export const inboxItemSchema = z.object({
   /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
   quiet: z.literal(true).optional().catch(undefined),
   seen: z.boolean().default(false),
-  /** 2.119.0: the host's own questions only (`inboxQuestionSchema`). */
+  /** 2.120.0: the host's own questions only (`inboxQuestionSchema`). */
   question: inboxQuestionSchema.optional(),
   /**
-   * 2.119.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
+   * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
    * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
-   * does not parse. A page before 2.119.0 strips it and shows the label.
+   * does not parse. A page before 2.120.0 strips it and shows the label.
    */
   asks: inboxAsksSchema.optional().catch(undefined),
   mutable: z.boolean().default(false),
@@ -344,8 +344,8 @@ export type InboxActResult = z.infer<typeof inboxActResult>
  * `inbox.answer`: the person's answer to an item's question — one of its `choices`, or their own
  * words (`answer`) — sent as the person's message where the question came from. On their press only.
  *
- * 2.119.0: for the HOST's own questions only (an item with `question`). DEPRECATED for a module's: a
- * host from 2.119.0 declines it with `INBOX_ANSWERED_THERE` and sends nothing, so a draft from a page
+ * 2.120.0: for the HOST's own questions only (an item with `question`). DEPRECATED for a module's: a
+ * host from 2.120.0 declines it with `INBOX_ANSWERED_THERE` and sends nothing, so a draft from a page
  * opened before the update never reaches a conversation. Still parsed, never an error.
  */
 export const inboxAnswerParams = z
@@ -376,7 +376,7 @@ export type InboxAnswerResult = z.infer<typeof inboxAnswerResult>
  * its kehikko, epic, parts and step — leaves a Go back mark that restores where the person was, and
  * closes the item: an offer is done once taken. `opened` once the view is on its way.
  *
- * 2.119.0: for an item that `asks` (Go to it), the module is asked to land on the question
+ * 2.120.0: for an item that `asks` (Go to it), the module is asked to land on the question
  * (`kehikot.opened` with `go`, answered by `kehikot.landed`). Once it says it landed (or, from a module
  * that does not answer, after `LANDED_WAIT_MS`), the host clears every item of that conversation that was
  * open when the person pressed, as gone to; a newer one stays. Nothing is ever typed into it.

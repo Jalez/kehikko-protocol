@@ -100,6 +100,27 @@ export declare const planDoneSchema: z.ZodObject<{
     done?: boolean | undefined;
 }>;
 export type PlanDone = z.infer<typeof planDoneSchema>;
+/** 2.119.0. The person's done mark on a step: when, and the line they said with it, if any. */
+export declare const planMarkSchema: z.ZodObject<{
+    at: z.ZodString;
+    says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+}, "strip", z.ZodTypeAny, {
+    at: string;
+    says?: string | undefined;
+}, {
+    at: string;
+    says?: string | undefined;
+}>;
+export type PlanMark = z.infer<typeof planMarkSchema>;
+/** 2.119.0. A step set aside by the person: since when. */
+export declare const planAsideSchema: z.ZodObject<{
+    at: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    at: string;
+}, {
+    at: string;
+}>;
+export type PlanAside = z.infer<typeof planAsideSchema>;
 /**
  * One step: something that has to become true. `refs` deliver it (its issue and the changes that do
  * it); `related` are named beside it without delivering it (prior art, context). `under` is the step
@@ -181,6 +202,33 @@ export declare const planStepSchema: z.ZodObject<{
         text: string;
         done?: boolean | undefined;
     }[]>>;
+    /**
+     * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+     * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+     * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+     * their Reopen.
+     */
+    marked: z.ZodOptional<z.ZodObject<{
+        at: z.ZodString;
+        says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+        says?: string | undefined;
+    }, {
+        at: string;
+        says?: string | undefined;
+    }>>;
+    /**
+     * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+     * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+     */
+    aside: z.ZodOptional<z.ZodObject<{
+        at: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+    }, {
+        at: string;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     body: string;
@@ -207,6 +255,13 @@ export declare const planStepSchema: z.ZodObject<{
         text: string;
         done: boolean;
     }[] | undefined;
+    marked?: {
+        at: string;
+        says?: string | undefined;
+    } | undefined;
+    aside?: {
+        at: string;
+    } | undefined;
 }, {
     id: string;
     title: string;
@@ -233,6 +288,13 @@ export declare const planStepSchema: z.ZodObject<{
         text: string;
         done?: boolean | undefined;
     }[] | undefined;
+    marked?: {
+        at: string;
+        says?: string | undefined;
+    } | undefined;
+    aside?: {
+        at: string;
+    } | undefined;
 }>;
 export type PlanStep = z.infer<typeof planStepSchema>;
 export type PlanStepInput = z.input<typeof planStepSchema>;
@@ -329,6 +391,33 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[]>>;
+        /**
+         * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+         * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+         * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+         * their Reopen.
+         */
+        marked: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+            says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+            says?: string | undefined;
+        }, {
+            at: string;
+            says?: string | undefined;
+        }>>;
+        /**
+         * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+         * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+         */
+        aside: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+        }, {
+            at: string;
+        }>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         body: string;
@@ -355,6 +444,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }, {
         id: string;
         title: string;
@@ -381,6 +477,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     steps: {
@@ -409,6 +512,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[];
     phases: {
         id: string;
@@ -443,6 +553,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[] | undefined;
     goal?: string | undefined;
     measure?: string | undefined;
@@ -477,6 +594,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[];
     phases: {
         id: string;
@@ -511,6 +635,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[] | undefined;
     goal?: string | undefined;
     measure?: string | undefined;
@@ -545,6 +676,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[];
     phases: {
         id: string;
@@ -579,6 +717,13 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }[] | undefined;
     goal?: string | undefined;
     measure?: string | undefined;
@@ -683,6 +828,33 @@ export declare const providedStepSchema: z.ZodObject<{
         text: string;
         done?: boolean | undefined;
     }[]>>;
+    /**
+     * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+     * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+     * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+     * their Reopen.
+     */
+    marked: z.ZodOptional<z.ZodObject<{
+        at: z.ZodString;
+        says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+        says?: string | undefined;
+    }, {
+        at: string;
+        says?: string | undefined;
+    }>>;
+    /**
+     * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+     * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+     */
+    aside: z.ZodOptional<z.ZodObject<{
+        at: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+    }, {
+        at: string;
+    }>>;
 } & {
     module: z.ZodString;
 }, "strip", z.ZodTypeAny, {
@@ -712,6 +884,13 @@ export declare const providedStepSchema: z.ZodObject<{
         text: string;
         done: boolean;
     }[] | undefined;
+    marked?: {
+        at: string;
+        says?: string | undefined;
+    } | undefined;
+    aside?: {
+        at: string;
+    } | undefined;
 }, {
     id: string;
     module: string;
@@ -739,6 +918,13 @@ export declare const providedStepSchema: z.ZodObject<{
         text: string;
         done?: boolean | undefined;
     }[] | undefined;
+    marked?: {
+        at: string;
+        says?: string | undefined;
+    } | undefined;
+    aside?: {
+        at: string;
+    } | undefined;
 }>;
 export type ProvidedStep = z.infer<typeof providedStepSchema>;
 /** A phase as `steps.list` hands it over: the plan's phase, and the module whose plan it is in. */
@@ -862,6 +1048,33 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[]>>;
+        /**
+         * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+         * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+         * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+         * their Reopen.
+         */
+        marked: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+            says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+            says?: string | undefined;
+        }, {
+            at: string;
+            says?: string | undefined;
+        }>>;
+        /**
+         * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+         * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+         */
+        aside: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+        }, {
+            at: string;
+        }>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -891,6 +1104,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }, {
         id: string;
         module: string;
@@ -918,6 +1138,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -1025,6 +1252,33 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[]>>;
+        /**
+         * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+         * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+         * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+         * their Reopen.
+         */
+        marked: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+            says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+            says?: string | undefined;
+        }, {
+            at: string;
+            says?: string | undefined;
+        }>>;
+        /**
+         * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+         * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+         */
+        aside: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+        }, {
+            at: string;
+        }>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -1054,6 +1308,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }, {
         id: string;
         module: string;
@@ -1081,6 +1342,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -1188,6 +1456,33 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[]>>;
+        /**
+         * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+         * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+         * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+         * their Reopen.
+         */
+        marked: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+            says: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+            says?: string | undefined;
+        }, {
+            at: string;
+            says?: string | undefined;
+        }>>;
+        /**
+         * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+         * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+         */
+        aside: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+        }, {
+            at: string;
+        }>>;
     } & {
         module: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -1217,6 +1512,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done: boolean;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }, {
         id: string;
         module: string;
@@ -1244,6 +1546,13 @@ export declare const stepsListResult: z.ZodObject<{
             text: string;
             done?: boolean | undefined;
         }[] | undefined;
+        marked?: {
+            at: string;
+            says?: string | undefined;
+        } | undefined;
+        aside?: {
+            at: string;
+        } | undefined;
     }>, "many">>;
     phases: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;

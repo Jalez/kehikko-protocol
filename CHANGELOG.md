@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.119.0 — 2026-12-02
+## 2.120.0 — 2026-12-02
 
 Kind: feature
 
@@ -40,6 +40,34 @@ parses and nothing that was taken before is refused.
   `finishLine`, `stopBlockReason`, a decision's `detail` and a refusal's ("… Answer there.") say so; `turnEnd` and
   `refusalEnd` ask without choices. "Never leave a question only in your own reply" and the line sending questions to a
   module on the kehikko by default are gone. `NOTES_VERSION` 12, so running sessions are told once.
+
+## 2.119.0 — 2026-12-02
+
+Kind: feature
+
+Whose turn a step is, read and never stored (#179).
+
+- `steps.status { epic }` under `steps:read`, from a page or a server (`SERVER_METHODS`, naming its project): for every step
+  `steps.list` answers, `{ module, id, turn, why, runs, refs }`. `turn` is `you | agent | blocked | done | idle | aside`
+  (`STEP_TURNS`), `why` one or two sentences (at most `LIMITS.REASON`), `runs` the conversations started for the step, the newest
+  first (at most `LIMITS.STEP_RUNS`, 8: `agent { module, name }`, `session` or null, `state`, `waits`, `at`, `folder`, `branch`),
+  `refs` its delivering refs as the host's tracker reading has them (`open | merged | closed | unknown`). Read one entry at a
+  time (`stepsStatusResult`): a step a reader cannot read is left out, an odd run or ref state is `unknown`.
+- It is said in `hello.answersMore` (`ANSWERS_MORE_METHODS`), never in `hello.answers`.
+- THE RULE, one pure function, `turnOf`: the first that holds of (1) the person's mark, or every delivering ref merged or closed →
+  `done`; (2) set aside → `aside`, unless a conversation works; (3) a conversation waits, or the newest start failed → `you`;
+  (4) one works or starts → `agent`; (5) a gate open or an `after` not done → `blocked`; (6) one finished its turn → `you`;
+  (7) `idle`. Ticking every `doneWhen` completes nothing. `asleep` and `unknown` count for nothing, so missing facts never
+  make a step done. `stepsStatusOf(steps, facts)` reads a whole epic (gates and `after` hold the steps `under` too; a ref gate is
+  through when its row closes); `runStateOf(outcome, facts)` reads a run from the host's record and the live facts;
+  `stepIsDone`, `gateOpen`, `refSettled`.
+- `planStepSchema`: `marked { at, says? }` (the person's done mark, one line of at most `LIMITS.PLAN_MARK_SAYS`) and `aside { at }`.
+  Both are the person's acts, stored by the publisher the moment they happen; a reader drops a bad one, never the step.
+- `CONTENT_STEP_STATUS` (`'step-status'`): the `content` source a host moves when any input of `steps.status` moves.
+- `fakeStepsStatusHost`, `stepsStatusConformance`, `expectStepsStatusConformance` and `fixtureFacts` in `/testing`.
+- building-a-module.md: *what is derived is read, never stored*.
+
+A host or a module before 2.119.0 goes on as it did. **Additive**; `PROTOCOL` is still 2.
 
 ## 2.118.0 — 2026-11-30
 

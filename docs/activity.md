@@ -351,9 +351,9 @@ answer (Claude Code: the typed prompt). `to.module` is the reporting module's ow
 that relays sessions' questions and declares `messages:as-person`, another's — the same pieces a
 relaying module's own answer flow uses (`messages.say`, `kind: 'question'`, `choices`, `replyTo`).
 
-### Answered in its conversation (2.119.0)
+### Answered in its conversation (2.120.0)
 
-The above was the rule until 2.119.0. Since then the Inbox notifies and the person answers in the
+The above was the rule until 2.120.0. Since then the Inbox notifies and the person answers in the
 conversation:
 
 - The agent asks in its own reply, ending with the question on its own line, then calls

@@ -61,7 +61,8 @@ Plan = {
 - **A step that is one part's step** uses `part`; it may use the part's id as its own id too.
 - **`under` and `after`** name steps of the same plan. A plan is meant to be a tree with an order (no step a prerequisite of itself); a reader guards against a loop anyway. An `after` or a gate on a step that others are `under` holds those too.
 - **Gates** are what holds a step that is not another step: a decision, access somebody must grant, work with no issue yet, or a `ref` — an issue or change that is no step of this plan, here or in another epic (`epic`). A gate that holds two steps is listed on both under one `id`, so a reader that draws each gate once keys them by id. A `ref` gate is done when its row closes, whatever `done` says.
-- **Done when** (`doneWhen`, 2.116.0): at most 20 outcomes, each one line of at most 200 characters with an id unique in the step. Ticking one is the person's, or an agent's for them. **Ticking completes nothing by itself**, not even the last one: a step whose outcomes are all ticked is exactly that, for a reader to say. What a step's status is, is worked out where it is read; the rule for that is not part of this version. Absent means the publisher keeps no such list, which is not the same as an empty one. Read leniently (`planIn`): a bad outcome, one with an id met before and those past the twentieth are left out, `done` is true only when it says `true`, and a list that is none is absent; the step and the plan stay.
+- **Done when** (`doneWhen`, 2.116.0): at most 20 outcomes, each one line of at most 200 characters with an id unique in the step. Ticking one is the person's, or an agent's for them. **Ticking completes nothing by itself**, not even the last one: a step whose outcomes are all ticked is exactly that, for a reader to say. What a step's status is, is worked out where it is read (`steps.status`, 2.119.0, below), and the outcomes are not read by it. Absent means the publisher keeps no such list, which is not the same as an empty one. Read leniently (`planIn`): a bad outcome, one with an id met before and those past the twentieth are left out, `done` is true only when it says `true`, and a list that is none is absent; the step and the plan stay.
+- **The person's mark and set aside** (`marked { at, says? }`, `aside { at }`, 2.119.0): the person said the step is done (with a line, "merged in !81", of at most 200 characters), or set it aside for now. Both are the person's acts, written by the publisher on their press and taken off on their Reopen or Resume, and the only state of a step that is stored. A reader drops a bad one; the step stays.
 - **Bounds** are `LIMITS.PLAN_*`: 256 steps, 32 phases, 32 gates a step, 64 refs a list, 32 `after`s, 4000 characters of body.
 
 ### Reading: `steps.list`
@@ -81,6 +82,31 @@ The union is `plansUnion` (pure), so two hosts reading the same files answer ali
 ### Following changes
 
 `contentStamp(context.content, { sources: [CONTENT_STEPS], epic })` moves whenever any steps provider's material changes. See [content](content.md#content_steps).
+
+### Whose turn: `steps.status`
+
+```ts
+const said = await host.request('steps.status', { epic })
+// { steps: [{ module, id, turn: 'you', why: 'Claude waits for your answer.',
+//             runs: [{ agent: { module, name }, session, state: 'waits', waits: 'answer', at, folder?, branch? }],
+//             refs: [{ ref: '!81', state: 'open' }] }] }
+```
+
+2.119.0, under `steps:read`, from a page or a server (which names its project). Said in `hello.answersMore`. For every step `steps.list` answers, the host works out on **every ask** whose `turn` it is — `you`, `agent`, `blocked`, `done`, `idle` or `aside` — with `why` in words, the conversations started for it (`runs`, the newest 8) and its delivering refs as its tracker reading has them. **Nothing of it is stored**, by the host or anybody: it is read from what is live and from the person's own acts.
+
+The rule is `turnOf`, the first that holds:
+
+1. the person's mark, or every delivering ref (one at least) merged or closed → `done`. **The tracker informs, never gates**: a mark wins over whatever its refs say, and the refs still show beside it;
+2. set aside → `aside`, unless a conversation is working on it;
+3. a conversation waits for the person (`waits`), or the newest start failed → `you`;
+4. a conversation works, or is starting → `agent`;
+5. a gate open, or a step it comes `after` not done (by rule 1) → `blocked`; a gate or an `after` holds the steps `under` it too, and a `ref` gate is through when its row is merged or closed;
+6. a conversation finished its turn → `you`;
+7. otherwise `idle`.
+
+Ticking every *Done when* completes nothing. A conversation its agent module did not answer for (`unknown`) or whose program is not running (`asleep`) counts for nothing: facts that are missing never make a step done, and never anybody's turn. `stepsStatusOf(steps, facts)` is the whole epic, as a host answers; `runStateOf(outcome, facts)` a run's state from the host's record of the start and the live facts (`sessionFactsSchema`).
+
+A reader follows `contentStamp(context.content, { sources: [CONTENT_STEP_STATUS], epic })` and re-reads on a change; the host moves it when any input moves, at most once a second. `/testing` has a stand-in host (`fakeStepsStatusHost`) and what a host is held to (`expectStepsStatusConformance`).
 
 ### Journeys, until it publishes
 
@@ -111,6 +137,24 @@ The rule for a step that names no phase, said once: the phase of the nearest ste
 #### `providedStepSchema`, `providedPhaseSchema`, `stepsProviderSchema`, `stepsListResult`, `plansUnion`
 
 The answer a host gives and the one function that makes it.
+
+### `src/step-status.ts` (2.119.0)
+
+#### `turnOf`
+
+THE RULE for one step, pure: the first of seven that holds, with `why` in words of at most `LIMITS.REASON`. It reads no clock and no `doneWhen`. A run's `at` orders runs only to tell whether the newest start is the one that failed.
+
+#### `stepsStatusOf`, `stepIsDone`, `gateOpen`, `refSettled`
+
+A whole epic, in `steps.list`'s order: what holds each step (its own and its ancestors' open gates and `after`s not done, in titles) worked out across the plan, then `turnOf`. `after` waits on rule 1 alone, so no step's turn depends on another's conversations. The facts come through two functions the host answers from what it holds already: `refState(ref)` and `runsOf(module, id)`.
+
+#### `runStateOf`
+
+A run's state from the host's record of the start (`starting`, `failed`, anything else once started) and what its agent module said (`sessionFactsSchema`), or null when it did not say in time: `unknown`, never `asleep` or `finished`.
+
+#### `stepsStatusResult`, `stepStatusSchema`, `stepRunSchema`, `stepRefSchema`
+
+Read one entry at a time, so a later version's turn costs the reader that step, and an odd run or ref state reads `unknown`.
 
 ### `src/serve/plans.ts`
 

@@ -230,7 +230,7 @@ export interface HostEvents {
    * Show that thing and count it as seen; nothing is answered. What the host shows next is still
    * the module's next `activity` list. See `openedSchema`.
    *
-   * 2.119.0: `land` says where the page put the person (`LANDINGS`) — on the question, in its
+   * 2.120.0: `land` says where the page put the person (`LANDINGS`) — on the question, in its
    * conversation, or nowhere, with `why` in the page's words — once; a later call is ignored. It sends
    * `kehikot.landed` only when the host asked (its `opened` carried a `go` token; `go` is then true),
    * and does nothing otherwise. Never type into a conversation to land on it.

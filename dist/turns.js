@@ -11,7 +11,7 @@ import { oneLine } from './notes.js';
  *
  * - `done`: the work it was given is finished. A `done` item.
  * - `needs-decision`, with a one-line question: only the person can answer it. An `attention` item
- *   that shows the question, with its own sound, until the person answers in the session. 2.119.0:
+ *   that shows the question, with its own sound, until the person answers in the session. 2.120.0:
  *   the agent asks in its own reply, ending with that line; the Inbox notifies and takes the person
  *   to the conversation, where they answer. Nothing is answered from the Inbox.
  * - `research-complete` (2.31.0's event), with a few words: research finished. A `done` item.
@@ -39,7 +39,7 @@ export const TURN_EVENTS = [
     { id: STALLED_EVENT, says: 'Stopped without finishing', state: 'attention', sound: 'twotone' },
 ];
 /**
- * The choices a refused action was asked with before 2.119.0. DEPRECATED: a refusal is answered in the
+ * The choices a refused action was asked with before 2.120.0. DEPRECATED: a refusal is answered in the
  * session, in the person's own words; kept for a module that still imports it.
  */
 export const REFUSAL_CHOICES = ['Yes, allow it', 'No, do it another way'];
@@ -67,7 +67,7 @@ export function tellFinishedTool() {
                     maxLength: LIMITS.ACTIVITY_LABEL,
                     description: 'For needs-decision, the question for the person, the same line your reply ends with (required). For research-complete, a few words saying what was researched (required). For done, optionally a few words saying what was finished.',
                 },
-                /* 2.119.0: `choices` is no longer listed. One sent from a tool list cached before is accepted and ignored (`readTellFinished`). */
+                /* 2.120.0: `choices` is no longer listed. One sent from a tool list cached before is accepted and ignored (`readTellFinished`). */
                 /* 2.99.0. The conversation's key, for one placed after it started (adopted), whose door carries none: as the message tools take it (`callToken`). */
                 [PLACE_TOKEN_ARG]: PLACE_TOKEN_PROPERTY,
             },
@@ -93,7 +93,7 @@ export function readTellFinished(args) {
         return { ok: false, error: 'label is the one question only the person can answer, e.g. "Force-push the rebased branch to origin?".' };
     if (kind === RESEARCH_COMPLETE_EVENT && !label)
         return { ok: false, error: 'label is a few words saying what was researched, e.g. "Protocol audit".' };
-    /* 2.119.0: choices are no longer offered. Sent anyway (a tool list cached from before), they are never an error: ignored, and said so. */
+    /* 2.120.0: choices are no longer offered. Sent anyway (a tool list cached from before), they are never an error: ignored, and said so. */
     const sentChoices = given.choices !== undefined && given.choices !== null && !(Array.isArray(given.choices) && given.choices.length === 0);
     return { ok: true, told: { kind: kind, label, ...(sentChoices ? { choicesIgnored: true } : {}) } };
 }
@@ -165,7 +165,7 @@ export function refusalWords(refusal, folder = null) {
 }
 /**
  * 2.55.0. A turn's end as the item's `question` (`activityQuestionSchema`): what it asks, addressed to
- * the session the module runs (`to`). Undefined when it asks nothing. 2.119.0: never with choices; a
+ * the session the module runs (`to`). Undefined when it asks nothing. 2.120.0: never with choices; a
  * module sends `session: to.session` beside it.
  */
 export function turnQuestion(end, to) {
@@ -205,7 +205,7 @@ export function turnEnd(input) {
 }
 /**
  * 2.55.0. A refused action as the item it is, whenever it is said (at once, or at the turn's end):
- * `attention`, `action-refused`, the ask as its label and as a question. 2.119.0: answered in the
+ * `attention`, `action-refused`, the ask as its label and as a question. 2.120.0: answered in the
  * session, without choices.
  */
 export function refusalEnd(refused, folder = null) {

@@ -131,6 +131,10 @@ restart, a conversation ended elsewhere, an answer given in another window, and
 then it is wrong in front of somebody. Keep one only with the reason written beside
 it (it costs too much to work out, and how it is thrown away), and tell every reader
 with `content.changed` when an input changes rather than write the result down.
+Whose turn a step is, is the protocol's own example: `steps.status` (2.119.0) is worked
+out by the host on every ask with one pure rule (`turnOf`), from the conversations'
+live facts, the tracker reading, the plan's gates and `after`, and the person's own
+`marked` and `aside` on the step; nothing of it is kept ([plans](plans.md#whose-turn-stepsstatus)).
 
 ### The header is the host's to draw
 

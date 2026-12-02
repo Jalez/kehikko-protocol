@@ -151,9 +151,9 @@ export const MESSAGE = {
      */
     DRAG: 'kehikot.drag',
     /**
-     * Module → host (2.119.0). "This is where I put the person" after a `kehikot.opened` that carried a
+     * Module → host (2.120.0). "This is where I put the person" after a `kehikot.opened` that carried a
      * `go` token: on the question, in its conversation, or nowhere, and why. At most once per token; no
-     * answer. A host before 2.119.0 drops it unread. See `landedSchema`.
+     * answer. A host before 2.120.0 drops it unread. See `landedSchema`.
      */
     LANDED: 'kehikot.landed',
     /**

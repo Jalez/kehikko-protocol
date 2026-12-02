@@ -89,6 +89,23 @@ export const planDoneSchema = z.object({
 })
 export type PlanDone = z.infer<typeof planDoneSchema>
 
+const instant = z.string().datetime({ offset: true })
+const oneLine = (most: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(most)
+    .refine((line) => !/[\u0000-\u001f\u007f\u2028\u2029]/.test(line), { message: 'one line of text' })
+
+/** 2.119.0. The person's done mark on a step: when, and the line they said with it, if any. */
+export const planMarkSchema = z.object({ at: instant, says: oneLine(LIMITS.PLAN_MARK_SAYS).optional() })
+export type PlanMark = z.infer<typeof planMarkSchema>
+
+/** 2.119.0. A step set aside by the person: since when. */
+export const planAsideSchema = z.object({ at: instant })
+export type PlanAside = z.infer<typeof planAsideSchema>
+
 /**
  * One step: something that has to become true. `refs` deliver it (its issue and the changes that do
  * it); `related` are named beside it without delivering it (prior art, context). `under` is the step
@@ -122,6 +139,18 @@ export const planStepSchema = z.object({
     .max(LIMITS.PLAN_DONE)
     .refine((list) => unique(list), { message: 'two outcomes of one step cannot share an id' })
     .optional(),
+  /**
+   * 2.119.0. The person's done mark: they said the step is done, when, and in a line why ("merged in !81", "not needed
+   * after all"). It wins over everything `steps.status` reads: the tracker informs, never gates. Absent: not marked. It is
+   * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
+   * their Reopen.
+   */
+  marked: planMarkSchema.optional(),
+  /**
+   * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
+   * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
+   */
+  aside: planAsideSchema.optional(),
 })
 export type PlanStep = z.infer<typeof planStepSchema>
 export type PlanStepInput = z.input<typeof planStepSchema>
@@ -203,6 +232,8 @@ function lenientStep(raw: unknown): unknown {
     }
     step.doneWhen = list
   } else delete step.doneWhen
+  if (step.marked !== undefined && !planMarkSchema.safeParse(step.marked).success) delete step.marked
+  if (step.aside !== undefined && !planAsideSchema.safeParse(step.aside).success) delete step.aside
   for (const key of ['issue', 'part', 'under', 'phase'] as const) {
     if (step[key] !== undefined && !(key === 'issue' ? ref : key === 'part' ? z.string().regex(PART_ID) : planId).safeParse(step[key]).success) delete step[key]
   }

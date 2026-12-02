@@ -78,7 +78,10 @@ export const ANSWERS_METHODS = [
 ] as const satisfies readonly Method[]
 
 /** Every method added since: a new one goes here, and at the END of `METHODS`. Said in `hello.answersMore`. */
-export const ANSWERS_MORE_METHODS = [] as const satisfies readonly Method[]
+export const ANSWERS_MORE_METHODS = [
+  /* 2.119.0 */
+  'steps.status',
+] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)
 

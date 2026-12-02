@@ -412,31 +412,31 @@ export const openedSchema = z.object({
     protocol: z.number().int().min(1),
     item: z.string().min(1).max(LIMITS.ACTIVITY_ID),
     /**
-     * 2.119.0. The host's own token for this one press of Go to it, on an item that asks a question: the
+     * 2.120.0. The host's own token for this one press of Go to it, on an item that asks a question: the
      * page lands on the question and says so once with `kehikot.landed`, carrying it back. A reply without
      * the token the host sent, from another frame, for another item or after the host stopped waiting is
      * ignored. Absent: nothing is waited for (an older host, or an item that asks nothing). Dropped, not
-     * fatal, when it does not parse; a module before 2.119.0 strips it.
+     * fatal, when it does not parse; a module before 2.120.0 strips it.
      */
     go: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/).optional().catch(undefined),
 });
 /**
- * 2.119.0. Where a page put the person after `kehikot.opened` with `go`: `question`, on the question
+ * 2.120.0. Where a page put the person after `kehikot.opened` with `go`: `question`, on the question
  * itself (scrolled to it, or the dialog asking it); `conversation`, the conversation is open but the
  * question could not be brought into view (the page says so in its own words, and in `why`); `none`,
  * nothing was opened (no such conversation, it would not open now), with `why`.
  */
 export const LANDINGS = ['question', 'conversation', 'none'];
 /**
- * 2.119.0. How long a host waits for `kehikot.landed`, in ms, before it takes a page that says nothing
- * (one before 2.119.0) as having opened the conversation.
+ * 2.120.0. How long a host waits for `kehikot.landed`, in ms, before it takes a page that says nothing
+ * (one before 2.120.0) as having opened the conversation.
  */
 export const LANDED_WAIT_MS = 1500;
 /**
- * Module → host (2.119.0). The answer to `kehikot.opened` with `go`: where the page put the person
+ * Module → host (2.120.0). The answer to `kehikot.opened` with `go`: where the page put the person
  * (`LANDINGS`), with the host's `go` token and the `item` it was for, and `why` in the page's words when
  * it did not land on the question. At most once per `go`; optional — a host waits `LANDED_WAIT_MS` and
- * goes on. A host before 2.119.0 drops it unread. What the host does with it is its own: after
+ * goes on. A host before 2.120.0 drops it unread. What the host does with it is its own: after
  * `question` or `conversation` it counts the conversation's questions as gone to; after `none` it clears
  * nothing.
  */
