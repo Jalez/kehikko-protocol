@@ -129,8 +129,10 @@ export const absentModuleSchema = z.object({
  * place is said as a space (`spaceWords`), and the message lines say a space where they said an epic.
  * Not bumped by 2.114.0 (the notice board): no other text changed, and a running session with no board
  * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
+ * 12 (2.120.0): a question is asked in the agent's own reply and answered in its conversation
+ * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
  */
-export const NOTES_VERSION = 11;
+export const NOTES_VERSION = 12;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -261,12 +263,11 @@ export function researchLine(self) {
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export function finishLine(self) {
     return ('End every turn in one of three ways. Finished: call tell_finished({ event: "done" }) on the '
-        + `${self.name} module’s MCP server (${self.door}). A question only the person can answer: call tell_finished({ event: "needs-decision", label, choices }) `
-        + 'with the question and, when there are a few clear answers, up to 6 short choices, then stop and wait — the person '
-        + 'answers it from the Inbox and the answer is typed in here as theirs. Never leave a question only in your own reply. '
-        + 'If a module on this kehikko says to send it your questions, ask through it instead (it raises them in the Inbox too). Waiting on something: set up what '
+        + `${self.name} module’s MCP server (${self.door}). A question only the person can answer: ask in your own reply, ending `
+        + 'with the question on its own line; then call tell_finished({ event: "needs-decision", label }) with that same line, '
+        + 'and stop. The person is notified and answers here. Waiting on something: set up what '
         + 'will wake you first (a background command, a scheduled wake-up, a queued run that notifies this session). Never end a '
-        + 'turn only saying you are waiting. If an action is refused (a permission check), ask with needs-decision and say what '
+        + 'turn only saying you are waiting. If an action is refused (a permission check), ask the same way and say what '
         + 'granting it means. A turn that ends any other way shows the person “Stopped without finishing”.');
 }
 const others = (all, self) => all ? all.filter((one) => one.module !== self.module) : null;

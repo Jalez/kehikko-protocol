@@ -351,6 +351,26 @@ answer (Claude Code: the typed prompt). `to.module` is the reporting module's ow
 that relays sessions' questions and declares `messages:as-person`, another's — the same pieces a
 relaying module's own answer flow uses (`messages.say`, `kind: 'question'`, `choices`, `replyTo`).
 
+### Answered in its conversation (2.120.0)
+
+The above was the rule until 2.120.0. Since then the Inbox notifies and the person answers in the
+conversation:
+
+- The agent asks in its own reply, ending with the question on its own line, then calls
+  `tell_finished` with `needs-decision` and that same line. The person is notified and answers there.
+- A module sends `session` (its own conversation's id) on the item and `question` with only `text` and
+  `to`; no `choices`, no `replyTo`. The conversation's tile still shows the question (`tileStateOf`).
+- A host shows a module's question as text (`asks` on the Inbox item), one row per conversation, with
+  Go to it. It answers none of them: `inbox.answer` for a module's item is declined with
+  `INBOX_ANSWERED_THERE`. Only the host's own questions keep `question` and are answered from the Inbox.
+- Go to it sends `kehikot.opened` with a `go` token; the page lands on the question where its program
+  allows (scrolled to it, the dialog asking it), else opens the conversation and says so in words, and
+  answers once with `land(...)` (`kehikot.landed`). It never types anything. A host clears the
+  conversation's items that were open at the press once the page landed (or said nothing for
+  `LANDED_WAIT_MS`), never after `none`, and never a question that arrived after the press.
+- `choices` from a cached tool list is accepted and ignored, and the agent is told so; nothing errors.
+  Answers sent from the Inbox before the update are ordinary stored messages and are delivered as before.
+
 ## What a module author should report
 
 - **A session waits for a permission**: `{ id: sessionId, state: 'attention', label: 'Wants to run

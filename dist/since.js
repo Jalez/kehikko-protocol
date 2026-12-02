@@ -254,6 +254,7 @@ export const INBOX_ITEM_FIELD_SINCE = {
     heard: '2.113.0',
     quiet: '2.113.0',
     notice: '2.114.0',
+    asks: '2.120.0',
 };
 /**
  * The fields of a row of the Inbox's Earlier (`inboxLogRowSchema`) added after `inbox.log` first had a
@@ -287,6 +288,7 @@ export const ACTIVITY_FIELD_SINCE = {
     project: '1.8.0',
     projectId: '2.1.0',
     event: '2.31.0',
+    session: '2.120.0',
 };
 /**
  * What a session that a module runs is told about the modules around it (2.36.0): the fields of the
@@ -344,6 +346,8 @@ export const WIRE_SINCE = {
     'kehikot.inbox': '2.79.0',
     'kehikot.loading': '2.84.0',
     'ready.label': '2.84.0',
+    'opened.go': '2.120.0',
+    'kehikot.landed': '2.120.0',
 };
 /** Every table, in one place. Plain objects: read them with `sinceOf`, never by indexing with a stranger's string. */
 export const SINCE = {

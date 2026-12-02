@@ -933,7 +933,7 @@ describe('an Inbox item the person opened (2.35.0)', () => {
     const { source, deliver } = fakeWindow()
     const host = speaker()
     const heard: { item: string }[] = []
-    attach({ onOpened: (opened) => heard.push(opened) }, { source })
+    attach({ onOpened: (opened) => heard.push({ item: opened.item }) }, { source })
     deliver(hello(host))
     host.said.length = 0
 

@@ -15,6 +15,8 @@ import {
   hostMessageSchema,
   looksLikeWireMessage,
   pressRefusal,
+  LANDINGS,
+  type Landing,
   type FilterGroup,
   type FooterItem,
   type FooterItemInput,
@@ -227,8 +229,13 @@ export interface HostEvents {
    * toast or with Next, and the host has gone to its place. `item` is the id the module reported.
    * Show that thing and count it as seen; nothing is answered. What the host shows next is still
    * the module's next `activity` list. See `openedSchema`.
+   *
+   * 2.120.0: `land` says where the page put the person (`LANDINGS`) — on the question, in its
+   * conversation, or nowhere, with `why` in the page's words — once; a later call is ignored. It sends
+   * `kehikot.landed` only when the host asked (its `opened` carried a `go` token; `go` is then true),
+   * and does nothing otherwise. Never type into a conversation to land on it.
    */
-  onOpened?: (opened: { item: string }) => void
+  onOpened?: (opened: { item: string; go?: boolean; land: (landed: Landing, why?: string) => void }) => void
   /**
    * How much of this page's frame the host's revealed header and footer cover now (2.42.0), in CSS
    * pixels from the top and the bottom; `{ top: 0, bottom: 0 }` when they hid. Only for a module whose
@@ -920,7 +927,14 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
     }
 
     if (message.type === MESSAGE.OPENED) {
-      events.onOpened?.({ item: message.item })
+      const go = message.go
+      let landed = false
+      const land = (where: Landing, why?: string) => {
+        if (landed || !go || !(LANDINGS as readonly string[]).includes(where)) return
+        landed = true
+        send({ type: MESSAGE.LANDED, protocol: PROTOCOL, item: message.item, go, landed: where, ...(why ? { why: why.slice(0, LIMITS.REASON) } : {}) })
+      }
+      events.onOpened?.({ item: message.item, ...(go ? { go: true } : {}), land })
       return
     }
 
