@@ -491,6 +491,10 @@ export const LIMITS = {
   PLAN_DONE: 20,
   /** One outcome, in characters: one line (2.116.0). */
   PLAN_DONE_TEXT: 200,
+  /** The line the person's done mark on a step says (`marked.says`), in characters: one line (2.119.0). */
+  PLAN_MARK_SAYS: 200,
+  /** How many conversations `steps.status` lists for one step, the newest first (2.119.0). */
+  STEP_RUNS: 8,
   /** How many words one manifest may list in `declares.provides` (2.21.0). */
   PROVIDES: 8,
   /** One word of `declares.provides`, and the value of a skill's `{ provides }` need, in characters. */

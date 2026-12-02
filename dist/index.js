@@ -52,7 +52,9 @@ export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded,
 export { HOLDINGS_FILE, HOLDINGS_VERSION, HOLDING_KINDS, spokenIn, } from './holdings.js';
 export { JOURNEYS_MODULE, JOURNEYS_FILE, journeyStepSchema, journeyGroupSchema, stepsFromSchema, journeyRecordSchema, journeysDocumentSchema, journeyIn, journeySlugs, stepsOf, stepPart, partIdsOf, partsOf, planOfJourney, } from './journey.js';
 /* An epic's plan — steps, phases, order and gates — as any module publishes it in `steps.json`, and the union a host answers `steps.list` with (2.21.0). See `plan.ts`; the file is opened behind `/serve`. */
-export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, } from './plan.js';
+export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, planMarkSchema, planAsideSchema, } from './plan.js';
+/* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
+export { STEP_TURNS, STEP_TURN_NAMES, STEP_RUN_STATES, STEP_RUN_STATE_NAMES, STEP_REF_STATES, stepRunSchema, stepRefSchema, stepStatusSchema, stepsStatusResult, turnOf, stepsStatusOf, stepIsDone, gateOpen, refSettled, runStateOf, } from './step-status.js';
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
@@ -75,7 +77,7 @@ export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, 
 export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
 export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, whySaid, } from './service-calls.js';
-export { CONTENT_HOST, CONTENT_STEPS, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
+export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';
 /* The names a module's server and its own page agree on. See `page.ts`. */

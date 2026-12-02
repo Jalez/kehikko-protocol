@@ -1017,12 +1017,12 @@ export declare const inboxLogParams: z.ZodObject<{
     limit: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     limit: number;
-    scope: "here" | "everywhere";
     offset: number;
+    scope: "here" | "everywhere";
 }, {
     limit?: number | undefined;
-    scope?: "here" | "everywhere" | undefined;
     offset?: number | undefined;
+    scope?: "here" | "everywhere" | undefined;
 }>;
 /**
  * One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the

@@ -62,6 +62,8 @@ export const SERVER_METHODS = [
     'notices.read',
     /* 2.116.0: another module's service, through the host, for the conversation a token names. The project is the token's. */
     'services.call',
+    /* 2.119.0: whose turn each step of an epic is. About one project, so it names it. */
+    'steps.status',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are
@@ -81,6 +83,7 @@ export const SERVER_PROJECT_METHODS = [
     'sessions.placeOf',
     'notices.post',
     'notices.end',
+    'steps.status',
 ];
 /** Whether a question with this method has to name its project. */
 export const needsProject = (method) => SERVER_PROJECT_METHODS.includes(method);

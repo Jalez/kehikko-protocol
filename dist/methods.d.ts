@@ -317,6 +317,8 @@ export declare const METHODS: {
     readonly 'notices.read': "agents:message";
     /** This module's settings, opened in the host at one setting, on the person's press (2.90.0). */
     readonly 'settings.open': "settings:open";
+    /** Whose turn each step of an epic is, worked out on every ask and never stored (2.119.0, `step-status.ts`). */
+    readonly 'steps.status': "steps:read";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -999,10 +1001,10 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         note: string;
         ref: string;
-        stage: "working" | "in-review" | "blocked";
+        stage: "working" | "blocked" | "in-review";
     }, {
         ref: string;
-        stage: "working" | "in-review" | "blocked";
+        stage: "working" | "blocked" | "in-review";
         note?: string | undefined;
     }>;
     /**
@@ -2565,12 +2567,12 @@ export declare const methodParams: {
         limit: z.ZodDefault<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
         limit: number;
-        scope: "here" | "everywhere";
         offset: number;
+        scope: "here" | "everywhere";
     }, {
         limit?: number | undefined;
-        scope?: "here" | "everywhere" | undefined;
         offset?: number | undefined;
+        scope?: "here" | "everywhere" | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press but for `seen`: answered with `inboxActResult`. */
     readonly 'inbox.act': z.ZodEffects<z.ZodObject<{
@@ -3241,6 +3243,17 @@ export declare const methodParams: {
         key?: string | undefined;
     }, {
         key?: string | undefined;
+    }>;
+    /**
+     * 2.119.0. From a page or a server (`SERVER_METHODS`, naming its project): whose turn each step of the epic is;
+     * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
+     */
+    readonly 'steps.status': z.ZodObject<{
+        epic: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        epic: string;
+    }, {
+        epic: string;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */

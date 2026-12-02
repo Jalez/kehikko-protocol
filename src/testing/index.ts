@@ -35,6 +35,17 @@ export {
   type FakeWindowQuestion,
   type PageWindowConformanceOptions,
 } from './page-window.js'
+/* 2.119.0. Whose turn a step is: a stand-in host that answers `steps.status` from facts a test moves, and what a host is held to. */
+export {
+  expectStepsStatusConformance,
+  fakeStepsStatusHost,
+  fixtureFacts,
+  stepsStatusConformance,
+  type FakeStepsStatusHost,
+  type FakeStepsStatusHostOptions,
+  type StepsStatusConformanceOptions,
+  type StepsStatusFixture,
+} from './step-status.js'
 /* 2.104.0. A test run starts without the running app's environment. */
 export { APP_ENV_PREFIXES, clearAppEnvironment } from './env.js'
 /* 2.105.0. Following the place, and waiting for what a test does not control. */
