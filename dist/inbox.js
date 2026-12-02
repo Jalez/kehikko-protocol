@@ -102,6 +102,12 @@ export const inboxAsksSchema = z.object({
     text: z.string().max(LIMITS.ACTIVITY_QUESTION),
     count: z.number().int().min(1).max(1_000_000).default(1).catch(1),
     answered: z.string().max(LIMITS.MESSAGE_BODY).optional().catch(undefined),
+    /**
+     * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
+     * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
+     * one Go to it and one Dismiss for them all. Absent: the item is its own row.
+     */
+    thread: z.string().min(1).max(200).optional().catch(undefined),
 });
 /** 2.119.0. The words on the button that takes the person to a question's conversation (`inbox.open`). */
 export const INBOX_GO_TO_LABEL = 'Go to it';

@@ -91,6 +91,8 @@ describe('an Inbox item that asks', () => {
   test('`asks` is text, a count and maybe an earlier answer; a bad one is dropped and the item kept', () => {
     expect(inboxItemSchema.parse({ ...base, asks: { text: 'Merge it?' } }).asks).toEqual({ text: 'Merge it?', count: 1 })
     expect(inboxItemSchema.parse({ ...base, asks: { text: 'Merge it?', count: 3, answered: 'Yes' } }).asks).toEqual({ text: 'Merge it?', count: 3, answered: 'Yes' })
+    expect(inboxItemSchema.parse({ ...base, asks: { text: 'Q', thread: 't1' } }).asks).toEqual({ text: 'Q', count: 1, thread: 't1' })
+    expect(inboxItemSchema.parse({ ...base, asks: { text: 'Q', thread: 'x'.repeat(201) } }).asks).toEqual({ text: 'Q', count: 1 })
     expect(inboxItemSchema.parse({ ...base, asks: { text: 'Q', count: -2 } }).asks).toEqual({ text: 'Q', count: 1 })
     expect(inboxItemSchema.parse({ ...base, asks: { text: 'x'.repeat(LIMITS.ACTIVITY_QUESTION + 1) } }).asks).toBeUndefined()
     expect(inboxItemSchema.parse({ ...base, asks: 'Merge it?' }).asks).toBeUndefined()

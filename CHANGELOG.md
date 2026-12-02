@@ -22,7 +22,8 @@ parses and nothing that was taken before is refused.
   so a host groups one conversation's items into one row and Go to it takes the person there. `reportedSession(item,
   reporter)`: `session`, else the question's `to.session` when `to.module` is the reporter, never another module's.
 - `inboxItemSchema.asks` (`INBOX_ITEM_FIELD_SINCE.asks`, `inboxAsksSchema`): a module's question as text — `text`, `count`
-  (the conversation's open questions), `answered` (an answer sent from the Inbox before this version). Dropped when it
+  (the conversation's open questions), `answered` (an answer sent from the Inbox before this version), `thread` (the
+  host's opaque key for the conversation: items sharing one are one row, one Go to it, one Dismiss). Dropped when it
   does not parse. Not `go`, which an older page would call an offer. `question` on an Inbox item is now the host's own
   questions only.
 - `INBOX_GO_TO_LABEL` ("Go to it") and `INBOX_ANSWERED_THERE` ("Questions are answered in their conversation. Press Go to

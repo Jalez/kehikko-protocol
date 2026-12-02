@@ -108,12 +108,20 @@ export declare const inboxAsksSchema: z.ZodObject<{
     text: z.ZodString;
     count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
     answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /**
+     * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
+     * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
+     * one Go to it and one Dismiss for them all. Absent: the item is its own row.
+     */
+    thread: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     text: string;
     count: number;
+    thread?: string | undefined;
     answered?: string | undefined;
 }, {
     text: string;
+    thread?: unknown;
     answered?: unknown;
     count?: unknown;
 }>;
@@ -253,12 +261,20 @@ export declare const inboxItemSchema: z.ZodObject<{
         text: z.ZodString;
         count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
         answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /**
+         * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
+         * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
+         * one Go to it and one Dismiss for them all. Absent: the item is its own row.
+         */
+        thread: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         text: string;
         count: number;
+        thread?: string | undefined;
         answered?: string | undefined;
     }, {
         text: string;
+        thread?: unknown;
         answered?: unknown;
         count?: unknown;
     }>>>;
@@ -333,6 +349,7 @@ export declare const inboxItemSchema: z.ZodObject<{
     asks?: {
         text: string;
         count: number;
+        thread?: string | undefined;
         answered?: string | undefined;
     } | undefined;
     says?: string | undefined;
@@ -467,12 +484,20 @@ export declare const inboxReadResult: z.ZodObject<{
             text: z.ZodString;
             count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
             answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            /**
+             * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
+             * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
+             * one Go to it and one Dismiss for them all. Absent: the item is its own row.
+             */
+            thread: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             text: string;
             count: number;
+            thread?: string | undefined;
             answered?: string | undefined;
         }, {
             text: string;
+            thread?: unknown;
             answered?: unknown;
             count?: unknown;
         }>>>;
@@ -547,6 +572,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: {
             text: string;
             count: number;
+            thread?: string | undefined;
             answered?: string | undefined;
         } | undefined;
         says?: string | undefined;
@@ -691,12 +717,20 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: z.ZodString;
                 count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
                 answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+                /**
+                 * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
+                 * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
+                 * one Go to it and one Dismiss for them all. Absent: the item is its own row.
+                 */
+                thread: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             }, "strip", z.ZodTypeAny, {
                 text: string;
                 count: number;
+                thread?: string | undefined;
                 answered?: string | undefined;
             }, {
                 text: string;
+                thread?: unknown;
                 answered?: unknown;
                 count?: unknown;
             }>>>;
@@ -771,6 +805,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: {
                 text: string;
                 count: number;
+                thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
             says?: string | undefined;
@@ -858,6 +893,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: {
                 text: string;
                 count: number;
+                thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
             says?: string | undefined;
@@ -960,6 +996,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: {
             text: string;
             count: number;
+            thread?: string | undefined;
             answered?: string | undefined;
         } | undefined;
         says?: string | undefined;
@@ -1018,6 +1055,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: {
                 text: string;
                 count: number;
+                thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
             says?: string | undefined;

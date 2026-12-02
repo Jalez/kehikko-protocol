@@ -56,7 +56,9 @@ see files an item ("the failing test is in the auth epic, part 3") instead of mo
 
 ## Questions: notified here, answered in their conversation (2.119.0)
 
-A module's question comes as `asks: { text, count, answered? }` — text, never a control. A page draws
+A module's question comes as `asks: { text, count, answered?, thread? }` — text, never a control.
+Items that share a `thread` (the host's opaque key for one conversation) are drawn as ONE row ("3
+questions"), every question readable inside, with one Go to it and one Dismiss for them all. A page draws
 what · who · where and a filled `INBOX_GO_TO_LABEL` ("Go to it") on the row, the whole question (or
 `count` of them) inside it, and Dismiss. No choices, no reply field: the person answers in the
 conversation, where Go to it takes them (`inbox.open`). `answered` is an answer sent from the Inbox
