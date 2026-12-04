@@ -23,8 +23,8 @@ export declare const kehikkoHandSchema: z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     at: string;
-    from: string;
     to: string;
+    from: string;
     label: string;
     by?: {
         name: string;
@@ -32,8 +32,8 @@ export declare const kehikkoHandSchema: z.ZodObject<{
     } | undefined;
 }, {
     at: string;
-    from: string;
     to: string;
+    from: string;
     label: string;
     by?: unknown;
 }>;
@@ -43,8 +43,8 @@ export declare const kehikkoFlowPlaceSchema: z.ZodObject<{
     kehikot: z.ZodEffects<z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, string[], unknown>, string[], unknown>;
     hands: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
-        from: string;
         to: string;
+        from: string;
         label: string;
         by?: {
             name: string;
@@ -55,8 +55,8 @@ export declare const kehikkoFlowPlaceSchema: z.ZodObject<{
     kehikot: string[];
     hands: {
         at: string;
-        from: string;
         to: string;
+        from: string;
         label: string;
         by?: {
             name: string;
@@ -81,8 +81,8 @@ export declare const kehikkoFlowsFileSchema: z.ZodObject<{
         kehikot: string[];
         hands: {
             at: string;
-            from: string;
             to: string;
+            from: string;
             label: string;
             by?: {
                 name: string;
@@ -96,8 +96,8 @@ export declare const kehikkoFlowsFileSchema: z.ZodObject<{
         kehikot: string[];
         hands: {
             at: string;
-            from: string;
             to: string;
+            from: string;
             label: string;
             by?: {
                 name: string;
@@ -111,8 +111,8 @@ export declare const kehikkoFlowsFileSchema: z.ZodObject<{
         kehikot: string[];
         hands: {
             at: string;
-            from: string;
             to: string;
+            from: string;
             label: string;
             by?: {
                 name: string;

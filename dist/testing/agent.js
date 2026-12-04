@@ -9,7 +9,7 @@ import { PROTOCOL } from '../constants.js';
 import { MESSAGE } from '../constants.js';
 import { METHODS } from '../methods.js';
 import { SERVER_ASK_PATH } from '../server-ask.js';
-import { AGENT_DELIVERY, AGENT_TASKS, AGENT_TASK_ANSWER_MS, HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentDeliverResult, agentTaskStartResult, agentTaskView, serviceDescriptor, taskStepSchema, tasksReportParams, tasksTake, } from '../services.js';
+import { AGENT_DELIVERY, AGENT_TASKS, AGENT_TASK_ANSWER_MS, HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentDeliverResult, agentTaskStartResult, agentTaskStopResult, agentTaskView, serviceDescriptor, tasksStop, taskStepSchema, tasksReportParams, tasksTake, } from '../services.js';
 import { TELL_FINISHED_TOOL } from '../turns.js';
 import { freshPlaceToken } from '../serve/adopt.js';
 import { HOST_ENV } from '../serve/host-door.js';
@@ -518,3 +518,94 @@ export async function expectAgentViewConformance(options) {
 }
 /** 2.121.0. The view contract, beside the shared check and apart from it. */
 expectAgentConformance.view = expectAgentViewConformance;
+/**
+ * 2.122.0. THE CONTRACT of `agent.tasks`' `stop` (docs/services.md, "Stopping a run"):
+ *
+ * 1. the module's `agent.tasks` descriptor says `stop`;
+ * 2. `stop` refuses a caller the host did not vouch for (403);
+ * 3. a session it never started is `gone`;
+ * 4. a run it started is `stopped`, and its program no longer runs it — or `cannot`, saying why in words;
+ * 5. stopping it again is `stopped` or `gone`, never an error.
+ */
+export async function agentStopConformance(options) {
+    const failures = [];
+    const passed = [];
+    const check = (ok, what, why) => (ok ? passed : failures).push(ok ? what : `${what}: ${why}`);
+    const { manifest } = options;
+    const tasks = serviceDescriptor(AGENT_TASKS, manifest.services?.[AGENT_TASKS]);
+    const route = tasksStop(tasks);
+    check(Boolean(route), 'says how a task’s run is stopped', `${manifest.id} has no agent.tasks service whose descriptor parses with a stop route (services['agent.tasks'].stop: '/api/…').`);
+    if (!route)
+        return { failures, passed };
+    const host = await fakeHost(options.door ?? (async () => null));
+    const had = { origins: process.env.KEHIKOT_ORIGINS, origin: process.env.KEHIKOT_ORIGIN, host: process.env[HOST_ENV] };
+    process.env.KEHIKOT_ORIGINS = host.origin;
+    process.env.KEHIKOT_ORIGIN = host.origin;
+    process.env[HOST_ENV] = host.origin;
+    forgetMessageHosts();
+    const vouched = () => ({ 'content-type': 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: host.mintPass() });
+    const asked = (session) => ({ project: options.project, session, why: 'conformance: the person pressed Stop' });
+    const within = options.reportWithinMs ?? 15_000;
+    const undo = await options.program({ bootMs: 100 });
+    try {
+        const stranger = await options.stop(asked('conformance-none'), { 'content-type': 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: randomBytes(24).toString('base64url') }).catch(() => null);
+        check(stranger?.status === 403, 'stop refuses a caller the host did not vouch for', `stop with a pass the host never minted answered ${stranger ? `HTTP ${stranger.status}` : 'nothing'}, not 403 (vouchHost).`);
+        const none = await options.stop(asked(`conformance-${randomBytes(6).toString('hex')}`), vouched()).catch(() => null);
+        const noneRead = agentTaskStopResult.safeParse(none?.body);
+        check(none?.status === 200 && noneRead.success && noneRead.data.outcome === 'gone', 'says gone for a run it never started', `it answered ${none ? `HTTP ${none.status} ${JSON.stringify(none.body).slice(0, 160)}` : 'nothing'}; a session it did not start is { outcome: 'gone' }.`);
+        const body = { project: options.project, brief: 'conformance: a task to stop', place: null, title: 'Conformance stop' };
+        const got = await options.start(body, vouched()).catch(() => null);
+        const started = agentTaskStartResult.safeParse(got?.body);
+        const session = started.success && started.data.outcome === 'started' ? started.data.session : null;
+        check(Boolean(session), 'starts a task to stop', `start answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}.`);
+        if (!session)
+            return { failures, passed };
+        await reported({ manifest, reportWithinMs: within }, host, session);
+        const first = await options.stop(asked(session), vouched()).catch(() => null);
+        const read = agentTaskStopResult.safeParse(first?.body);
+        const outcome = read.success ? read.data.outcome : null;
+        if (outcome === 'cannot') {
+            check(read.success && read.data.why.trim().length > 3, 'says in words why it cannot stop a run', 'outcome cannot with no why; say why in a sentence for the person.');
+        }
+        else {
+            check(first?.status === 200 && outcome === 'stopped', 'stops a run it started', `it answered ${first ? `HTTP ${first.status} ${JSON.stringify(first.body).slice(0, 160)}` : 'nothing'}; a run it stopped is { outcome: 'stopped' }, one it cannot stop { outcome: 'cannot', why }.`);
+            const until = Date.now() + within;
+            let still = await options.running(session);
+            while (still && Date.now() < until) {
+                await pause(100);
+                still = await options.running(session);
+            }
+            check(!still, 'its program no longer runs a stopped run', `the program still ran ${session} ${within / 1000} s after stop answered stopped.`);
+            const again = await options.stop(asked(session), vouched()).catch(() => null);
+            const second = agentTaskStopResult.safeParse(again?.body);
+            check(again?.status === 200 && second.success && (second.data.outcome === 'stopped' || second.data.outcome === 'gone'), 'takes a second stop of the same run', `it answered ${again ? `HTTP ${again.status} ${JSON.stringify(again.body).slice(0, 160)}` : 'nothing'}; stopping a stopped run is stopped or gone.`);
+        }
+        return { failures, passed };
+    }
+    finally {
+        await undo();
+        if (had.origins === undefined)
+            delete process.env.KEHIKOT_ORIGINS;
+        else
+            process.env.KEHIKOT_ORIGINS = had.origins;
+        if (had.origin === undefined)
+            delete process.env.KEHIKOT_ORIGIN;
+        else
+            process.env.KEHIKOT_ORIGIN = had.origin;
+        if (had.host === undefined)
+            delete process.env[HOST_ENV];
+        else
+            process.env[HOST_ENV] = had.host;
+        forgetMessageHosts();
+        await host.close();
+    }
+}
+/** 2.122.0. `agentStopConformance`, throwing one error that lists every failure. */
+export async function expectAgentStopConformance(options) {
+    const said = await agentStopConformance(options);
+    if (said.failures.length)
+        throw new Error(`${options.manifest.id} fails the agent-tasks stop contract:\n- ${said.failures.join('\n- ')}`);
+    return said;
+}
+/** 2.122.0. The stop contract, beside the shared check and apart from it. */
+expectAgentConformance.stop = expectAgentStopConformance;

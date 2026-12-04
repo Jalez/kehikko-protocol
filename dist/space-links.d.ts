@@ -65,18 +65,18 @@ export declare const spaceLinkSchema: z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     at: string;
-    from: string[];
-    to: string[];
     kind: "blocks" | "shares";
+    to: string[];
+    from: string[];
     by?: {
         name: string;
         module: string;
     } | undefined;
 }, {
     at: string;
-    from: string[];
-    to: string[];
     kind: "blocks" | "shares";
+    to: string[];
+    from: string[];
     by?: unknown;
 }>;
 export type SpaceLink = z.infer<typeof spaceLinkSchema>;
@@ -91,9 +91,9 @@ export declare const spaceLinksFileSchema: z.ZodObject<{
     version: z.ZodLiteral<1>;
     links: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
-        from: string[];
-        to: string[];
         kind: "blocks" | "shares";
+        to: string[];
+        from: string[];
         by?: {
             name: string;
             module: string;
@@ -103,9 +103,9 @@ export declare const spaceLinksFileSchema: z.ZodObject<{
     version: z.ZodLiteral<1>;
     links: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
-        from: string[];
-        to: string[];
         kind: "blocks" | "shares";
+        to: string[];
+        from: string[];
         by?: {
             name: string;
             module: string;
@@ -115,9 +115,9 @@ export declare const spaceLinksFileSchema: z.ZodObject<{
     version: z.ZodLiteral<1>;
     links: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
-        from: string[];
-        to: string[];
         kind: "blocks" | "shares";
+        to: string[];
+        from: string[];
         by?: {
             name: string;
             module: string;

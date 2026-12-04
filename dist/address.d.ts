@@ -49,15 +49,15 @@ export declare const sharedAddressSchema: z.ZodObject<{
     url: string;
     intent: "show";
     at?: string | undefined;
-    title?: string | undefined;
     by?: string | undefined;
+    title?: string | undefined;
     agent?: true | undefined;
 }, {
     url: string;
     at?: string | undefined;
+    by?: string | undefined;
     title?: string | undefined;
     intent?: unknown;
-    by?: string | undefined;
     agent?: true | undefined;
 }>;
 export type SharedAddress = z.infer<typeof sharedAddressSchema>;

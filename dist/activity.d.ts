@@ -32,19 +32,19 @@ export declare const activityQuestionSchema: z.ZodObject<{
     }>;
     replyTo: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
+    text: string;
     to: {
         module: string;
         session: string;
     };
-    text: string;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
 }, {
+    text: string;
     to: {
         module: string;
         session: string;
     };
-    text: string;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
 }>;
@@ -112,12 +112,12 @@ export declare const inboxEventSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: string | undefined;
 }, {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: unknown;
 }>;
 export type InboxEvent = z.infer<typeof inboxEventSchema>;
@@ -130,22 +130,22 @@ export declare const inboxEventsSchema: z.ZodEffects<z.ZodArray<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: string | undefined;
 }, {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: unknown;
 }>, "many">, {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: string | undefined;
 }[], {
     id: string;
     says: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     sound?: unknown;
 }[]>;
 /**
@@ -246,19 +246,19 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         }>;
         replyTo: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>>>;
@@ -273,14 +273,16 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
@@ -295,14 +297,14 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: unknown;
     session?: unknown;
     project?: string | undefined;
@@ -315,20 +317,20 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }>, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
@@ -343,14 +345,14 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: unknown;
     session?: unknown;
     project?: string | undefined;
@@ -363,9 +365,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }>;
 export type ActivityItem = z.infer<typeof activityItemSchema>;
@@ -454,19 +454,19 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         }>;
         replyTo: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>>>;
@@ -481,14 +481,16 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
@@ -503,14 +505,14 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: unknown;
     session?: unknown;
     project?: string | undefined;
@@ -523,20 +525,20 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }>, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
@@ -551,14 +553,14 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: unknown;
     session?: unknown;
     project?: string | undefined;
@@ -571,20 +573,20 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }>, "many">, {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: {
+        text: string;
         to: {
             module: string;
             session: string;
         };
-        text: string;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
@@ -599,14 +601,14 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }[], {
     id: string;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
+    projectId?: string | undefined;
+    refs?: string[] | undefined;
     question?: unknown;
     session?: unknown;
     project?: string | undefined;
@@ -619,9 +621,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     since?: number | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    refs?: string[] | undefined;
     group?: string | undefined;
-    projectId?: string | undefined;
     event?: string | undefined;
 }[]>;
 /**

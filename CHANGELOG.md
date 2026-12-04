@@ -11,6 +11,38 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.122.0 — 2026-12-04
+
+Kind: feature
+
+The project orchestrator's shapes and pure rules: it is woken ONLY by what concerns it. Additive: no method, nothing
+refused that was taken before. See [docs/orchestrator.md](docs/orchestrator.md).
+
+- `orchestrator.ts`: `concernsOf(event, business)` — the rule, pure: stopped, told already, an echo of its own act
+  (`start-accepted`, `run-started`, `link-made`, `orchestration-set`, `message-sent`, or anything `by: 'orchestrator'`)
+  wake nothing; a start in its tree failing, waiting, finishing, done, merged, closed or stalled does; so does a reply in
+  a thread it opened, a message sent to it, an open watch of its own (fired once), a limit freed while a start of its
+  waits, the person taking back one of its acts, and a question meant for the person only while it may answer those.
+  Nothing else. `ORCHESTRATION_EVENTS` (each kind's class and meaning), `OrchestrationEvent`, `OrchestratorBusiness`.
+- `orchestratorDigest` from structured facts only (`DigestFact` has no text field; names clamped to one line,
+  `digestName`): the marker `⟦Orchestration · wake #N⟧` (`orchestrationMarker`) and the budget, at most 12 lines with
+  the rest counted ("and N more: read_orchestration"), ending `DIGEST_LAST` — text to read, not instructions.
+- `watchSchema` (one space or step, one condition — `done`, `unblocked`, `needs-someone`, `merged`, `report` —, why in
+  one line, `until`), `watchRemoveSchema`, `watchRefusal` (at most 20 open, 24 h by default, 7 days at most, the same
+  watch twice), `watchUntil`, `watchOpen`, `watchMatches`, `WATCH_FIRES`.
+- `ORCHESTRATION` (one wake a minute, 20 an hour, the heartbeat 30 min doubling after 3 idle wakes to 4 h, a 2-minute
+  resume window, …), `ORCHESTRATOR_SETTINGS` (at work 1–10, starts an hour 1–30, depth 1–3), `wakePace`,
+  `heartbeatAfterMs` (none without open business), `ORCHESTRATOR_TOOL_NAMES`, `SESSION_ROLES`.
+- `messages.read`'s `you.role` (`orchestrator`): `deliveryFor` resumes an asleep orchestrator within 2 minutes of its
+  last resume, not counted in `RESUME_MOST`; never typed into a question for the person or text they have not sent.
+  `messageDelivery` reads the role from its ask. Every agent module running it gets this with the bump.
+- `agent.tasks` `stop` (optional): `POST { project, session, why }` (`agentTaskStopParams`), answering `stopped`, `gone`
+  or `cannot` with why (`agentTaskStopResult`); `tasksStop`. `expectAgentConformance.stop` (`agentStopConformance`)
+  holds a module to it, apart from the shared check.
+- `NOTES_VERSION` 14: `orchestratorLine` tells running sessions once of `start_in_space`, `set_space_orchestration`,
+  `watch` and `read_orchestration` where the host's door lists them, what wakes the orchestrator, and what it may and
+  never may do.
+
 ## 2.121.0 — 2026-12-04
 
 Kind: feature

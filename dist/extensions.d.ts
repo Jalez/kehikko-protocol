@@ -46,26 +46,26 @@ export declare const notificationPayload: z.ZodObject<{
     message: string;
     epic: string;
     refs: string[];
-    level: "attention" | "done" | "info" | "blocked";
+    level: "done" | "attention" | "info" | "blocked";
+    step?: number | undefined;
     place?: {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
-    step?: number | undefined;
 }, {
     message: string;
     epic: string;
+    refs?: string[] | undefined;
+    step?: number | undefined;
     place?: {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
-    refs?: string[] | undefined;
-    step?: number | undefined;
-    level?: "attention" | "done" | "info" | "blocked" | undefined;
+    level?: "done" | "attention" | "info" | "blocked" | undefined;
 }>;
 export type NotificationPayload = z.infer<typeof notificationPayload>;
 /**

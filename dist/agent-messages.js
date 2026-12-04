@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js';
 import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic, spaceWords } from './spaces.js';
 import { LIMITS } from './limits.js';
+import { ORCHESTRATION, SESSION_ROLES } from './orchestrator.js';
 /**
  * 2.41.0. Messages between agent sessions: one agent session tells another — or every session at a
  * place, every session a module runs, or the whole project — something, as text. Shapes and the
@@ -300,6 +301,8 @@ export const messageReadResult = z.object({
         module: z.string().regex(MODULE_ID),
         session: z.string().min(1).max(LIMITS.SHOW_ID).nullable(),
         place: messageFromPlaceSchema,
+        /** 2.122.0. The role the host gave this session in its project (`SESSION_ROLES`): `orchestrator` changes how it is resumed (`deliveryFor`). Absent: none, or an older host. */
+        role: z.enum(SESSION_ROLES).optional().catch(undefined),
     })
         .nullable()
         .default(null),
@@ -961,6 +964,7 @@ export const RESUME_MOST = 3;
  *    state not known; asleep and resumed within `RESUME_EVERY_MS`, or `RESUME_MOST` resumed lately.
  *  - **type**: type them now — idle a moment, or busy in a program that queues what is typed.
  *  - **resume**: asleep: resume it the way the module resumes a session, with them as its first prompt.
+ * 2.122.0: the project's orchestrator (`role`) asleep is resumed within 2 minutes of its last resume, not counted in `RESUME_MOST`.
  */
 export function deliveryFor(c) {
     const settle = c.settleMs ?? 2_000;
@@ -984,6 +988,11 @@ export function deliveryFor(c) {
         case 'typing':
             return { act: 'wait', why: 'the person has typed at its prompt and not sent it' };
         case 'asleep':
+            if (c.role === 'orchestrator') {
+                if (c.resumedAt !== null && c.now - c.resumedAt < ORCHESTRATION.RESUME_EVERY_MS)
+                    return { act: 'wait', why: 'the orchestrator was resumed for a message a moment ago' };
+                return { act: 'resume', why: 'it is asleep, and it is the project’s orchestrator' };
+            }
             if (c.resumedAt !== null && c.now - c.resumedAt < RESUME_EVERY_MS)
                 return { act: 'wait', why: 'it was resumed for a message a moment ago' };
             if (c.resumedRecently >= RESUME_MOST)

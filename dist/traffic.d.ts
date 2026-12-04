@@ -53,8 +53,8 @@ export declare const trafficNoteSchema: z.ZodObject<{
     at: number;
     path: string;
     status: number | null;
-    kind: string;
     host: string;
+    kind: string;
     reason: string | null;
     ok: boolean | null;
     ms: number | null;
@@ -64,8 +64,8 @@ export declare const trafficNoteSchema: z.ZodObject<{
 }, {
     at: number;
     path: string;
-    kind: string;
     host: string;
+    kind: string;
     status?: number | null | undefined;
     cache?: "refused" | "hit" | "not-modified" | undefined;
     reason?: string | null | undefined;
@@ -112,7 +112,7 @@ export declare const trafficCallerSchema: z.ZodObject<{
     pid: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+    kind: "host" | "module" | "session" | "program" | "gone" | "remote";
     how: "token" | "address" | "closed" | "origin" | "process" | "route";
     place?: string | undefined;
     process?: string | undefined;
@@ -120,7 +120,7 @@ export declare const trafficCallerSchema: z.ZodObject<{
     pid?: number | undefined;
 }, {
     name: string;
-    kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+    kind: "host" | "module" | "session" | "program" | "gone" | "remote";
     how: "token" | "address" | "closed" | "origin" | "process" | "route";
     place?: string | undefined;
     process?: string | undefined;
@@ -163,7 +163,7 @@ export declare const trafficCallSchema: z.ZodObject<{
         pid: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
         name: string;
-        kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+        kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
         process?: string | undefined;
@@ -171,7 +171,7 @@ export declare const trafficCallSchema: z.ZodObject<{
         pid?: number | undefined;
     }, {
         name: string;
-        kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+        kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
         process?: string | undefined;
@@ -182,13 +182,13 @@ export declare const trafficCallSchema: z.ZodObject<{
     at: number;
     path: string;
     status: number | null;
-    kind: string;
-    by: string;
     host: string;
+    by: string;
+    kind: string;
     reason: string | null;
     ok: boolean | null;
     side: "seen" | "out" | "in";
-    reported: "module" | "host" | "sampled";
+    reported: "host" | "module" | "sampled";
     ms: number | null;
     seq: number;
     via: "page" | "server" | "process";
@@ -197,7 +197,7 @@ export declare const trafficCallSchema: z.ZodObject<{
     bytesOut?: number | undefined;
     caller?: {
         name: string;
-        kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+        kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
         process?: string | undefined;
@@ -207,11 +207,11 @@ export declare const trafficCallSchema: z.ZodObject<{
 }, {
     at: number;
     path: string;
-    kind: string;
-    by: string;
     host: string;
+    by: string;
+    kind: string;
     side: "seen" | "out" | "in";
-    reported: "module" | "host" | "sampled";
+    reported: "host" | "module" | "sampled";
     seq: number;
     via: "page" | "server" | "process";
     status?: number | null | undefined;
@@ -1066,8 +1066,8 @@ export declare const trafficConnectionSchema: z.ZodObject<{
     /** When the host first saw it open. */
     since: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
-    since: number;
     by: string;
+    since: number;
     process: string;
     remote: string;
     pid: number;
@@ -1077,8 +1077,8 @@ export declare const trafficConnectionSchema: z.ZodObject<{
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
 }, {
-    since: number;
     by: string;
+    since: number;
     process: string;
     remote: string;
     pid: number;
@@ -1113,8 +1113,8 @@ export declare const trafficProcessesSchema: z.ZodObject<{
         /** When the host first saw it open. */
         since: z.ZodNumber;
     }, "strip", z.ZodTypeAny, {
-        since: number;
         by: string;
+        since: number;
         process: string;
         remote: string;
         pid: number;
@@ -1124,8 +1124,8 @@ export declare const trafficProcessesSchema: z.ZodObject<{
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
     }, {
-        since: number;
         by: string;
+        since: number;
         process: string;
         remote: string;
         pid: number;
@@ -1141,8 +1141,8 @@ export declare const trafficProcessesSchema: z.ZodObject<{
     bytes: boolean;
     on: boolean;
     connections: {
-        since: number;
         by: string;
+        since: number;
         process: string;
         remote: string;
         pid: number;
@@ -1158,8 +1158,8 @@ export declare const trafficProcessesSchema: z.ZodObject<{
     on: boolean;
     why?: string | undefined;
     connections?: {
-        since: number;
         by: string;
+        since: number;
         process: string;
         remote: string;
         pid: number;
@@ -1208,7 +1208,7 @@ export declare const trafficReadResult: z.ZodObject<{
             pid: z.ZodOptional<z.ZodNumber>;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+            kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
             process?: string | undefined;
@@ -1216,7 +1216,7 @@ export declare const trafficReadResult: z.ZodObject<{
             pid?: number | undefined;
         }, {
             name: string;
-            kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+            kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
             process?: string | undefined;
@@ -1227,13 +1227,13 @@ export declare const trafficReadResult: z.ZodObject<{
         at: number;
         path: string;
         status: number | null;
-        kind: string;
-        by: string;
         host: string;
+        by: string;
+        kind: string;
         reason: string | null;
         ok: boolean | null;
         side: "seen" | "out" | "in";
-        reported: "module" | "host" | "sampled";
+        reported: "host" | "module" | "sampled";
         ms: number | null;
         seq: number;
         via: "page" | "server" | "process";
@@ -1242,7 +1242,7 @@ export declare const trafficReadResult: z.ZodObject<{
         bytesOut?: number | undefined;
         caller?: {
             name: string;
-            kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+            kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
             process?: string | undefined;
@@ -1252,11 +1252,11 @@ export declare const trafficReadResult: z.ZodObject<{
     }, {
         at: number;
         path: string;
-        kind: string;
-        by: string;
         host: string;
+        by: string;
+        kind: string;
         side: "seen" | "out" | "in";
-        reported: "module" | "host" | "sampled";
+        reported: "host" | "module" | "sampled";
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
@@ -1315,8 +1315,8 @@ export declare const trafficReadResult: z.ZodObject<{
             /** When the host first saw it open. */
             since: z.ZodNumber;
         }, "strip", z.ZodTypeAny, {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;
@@ -1326,8 +1326,8 @@ export declare const trafficReadResult: z.ZodObject<{
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
         }, {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;
@@ -1343,8 +1343,8 @@ export declare const trafficReadResult: z.ZodObject<{
         bytes: boolean;
         on: boolean;
         connections: {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;
@@ -1360,8 +1360,8 @@ export declare const trafficReadResult: z.ZodObject<{
         on: boolean;
         why?: string | undefined;
         connections?: {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;
@@ -1965,13 +1965,13 @@ export declare const trafficReadResult: z.ZodObject<{
         at: number;
         path: string;
         status: number | null;
-        kind: string;
-        by: string;
         host: string;
+        by: string;
+        kind: string;
         reason: string | null;
         ok: boolean | null;
         side: "seen" | "out" | "in";
-        reported: "module" | "host" | "sampled";
+        reported: "host" | "module" | "sampled";
         ms: number | null;
         seq: number;
         via: "page" | "server" | "process";
@@ -1980,7 +1980,7 @@ export declare const trafficReadResult: z.ZodObject<{
         bytesOut?: number | undefined;
         caller?: {
             name: string;
-            kind: "module" | "session" | "host" | "program" | "remote" | "gone";
+            kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
             process?: string | undefined;
@@ -2005,8 +2005,8 @@ export declare const trafficReadResult: z.ZodObject<{
         bytes: boolean;
         on: boolean;
         connections: {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;
@@ -2095,11 +2095,11 @@ export declare const trafficReadResult: z.ZodObject<{
     calls: {
         at: number;
         path: string;
-        kind: string;
-        by: string;
         host: string;
+        by: string;
+        kind: string;
         side: "seen" | "out" | "in";
-        reported: "module" | "host" | "sampled";
+        reported: "host" | "module" | "sampled";
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
@@ -2128,8 +2128,8 @@ export declare const trafficReadResult: z.ZodObject<{
         on: boolean;
         why?: string | undefined;
         connections?: {
-            since: number;
             by: string;
+            since: number;
             process: string;
             remote: string;
             pid: number;

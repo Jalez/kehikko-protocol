@@ -50,10 +50,10 @@ export declare const runResultSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     epic: string | null;
+    refs: string[];
     kind: "push" | "other" | "review" | "verify";
     state: "running" | "failed" | "cancelled" | "passed" | "queued";
     label: string;
-    refs: string[];
     queuedAt: number;
     startedAt: number | null;
     finishedAt: number | null;
@@ -64,8 +64,8 @@ export declare const runResultSchema: z.ZodObject<{
     label: string;
     queuedAt: number;
     epic?: unknown;
-    kind?: unknown;
     refs?: string[] | undefined;
+    kind?: unknown;
     startedAt?: number | null | undefined;
     finishedAt?: number | null | undefined;
     exit?: number | null | undefined;

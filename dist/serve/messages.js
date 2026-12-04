@@ -318,6 +318,8 @@ export function messageDelivery(options) {
                             mem.dirty = true;
                             continue;
                         }
+                        /* 2.122.0: who it is, its role with it, from the ask that found them. */
+                        mem.you = peeked.data.you ?? mem.you;
                         const found = wakeMessages(peeked.data);
                         const sent = Date.parse(found.at(-1)?.at ?? '');
                         mem.peek = { waiting: found.length, newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY };
@@ -339,6 +341,7 @@ export function messageDelivery(options) {
                     resumedAt: mem.resumedAt,
                     resumedRecently: resumes.length,
                     now: now(),
+                    role: mem.you?.role ?? null,
                 });
                 if (decided.act !== 'type' && decided.act !== 'resume')
                     continue;
@@ -368,7 +371,9 @@ export function messageDelivery(options) {
                 let ok = false;
                 if (decided.act === 'resume') {
                     mem.resumedAt = now();
-                    resumes.push(mem.resumedAt);
+                    /* 2.122.0: the orchestrator's resumes are not counted in RESUME_MOST. */
+                    if (mem.you?.role !== 'orchestrator')
+                        resumes.push(mem.resumedAt);
                 }
                 try {
                     ok = decided.act === 'resume' ? await resume(one.key, text) : await type(one.key, text);

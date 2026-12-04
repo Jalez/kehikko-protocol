@@ -37,7 +37,7 @@ export { HELP_LIMITS, helpSchema, helpSectionSchema, helpOf, hasHelp, } from './
 /* A module's own introduction, as slides a host shows in its introduction dialog (2.57.0). */
 export { INTRO_VIEW, INTRO_LIMITS, INTRO_TONES, INTRO_MOTIONS, introSchema, introSlideSchema, introArtSchema, introShapeSchema, introPaneSchema, introBoxSchema, introRowsSchema, introDotSchema, introLineSchema, introTextSchema, introPointerSchema, introOf, hasIntro, introSeconds, introFromFile, INTRO_FILE, INTRO_FILE_BYTES, } from './intro.js';
 /* What an agent session is told about the modules around it, one wording for every agent module (2.36.0). */
-export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, mapLine, MAP_TOOL_NAMES, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
+export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, mapLine, MAP_TOOL_NAMES, orchestratorLine, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
 /* What a release changed for agents, read from its notes' "For agents" section (2.62.0). See `agent-changes.ts`. */
 export { FOR_AGENTS, forAgentsOf, withoutForAgents, notesVersion, agentChangesFrom } from './agent-changes.js';
 /* How an agent session's turn ended, one rule for every agent module (2.55.0), and the reminder after a stall (2.56.0). See `turns.ts`. */
@@ -65,6 +65,8 @@ export { SPACE_LINK_KINDS, SHARES_MEANS, BLOCKS_MEANS, SPACE_LINK_MEANS, SIBLING
 export { FLOW_PLACE, flowPlaceKey, flowLabelSchema, kehikkoHandSchema, kehikkoFlowPlaceSchema, KEHIKKO_FLOWS_VERSION, kehikkoFlowsFileSchema, flowRefusal, } from './kehikko-flows.js';
 /* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
 export { threadsOf } from './threads.js';
+/* The project orchestrator: what wakes it (only what concerns it), its digest, its watches and its limits (2.122.0). See `orchestrator.ts`. */
+export { SESSION_ROLES, ORCHESTRATOR_ROLE, ORCHESTRATION, ORCHESTRATOR_SETTINGS, orchestrationMarker, ORCHESTRATOR_TOOL_NAMES, ORCHESTRATION_EVENTS, ORCHESTRATION_EVENT_KINDS, orchestrationStepSchema, RUN_WAITS, ORCHESTRATOR_ACTS, ORCHESTRATION_HEAD, WATCH_FIRES, WATCH_WHEN_NAMES, WATCH_ID, watchOpen, watchMatches, concernsOf, watchAboutSchema, watchSchema, watchRemoveSchema, watchUntil, watchRefusal, wakePace, heartbeatAfterMs, digestName, DIGEST_LAST, orchestratorDigest, } from './orchestrator.js';
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
@@ -72,7 +74,7 @@ export { SERVICES, SERVICE_NAMES, SERVICE_NAME, serviceName, servicesSchema, ser
 /* 2.91.0 */
 AGENT_SETUP, AGENT_CLI, agentSetupSchema, 
 /* 2.88.0 */
-HOST_CALLER, HOST_PASS_PATH, CONVERSATIONS_FINDER, AGENT_TASKS, conversationsFinderSchema, conversationsFindParams, conversationCandidateSchema, conversationsFindResult, candidatesIn, conversationsBringParams, conversationsBringResult, sameConversationPlace, SERVICE_SESSION, agentTasksSchema, AGENT_TASK_BRIEF_MAX, agentTaskStartParams, agentTaskStartResult, agentTaskView, AGENT_TASK_ANSWER_MS, tasksReportParams, tasksReportResult, restartToken, workHoldParams, workHoldResult, restartReleaseParams, restartReleaseResult, 
+HOST_CALLER, HOST_PASS_PATH, CONVERSATIONS_FINDER, AGENT_TASKS, conversationsFinderSchema, conversationsFindParams, conversationCandidateSchema, conversationsFindResult, candidatesIn, conversationsBringParams, conversationsBringResult, sameConversationPlace, SERVICE_SESSION, agentTasksSchema, AGENT_TASK_BRIEF_MAX, agentTaskStartParams, agentTaskStartResult, agentTaskView, AGENT_TASK_ANSWER_MS, agentTaskStopParams, agentTaskStopResult, AGENT_TASK_STOP_OUTCOMES, tasksStop, tasksReportParams, tasksReportResult, restartToken, workHoldParams, workHoldResult, restartReleaseParams, restartReleaseResult, 
 /* 2.85.0 */
 PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueTargetSchema, cueTargetsSchema, ownedFolderSchema, moduleFoldersSchema, foldersOwned, CHECKLIST_JSON, checklistItemJson, checklistJson, checklistListsJson, holderTakesJson, checklistJsonIn, sessionsPlaceOfParams, sessionsPlaceOfResult, 
 /* 2.86.0 */

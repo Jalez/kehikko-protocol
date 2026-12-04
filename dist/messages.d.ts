@@ -1811,8 +1811,8 @@ export declare const pressSchema: z.ZodObject<{
     item: string;
     protocol: number;
     value?: string | boolean | undefined;
-    place?: "header" | "footer" | undefined;
     text?: string | undefined;
+    place?: "header" | "footer" | undefined;
     carried?: "copy" | "open" | undefined;
 }, {
     type: "kehikot.press";
@@ -1820,8 +1820,8 @@ export declare const pressSchema: z.ZodObject<{
     item: string;
     protocol: number;
     value?: string | boolean | undefined;
-    place?: "header" | "footer" | undefined;
     text?: string | undefined;
+    place?: "header" | "footer" | undefined;
     carried?: "copy" | "open" | undefined;
 }>;
 export type Press = z.infer<typeof pressSchema>;
@@ -1881,95 +1881,95 @@ export declare const helloSchema: z.ZodObject<{
                 from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             }, "strip", z.ZodTypeAny, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>>>;
         }, "strip", z.ZodTypeAny, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>>>;
         location: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
@@ -1998,8 +1998,8 @@ export declare const helloSchema: z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         }>, {
@@ -2018,8 +2018,8 @@ export declare const helloSchema: z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         }>>>;
@@ -2034,15 +2034,15 @@ export declare const helloSchema: z.ZodObject<{
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         }, {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         }>>>;
         show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -2096,123 +2096,123 @@ export declare const helloSchema: z.ZodObject<{
                         from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                         to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                     }, "strip", z.ZodTypeAny, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>>>;
                 }, "strip", z.ZodTypeAny, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, "many">>;
             }, "strip", z.ZodTypeAny, {
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             }, {
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             }>>;
@@ -2223,14 +2223,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -2243,14 +2243,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -2265,16 +2265,16 @@ export declare const helloSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }, {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }>, "many">>;
         tracker: z.ZodDefault<z.ZodObject<{
@@ -2310,17 +2310,17 @@ export declare const helloSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }, {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }>, "many">>;
         space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
             id: z.ZodString;
@@ -2377,31 +2377,31 @@ export declare const helloSchema: z.ZodObject<{
         parts: {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[];
         kehikko: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null;
-        project: string | null;
         projectId: string | null;
+        projectPath: string | null;
+        project: string | null;
         show: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null;
-        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -2413,14 +2413,14 @@ export declare const helloSchema: z.ZodObject<{
         selection: string[];
         passage: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         } | null;
         location: {
@@ -2443,14 +2443,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -2459,9 +2459,9 @@ export declare const helloSchema: z.ZodObject<{
         dispositions: {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }[];
         content: {
@@ -2469,7 +2469,7 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2487,32 +2487,32 @@ export declare const helloSchema: z.ZodObject<{
         parts?: {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null | undefined;
-        project?: string | null | undefined;
         projectId?: string | null | undefined;
+        projectPath?: string | null | undefined;
+        project?: string | null | undefined;
         show?: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
-        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -2525,14 +2525,14 @@ export declare const helloSchema: z.ZodObject<{
         selection?: string[] | undefined;
         passage?: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         } | null | undefined;
         location?: {
@@ -2541,8 +2541,8 @@ export declare const helloSchema: z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
@@ -2557,14 +2557,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -2573,8 +2573,8 @@ export declare const helloSchema: z.ZodObject<{
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }[] | undefined;
         content?: {
@@ -2658,31 +2658,31 @@ export declare const helloSchema: z.ZodObject<{
         parts: {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[];
         kehikko: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null;
-        project: string | null;
         projectId: string | null;
+        projectPath: string | null;
+        project: string | null;
         show: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null;
-        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -2694,14 +2694,14 @@ export declare const helloSchema: z.ZodObject<{
         selection: string[];
         passage: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         } | null;
         location: {
@@ -2724,14 +2724,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -2740,9 +2740,9 @@ export declare const helloSchema: z.ZodObject<{
         dispositions: {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }[];
         content: {
@@ -2750,7 +2750,7 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2781,32 +2781,32 @@ export declare const helloSchema: z.ZodObject<{
         parts?: {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null | undefined;
-        project?: string | null | undefined;
         projectId?: string | null | undefined;
+        projectPath?: string | null | undefined;
+        project?: string | null | undefined;
         show?: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
-        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -2819,14 +2819,14 @@ export declare const helloSchema: z.ZodObject<{
         selection?: string[] | undefined;
         passage?: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         } | null | undefined;
         location?: {
@@ -2835,8 +2835,8 @@ export declare const helloSchema: z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
@@ -2851,14 +2851,14 @@ export declare const helloSchema: z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -2867,8 +2867,8 @@ export declare const helloSchema: z.ZodObject<{
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }[] | undefined;
         content?: {
@@ -2918,95 +2918,95 @@ export declare const contextMessageSchema: z.ZodObject<{
             from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
         }, "strip", z.ZodTypeAny, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>>>;
     location: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
@@ -3035,8 +3035,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     }>, {
@@ -3055,8 +3055,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     }>>>;
@@ -3071,15 +3071,15 @@ export declare const contextMessageSchema: z.ZodObject<{
         url: string;
         intent: "show";
         at?: string | undefined;
-        title?: string | undefined;
         by?: string | undefined;
+        title?: string | undefined;
         agent?: true | undefined;
     }, {
         url: string;
         at?: string | undefined;
+        by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
-        by?: string | undefined;
         agent?: true | undefined;
     }>>>;
     show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -3133,123 +3133,123 @@ export declare const contextMessageSchema: z.ZodObject<{
                     from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                     to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 }, "strip", z.ZodTypeAny, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>>>;
             }, "strip", z.ZodTypeAny, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, "many">>;
         }, "strip", z.ZodTypeAny, {
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         }, {
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         }>>;
@@ -3260,14 +3260,14 @@ export declare const contextMessageSchema: z.ZodObject<{
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         };
@@ -3280,14 +3280,14 @@ export declare const contextMessageSchema: z.ZodObject<{
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         } | undefined;
@@ -3302,16 +3302,16 @@ export declare const contextMessageSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }>, "many">>;
     tracker: z.ZodDefault<z.ZodObject<{
@@ -3347,17 +3347,17 @@ export declare const contextMessageSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }, {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }>, "many">>;
     space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
@@ -3418,31 +3418,31 @@ export declare const contextMessageSchema: z.ZodObject<{
     parts: {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[];
     kehikko: {
         id: number;
         name: string;
         key?: string | undefined;
     } | null;
-    project: string | null;
     projectId: string | null;
+    projectPath: string | null;
+    project: string | null;
     show: {
         id: string;
         subject: string;
         at?: string | undefined;
         by?: string | undefined;
     } | null;
-    projectPath: string | null;
     address: {
         url: string;
         intent: "show";
         at?: string | undefined;
-        title?: string | undefined;
         by?: string | undefined;
+        title?: string | undefined;
         agent?: true | undefined;
     } | null;
     pinned: boolean;
@@ -3455,14 +3455,14 @@ export declare const contextMessageSchema: z.ZodObject<{
     selection: string[];
     passage: {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     } | null;
     location: {
@@ -3485,14 +3485,14 @@ export declare const contextMessageSchema: z.ZodObject<{
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         };
@@ -3501,9 +3501,9 @@ export declare const contextMessageSchema: z.ZodObject<{
     dispositions: {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }[];
     content: {
@@ -3511,7 +3511,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
-    scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -3531,32 +3531,32 @@ export declare const contextMessageSchema: z.ZodObject<{
     parts?: {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
         id: number;
         name: string;
         key?: string | undefined;
     } | null | undefined;
-    project?: string | null | undefined;
     projectId?: string | null | undefined;
+    projectPath?: string | null | undefined;
+    project?: string | null | undefined;
     show?: {
         id: string;
         subject: string;
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
-    projectPath?: string | null | undefined;
     scope?: unknown;
     address?: {
         url: string;
         at?: string | undefined;
+        by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
-        by?: string | undefined;
         agent?: true | undefined;
     } | null | undefined;
     pinned?: boolean | undefined;
@@ -3569,14 +3569,14 @@ export declare const contextMessageSchema: z.ZodObject<{
     selection?: string[] | undefined;
     passage?: {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     } | null | undefined;
     location?: {
@@ -3585,8 +3585,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null | undefined;
@@ -3601,14 +3601,14 @@ export declare const contextMessageSchema: z.ZodObject<{
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         } | undefined;
@@ -3617,8 +3617,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }[] | undefined;
     content?: {
@@ -4333,8 +4333,8 @@ export declare const dragSchema: z.ZodObject<{
         kind: z.ZodDefault<z.ZodEnum<["file", "folder"]>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     }, {
         path: string;
         project: string;
@@ -4355,8 +4355,8 @@ export declare const dragSchema: z.ZodObject<{
     type: "kehikot.drag";
     file: {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     };
     phase: "start" | "end";
     dropped: boolean;
@@ -4393,8 +4393,8 @@ export declare const dropSchema: z.ZodObject<{
         kind: z.ZodDefault<z.ZodEnum<["file", "folder"]>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     }, {
         path: string;
         project: string;
@@ -4418,8 +4418,8 @@ export declare const dropSchema: z.ZodObject<{
     type: "kehikot.drop";
     file: {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     };
     protocol: number;
 }, {
@@ -4470,95 +4470,95 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             }, "strip", z.ZodTypeAny, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>>>;
         }, "strip", z.ZodTypeAny, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>>>;
         location: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
@@ -4587,8 +4587,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         }>, {
@@ -4607,8 +4607,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         }>>>;
@@ -4623,15 +4623,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         }, {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         }>>>;
         show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -4685,123 +4685,123 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                         from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                         to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                     }, "strip", z.ZodTypeAny, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>, {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     }, {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     }>>>;
                 }, "strip", z.ZodTypeAny, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }, {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }>, "many">>;
             }, "strip", z.ZodTypeAny, {
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             }, {
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             }>>;
@@ -4812,14 +4812,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -4832,14 +4832,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -4854,16 +4854,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }, {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }>, "many">>;
         tracker: z.ZodDefault<z.ZodObject<{
@@ -4899,17 +4899,17 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }, {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }>, "many">>;
         space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
             id: z.ZodString;
@@ -4966,31 +4966,31 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         parts: {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[];
         kehikko: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null;
-        project: string | null;
         projectId: string | null;
+        projectPath: string | null;
+        project: string | null;
         show: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null;
-        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -5002,14 +5002,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         selection: string[];
         passage: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         } | null;
         location: {
@@ -5032,14 +5032,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -5048,9 +5048,9 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         dispositions: {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }[];
         content: {
@@ -5058,7 +5058,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5076,32 +5076,32 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         parts?: {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null | undefined;
-        project?: string | null | undefined;
         projectId?: string | null | undefined;
+        projectPath?: string | null | undefined;
+        project?: string | null | undefined;
         show?: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
-        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -5114,14 +5114,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         selection?: string[] | undefined;
         passage?: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         } | null | undefined;
         location?: {
@@ -5130,8 +5130,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
@@ -5146,14 +5146,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -5162,8 +5162,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }[] | undefined;
         content?: {
@@ -5247,31 +5247,31 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         parts: {
             id: string;
             picked: boolean;
-            refs: string[];
             heading: string;
-            documents?: string[] | undefined;
+            refs: string[];
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[];
         kehikko: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null;
-        project: string | null;
         projectId: string | null;
+        projectPath: string | null;
+        project: string | null;
         show: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null;
-        projectPath: string | null;
         address: {
             url: string;
             intent: "show";
             at?: string | undefined;
-            title?: string | undefined;
             by?: string | undefined;
+            title?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -5283,14 +5283,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         selection: string[];
         passage: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         } | null;
         location: {
@@ -5313,14 +5313,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs: string[];
                 documents: {
                     path: string;
-                    from: number | null;
                     to: number | null;
+                    from: number | null;
                     page: number | null;
                     quoted: string;
                     section: {
-                        from: number | null;
-                        to: number | null;
                         title: string;
+                        to: number | null;
+                        from: number | null;
                     } | null;
                 }[];
             };
@@ -5329,9 +5329,9 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         dispositions: {
             value: "done" | "wont-do" | "duplicate" | "superseded";
             at: string | null;
-            note: string;
             by: string | null;
             ref: string;
+            note: string;
             target: string | null;
         }[];
         content: {
@@ -5339,7 +5339,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5370,32 +5370,32 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         parts?: {
             id: string;
             picked?: boolean | undefined;
-            refs?: string[] | undefined;
-            documents?: string[] | undefined;
             heading?: string | undefined;
+            refs?: string[] | undefined;
             files?: string[] | undefined;
+            documents?: string[] | undefined;
         }[] | undefined;
         kehikko?: {
             id: number;
             name: string;
             key?: string | undefined;
         } | null | undefined;
-        project?: string | null | undefined;
         projectId?: string | null | undefined;
+        projectPath?: string | null | undefined;
+        project?: string | null | undefined;
         show?: {
             id: string;
             subject: string;
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
-        projectPath?: string | null | undefined;
         scope?: unknown;
         address?: {
             url: string;
             at?: string | undefined;
+            by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
-            by?: string | undefined;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -5408,14 +5408,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         selection?: string[] | undefined;
         passage?: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         } | null | undefined;
         location?: {
@@ -5424,8 +5424,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             line: number;
             side: "new" | "old";
             at?: string | undefined;
-            intent?: unknown;
             by?: string | undefined;
+            intent?: unknown;
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
@@ -5440,14 +5440,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 refs?: string[] | undefined;
                 documents?: {
                     path: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                     page?: number | null | undefined;
                     quoted?: string | undefined;
                     section?: {
                         title: string;
-                        from?: number | null | undefined;
                         to?: number | null | undefined;
+                        from?: number | null | undefined;
                     } | null | undefined;
                 }[] | undefined;
             } | undefined;
@@ -5456,8 +5456,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             value: "done" | "wont-do" | "duplicate" | "superseded";
             ref: string;
             at?: string | null | undefined;
-            note?: string | undefined;
             by?: string | null | undefined;
+            note?: string | undefined;
             target?: string | null | undefined;
         }[] | undefined;
         content?: {
@@ -5501,95 +5501,95 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
         }, "strip", z.ZodTypeAny, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>, {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         }, {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         }>>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>, {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     }, {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     }>>>;
     location: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
@@ -5618,8 +5618,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     }>, {
@@ -5638,8 +5638,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     }>>>;
@@ -5654,15 +5654,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         url: string;
         intent: "show";
         at?: string | undefined;
-        title?: string | undefined;
         by?: string | undefined;
+        title?: string | undefined;
         agent?: true | undefined;
     }, {
         url: string;
         at?: string | undefined;
+        by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
-        by?: string | undefined;
         agent?: true | undefined;
     }>>>;
     show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -5716,123 +5716,123 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                     from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                     to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 }, "strip", z.ZodTypeAny, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>, {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 }, {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 }>>>;
             }, "strip", z.ZodTypeAny, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }, {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }>, "many">>;
         }, "strip", z.ZodTypeAny, {
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         }, {
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         }>>;
@@ -5843,14 +5843,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         };
@@ -5863,14 +5863,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         } | undefined;
@@ -5885,16 +5885,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }>, "many">>;
     tracker: z.ZodDefault<z.ZodObject<{
@@ -5930,17 +5930,17 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }, {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }>, "many">>;
     space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
@@ -6001,31 +6001,31 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     parts: {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[];
     kehikko: {
         id: number;
         name: string;
         key?: string | undefined;
     } | null;
-    project: string | null;
     projectId: string | null;
+    projectPath: string | null;
+    project: string | null;
     show: {
         id: string;
         subject: string;
         at?: string | undefined;
         by?: string | undefined;
     } | null;
-    projectPath: string | null;
     address: {
         url: string;
         intent: "show";
         at?: string | undefined;
-        title?: string | undefined;
         by?: string | undefined;
+        title?: string | undefined;
         agent?: true | undefined;
     } | null;
     pinned: boolean;
@@ -6038,14 +6038,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     selection: string[];
     passage: {
         path: string;
-        from: number | null;
         to: number | null;
+        from: number | null;
         page: number | null;
         quoted: string;
         section: {
-            from: number | null;
-            to: number | null;
             title: string;
+            to: number | null;
+            from: number | null;
         } | null;
     } | null;
     location: {
@@ -6068,14 +6068,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             refs: string[];
             documents: {
                 path: string;
-                from: number | null;
                 to: number | null;
+                from: number | null;
                 page: number | null;
                 quoted: string;
                 section: {
-                    from: number | null;
-                    to: number | null;
                     title: string;
+                    to: number | null;
+                    from: number | null;
                 } | null;
             }[];
         };
@@ -6084,9 +6084,9 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     dispositions: {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }[];
     content: {
@@ -6094,7 +6094,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
-    scope?: "epic" | "kehikko" | "project" | "machine" | "part" | undefined;
+    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -6114,32 +6114,32 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     parts?: {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
         id: number;
         name: string;
         key?: string | undefined;
     } | null | undefined;
-    project?: string | null | undefined;
     projectId?: string | null | undefined;
+    projectPath?: string | null | undefined;
+    project?: string | null | undefined;
     show?: {
         id: string;
         subject: string;
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
-    projectPath?: string | null | undefined;
     scope?: unknown;
     address?: {
         url: string;
         at?: string | undefined;
+        by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
-        by?: string | undefined;
         agent?: true | undefined;
     } | null | undefined;
     pinned?: boolean | undefined;
@@ -6152,14 +6152,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     selection?: string[] | undefined;
     passage?: {
         path: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
         page?: number | null | undefined;
         quoted?: string | undefined;
         section?: {
             title: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
         } | null | undefined;
     } | null | undefined;
     location?: {
@@ -6168,8 +6168,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         line: number;
         side: "new" | "old";
         at?: string | undefined;
-        intent?: unknown;
         by?: string | undefined;
+        intent?: unknown;
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null | undefined;
@@ -6184,14 +6184,14 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             refs?: string[] | undefined;
             documents?: {
                 path: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
                 page?: number | null | undefined;
                 quoted?: string | undefined;
                 section?: {
                     title: string;
-                    from?: number | null | undefined;
                     to?: number | null | undefined;
+                    from?: number | null | undefined;
                 } | null | undefined;
             }[] | undefined;
         } | undefined;
@@ -6200,8 +6200,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }[] | undefined;
     content?: {
@@ -6388,8 +6388,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     item: string;
     protocol: number;
     value?: string | boolean | undefined;
-    place?: "header" | "footer" | undefined;
     text?: string | undefined;
+    place?: "header" | "footer" | undefined;
     carried?: "copy" | "open" | undefined;
 }, {
     type: "kehikot.press";
@@ -6397,8 +6397,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     item: string;
     protocol: number;
     value?: string | boolean | undefined;
-    place?: "header" | "footer" | undefined;
     text?: string | undefined;
+    place?: "header" | "footer" | undefined;
     carried?: "copy" | "open" | undefined;
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.opened">;
@@ -6521,8 +6521,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: z.ZodDefault<z.ZodEnum<["file", "folder"]>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     }, {
         path: string;
         project: string;
@@ -6546,8 +6546,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     type: "kehikot.drop";
     file: {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     };
     protocol: number;
 }, {
@@ -8489,8 +8489,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: z.ZodDefault<z.ZodEnum<["file", "folder"]>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     }, {
         path: string;
         project: string;
@@ -8511,8 +8511,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
     type: "kehikot.drag";
     file: {
         path: string;
-        project: string;
         kind: "file" | "folder";
+        project: string;
     };
     phase: "start" | "end";
     dropped: boolean;

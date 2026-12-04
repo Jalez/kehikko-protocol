@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type SessionRole } from './orchestrator.js';
 /** A thread's name: a short word a sender picks (`auth-refactor`), so replies can be read together. */
 export declare const MESSAGE_THREAD: RegExp;
 /**
@@ -266,6 +267,7 @@ export declare const agentMessageSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         name: string;
         module: string;
+        person: boolean;
         session: string | null;
         place: {
             epic: string | null;
@@ -273,7 +275,6 @@ export declare const agentMessageSchema: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | null | undefined;
         };
-        person: boolean;
     }, {
         module: string;
         session: string | null;
@@ -424,19 +425,9 @@ export declare const agentMessageSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    choices: string[];
-    from: {
-        name: string;
-        module: string;
-        session: string | null;
-        place: {
-            epic: string | null;
-            parts: string[];
-            kehikko: string | null;
-            space?: string[] | null | undefined;
-        };
-        person: boolean;
-    };
+    kind: "report" | "question" | "note";
+    body: string;
+    thread: string | null;
     to: {
         module?: string | undefined;
         session?: {
@@ -451,15 +442,40 @@ export declare const agentMessageSchema: z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    thread: string | null;
-    body: string;
-    kind: "question" | "report" | "note";
+    choices: string[];
+    from: {
+        name: string;
+        module: string;
+        person: boolean;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
+    };
     replyTo: number | null;
     once: boolean;
     answers: string | null;
 }, {
     at: string;
     id: number;
+    body: string;
+    to: {
+        module?: string | undefined;
+        session?: {
+            module: string;
+            session: string;
+        } | undefined;
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
     from: {
         module: string;
         session: string | null;
@@ -472,24 +488,9 @@ export declare const agentMessageSchema: z.ZodObject<{
         name?: unknown;
         person?: unknown;
     };
-    to: {
-        module?: string | undefined;
-        session?: {
-            module: string;
-            session: string;
-        } | undefined;
-        project?: true | undefined;
-        place?: {
-            space?: string[] | undefined;
-            epic?: string | undefined;
-            parts?: string[] | undefined;
-            kehikko?: string | undefined;
-        } | undefined;
-    };
-    body: string;
-    choices?: unknown;
-    thread?: unknown;
     kind?: unknown;
+    thread?: unknown;
+    choices?: unknown;
     replyTo?: unknown;
     once?: unknown;
     answers?: unknown;
@@ -627,7 +628,8 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     body: string;
     token: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
+    thread?: string | undefined;
     to?: {
         module?: string | undefined;
         session?: {
@@ -642,13 +644,13 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
-    thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }, {
     body: string;
     token: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
+    thread?: string | undefined;
     to?: {
         module?: string | undefined;
         session?: {
@@ -663,13 +665,13 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
-    thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }>, {
     body: string;
     token: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
+    thread?: string | undefined;
     to?: {
         module?: string | undefined;
         session?: {
@@ -684,13 +686,13 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
-    thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }, {
     body: string;
     token: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
+    thread?: string | undefined;
     to?: {
         module?: string | undefined;
         session?: {
@@ -705,8 +707,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
-    thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }>;
 /**
@@ -840,6 +841,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
     }>;
     thread: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -854,12 +856,12 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -874,12 +876,12 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }>, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -894,12 +896,12 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -914,10 +916,9 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
 }>;
 /**
@@ -1053,6 +1054,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
     thread: z.ZodOptional<z.ZodString>;
     once: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -1067,13 +1069,13 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
     once?: boolean | undefined;
 }, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -1088,13 +1090,13 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
     once?: boolean | undefined;
 }>, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -1109,13 +1111,13 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
     once?: boolean | undefined;
 }, {
+    body: string;
     to: {
         module?: string | undefined;
         session?: {
@@ -1130,10 +1132,9 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    body: string;
-    choices?: string[] | undefined;
+    kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
-    kind?: "question" | "report" | "note" | undefined;
+    choices?: string[] | undefined;
     replyTo?: number | undefined;
     once?: boolean | undefined;
 }>;
@@ -1158,13 +1159,13 @@ export declare const messageNotifyParams: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     body: string;
     token: string;
-    thread?: string | undefined;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }, {
     body: string;
     token: string;
-    thread?: string | undefined;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }>;
 /**
  * 2.81.0. `messages.notifySession`'s params: a module's OWN notice to ONE agent session it did not hear
@@ -1184,15 +1185,15 @@ export declare const messageNotifySessionParams: z.ZodObject<{
     kind: z.ZodOptional<z.ZodEnum<["note", "report"]>>;
     thread: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    session: string;
     body: string;
-    thread?: string | undefined;
+    session: string;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }, {
-    session: string;
     body: string;
-    thread?: string | undefined;
+    session: string;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }>;
 /**
  * 2.75.0. `messages.tell`'s params: a module's OWN news to every agent session at a PLACE — an epic, some
@@ -1276,6 +1277,7 @@ export declare const messageTellParams: z.ZodObject<{
     kind: z.ZodOptional<z.ZodEnum<["note", "report"]>>;
     thread: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
+    body: string;
     to: {
         place: {
             space?: string[] | undefined;
@@ -1284,10 +1286,10 @@ export declare const messageTellParams: z.ZodObject<{
             kehikko?: string | undefined;
         };
     };
-    body: string;
-    thread?: string | undefined;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }, {
+    body: string;
     to: {
         place: {
             space?: string[] | undefined;
@@ -1296,9 +1298,8 @@ export declare const messageTellParams: z.ZodObject<{
             kehikko?: string | undefined;
         };
     };
-    body: string;
-    thread?: string | undefined;
     kind?: "report" | "note" | undefined;
+    thread?: string | undefined;
 }>;
 /**
  * 2.50.0. `messages.mine`'s params, from a module's page under `agents:message`: the messages
@@ -1351,6 +1352,7 @@ export declare const messageMineResult: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             name: string;
             module: string;
+            person: boolean;
             session: string | null;
             place: {
                 epic: string | null;
@@ -1358,7 +1360,6 @@ export declare const messageMineResult: z.ZodObject<{
                 kehikko: string | null;
                 space?: string[] | null | undefined;
             };
-            person: boolean;
         }, {
             module: string;
             session: string | null;
@@ -1509,19 +1510,9 @@ export declare const messageMineResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        choices: string[];
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
-        };
+        kind: "report" | "question" | "note";
+        body: string;
+        thread: string | null;
         to: {
             module?: string | undefined;
             session?: {
@@ -1536,15 +1527,40 @@ export declare const messageMineResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        thread: string | null;
-        body: string;
-        kind: "question" | "report" | "note";
+        choices: string[];
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+        };
         replyTo: number | null;
         once: boolean;
         answers: string | null;
     }, {
         at: string;
         id: number;
+        body: string;
+        to: {
+            module?: string | undefined;
+            session?: {
+                module: string;
+                session: string;
+            } | undefined;
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -1557,24 +1573,9 @@ export declare const messageMineResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            module?: string | undefined;
-            session?: {
-                module: string;
-                session: string;
-            } | undefined;
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        body: string;
-        choices?: unknown;
-        thread?: unknown;
         kind?: unknown;
+        thread?: unknown;
+        choices?: unknown;
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
@@ -1584,19 +1585,9 @@ export declare const messageMineResult: z.ZodObject<{
     messages: {
         at: string;
         id: number;
-        choices: string[];
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
-        };
+        kind: "report" | "question" | "note";
+        body: string;
+        thread: string | null;
         to: {
             module?: string | undefined;
             session?: {
@@ -1611,9 +1602,19 @@ export declare const messageMineResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        thread: string | null;
-        body: string;
-        kind: "question" | "report" | "note";
+        choices: string[];
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+        };
         replyTo: number | null;
         once: boolean;
         answers: string | null;
@@ -1623,6 +1624,21 @@ export declare const messageMineResult: z.ZodObject<{
     messages: {
         at: string;
         id: number;
+        body: string;
+        to: {
+            module?: string | undefined;
+            session?: {
+                module: string;
+                session: string;
+            } | undefined;
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -1635,24 +1651,9 @@ export declare const messageMineResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            module?: string | undefined;
-            session?: {
-                module: string;
-                session: string;
-            } | undefined;
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        body: string;
-        choices?: unknown;
-        thread?: unknown;
         kind?: unknown;
+        thread?: unknown;
+        choices?: unknown;
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
@@ -1744,6 +1745,7 @@ export declare const messageReadResult: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             name: string;
             module: string;
+            person: boolean;
             session: string | null;
             place: {
                 epic: string | null;
@@ -1751,7 +1753,6 @@ export declare const messageReadResult: z.ZodObject<{
                 kehikko: string | null;
                 space?: string[] | null | undefined;
             };
-            person: boolean;
         }, {
             module: string;
             session: string | null;
@@ -1902,19 +1903,9 @@ export declare const messageReadResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        choices: string[];
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
-        };
+        kind: "report" | "question" | "note";
+        body: string;
+        thread: string | null;
         to: {
             module?: string | undefined;
             session?: {
@@ -1929,15 +1920,40 @@ export declare const messageReadResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        thread: string | null;
-        body: string;
-        kind: "question" | "report" | "note";
+        choices: string[];
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+        };
         replyTo: number | null;
         once: boolean;
         answers: string | null;
     }, {
         at: string;
         id: number;
+        body: string;
+        to: {
+            module?: string | undefined;
+            session?: {
+                module: string;
+                session: string;
+            } | undefined;
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -1950,24 +1966,9 @@ export declare const messageReadResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            module?: string | undefined;
-            session?: {
-                module: string;
-                session: string;
-            } | undefined;
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        body: string;
-        choices?: unknown;
-        thread?: unknown;
         kind?: unknown;
+        thread?: unknown;
+        choices?: unknown;
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
@@ -1993,6 +1994,8 @@ export declare const messageReadResult: z.ZodObject<{
             space?: unknown;
             parts?: unknown;
         }>;
+        /** 2.122.0. The role the host gave this session in its project (`SESSION_ROLES`): `orchestrator` changes how it is resumed (`deliveryFor`). Absent: none, or an older host. */
+        role: z.ZodCatch<z.ZodOptional<z.ZodEnum<["orchestrator"]>>>;
     }, "strip", z.ZodTypeAny, {
         module: string;
         session: string | null;
@@ -2002,6 +2005,7 @@ export declare const messageReadResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | null | undefined;
         };
+        role?: "orchestrator" | undefined;
     }, {
         module: string;
         session: string | null;
@@ -2011,24 +2015,15 @@ export declare const messageReadResult: z.ZodObject<{
             space?: unknown;
             parts?: unknown;
         };
+        role?: unknown;
     }>>>;
 }, "strip", z.ZodTypeAny, {
     messages: {
         at: string;
         id: number;
-        choices: string[];
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
-        };
+        kind: "report" | "question" | "note";
+        body: string;
+        thread: string | null;
         to: {
             module?: string | undefined;
             session?: {
@@ -2043,9 +2038,19 @@ export declare const messageReadResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        thread: string | null;
-        body: string;
-        kind: "question" | "report" | "note";
+        choices: string[];
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+        };
         replyTo: number | null;
         once: boolean;
         answers: string | null;
@@ -2060,23 +2065,13 @@ export declare const messageReadResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | null | undefined;
         };
+        role?: "orchestrator" | undefined;
     } | null;
 }, {
     messages: {
         at: string;
         id: number;
-        from: {
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                kehikko: string | null;
-                space?: unknown;
-                parts?: unknown;
-            };
-            name?: unknown;
-            person?: unknown;
-        };
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2091,10 +2086,21 @@ export declare const messageReadResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: unknown;
-        thread?: unknown;
+        from: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            name?: unknown;
+            person?: unknown;
+        };
         kind?: unknown;
+        thread?: unknown;
+        choices?: unknown;
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
@@ -2109,6 +2115,7 @@ export declare const messageReadResult: z.ZodObject<{
             space?: unknown;
             parts?: unknown;
         };
+        role?: unknown;
     } | null | undefined;
 }>;
 export type MessageReadResult = z.infer<typeof messageReadResult>;
@@ -2523,6 +2530,13 @@ export interface DeliveryCase {
     /** How many sessions this module resumed for messages in the last `RESUME_EVERY_MS`. */
     resumedRecently: number;
     now: number;
+    /**
+     * 2.122.0. The role the host gave it (`you.role` in `messages.read`'s answer). `orchestrator`: asleep, it is
+     * resumed within `ORCHESTRATION.RESUME_EVERY_MS` (2 min) of the last time, and its resumes are not counted in
+     * `RESUME_MOST`, so the project's orchestrator is not kept waiting behind other sessions. Nothing else changes:
+     * never typed into a question for the person or text they have not sent. Absent: none.
+     */
+    role?: SessionRole | null;
 }
 /** 2.48.0. A decision, and why, in a few words for a log line. */
 export interface Delivery {
@@ -2539,5 +2553,6 @@ export interface Delivery {
  *    state not known; asleep and resumed within `RESUME_EVERY_MS`, or `RESUME_MOST` resumed lately.
  *  - **type**: type them now — idle a moment, or busy in a program that queues what is typed.
  *  - **resume**: asleep: resume it the way the module resumes a session, with them as its first prompt.
+ * 2.122.0: the project's orchestrator (`role`) asleep is resumed within 2 minutes of its last resume, not counted in `RESUME_MOST`.
  */
 export declare function deliveryFor(c: DeliveryCase): Delivery;

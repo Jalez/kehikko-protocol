@@ -143,12 +143,12 @@ export declare const absentModuleSchema: z.ZodObject<{
     says: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    module: string;
     says: string;
+    module: string;
 }, {
     name: string;
-    module: string;
     says: string;
+    module: string;
 }>;
 export type AbsentModule = z.infer<typeof absentModuleSchema>;
 /** A session's place, as the notes say it. `project` is the folder. */
@@ -276,8 +276,9 @@ export interface NotesInput {
  * 12 (2.120.0): a question is asked in the agent's own reply and answered in its conversation
  * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
  * 13 (2.121.0): the Spaces Map's tools on the host's door and what a shares link means (`mapLine`).
+ * 14 (2.122.0): the project orchestrator — the tools only it calls, what wakes it, what it may and never does (`orchestratorLine`).
  */
-export declare const NOTES_VERSION = 13;
+export declare const NOTES_VERSION = 14;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -360,6 +361,13 @@ export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_
  * is not to be called; with Map and flows off in a project the tools say so and change nothing.
  */
 export declare function mapLine(host: string): string;
+/**
+ * 2.122.0. The line every agent session is told about the project orchestrator: who it is, the host's tools only it
+ * calls (`ORCHESTRATOR_TOOL_NAMES`, where the door lists them; anyone else asks it in a message), what wakes it
+ * (only what concerns it, under `ORCHESTRATION_HEAD`), what it may do and what it never does whatever the setting.
+ * The same words teach the orchestrator its role and every other session where to turn.
+ */
+export declare function orchestratorLine(host: string): string;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export declare function startNotes(input: NotesInput, moved?: boolean): string;
 /** What a session is told at a prompt when the modules on its kehikko changed; null when nothing it was told did. */
