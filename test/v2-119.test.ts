@@ -50,8 +50,8 @@ describe('the version', () => {
   test('is 2.119.0, and PROTOCOL is still 2', () => {
     expect(PROTOCOL).toBe(2)
     expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.119.0')
-    /* 2.120.0 came after it; the package says the newest. */
-    expect(JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).version).toBe('2.120.0')
+    /* Later versions came after it; the package says the newest (build.test.ts holds which). */
+    expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8').indexOf('## 2.119.0')).toBeGreaterThan(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8').indexOf(`## ${JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).version}`))
   })
 })
 

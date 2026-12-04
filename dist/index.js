@@ -37,7 +37,7 @@ export { HELP_LIMITS, helpSchema, helpSectionSchema, helpOf, hasHelp, } from './
 /* A module's own introduction, as slides a host shows in its introduction dialog (2.57.0). */
 export { INTRO_VIEW, INTRO_LIMITS, INTRO_TONES, INTRO_MOTIONS, introSchema, introSlideSchema, introArtSchema, introShapeSchema, introPaneSchema, introBoxSchema, introRowsSchema, introDotSchema, introLineSchema, introTextSchema, introPointerSchema, introOf, hasIntro, introSeconds, introFromFile, INTRO_FILE, INTRO_FILE_BYTES, } from './intro.js';
 /* What an agent session is told about the modules around it, one wording for every agent module (2.36.0). */
-export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
+export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, mapLine, MAP_TOOL_NAMES, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
 /* What a release changed for agents, read from its notes' "For agents" section (2.62.0). See `agent-changes.ts`. */
 export { FOR_AGENTS, forAgentsOf, withoutForAgents, notesVersion, agentChangesFrom } from './agent-changes.js';
 /* How an agent session's turn ended, one rule for every agent module (2.55.0), and the reminder after a stall (2.56.0). See `turns.ts`. */
@@ -59,6 +59,12 @@ export { JOURNEYS_MODULE, JOURNEYS_FILE, journeyStepSchema, journeyGroupSchema, 
 export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, planMarkSchema, planAsideSchema, } from './plan.js';
 /* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
 export { STEP_TURNS, STEP_TURN_NAMES, STEP_RUN_STATES, STEP_RUN_STATE_NAMES, STEP_REF_STATES, stepRunSchema, stepRefSchema, stepStatusSchema, stepsStatusResult, turnOf, stepsStatusOf, stepIsDone, gateOpen, refSettled, runStateOf, } from './step-status.js';
+/* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
+export { SPACE_LINK_KINDS, SHARES_MEANS, BLOCKS_MEANS, SPACE_LINK_MEANS, SIBLINGS_SHARE, SPACE_LINKS_VERSION, spaceLinkBySchema, spaceLinkSchema, spaceLinksFileSchema, emptySpaceLinks, normalLink, linkKey, pathsNest, loopOf, linkRefusal, sharesOf, blockersOf, SPACE_STATES, SPACE_STATE_NAMES, SPACE_STATE_WORDS, STATE_ICONS, spaceStateOf, summaryStateOf, } from './space-links.js';
+/* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
+export { FLOW_PLACE, flowPlaceKey, flowLabelSchema, kehikkoHandSchema, kehikkoFlowPlaceSchema, KEHIKKO_FLOWS_VERSION, kehikkoFlowsFileSchema, flowRefusal, } from './kehikko-flows.js';
+/* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
+export { threadsOf } from './threads.js';
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */

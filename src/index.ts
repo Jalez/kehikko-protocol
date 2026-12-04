@@ -657,6 +657,8 @@ export {
   absentLine,
   researchLine,
   finishLine,
+  mapLine,
+  MAP_TOOL_NAMES,
   startNotes,
   changeNotes,
   sessionNotes,
@@ -1000,6 +1002,65 @@ export {
   type StepsStatusFacts,
   type StatusStep,
 } from './step-status.js'
+
+/* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
+export {
+  SPACE_LINK_KINDS,
+  SHARES_MEANS,
+  BLOCKS_MEANS,
+  SPACE_LINK_MEANS,
+  SIBLINGS_SHARE,
+  SPACE_LINKS_VERSION,
+  spaceLinkBySchema,
+  spaceLinkSchema,
+  spaceLinksFileSchema,
+  emptySpaceLinks,
+  normalLink,
+  linkKey,
+  pathsNest,
+  loopOf,
+  linkRefusal,
+  sharesOf,
+  blockersOf,
+  SPACE_STATES,
+  SPACE_STATE_NAMES,
+  SPACE_STATE_WORDS,
+  STATE_ICONS,
+  spaceStateOf,
+  summaryStateOf,
+  type SpaceLinkKind,
+  type SpaceLinkBy,
+  type SpaceLink,
+  type SpaceLinksFile,
+  type PlanSpaceEdge,
+  type PlanStepSpace,
+  type SpacePlans,
+  type LinkAsk,
+  type SpaceNamer,
+  type SharedSpace,
+  type SpaceState,
+  type SpaceSessionState,
+  type SpaceStateInput,
+} from './space-links.js'
+
+/* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
+export {
+  FLOW_PLACE,
+  flowPlaceKey,
+  flowLabelSchema,
+  kehikkoHandSchema,
+  kehikkoFlowPlaceSchema,
+  KEHIKKO_FLOWS_VERSION,
+  kehikkoFlowsFileSchema,
+  flowRefusal,
+  type KehikkoHand,
+  type KehikkoFlowPlace,
+  type KehikkoFlowsFile,
+  type HandAsk,
+} from './kehikko-flows.js'
+
+/* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
+export { threadsOf, type Thread, type ThreadSide, type ThreadMessage } from './threads.js'
 
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export {

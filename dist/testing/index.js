@@ -1,5 +1,5 @@
 /* 2.96.0. Test harnesses a module runs in its own suite. Node-only. */
-export { agentConformance, expectAgentConformance, fakeHost, } from './agent.js';
+export { agentConformance, agentViewConformance, expectAgentConformance, expectAgentViewConformance, fakeHost, } from './agent.js';
 /* 2.116.0. A service called through the host: a stand-in host, a stand-in provider, and what a provider's route is held to. */
 export { expectServiceConformance, fakeServiceHost, fakeServiceProvider, serviceConformance, } from './services.js';
 /* 2.117.0. A page in a window of its own: a stand-in host, and what a host is held to. */

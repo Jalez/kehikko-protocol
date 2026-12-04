@@ -1,3 +1,4 @@
+import type { Landed, Opened } from '../messages.js';
 /**
  * 2.96.0. The conformance check every agent module runs in its own test suite, with one file:
  *
@@ -189,3 +190,45 @@ export declare function fakeHost(door: AgentDoor): Promise<FakeHost>;
 export declare function agentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
 /** `agentConformance`, throwing one error that lists every failure. For a test. */
 export declare function expectAgentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
+export declare namespace expectAgentConformance {
+    var view: typeof expectAgentViewConformance;
+}
+/**
+ * 2.121.0. What the view check needs: the module's manifest, a conversation it keeps that no task started, and
+ * a way to show its `agent.tasks` view as a host frames it. Separate from `expectAgentConformance` (it is
+ * `expectAgentConformance.view`), so a module that runs the shared check does not start failing before it
+ * takes this one on.
+ */
+export interface AgentViewConformanceOptions {
+    /** The module's manifest, as it exports it. */
+    manifest: AgentConformanceOptions['manifest'];
+    /**
+     * A conversation this module keeps that NO task started — one the person started in the module's own page,
+     * or one placed afterwards — by its own id. Its id may hold characters a URL must encode.
+     */
+    conversation(): Promise<string>;
+    /** Show the view at `path` (the `view` with the conversation in it, encoded) as a host frames it, in the test's DOM. */
+    show(path: string): Promise<ShownAgentView>;
+}
+/** 2.121.0. The view, shown. Each answer is read from the page itself, as a person would see it. */
+export interface ShownAgentView {
+    /** Which conversation the page shows, by its own id; null when it shows none. */
+    showing(): Promise<string | null> | string | null;
+    /** Hand the page `message` as the host posts it after its greeting; the `kehikot.landed` the page sent back, or null when none came. */
+    opened(message: Opened): Promise<Landed | null>;
+    /** Type `text` in the view's input and send it as the person would; what the conversation received, or null when nothing reached it. */
+    type(text: string): Promise<string | null>;
+    close(): Promise<void> | void;
+}
+/**
+ * 2.121.0. THE CONTRACT of an `agent.tasks` view (docs/services.md, "The view"):
+ *
+ * 1. the module provides `agent.tasks`, and its descriptor parses;
+ * 2. the view shows ANY conversation the module keeps, by its own id — not only one a task started;
+ * 3. when the host greets the framed view and sends `kehikot.opened` with `go`, the view lands with `land()`:
+ *    `kehikot.landed` carrying that `go`, on the `question` or in the `conversation` (then saying why);
+ * 4. typing in the view reaches the conversation.
+ */
+export declare function agentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;
+/** 2.121.0. `agentViewConformance`, throwing one error that lists every failure. */
+export declare function expectAgentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;

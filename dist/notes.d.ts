@@ -275,8 +275,9 @@ export interface NotesInput {
  * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
  * 12 (2.120.0): a question is asked in the agent's own reply and answered in its conversation
  * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
+ * 13 (2.121.0): the Spaces Map's tools on the host's door and what a shares link means (`mapLine`).
  */
-export declare const NOTES_VERSION = 12;
+export declare const NOTES_VERSION = 13;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -350,6 +351,15 @@ export declare const KEHIKKO_SKILLS_HEAD = "Skills of this kehikko, written by t
 export declare function researchLine(self: NotesSelf): string;
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export declare function finishLine(self: NotesSelf): string;
+/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. */
+export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_kehikot", "propose_orchestration"];
+/**
+ * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
+ * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling
+ * sub-spaces share without a link, and that a plan's order is changed in its plan. A tool the door does not list
+ * is not to be called; with Map and flows off in a project the tools say so and change nothing.
+ */
+export declare function mapLine(host: string): string;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export declare function startNotes(input: NotesInput, moved?: boolean): string;
 /** What a session is told at a prompt when the modules on its kehikko changed; null when nothing it was told did. */

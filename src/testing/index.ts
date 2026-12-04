@@ -1,8 +1,12 @@
 /* 2.96.0. Test harnesses a module runs in its own suite. Node-only. */
 export {
   agentConformance,
+  agentViewConformance,
   expectAgentConformance,
+  expectAgentViewConformance,
   fakeHost,
+  type AgentViewConformanceOptions,
+  type ShownAgentView,
   type AgentConformance,
   type AgentConformanceOptions,
   type AgentDoor,

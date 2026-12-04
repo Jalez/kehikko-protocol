@@ -542,6 +542,22 @@ export const LIMITS = {
     SPACE_DEPTH: 32,
     /** 2.89.0. How many spaces one tree (`spaceTreeSchema`) may hold in all, at every depth. */
     SPACES: 2000,
+    /** 2.121.0. How many links one project's `space-links.json` holds (`space-links.ts`). More are refused; a file with more is read to here. */
+    SPACE_LINKS: 500,
+    /** 2.121.0. How many blocks links may run into one space. */
+    SPACE_BLOCKS_INTO: 32,
+    /** 2.121.0. How long the `why` an agent gives for a link may be, in characters. */
+    SPACE_LINK_WHY: 120,
+    /** 2.121.0. How many kehikot one place of `kehikko-flows.json` lists (`kehikko-flows.ts`). */
+    FLOW_KEHIKOT: 16,
+    /** 2.121.0. How many hand-ons one place of `kehikko-flows.json` holds. */
+    FLOW_HANDS: 64,
+    /** 2.121.0. How long the label of one hand-on may be: one line, in characters. */
+    FLOW_LABEL: 40,
+    /** 2.121.0. How many places `kehikko-flows.json` holds: a place is a space, or none (`''`). */
+    FLOW_PLACES: 2001,
+    /** 2.121.0. How many threads `threadsOf` gives back at most, the newest first. */
+    THREADS: 200,
     /** 2.108.0. How long a host lets a module's own clean-up (`uninstall.ts`) run before it stops it, in ms. */
     UNINSTALL_MS: 60_000,
     /** 2.108.0. How many items each list of a clean-up's report holds; more are cut. */

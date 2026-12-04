@@ -4,6 +4,7 @@ import { spaceWords } from './spaces.js';
 import { messagesNotes, markersNote, messagingLine } from './agent-messages.js';
 import { boardNotes } from './notices.js';
 import { versionParts } from './since.js';
+import { BLOCKS_MEANS, SHARES_MEANS } from './space-links.js';
 /**
  * 2.36.0. What an agent session is told about the modules around it, in ONE wording for every module
  * that runs agent sessions, so a Claude conversation and a Codex one on the same kehikko are told
@@ -131,8 +132,9 @@ export const absentModuleSchema = z.object({
  * kept in its record (`NotesTold.board`) is told the whole board at its next prompt by that alone.
  * 12 (2.120.0): a question is asked in the agent's own reply and answered in its conversation
  * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
+ * 13 (2.121.0): the Spaces Map's tools on the host's door and what a shares link means (`mapLine`).
  */
-export const NOTES_VERSION = 12;
+export const NOTES_VERSION = 13;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -270,6 +272,22 @@ export function finishLine(self) {
         + 'turn only saying you are waiting. If an action is refused (a permission check), ask the same way and say what '
         + 'granting it means. A turn that ends any other way shows the person “Stopped without finishing”.');
 }
+/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. */
+export const MAP_TOOL_NAMES = ['read_map', 'link_spaces', 'link_kehikot', 'propose_orchestration'];
+/**
+ * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
+ * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling
+ * sub-spaces share without a link, and that a plan's order is changed in its plan. A tool the door does not list
+ * is not to be called; with Map and flows off in a project the tools say so and change nothing.
+ */
+export function mapLine(host) {
+    return (`The Spaces Map, on the ${host} MCP server where it lists these tools: read_map reads the project's spaces, the state `
+        + 'each is in and the links between them; link_spaces links two spaces as blocks or shares, or removes a link an agent made; '
+        + 'link_kehikot says what one kehikko of a place hands on to another; propose_orchestration offers the person that a space '
+        + `start its sub-spaces' plan steps on its own, which only the person turns on. ${BLOCKS_MEANS} ${SHARES_MEANS} Sibling `
+        + 'sub-spaces share without a link. The order of the steps of one plan is that plan’s: change it with the plan’s module, '
+        + 'never with link_spaces. When Map and flows are off in a project, these tools say so and change nothing.');
+}
 const others = (all, self) => all ? all.filter((one) => one.module !== self.module) : null;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export function startNotes(input, moved = false) {
@@ -282,6 +300,7 @@ export function startNotes(input, moved = false) {
         `Kehikot: this conversation ${moved ? 'has been moved, and now belongs' : 'belongs'} to ${placeWords(place)}. That is its place whatever the person has on screen; the ${host} MCP server answers about it (my_place, read_canvas).`,
         researchLine(input.self),
         finishLine(input.self),
+        mapLine(host),
     ];
     if (input.messaging) {
         lines.push(messagingLine(input.self, input.messaging.session, Boolean(input.actOnMessages), input.messaging.listed !== false));

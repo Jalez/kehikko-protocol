@@ -11,6 +11,34 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.121.0 — 2026-12-04
+
+Kind: feature
+
+The Spaces Map's shapes: links between spaces, a space's state, kehikko flows and threads. Additive and pure: no
+method, no message, nothing refused that was taken before. See [docs/space-links.md](docs/space-links.md).
+
+- `space-links.ts`: `spaceLinkSchema`, `spaceLinksFileSchema` (`.kehikot/host/space-links.json`, read one link at a
+  time; another version does not parse), `SPACE_LINK_KINDS` (`blocks`, `shares`), `normalLink`, `linkKey`,
+  `linkRefusal(links, plans, tree, next)` — an end that is no space, itself, a space it holds or is held by, the same
+  link again, two steps of one plan (sent back to the plan's tool), the limits, and a loop over the links and the plans'
+  order together, named (`loopOf`). `sharesOf` (links, then siblings by rule: `SIBLINGS_SHARE`), `blockersOf`.
+- What shares means, said once: `SHARES_MEANS` (kept informed of each other, may read each other's work, drawn as
+  related, never makes anything wait), beside `BLOCKS_MEANS` and `SPACE_LINK_MEANS`.
+- A space's state, read and never stored: `spaceStateOf` (sessions, then the step's turn, then links; missing facts
+  never make a space done or free it), `summaryStateOf`, `SPACE_STATES`, `SPACE_STATE_WORDS`, `STATE_ICONS` (Lucide
+  names).
+- `kehikko-flows.ts`: `kehikkoFlowsFileSchema` (`.kehikot/host/kehikko-flows.json`), `flowPlaceKey`, `flowLabelSchema`,
+  `flowRefusal`. A place's kehikot are the project's kehikot by key: the same kehikko, never a copy.
+- `threads.ts`: `threadsOf(messages)`, threads derived from the messages a host keeps.
+- `LIMITS.SPACE_LINKS` (500), `SPACE_BLOCKS_INTO` (32), `SPACE_LINK_WHY` (120), `FLOW_KEHIKOT` (16), `FLOW_HANDS` (64),
+  `FLOW_LABEL` (40), `FLOW_PLACES`, `THREADS` (200).
+- The agent-tasks `view` contract (docs/services.md, "The view"): it shows any conversation the module keeps by its own
+  id, lands when greeted with `go`, and takes typing. `expectAgentConformance.view` (`agentViewConformance`,
+  `expectAgentViewConformance`) holds a module to it, apart from the shared check.
+- `NOTES_VERSION` 13: `mapLine` tells running sessions once of `read_map`, `link_spaces`, `link_kehikot` and
+  `propose_orchestration` (`MAP_TOOL_NAMES`) where the host's door lists them, and what blocks and shares mean.
+
 ## 2.120.0 — 2026-12-02
 
 Kind: feature
