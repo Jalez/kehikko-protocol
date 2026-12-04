@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.122.1 — 2026-12-04
+
+Kind: fix
+
+A slow but working page is no longer taken as silent. `LANDED_WAIT_MS` (1500) was shorter than the time a page may take
+to find its conversation before answering `kehikot.opened` (the agent kit waits up to 4 s).
+
+- `LAND_WITHIN_MS` (4000): a page answers `kehikot.landed` within it, or says `none`. `LANDED_WAIT_MS` is now derived
+  from it, 5000 (was 1500).
+- Silence from a page on 2.120.0+ means it did not land (`none`), never "opened"; only a page before 2.120.0, which
+  cannot answer, counts as opened by silence. `landedWaitFor(protocolVersion)` returns `{ waitMs, silenceIsLanded }` so a
+  host does not re-derive it; `LANDED_SINCE` is `'2.120.0'`.
+
 ## 2.122.0 — 2026-12-04
 
 Kind: feature

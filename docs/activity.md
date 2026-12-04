@@ -366,8 +366,8 @@ conversation:
 - Go to it sends `kehikot.opened` with a `go` token; the page lands on the question where its program
   allows (scrolled to it, the dialog asking it), else opens the conversation and says so in words, and
   answers once with `land(...)` (`kehikot.landed`). It never types anything. A host clears the
-  conversation's items that were open at the press once the page landed (or said nothing for
-  `LANDED_WAIT_MS`), never after `none`, and never a question that arrived after the press.
+  conversation's items that were open at the press once the page landed (silence from a page on
+  2.120.0+ after `LANDED_WAIT_MS` is `none`, not landed; only an older page's silence counts: `landedWaitFor`), never after `none`, and never a question that arrived after the press.
 - `choices` from a cached tool list is accepted and ignored, and the agent is told so; nothing errors.
   Answers sent from the Inbox before the update are ordinary stored messages and are delivered as before.
 
