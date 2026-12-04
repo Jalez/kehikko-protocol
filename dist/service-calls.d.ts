@@ -168,6 +168,7 @@ export declare const SERVICE_OPS: {
                 folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
                 branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
             }, "strip", z.ZodTypeAny, {
+                title: string;
                 project: string;
                 place: {
                     epic: string | null;
@@ -175,20 +176,20 @@ export declare const SERVICE_OPS: {
                     kehikko: string | null;
                     space?: string[] | undefined;
                 } | null;
-                title: string;
                 brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
+                } | undefined;
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
                 } | undefined;
-                step?: {
-                    id: string;
-                    epic: string;
-                    module: string;
-                } | undefined;
             }, {
+                title: string;
                 project: string;
                 place: {
                     epic: string | null;
@@ -196,13 +197,13 @@ export declare const SERVICE_OPS: {
                     parts?: string[] | undefined;
                     kehikko?: string | null | undefined;
                 } | null;
-                title: string;
                 brief: string;
+                step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: unknown;
-                step?: unknown;
             }>, {
+                title: string;
                 project: string;
                 place: {
                     epic: string | null;
@@ -210,20 +211,20 @@ export declare const SERVICE_OPS: {
                     kehikko: string | null;
                     space?: string[] | undefined;
                 } | null;
-                title: string;
                 brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
+                } | undefined;
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
                 } | undefined;
-                step?: {
-                    id: string;
-                    epic: string;
-                    module: string;
-                } | undefined;
             }, {
+                title: string;
                 project: string;
                 place: {
                     epic: string | null;
@@ -231,12 +232,11 @@ export declare const SERVICE_OPS: {
                     parts?: string[] | undefined;
                     kehikko?: string | null | undefined;
                 } | null;
-                title: string;
                 brief: string;
+                step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: unknown;
-                step?: unknown;
             }>;
             readonly answer: z.ZodObject<Pick<{
                 outcome: z.ZodEnum<["started", "declined"]>;
@@ -298,32 +298,32 @@ export declare const servicesCallResult: z.ZodEffects<z.ZodEffects<z.ZodEffects<
     answer: z.ZodDefault<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
+    outcome: "declined" | "answered" | "unavailable" | "asked";
 }, {
     outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
+    outcome: "declined" | "answered" | "unavailable" | "asked";
 }, {
     outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
+    outcome: "declined" | "answered" | "unavailable" | "asked";
 }, {
     outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;
     answer?: Record<string, unknown> | null | undefined;
 }>, {
     why: string;
-    outcome: "declined" | "answered" | "unavailable" | "asked";
     answer: Record<string, unknown> | null;
+    outcome: "declined" | "answered" | "unavailable" | "asked";
 }, {
     outcome: "declined" | "answered" | "unavailable" | "asked";
     why?: string | undefined;

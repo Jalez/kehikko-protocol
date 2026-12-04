@@ -8,29 +8,29 @@ export declare const sectionSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
     from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
     to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
 }, "strip", z.ZodTypeAny, {
-    from: number | null;
-    to: number | null;
     title: string;
+    to: number | null;
+    from: number | null;
 }, {
     title: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
 }>, {
-    from: number | null;
-    to: number | null;
     title: string;
+    to: number | null;
+    from: number | null;
 }, {
     title: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
 }>, {
-    from: number | null;
-    to: number | null;
     title: string;
+    to: number | null;
+    from: number | null;
 }, {
     title: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
 }>;
 /** A heading of a document, and its span when the sender knows it. */
 export type Section = z.infer<typeof sectionSchema>;
@@ -65,95 +65,95 @@ export declare const passageSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
         to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
     }, "strip", z.ZodTypeAny, {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     }, {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     }>, {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     }, {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     }>, {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     }, {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     }>>>;
 }, "strip", z.ZodTypeAny, {
     path: string;
-    from: number | null;
     to: number | null;
+    from: number | null;
     page: number | null;
     quoted: string;
     section: {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     } | null;
 }, {
     path: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
     page?: number | null | undefined;
     quoted?: string | undefined;
     section?: {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     } | null | undefined;
 }>, {
     path: string;
-    from: number | null;
     to: number | null;
+    from: number | null;
     page: number | null;
     quoted: string;
     section: {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     } | null;
 }, {
     path: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
     page?: number | null | undefined;
     quoted?: string | undefined;
     section?: {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     } | null | undefined;
 }>, {
     path: string;
-    from: number | null;
     to: number | null;
+    from: number | null;
     page: number | null;
     quoted: string;
     section: {
-        from: number | null;
-        to: number | null;
         title: string;
+        to: number | null;
+        from: number | null;
     } | null;
 }, {
     path: string;
-    from?: number | null | undefined;
     to?: number | null | undefined;
+    from?: number | null | undefined;
     page?: number | null | undefined;
     quoted?: string | undefined;
     section?: {
         title: string;
-        from?: number | null | undefined;
         to?: number | null | undefined;
+        from?: number | null | undefined;
     } | null | undefined;
 }>;
 /** Where the reader is pointing, at whatever precision they have. */

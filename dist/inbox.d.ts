@@ -72,8 +72,8 @@ export declare const inboxQuestionSchema: z.ZodObject<{
     choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
-    choices: string[];
     text: string;
+    choices: string[];
     answered: string | null;
 }, {
     text: string;
@@ -244,8 +244,8 @@ export declare const inboxItemSchema: z.ZodObject<{
         choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
         answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
-        choices: string[];
         text: string;
+        choices: string[];
         answered: string | null;
     }, {
         text: string;
@@ -322,21 +322,26 @@ export declare const inboxItemSchema: z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
+    by: string;
     module: string;
     project: boolean;
-    state: "working" | "attention" | "done";
+    state: "done" | "working" | "attention";
     label: string;
     priority: "urgent" | "normal" | "low";
-    by: string;
     where: string;
     here: boolean;
     entered: number;
     seen: boolean;
     mutable: boolean;
     adoptable: boolean;
+    says?: string | undefined;
+    after?: {
+        said: string;
+        undo: boolean;
+    } | undefined;
     question?: {
-        choices: string[];
         text: string;
+        choices: string[];
         answered: string | null;
     } | undefined;
     place?: {
@@ -352,12 +357,7 @@ export declare const inboxItemSchema: z.ZodObject<{
         thread?: string | undefined;
         answered?: string | undefined;
     } | undefined;
-    says?: string | undefined;
     detail?: string | undefined;
-    after?: {
-        said: string;
-        undo: boolean;
-    } | undefined;
     icon?: string | undefined;
     heard?: number | undefined;
     quiet?: true | undefined;
@@ -370,11 +370,16 @@ export declare const inboxItemSchema: z.ZodObject<{
     } | undefined;
 }, {
     id: string;
-    module: string;
-    state: "working" | "attention" | "done";
-    label: string;
     by: string;
+    module: string;
+    state: "done" | "working" | "attention";
+    label: string;
     entered: number;
+    says?: string | undefined;
+    after?: {
+        said: string;
+        undo?: boolean | undefined;
+    } | undefined;
     question?: {
         text: string;
         choices?: string[] | undefined;
@@ -383,13 +388,8 @@ export declare const inboxItemSchema: z.ZodObject<{
     project?: boolean | undefined;
     place?: unknown;
     asks?: unknown;
-    says?: string | undefined;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    after?: {
-        said: string;
-        undo?: boolean | undefined;
-    } | undefined;
     icon?: unknown;
     where?: string | undefined;
     here?: boolean | undefined;
@@ -467,8 +467,8 @@ export declare const inboxReadResult: z.ZodObject<{
             choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
             answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
-            choices: string[];
             text: string;
+            choices: string[];
             answered: string | null;
         }, {
             text: string;
@@ -545,21 +545,26 @@ export declare const inboxReadResult: z.ZodObject<{
         }>>>;
     }, "strip", z.ZodTypeAny, {
         id: string;
+        by: string;
         module: string;
         project: boolean;
-        state: "working" | "attention" | "done";
+        state: "done" | "working" | "attention";
         label: string;
         priority: "urgent" | "normal" | "low";
-        by: string;
         where: string;
         here: boolean;
         entered: number;
         seen: boolean;
         mutable: boolean;
         adoptable: boolean;
+        says?: string | undefined;
+        after?: {
+            said: string;
+            undo: boolean;
+        } | undefined;
         question?: {
-            choices: string[];
             text: string;
+            choices: string[];
             answered: string | null;
         } | undefined;
         place?: {
@@ -575,12 +580,7 @@ export declare const inboxReadResult: z.ZodObject<{
             thread?: string | undefined;
             answered?: string | undefined;
         } | undefined;
-        says?: string | undefined;
         detail?: string | undefined;
-        after?: {
-            said: string;
-            undo: boolean;
-        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
@@ -593,11 +593,16 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
     }, {
         id: string;
-        module: string;
-        state: "working" | "attention" | "done";
-        label: string;
         by: string;
+        module: string;
+        state: "done" | "working" | "attention";
+        label: string;
         entered: number;
+        says?: string | undefined;
+        after?: {
+            said: string;
+            undo?: boolean | undefined;
+        } | undefined;
         question?: {
             text: string;
             choices?: string[] | undefined;
@@ -606,13 +611,8 @@ export declare const inboxReadResult: z.ZodObject<{
         project?: boolean | undefined;
         place?: unknown;
         asks?: unknown;
-        says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
-        after?: {
-            said: string;
-            undo?: boolean | undefined;
-        } | undefined;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -700,8 +700,8 @@ export declare const inboxReadResult: z.ZodObject<{
                 choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
                 answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             }, "strip", z.ZodTypeAny, {
-                choices: string[];
                 text: string;
+                choices: string[];
                 answered: string | null;
             }, {
                 text: string;
@@ -778,21 +778,26 @@ export declare const inboxReadResult: z.ZodObject<{
             }>>>;
         }, "strip", z.ZodTypeAny, {
             id: string;
+            by: string;
             module: string;
             project: boolean;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
             priority: "urgent" | "normal" | "low";
-            by: string;
             where: string;
             here: boolean;
             entered: number;
             seen: boolean;
             mutable: boolean;
             adoptable: boolean;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             question?: {
-                choices: string[];
                 text: string;
+                choices: string[];
                 answered: string | null;
             } | undefined;
             place?: {
@@ -808,12 +813,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
-            says?: string | undefined;
             detail?: string | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
-            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -826,11 +826,16 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
         }, {
             id: string;
-            module: string;
-            state: "working" | "attention" | "done";
-            label: string;
             by: string;
+            module: string;
+            state: "done" | "working" | "attention";
+            label: string;
             entered: number;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             question?: {
                 text: string;
                 choices?: string[] | undefined;
@@ -839,13 +844,8 @@ export declare const inboxReadResult: z.ZodObject<{
             project?: boolean | undefined;
             place?: unknown;
             asks?: unknown;
-            says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -866,21 +866,26 @@ export declare const inboxReadResult: z.ZodObject<{
         };
         items: {
             id: string;
+            by: string;
             module: string;
             project: boolean;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
             priority: "urgent" | "normal" | "low";
-            by: string;
             where: string;
             here: boolean;
             entered: number;
             seen: boolean;
             mutable: boolean;
             adoptable: boolean;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             question?: {
-                choices: string[];
                 text: string;
+                choices: string[];
                 answered: string | null;
             } | undefined;
             place?: {
@@ -896,12 +901,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
-            says?: string | undefined;
             detail?: string | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
-            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -920,11 +920,16 @@ export declare const inboxReadResult: z.ZodObject<{
         };
         items: {
             id: string;
-            module: string;
-            state: "working" | "attention" | "done";
-            label: string;
             by: string;
+            module: string;
+            state: "done" | "working" | "attention";
+            label: string;
             entered: number;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             question?: {
                 text: string;
                 choices?: string[] | undefined;
@@ -933,13 +938,8 @@ export declare const inboxReadResult: z.ZodObject<{
             project?: boolean | undefined;
             place?: unknown;
             asks?: unknown;
-            says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -969,21 +969,26 @@ export declare const inboxReadResult: z.ZodObject<{
     rev: number;
     items: {
         id: string;
+        by: string;
         module: string;
         project: boolean;
-        state: "working" | "attention" | "done";
+        state: "done" | "working" | "attention";
         label: string;
         priority: "urgent" | "normal" | "low";
-        by: string;
         where: string;
         here: boolean;
         entered: number;
         seen: boolean;
         mutable: boolean;
         adoptable: boolean;
+        says?: string | undefined;
+        after?: {
+            said: string;
+            undo: boolean;
+        } | undefined;
         question?: {
-            choices: string[];
             text: string;
+            choices: string[];
             answered: string | null;
         } | undefined;
         place?: {
@@ -999,12 +1004,7 @@ export declare const inboxReadResult: z.ZodObject<{
             thread?: string | undefined;
             answered?: string | undefined;
         } | undefined;
-        says?: string | undefined;
         detail?: string | undefined;
-        after?: {
-            said: string;
-            undo: boolean;
-        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
@@ -1028,21 +1028,26 @@ export declare const inboxReadResult: z.ZodObject<{
         };
         items: {
             id: string;
+            by: string;
             module: string;
             project: boolean;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
             priority: "urgent" | "normal" | "low";
-            by: string;
             where: string;
             here: boolean;
             entered: number;
             seen: boolean;
             mutable: boolean;
             adoptable: boolean;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo: boolean;
+            } | undefined;
             question?: {
-                choices: string[];
                 text: string;
+                choices: string[];
                 answered: string | null;
             } | undefined;
             place?: {
@@ -1058,12 +1063,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 thread?: string | undefined;
                 answered?: string | undefined;
             } | undefined;
-            says?: string | undefined;
             detail?: string | undefined;
-            after?: {
-                said: string;
-                undo: boolean;
-            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -1085,11 +1085,16 @@ export declare const inboxReadResult: z.ZodObject<{
     rev: number;
     items: {
         id: string;
-        module: string;
-        state: "working" | "attention" | "done";
-        label: string;
         by: string;
+        module: string;
+        state: "done" | "working" | "attention";
+        label: string;
         entered: number;
+        says?: string | undefined;
+        after?: {
+            said: string;
+            undo?: boolean | undefined;
+        } | undefined;
         question?: {
             text: string;
             choices?: string[] | undefined;
@@ -1098,13 +1103,8 @@ export declare const inboxReadResult: z.ZodObject<{
         project?: boolean | undefined;
         place?: unknown;
         asks?: unknown;
-        says?: string | undefined;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
-        after?: {
-            said: string;
-            undo?: boolean | undefined;
-        } | undefined;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -1130,11 +1130,16 @@ export declare const inboxReadResult: z.ZodObject<{
         };
         items: {
             id: string;
-            module: string;
-            state: "working" | "attention" | "done";
-            label: string;
             by: string;
+            module: string;
+            state: "done" | "working" | "attention";
+            label: string;
             entered: number;
+            says?: string | undefined;
+            after?: {
+                said: string;
+                undo?: boolean | undefined;
+            } | undefined;
             question?: {
                 text: string;
                 choices?: string[] | undefined;
@@ -1143,13 +1148,8 @@ export declare const inboxReadResult: z.ZodObject<{
             project?: boolean | undefined;
             place?: unknown;
             asks?: unknown;
-            says?: string | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            after?: {
-                said: string;
-                undo?: boolean | undefined;
-            } | undefined;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -1181,12 +1181,12 @@ export declare const inboxLogParams: z.ZodObject<{
     offset: z.ZodDefault<z.ZodNumber>;
     limit: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
-    limit: number;
     offset: number;
+    limit: number;
     scope: "here" | "everywhere";
 }, {
-    limit?: number | undefined;
     offset?: number | undefined;
+    limit?: number | undefined;
     scope?: "here" | "everywhere" | undefined;
 }>;
 /**
@@ -1234,10 +1234,10 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     at: number;
     id: string;
     key: string;
+    by: string;
     module: string;
     label: string;
     priority: "urgent" | "normal" | "low";
-    by: string;
     where: string;
     what: string;
     place?: {
@@ -1252,9 +1252,9 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     at: number;
     id: string;
     key: string;
+    by: string;
     module: string;
     label: string;
-    by: string;
     what: string;
     place?: unknown;
     priority?: "urgent" | "normal" | "low" | undefined;
@@ -1302,10 +1302,10 @@ export declare const inboxLogResult: z.ZodObject<{
         at: number;
         id: string;
         key: string;
+        by: string;
         module: string;
         label: string;
         priority: "urgent" | "normal" | "low";
-        by: string;
         where: string;
         what: string;
         place?: {
@@ -1320,9 +1320,9 @@ export declare const inboxLogResult: z.ZodObject<{
         at: number;
         id: string;
         key: string;
+        by: string;
         module: string;
         label: string;
-        by: string;
         what: string;
         place?: unknown;
         priority?: "urgent" | "normal" | "low" | undefined;
@@ -1332,16 +1332,16 @@ export declare const inboxLogResult: z.ZodObject<{
     more: z.ZodBoolean;
     total: z.ZodNumber;
 }, "strip", z.ZodTypeAny, {
-    more: boolean;
     total: number;
+    more: boolean;
     rows: {
         at: number;
         id: string;
         key: string;
+        by: string;
         module: string;
         label: string;
         priority: "urgent" | "normal" | "low";
-        by: string;
         where: string;
         what: string;
         place?: {
@@ -1354,15 +1354,15 @@ export declare const inboxLogResult: z.ZodObject<{
         icon?: string | undefined;
     }[];
 }, {
-    more: boolean;
     total: number;
+    more: boolean;
     rows: {
         at: number;
         id: string;
         key: string;
+        by: string;
         module: string;
         label: string;
-        by: string;
         what: string;
         place?: unknown;
         priority?: "urgent" | "normal" | "low" | undefined;
@@ -1437,10 +1437,10 @@ export declare const inboxActResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     changed: number;
 }, {
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
 }>;
@@ -1462,26 +1462,26 @@ export declare const inboxAnswerParams: z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     module: string;
-    project?: number | undefined;
     answer?: string | undefined;
+    project?: number | undefined;
     choice?: string | undefined;
 }, {
     id: string;
     module: string;
-    project?: number | undefined;
     answer?: string | undefined;
+    project?: number | undefined;
     choice?: string | undefined;
 }>, {
     id: string;
     module: string;
-    project?: number | undefined;
     answer?: string | undefined;
+    project?: number | undefined;
     choice?: string | undefined;
 }, {
     id: string;
     module: string;
-    project?: number | undefined;
     answer?: string | undefined;
+    project?: number | undefined;
     choice?: string | undefined;
 }>;
 /** `sent`: the answer went and the item is marked answered. `declined`: it did not, and why. */
@@ -1556,10 +1556,10 @@ export declare const inboxUseResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     changed: number;
 }, {
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
 }>;
@@ -1672,9 +1672,9 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     /** Whether adopting brings it along by itself: confident, and filed under no place. */
     comes: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
+    title: string;
     module: string;
     session: string;
-    title: string;
     match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     folder: string;
     program: string;
@@ -1683,9 +1683,9 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     placed: string | null;
     comes: boolean;
 }, {
+    title: string;
     module: string;
     session: string;
-    title: string;
     match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     program: string;
     lastActive: number;
@@ -1708,18 +1708,18 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         author: z.ZodOptional<z.ZodString>;
         branch: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        url: string;
-        title: string;
-        ref: string;
         host: string;
+        ref: string;
+        title: string;
+        url: string;
         repo: string;
         branch?: string | undefined;
         author?: string | undefined;
     }, {
-        url: string;
-        title: string;
-        ref: string;
         host: string;
+        ref: string;
+        title: string;
+        url: string;
         repo: string;
         branch?: string | undefined;
         author?: string | undefined;
@@ -1800,9 +1800,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         /** Whether adopting brings it along by itself: confident, and filed under no place. */
         comes: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
+        title: string;
         module: string;
         session: string;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         program: string;
@@ -1811,9 +1811,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         placed: string | null;
         comes: boolean;
     }, {
+        title: string;
         module: string;
         session: string;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
@@ -1890,19 +1890,19 @@ export declare const inboxAdoptionResult: z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     why: string;
+    item: {
+        host: string;
+        ref: string;
+        title: string;
+        url: string;
+        repo: string;
+        branch?: string | undefined;
+        author?: string | undefined;
+    } | null;
     outcome: "declined" | "no-such-item" | "ok";
     agent: {
         name: string;
         module: string;
-    } | null;
-    item: {
-        url: string;
-        title: string;
-        ref: string;
-        host: string;
-        repo: string;
-        branch?: string | undefined;
-        author?: string | undefined;
     } | null;
     epics: {
         epic: string;
@@ -1921,9 +1921,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         space?: string[] | undefined;
     } | null;
     conversations: {
+        title: string;
         module: string;
         session: string;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         program: string;
@@ -1951,18 +1951,18 @@ export declare const inboxAdoptionResult: z.ZodObject<{
 }, {
     outcome: "declined" | "no-such-item" | "ok";
     why?: string | undefined;
-    agent?: {
-        name: string;
-        module: string;
-    } | null | undefined;
     item?: {
-        url: string;
-        title: string;
-        ref: string;
         host: string;
+        ref: string;
+        title: string;
+        url: string;
         repo: string;
         branch?: string | undefined;
         author?: string | undefined;
+    } | null | undefined;
+    agent?: {
+        name: string;
+        module: string;
     } | null | undefined;
     epics?: {
         epic: string;
@@ -1982,9 +1982,9 @@ export declare const inboxAdoptionResult: z.ZodObject<{
     } | null | undefined;
     spaces?: unknown[] | undefined;
     conversations?: {
+        title: string;
         module: string;
         session: string;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
@@ -2066,14 +2066,14 @@ export declare const inboxAdoptResult: z.ZodObject<{
         why: z.ZodDefault<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         why: string;
+        title: string;
         session: string;
         outcome: "elsewhere" | "brought" | "failed";
-        title: string;
         program: string;
     }, {
+        title: string;
         session: string;
         outcome: "elsewhere" | "brought" | "failed";
-        title: string;
         program: string;
         why?: string | undefined;
     }>, "many">>;
@@ -2084,9 +2084,9 @@ export declare const inboxAdoptResult: z.ZodObject<{
     said: string;
     brought: {
         why: string;
+        title: string;
         session: string;
         outcome: "elsewhere" | "brought" | "failed";
-        title: string;
         program: string;
     }[];
 }, {
@@ -2094,9 +2094,9 @@ export declare const inboxAdoptResult: z.ZodObject<{
     why?: string | undefined;
     said?: string | undefined;
     brought?: {
+        title: string;
         session: string;
         outcome: "elsewhere" | "brought" | "failed";
-        title: string;
         program: string;
         why?: string | undefined;
     }[] | undefined;
@@ -2147,10 +2147,10 @@ export declare const inboxUntrackResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     changed: number;
 }, {
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
 }>;
@@ -2174,10 +2174,10 @@ export declare const inboxUndoResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     changed: number;
 }, {
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
 }>;
@@ -2327,6 +2327,7 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         name: string;
         module: string;
+        person: boolean;
         session: string | null;
         place: {
             epic: string | null;
@@ -2334,7 +2335,6 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
             kehikko: string | null;
             space?: string[] | null | undefined;
         };
-        person: boolean;
     }, {
         module: string;
         session: string | null;
@@ -2379,17 +2379,13 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    from: {
-        name: string;
-        module: string;
-        session: string | null;
-        place: {
-            epic: string | null;
-            parts: string[];
-            kehikko: string | null;
-            space?: string[] | null | undefined;
-        };
-        person: boolean;
+    text: string;
+    until: string | null;
+    about: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -2400,16 +2396,20 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    text: string;
-    permanent: boolean;
-    until: string | null;
-    rev: number;
-    about: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
+    from: {
+        name: string;
+        module: string;
+        person: boolean;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
     };
+    permanent: boolean;
+    rev: number;
     here: boolean;
     replies: boolean;
     place?: {
@@ -2425,6 +2425,17 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
 }, {
     at: string;
     id: number;
+    text: string;
+    until: string | null;
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
     from: {
         module: string;
         session: string | null;
@@ -2437,21 +2448,10 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
         name?: unknown;
         person?: unknown;
     };
-    to: {
-        project?: true | undefined;
-        place?: {
-            space?: string[] | undefined;
-            epic?: string | undefined;
-            parts?: string[] | undefined;
-            kehikko?: string | undefined;
-        } | undefined;
-    };
-    text: string;
-    until: string | null;
+    about?: unknown;
     place?: unknown;
     permanent?: boolean | undefined;
     rev?: number | undefined;
-    about?: unknown;
     wants?: unknown;
     stale?: unknown;
     icon?: unknown;
@@ -2460,17 +2460,13 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
 }>, {
     at: string;
     id: number;
-    from: {
-        name: string;
-        module: string;
-        session: string | null;
-        place: {
-            epic: string | null;
-            parts: string[];
-            kehikko: string | null;
-            space?: string[] | null | undefined;
-        };
-        person: boolean;
+    text: string;
+    until: string | null;
+    about: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -2481,16 +2477,20 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    text: string;
-    permanent: boolean;
-    until: string | null;
-    rev: number;
-    about: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
+    from: {
+        name: string;
+        module: string;
+        person: boolean;
+        session: string | null;
+        place: {
+            epic: string | null;
+            parts: string[];
+            kehikko: string | null;
+            space?: string[] | null | undefined;
+        };
     };
+    permanent: boolean;
+    rev: number;
     here: boolean;
     replies: boolean;
     place?: {
@@ -2506,6 +2506,17 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
 }, {
     at: string;
     id: number;
+    text: string;
+    until: string | null;
+    to: {
+        project?: true | undefined;
+        place?: {
+            space?: string[] | undefined;
+            epic?: string | undefined;
+            parts?: string[] | undefined;
+            kehikko?: string | undefined;
+        } | undefined;
+    };
     from: {
         module: string;
         session: string | null;
@@ -2518,21 +2529,10 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
         name?: unknown;
         person?: unknown;
     };
-    to: {
-        project?: true | undefined;
-        place?: {
-            space?: string[] | undefined;
-            epic?: string | undefined;
-            parts?: string[] | undefined;
-            kehikko?: string | undefined;
-        } | undefined;
-    };
-    text: string;
-    until: string | null;
+    about?: unknown;
     place?: unknown;
     permanent?: boolean | undefined;
     rev?: number | undefined;
-    about?: unknown;
     wants?: unknown;
     stale?: unknown;
     icon?: unknown;
@@ -2609,12 +2609,12 @@ export declare const inboxOverlapSchema: z.ZodObject<{
             space?: string[] | null | undefined;
         } | null;
     };
-    kind: "space" | "branch" | "ref" | "folder";
     one: {
         name: string;
         module: string;
         session: string;
     };
+    kind: "space" | "ref" | "branch" | "folder";
 }, {
     at: string;
     with: {
@@ -2623,12 +2623,12 @@ export declare const inboxOverlapSchema: z.ZodObject<{
         name?: unknown;
         place?: unknown;
     };
-    kind: "space" | "branch" | "ref" | "folder";
     one: {
         module: string;
         session: string;
         name?: unknown;
     };
+    kind: "space" | "ref" | "branch" | "folder";
 }>;
 export type InboxOverlap = z.infer<typeof inboxOverlapSchema>;
 /** How many notices and overlaps an answer carries at most. */
@@ -2766,6 +2766,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             name: string;
             module: string;
+            person: boolean;
             session: string | null;
             place: {
                 epic: string | null;
@@ -2773,7 +2774,6 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 kehikko: string | null;
                 space?: string[] | null | undefined;
             };
-            person: boolean;
         }, {
             module: string;
             session: string | null;
@@ -2818,17 +2818,13 @@ export declare const inboxNoticesResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
+        text: string;
+        until: string | null;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -2839,16 +2835,20 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        text: string;
-        permanent: boolean;
-        until: string | null;
-        rev: number;
-        about: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
         };
+        permanent: boolean;
+        rev: number;
         here: boolean;
         replies: boolean;
         place?: {
@@ -2864,6 +2864,17 @@ export declare const inboxNoticesResult: z.ZodObject<{
     }, {
         at: string;
         id: number;
+        text: string;
+        until: string | null;
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -2876,21 +2887,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        text: string;
-        until: string | null;
+        about?: unknown;
         place?: unknown;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: unknown;
         wants?: unknown;
         stale?: unknown;
         icon?: unknown;
@@ -2899,17 +2899,13 @@ export declare const inboxNoticesResult: z.ZodObject<{
     }>, {
         at: string;
         id: number;
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
+        text: string;
+        until: string | null;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -2920,16 +2916,20 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        text: string;
-        permanent: boolean;
-        until: string | null;
-        rev: number;
-        about: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
         };
+        permanent: boolean;
+        rev: number;
         here: boolean;
         replies: boolean;
         place?: {
@@ -2945,6 +2945,17 @@ export declare const inboxNoticesResult: z.ZodObject<{
     }, {
         at: string;
         id: number;
+        text: string;
+        until: string | null;
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -2957,21 +2968,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        text: string;
-        until: string | null;
+        about?: unknown;
         place?: unknown;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: unknown;
         wants?: unknown;
         stale?: unknown;
         icon?: unknown;
@@ -3046,12 +3046,12 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "branch" | "ref" | "folder";
         one: {
             name: string;
             module: string;
             session: string;
         };
+        kind: "space" | "ref" | "branch" | "folder";
     }, {
         at: string;
         with: {
@@ -3060,12 +3060,12 @@ export declare const inboxNoticesResult: z.ZodObject<{
             name?: unknown;
             place?: unknown;
         };
-        kind: "space" | "branch" | "ref" | "folder";
         one: {
             module: string;
             session: string;
             name?: unknown;
         };
+        kind: "space" | "ref" | "branch" | "folder";
     }>, "many">>;
     off: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -3087,17 +3087,13 @@ export declare const inboxNoticesResult: z.ZodObject<{
     notices: {
         at: string;
         id: number;
-        from: {
-            name: string;
-            module: string;
-            session: string | null;
-            place: {
-                epic: string | null;
-                parts: string[];
-                kehikko: string | null;
-                space?: string[] | null | undefined;
-            };
-            person: boolean;
+        text: string;
+        until: string | null;
+        about: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -3108,16 +3104,20 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 kehikko?: string | undefined;
             } | undefined;
         };
-        text: string;
-        permanent: boolean;
-        until: string | null;
-        rev: number;
-        about: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
+        from: {
+            name: string;
+            module: string;
+            person: boolean;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
         };
+        permanent: boolean;
+        rev: number;
         here: boolean;
         replies: boolean;
         place?: {
@@ -3145,12 +3145,12 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "branch" | "ref" | "folder";
         one: {
             name: string;
             module: string;
             session: string;
         };
+        kind: "space" | "ref" | "branch" | "folder";
     }[];
 }, {
     rev: number;
@@ -3161,6 +3161,17 @@ export declare const inboxNoticesResult: z.ZodObject<{
     notices?: {
         at: string;
         id: number;
+        text: string;
+        until: string | null;
+        to: {
+            project?: true | undefined;
+            place?: {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            } | undefined;
+        };
         from: {
             module: string;
             session: string | null;
@@ -3173,21 +3184,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
             name?: unknown;
             person?: unknown;
         };
-        to: {
-            project?: true | undefined;
-            place?: {
-                space?: string[] | undefined;
-                epic?: string | undefined;
-                parts?: string[] | undefined;
-                kehikko?: string | undefined;
-            } | undefined;
-        };
-        text: string;
-        until: string | null;
+        about?: unknown;
         place?: unknown;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: unknown;
         wants?: unknown;
         stale?: unknown;
         icon?: unknown;
@@ -3203,12 +3203,12 @@ export declare const inboxNoticesResult: z.ZodObject<{
             name?: unknown;
             place?: unknown;
         };
-        kind: "space" | "branch" | "ref" | "folder";
         one: {
             module: string;
             session: string;
             name?: unknown;
         };
+        kind: "space" | "ref" | "branch" | "folder";
     }[] | undefined;
 }>;
 export type InboxNoticesResult = z.infer<typeof inboxNoticesResult>;
@@ -3251,9 +3251,9 @@ export declare const inboxNoticeActResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done" | "changed" | "no-such-notice";
+    outcome: "done" | "declined" | "changed" | "no-such-notice";
 }, {
-    outcome: "declined" | "done" | "changed" | "no-such-notice";
+    outcome: "done" | "declined" | "changed" | "no-such-notice";
     why?: string | undefined;
 }>;
 export type InboxNoticeActResult = z.infer<typeof inboxNoticeActResult>;
@@ -3369,7 +3369,12 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     text: string;
     permanent: boolean;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3379,18 +3384,18 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }, {
     text: string;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3400,20 +3405,20 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     permanent?: boolean | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }>, {
     text: string;
     permanent: boolean;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3423,18 +3428,18 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }, {
     text: string;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3444,20 +3449,20 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     permanent?: boolean | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }>, {
     text: string;
     permanent: boolean;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3467,18 +3472,18 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }, {
     text: string;
     id?: number | undefined;
-    project?: number | undefined;
+    about?: {
+        space?: string[] | undefined;
+        refs?: string[] | undefined;
+        paths?: string[] | undefined;
+        branch?: string | undefined;
+    } | undefined;
     to?: {
         project?: true | undefined;
         place?: {
@@ -3488,14 +3493,9 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
             kehikko?: string | undefined;
         } | undefined;
     } | undefined;
+    project?: number | undefined;
     permanent?: boolean | undefined;
     rev?: number | undefined;
-    about?: {
-        space?: string[] | undefined;
-        refs?: string[] | undefined;
-        paths?: string[] | undefined;
-        branch?: string | undefined;
-    } | undefined;
     minutes?: number | undefined;
 }>;
 export declare const inboxNoticeWriteResult: z.ZodObject<{
@@ -3562,10 +3562,10 @@ export declare const inboxNoticeUseResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     changed: number;
 }, {
-    outcome: "declined" | "done";
+    outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
 }>;

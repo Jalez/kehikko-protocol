@@ -70,7 +70,7 @@ export declare const stepRunSchema: z.ZodObject<{
     };
     branch?: string | undefined;
     folder?: string | undefined;
-    waits?: "permission" | "answer" | "decision" | undefined;
+    waits?: "decision" | "permission" | "answer" | undefined;
 }, {
     at: string;
     session: string | null;
@@ -89,8 +89,8 @@ export declare const stepRefSchema: z.ZodObject<{
     ref: z.ZodString;
     state: z.ZodCatch<z.ZodEnum<["open", "merged", "closed", "unknown"]>>;
 }, "strip", z.ZodTypeAny, {
-    state: "unknown" | "open" | "merged" | "closed";
     ref: string;
+    state: "unknown" | "merged" | "open" | "closed";
 }, {
     ref: string;
     state?: unknown;
@@ -104,7 +104,7 @@ export type StepRef = z.infer<typeof stepRefSchema>;
 export declare const stepStatusSchema: z.ZodObject<{
     module: z.ZodString;
     id: z.ZodString;
-    turn: z.ZodEnum<["you" | "idle" | "done" | "agent" | "aside" | "blocked", ...("you" | "idle" | "done" | "agent" | "aside" | "blocked")[]]>;
+    turn: z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>;
     why: z.ZodCatch<z.ZodString>;
     runs: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
@@ -116,21 +116,21 @@ export declare const stepStatusSchema: z.ZodObject<{
         };
         branch?: string | undefined;
         folder?: string | undefined;
-        waits?: "permission" | "answer" | "decision" | undefined;
+        waits?: "decision" | "permission" | "answer" | undefined;
     }[], unknown>;
     refs: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
-        state: "unknown" | "open" | "merged" | "closed";
         ref: string;
+        state: "unknown" | "merged" | "open" | "closed";
     }[], unknown>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     why: string;
-    module: string;
     refs: {
-        state: "unknown" | "open" | "merged" | "closed";
         ref: string;
+        state: "unknown" | "merged" | "open" | "closed";
     }[];
-    turn: "you" | "idle" | "done" | "agent" | "aside" | "blocked";
+    module: string;
+    turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
     runs: {
         at: string;
         session: string | null;
@@ -141,12 +141,12 @@ export declare const stepStatusSchema: z.ZodObject<{
         };
         branch?: string | undefined;
         folder?: string | undefined;
-        waits?: "permission" | "answer" | "decision" | undefined;
+        waits?: "decision" | "permission" | "answer" | undefined;
     }[];
 }, {
     id: string;
     module: string;
-    turn: "you" | "idle" | "done" | "agent" | "aside" | "blocked";
+    turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
     why?: unknown;
     refs?: unknown;
     runs?: unknown;
@@ -161,12 +161,12 @@ export declare const stepsStatusResult: z.ZodObject<{
     steps: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         id: string;
         why: string;
-        module: string;
         refs: {
-            state: "unknown" | "open" | "merged" | "closed";
             ref: string;
+            state: "unknown" | "merged" | "open" | "closed";
         }[];
-        turn: "you" | "idle" | "done" | "agent" | "aside" | "blocked";
+        module: string;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
@@ -177,19 +177,19 @@ export declare const stepsStatusResult: z.ZodObject<{
             };
             branch?: string | undefined;
             folder?: string | undefined;
-            waits?: "permission" | "answer" | "decision" | undefined;
+            waits?: "decision" | "permission" | "answer" | undefined;
         }[];
     }[], unknown>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     steps: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         id: string;
         why: string;
-        module: string;
         refs: {
-            state: "unknown" | "open" | "merged" | "closed";
             ref: string;
+            state: "unknown" | "merged" | "open" | "closed";
         }[];
-        turn: "you" | "idle" | "done" | "agent" | "aside" | "blocked";
+        module: string;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
@@ -200,19 +200,19 @@ export declare const stepsStatusResult: z.ZodObject<{
             };
             branch?: string | undefined;
             folder?: string | undefined;
-            waits?: "permission" | "answer" | "decision" | undefined;
+            waits?: "decision" | "permission" | "answer" | undefined;
         }[];
     }[], unknown>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     steps: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         id: string;
         why: string;
-        module: string;
         refs: {
-            state: "unknown" | "open" | "merged" | "closed";
             ref: string;
+            state: "unknown" | "merged" | "open" | "closed";
         }[];
-        turn: "you" | "idle" | "done" | "agent" | "aside" | "blocked";
+        module: string;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
@@ -223,7 +223,7 @@ export declare const stepsStatusResult: z.ZodObject<{
             };
             branch?: string | undefined;
             folder?: string | undefined;
-            waits?: "permission" | "answer" | "decision" | undefined;
+            waits?: "decision" | "permission" | "answer" | undefined;
         }[];
     }[], unknown>;
 }, z.ZodTypeAny, "passthrough">>;

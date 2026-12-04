@@ -413,6 +413,24 @@ what it shows, the `kehikot.landed` it sent and what typing reached. It is apart
 module that runs the shared check does not start failing before it takes this on. A host whose module is older than
 the contract says "<Name> can't show this conversation here yet" and goes to the place instead.
 
+#### Stopping a run (2.122.0)
+
+`stop`, optional: a route on the module's origin, `POST { project, session, why }` (`agentTaskStopParams`), from the
+host only (`vouchHost`). `session` is what `start` answered, or the conversation's own id once `tasks.report` said it.
+It answers `agentTaskStopResult`:
+
+- `stopped` — its program no longer runs that task's turn. Stopping a stopped run says this too.
+- `gone` — it started no such task, or has forgotten it.
+- `cannot` — it cannot stop this run (one in a terminal it does not own, a program with no way to interrupt a turn),
+  with `why` in words. The host then withholds the run's delivery and door calls itself, so the person's Stop holds.
+
+A module that says no `stop` is never asked; a host says "<Name> can't stop a run yet" and holds the run apart the same
+way. `expectAgentConformance.stop({ manifest, project, start, stop, program, running })` (`agentStopConformance`)
+holds a module to it: the descriptor says `stop`, a caller the host did not vouch for gets 403, a session it never
+started is `gone`, a run it started is `stopped` and its program no longer runs it (or `cannot`, saying why), and a
+second stop is `stopped` or `gone`. It is apart from `expectAgentConformance`, so a module that runs the shared check
+does not start failing before it takes `stop` on.
+
 ### `agent.setup` (2.91.0)
 
 `{ name, program, cli }`. An agent module whose program can use every module's MCP tools and skills

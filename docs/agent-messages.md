@@ -332,6 +332,11 @@ waited `WAKE_SETTLE_MS`, so a burst is one paste.
 `RESUME_MOST` (3) sessions resumed for messages by one module in any 10 minutes. An asleep session is asked about at most every `ASLEEP_EVERY_MS` (30 s). Only the module's own
 way of resuming (`resume` in the options): absent, an asleep session waits for its notes.
 
+**The project's orchestrator** (2.122.0): when `messages.read` says `you.role: 'orchestrator'`, an asleep session is
+resumed within 2 minutes of its last resume (`ORCHESTRATION.RESUME_EVERY_MS`), and its resumes are not counted in
+`RESUME_MOST`. Nothing else changes: never into a question for the person or text they have not sent. See
+[the project orchestrator](orchestrator.md).
+
 **Which programs queue typing during a turn** (checked from their sources, 2026-11): Claude Code queues
 it as the next prompt; Codex's Enter steers it into the running turn (Tab queues); OpenCode's Enter
 steers it into the turn; Vibe's Enter queues it (slash and shell commands are refused while busy, and a

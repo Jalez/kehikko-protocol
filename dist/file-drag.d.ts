@@ -49,8 +49,8 @@ export declare const fileDragSchema: z.ZodObject<{
     kind: z.ZodDefault<z.ZodEnum<["file", "folder"]>>;
 }, "strip", z.ZodTypeAny, {
     path: string;
-    project: string;
     kind: "file" | "folder";
+    project: string;
 }, {
     path: string;
     project: string;

@@ -2,9 +2,12 @@
 export {
   agentConformance,
   agentViewConformance,
+  agentStopConformance,
   expectAgentConformance,
   expectAgentViewConformance,
+  expectAgentStopConformance,
   fakeHost,
+  type AgentStopConformanceOptions,
   type AgentViewConformanceOptions,
   type ShownAgentView,
   type AgentConformance,

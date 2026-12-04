@@ -332,8 +332,8 @@ export declare const doorMethodParams: {
     }, {
         key: string;
         value?: unknown;
-        project?: string | undefined;
         by?: "person" | "agent" | undefined;
+        project?: string | undefined;
         pass?: string | undefined;
     }>;
 };

@@ -192,6 +192,7 @@ export declare function agentConformance(options: AgentConformanceOptions): Prom
 export declare function expectAgentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
 export declare namespace expectAgentConformance {
     var view: typeof expectAgentViewConformance;
+    var stop: typeof expectAgentStopConformance;
 }
 /**
  * 2.121.0. What the view check needs: the module's manifest, a conversation it keeps that no task started, and
@@ -232,3 +233,39 @@ export interface ShownAgentView {
 export declare function agentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;
 /** 2.121.0. `agentViewConformance`, throwing one error that lists every failure. */
 export declare function expectAgentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;
+/**
+ * 2.122.0. What the stop check needs: the module's manifest, its `start` and `stop` routes as a request from the
+ * host reaches them, its program's stand-in, and whether the stand-in still runs a task's turn. Separate from
+ * `expectAgentConformance` (it is `expectAgentConformance.stop`), so a module that runs the shared check does not
+ * start failing before it takes `stop` on.
+ */
+export interface AgentStopConformanceOptions {
+    manifest: AgentConformanceOptions['manifest'];
+    /** A project folder the module's start accepts in this test. */
+    project: string;
+    /** Its doors, for the stand-in host's messages; optional here. */
+    door?: AgentDoor;
+    start: AgentTasksConformance['start'];
+    /** Call the module's `agent.tasks` stop route as a request from the host reaches it: `body` as JSON and these headers. */
+    stop(body: unknown, headers: Record<string, string>): Promise<{
+        status: number;
+        body: unknown;
+    }>;
+    program: AgentTasksConformance['program'];
+    /** Whether the stand-in program still runs the turn of the task `start` answered `session` for. */
+    running(session: string): Promise<boolean> | boolean;
+    /** How long to wait for a `tasks.report`, and for a stopped run to end, in ms (default 15 000). */
+    reportWithinMs?: number;
+}
+/**
+ * 2.122.0. THE CONTRACT of `agent.tasks`' `stop` (docs/services.md, "Stopping a run"):
+ *
+ * 1. the module's `agent.tasks` descriptor says `stop`;
+ * 2. `stop` refuses a caller the host did not vouch for (403);
+ * 3. a session it never started is `gone`;
+ * 4. a run it started is `stopped`, and its program no longer runs it — or `cannot`, saying why in words;
+ * 5. stopping it again is `stopped` or `gone`, never an error.
+ */
+export declare function agentStopConformance(options: AgentStopConformanceOptions): Promise<AgentConformance>;
+/** 2.122.0. `agentStopConformance`, throwing one error that lists every failure. */
+export declare function expectAgentStopConformance(options: AgentStopConformanceOptions): Promise<AgentConformance>;

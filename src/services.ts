@@ -613,8 +613,41 @@ export const agentTasksSchema = z.object({
     .refine((path) => path.includes(SERVICE_SESSION), { message: 'the view says where the conversation goes: {session}' }),
   /** 2.117.0. What of a start it acts on, beside the rest. A list that does not parse is dropped: it takes nothing more. */
   takes: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,30}$/)).max(LIMITS.TASK_TAKES).optional().catch(undefined),
+  /**
+   * 2.122.0. A route on its origin, `POST { project, session, why }` (`agentTaskStopParams`): stop the run of a task
+   * it started, answering `agentTaskStopResult`. Only the host (`vouchHost`). Optional: a module that says none
+   * cannot be asked, and a host says "<Name> can't stop a run yet" and holds the run apart instead. A `stop` that
+   * does not parse is none.
+   */
+  stop: servicePath.optional().catch(undefined),
 })
 export type AgentTasks = z.infer<typeof agentTasksSchema>
+
+/**
+ * 2.122.0. What `stop` is asked: the project, the session `start` answered (or the conversation's own id, once
+ * `tasks.report` said it), and why, in a sentence for the module's log and the conversation. From the host only.
+ */
+export const agentTaskStopParams = z.object({
+  project: z.string().min(1).max(1024),
+  session: z.string().trim().min(1).max(128),
+  why: z.string().max(LIMITS.REASON).default(''),
+})
+export type AgentTaskStopParams = z.infer<typeof agentTaskStopParams>
+
+/**
+ * 2.122.0. `stop`'s answer: `stopped` (its program no longer runs that task's turn; stopping a stopped run says
+ * this too), `gone` (it started no such task, or has forgotten it), `cannot` (it cannot stop this run: `why` says
+ * so in words, and the host withholds the run's delivery and door calls itself).
+ */
+export const AGENT_TASK_STOP_OUTCOMES = ['stopped', 'gone', 'cannot'] as const
+export const agentTaskStopResult = z.object({
+  outcome: z.enum(AGENT_TASK_STOP_OUTCOMES),
+  why: z.string().max(LIMITS.REASON).default(''),
+})
+export type AgentTaskStopResult = z.infer<typeof agentTaskStopResult>
+
+/** 2.122.0. The route a module stops its tasks' runs at, or null when it says none. */
+export const tasksStop = (tasks: Pick<AgentTasks, 'stop'> | null | undefined): string | null => tasks?.stop ?? null
 
 /** The longest brief a task is started with. */
 export const AGENT_TASK_BRIEF_MAX = 32_000

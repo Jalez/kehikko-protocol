@@ -506,14 +506,14 @@ export declare const checklistItemJson: z.ZodObject<{
     text: string;
     state: "failed" | "passed" | "na" | null;
     byPerson: boolean;
-    note?: string | undefined;
     by?: string | undefined;
+    note?: string | undefined;
 }, {
     id: string;
     text: string;
     state: "failed" | "passed" | "na" | null;
-    note?: string | undefined;
     by?: string | undefined;
+    note?: string | undefined;
     byPerson?: boolean | undefined;
 }>;
 export type ChecklistItemJson = z.infer<typeof checklistItemJson>;
@@ -534,14 +534,14 @@ export declare const checklistJson: z.ZodObject<{
         text: string;
         state: "failed" | "passed" | "na" | null;
         byPerson: boolean;
-        note?: string | undefined;
         by?: string | undefined;
+        note?: string | undefined;
     }, {
         id: string;
         text: string;
         state: "failed" | "passed" | "na" | null;
-        note?: string | undefined;
         by?: string | undefined;
+        note?: string | undefined;
         byPerson?: boolean | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
@@ -552,8 +552,8 @@ export declare const checklistJson: z.ZodObject<{
         text: string;
         state: "failed" | "passed" | "na" | null;
         byPerson: boolean;
-        note?: string | undefined;
         by?: string | undefined;
+        note?: string | undefined;
     }[];
     held: string[];
 }, {
@@ -563,8 +563,8 @@ export declare const checklistJson: z.ZodObject<{
         id: string;
         text: string;
         state: "failed" | "passed" | "na" | null;
-        note?: string | undefined;
         by?: string | undefined;
+        note?: string | undefined;
         byPerson?: boolean | undefined;
     }[] | undefined;
     held?: string[] | undefined;
@@ -639,8 +639,8 @@ export declare const workJobSchema: z.ZodObject<{
 }, {
     id: string;
     stage: string;
-    title?: unknown;
     ref?: unknown;
+    title?: unknown;
     column?: unknown;
     updatedAt?: unknown;
 }>;
@@ -894,14 +894,14 @@ export declare const conversationsFindParams: z.ZodObject<{
     branch: z.ZodOptional<z.ZodString>;
     repo: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    project: string;
     refs: string[];
+    project: string;
     url?: string | undefined;
     branch?: string | undefined;
     repo?: string | undefined;
 }, {
-    project: string;
     refs: string[];
+    project: string;
     url?: string | undefined;
     branch?: string | undefined;
     repo?: string | undefined;
@@ -933,6 +933,7 @@ export declare const conversationCandidateSchema: z.ZodObject<{
     }>>>>;
     running: z.ZodDefault<z.ZodCatch<z.ZodBoolean>>;
 }, "strip", z.ZodTypeAny, {
+    title: string;
     session: string;
     place: {
         epic: string | null;
@@ -940,7 +941,6 @@ export declare const conversationCandidateSchema: z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    title: string;
     match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     folder: string;
     running: boolean;
@@ -949,8 +949,8 @@ export declare const conversationCandidateSchema: z.ZodObject<{
 }, {
     session: string;
     match: "branch" | "folder" | "created" | "pushed" | "mentioned";
-    place?: unknown;
     title?: unknown;
+    place?: unknown;
     folder?: unknown;
     running?: unknown;
     lastActive?: unknown;
@@ -983,6 +983,7 @@ export declare const conversationsFindResult: z.ZodObject<{
         }>>>>;
         running: z.ZodDefault<z.ZodCatch<z.ZodBoolean>>;
     }, "strip", z.ZodTypeAny, {
+        title: string;
         session: string;
         place: {
             epic: string | null;
@@ -990,7 +991,6 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         running: boolean;
@@ -999,8 +999,8 @@ export declare const conversationsFindResult: z.ZodObject<{
     }, {
         session: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
-        place?: unknown;
         title?: unknown;
+        place?: unknown;
         folder?: unknown;
         running?: unknown;
         lastActive?: unknown;
@@ -1008,6 +1008,7 @@ export declare const conversationsFindResult: z.ZodObject<{
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     conversations: {
+        title: string;
         session: string;
         place: {
             epic: string | null;
@@ -1015,7 +1016,6 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        title: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         folder: string;
         running: boolean;
@@ -1026,8 +1026,8 @@ export declare const conversationsFindResult: z.ZodObject<{
     conversations: {
         session: string;
         match: "branch" | "folder" | "created" | "pushed" | "mentioned";
-        place?: unknown;
         title?: unknown;
+        place?: unknown;
         folder?: unknown;
         running?: unknown;
         lastActive?: unknown;
@@ -1074,30 +1074,30 @@ export declare const conversationsBringParams: z.ZodObject<{
         kehikko?: string | null | undefined;
     }>>;
 }, "strip", z.ZodTypeAny, {
-    session: string;
-    project: string;
-    from: {
+    to: {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    to: {
+    session: string;
+    project: string;
+    from: {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
 }, {
-    session: string;
-    project: string;
-    from: {
+    to: {
         epic: string | null;
         space?: string[] | undefined;
         parts?: string[] | undefined;
         kehikko?: string | null | undefined;
     } | null;
-    to: {
+    session: string;
+    project: string;
+    from: {
         epic: string | null;
         space?: string[] | undefined;
         parts?: string[] | undefined;
@@ -1210,20 +1210,66 @@ export declare const agentTasksSchema: z.ZodObject<{
     view: z.ZodEffects<z.ZodString, string, string>;
     /** 2.117.0. What of a start it acts on, beside the rest. A list that does not parse is dropped: it takes nothing more. */
     takes: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+    /**
+     * 2.122.0. A route on its origin, `POST { project, session, why }` (`agentTaskStopParams`): stop the run of a task
+     * it started, answering `agentTaskStopResult`. Only the host (`vouchHost`). Optional: a module that says none
+     * cannot be asked, and a host says "<Name> can't stop a run yet" and holds the run apart instead. A `stop` that
+     * does not parse is none.
+     */
+    stop: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     start: string;
     program: string;
     view: string;
+    stop?: string | undefined;
     takes?: string[] | undefined;
 }, {
     name: string;
     start: string;
     program: string;
     view: string;
+    stop?: unknown;
     takes?: unknown;
 }>;
 export type AgentTasks = z.infer<typeof agentTasksSchema>;
+/**
+ * 2.122.0. What `stop` is asked: the project, the session `start` answered (or the conversation's own id, once
+ * `tasks.report` said it), and why, in a sentence for the module's log and the conversation. From the host only.
+ */
+export declare const agentTaskStopParams: z.ZodObject<{
+    project: z.ZodString;
+    session: z.ZodString;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    session: string;
+    project: string;
+}, {
+    session: string;
+    project: string;
+    why?: string | undefined;
+}>;
+export type AgentTaskStopParams = z.infer<typeof agentTaskStopParams>;
+/**
+ * 2.122.0. `stop`'s answer: `stopped` (its program no longer runs that task's turn; stopping a stopped run says
+ * this too), `gone` (it started no such task, or has forgotten it), `cannot` (it cannot stop this run: `why` says
+ * so in words, and the host withholds the run's delivery and door calls itself).
+ */
+export declare const AGENT_TASK_STOP_OUTCOMES: readonly ["stopped", "gone", "cannot"];
+export declare const agentTaskStopResult: z.ZodObject<{
+    outcome: z.ZodEnum<["stopped", "gone", "cannot"]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "stopped" | "gone" | "cannot";
+}, {
+    outcome: "stopped" | "gone" | "cannot";
+    why?: string | undefined;
+}>;
+export type AgentTaskStopResult = z.infer<typeof agentTaskStopResult>;
+/** 2.122.0. The route a module stops its tasks' runs at, or null when it says none. */
+export declare const tasksStop: (tasks: Pick<AgentTasks, "stop"> | null | undefined) => string | null;
 /** The longest brief a task is started with. */
 export declare const AGENT_TASK_BRIEF_MAX = 32000;
 /**
@@ -1306,6 +1352,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
     folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
     branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
 }, "strip", z.ZodTypeAny, {
+    title: string;
     project: string;
     place: {
         epic: string | null;
@@ -1313,20 +1360,20 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    title: string;
     brief: string;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
     } | undefined;
-    step?: {
-        id: string;
-        epic: string;
-        module: string;
-    } | undefined;
 }, {
+    title: string;
     project: string;
     place: {
         epic: string | null;
@@ -1334,13 +1381,13 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         parts?: string[] | undefined;
         kehikko?: string | null | undefined;
     } | null;
-    title: string;
     brief: string;
+    step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: unknown;
-    step?: unknown;
 }>, {
+    title: string;
     project: string;
     place: {
         epic: string | null;
@@ -1348,20 +1395,20 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    title: string;
     brief: string;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
     } | undefined;
-    step?: {
-        id: string;
-        epic: string;
-        module: string;
-    } | undefined;
 }, {
+    title: string;
     project: string;
     place: {
         epic: string | null;
@@ -1369,12 +1416,11 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         parts?: string[] | undefined;
         kehikko?: string | null | undefined;
     } | null;
-    title: string;
     brief: string;
+    step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: unknown;
-    step?: unknown;
 }>;
 export type AgentTaskStartParams = z.infer<typeof agentTaskStartParams>;
 /** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. */
@@ -2004,17 +2050,26 @@ export declare const SERVICES: {
             view: z.ZodEffects<z.ZodString, string, string>;
             /** 2.117.0. What of a start it acts on, beside the rest. A list that does not parse is dropped: it takes nothing more. */
             takes: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+            /**
+             * 2.122.0. A route on its origin, `POST { project, session, why }` (`agentTaskStopParams`): stop the run of a task
+             * it started, answering `agentTaskStopResult`. Only the host (`vouchHost`). Optional: a module that says none
+             * cannot be asked, and a host says "<Name> can't stop a run yet" and holds the run apart instead. A `stop` that
+             * does not parse is none.
+             */
+            stop: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
             start: string;
             program: string;
             view: string;
+            stop?: string | undefined;
             takes?: string[] | undefined;
         }, {
             name: string;
             start: string;
             program: string;
             view: string;
+            stop?: unknown;
             takes?: unknown;
         }>;
     };

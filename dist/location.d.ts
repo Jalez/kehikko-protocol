@@ -115,8 +115,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     line: number;
     side: "new" | "old";
     at?: string | undefined;
-    intent?: unknown;
     by?: string | undefined;
+    intent?: unknown;
     endLine?: number | undefined;
     commit?: string | undefined;
 }>, {
@@ -135,8 +135,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     line: number;
     side: "new" | "old";
     at?: string | undefined;
-    intent?: unknown;
     by?: string | undefined;
+    intent?: unknown;
     endLine?: number | undefined;
     commit?: string | undefined;
 }>;

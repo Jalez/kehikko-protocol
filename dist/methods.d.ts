@@ -409,121 +409,121 @@ export declare const methodParams: {
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }>, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }>, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }>, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }>, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }, {
         space?: string[] | undefined;
         epic?: string | undefined;
         parts?: string[] | undefined;
         kehikko?: string | undefined;
+        ref?: string | undefined;
+        step?: number | undefined;
         project?: string | undefined;
         show?: {
             id: string;
             subject: string;
         } | undefined;
-        ref?: string | undefined;
-        step?: number | undefined;
     }>;
     /**
      * Ask the host to fold containers to their headers, unfold them, or both; answered with
@@ -606,121 +606,121 @@ export declare const methodParams: {
                 from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             }, "strip", z.ZodTypeAny, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>>>;
         }, "strip", z.ZodTypeAny, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>>;
     }, "strip", z.ZodTypeAny, {
         passage: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         } | null;
     }, {
         passage: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         } | null;
     }>;
@@ -841,123 +841,123 @@ export declare const methodParams: {
                 from: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 to: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
             }, "strip", z.ZodTypeAny, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>, {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             }, {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             }>>>;
         }, "strip", z.ZodTypeAny, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }, {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         refs: string[];
         documents: {
             path: string;
-            from: number | null;
             to: number | null;
+            from: number | null;
             page: number | null;
             quoted: string;
             section: {
-                from: number | null;
-                to: number | null;
                 title: string;
+                to: number | null;
+                from: number | null;
             } | null;
         }[];
     }, {
         refs: string[];
         documents: {
             path: string;
-            from?: number | null | undefined;
             to?: number | null | undefined;
+            from?: number | null | undefined;
             page?: number | null | undefined;
             quoted?: string | undefined;
             section?: {
                 title: string;
-                from?: number | null | undefined;
                 to?: number | null | undefined;
+                from?: number | null | undefined;
             } | null | undefined;
         }[];
     }>;
@@ -999,8 +999,8 @@ export declare const methodParams: {
          */
         note: z.ZodDefault<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        note: string;
         ref: string;
+        note: string;
         stage: "working" | "blocked" | "in-review";
     }, {
         ref: string;
@@ -1019,8 +1019,8 @@ export declare const methodParams: {
         note: z.ZodDefault<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         value: "done" | "wont-do" | "duplicate" | "superseded" | null;
-        note: string;
         ref: string;
+        note: string;
         target?: string | undefined;
     }, {
         value: "done" | "wont-do" | "duplicate" | "superseded" | null;
@@ -1029,8 +1029,8 @@ export declare const methodParams: {
         target?: string | undefined;
     }>, {
         value: "done" | "wont-do" | "duplicate" | "superseded" | null;
-        note: string;
         ref: string;
+        note: string;
         target?: string | undefined;
     }, {
         value: "done" | "wont-do" | "duplicate" | "superseded" | null;
@@ -1057,50 +1057,50 @@ export declare const methodParams: {
         detail: "detail" | "summary";
         epic?: string | undefined;
         parts?: boolean | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
         parts?: boolean | undefined;
+        refs?: string[] | undefined;
         project?: true | undefined;
         detail?: "detail" | "summary" | undefined;
-        refs?: string[] | undefined;
     }>, {
         detail: "detail" | "summary";
         epic?: string | undefined;
         parts?: boolean | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
         parts?: boolean | undefined;
+        refs?: string[] | undefined;
         project?: true | undefined;
         detail?: "detail" | "summary" | undefined;
-        refs?: string[] | undefined;
     }>, {
         detail: "detail" | "summary";
         epic?: string | undefined;
         parts?: boolean | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
         parts?: boolean | undefined;
+        refs?: string[] | undefined;
         project?: true | undefined;
         detail?: "detail" | "summary" | undefined;
-        refs?: string[] | undefined;
     }>, {
         detail: "detail" | "summary";
         epic?: string | undefined;
         parts?: boolean | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
         parts?: boolean | undefined;
+        refs?: string[] | undefined;
         project?: true | undefined;
         detail?: "detail" | "summary" | undefined;
-        refs?: string[] | undefined;
     }>;
     /**
      * Read the trackers again, for these refs or this epic or the whole project, and answer when the read lands.
@@ -1113,20 +1113,20 @@ export declare const methodParams: {
         project: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
         epic?: string | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }>, {
         epic?: string | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }, {
         epic?: string | undefined;
-        project?: true | undefined;
         refs?: string[] | undefined;
+        project?: true | undefined;
     }>;
     /**
      * The boards of the open project's sources and their columns, from the host's reading; answered at
@@ -1144,11 +1144,11 @@ export declare const methodParams: {
         ref: z.ZodString;
         url: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        url: string;
         ref: string;
+        url: string;
     }, {
-        url: string;
         ref: string;
+        url: string;
     }>;
     /**
      * This module's own material changed, for this epic or, with no epic, for no one epic in particular. The host
@@ -1212,12 +1212,12 @@ export declare const methodParams: {
         }>>;
     }, "strip", z.ZodTypeAny, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1229,12 +1229,12 @@ export declare const methodParams: {
         } | undefined;
     }, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1246,12 +1246,12 @@ export declare const methodParams: {
         } | undefined;
     }>, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1263,12 +1263,12 @@ export declare const methodParams: {
         } | undefined;
     }, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1280,12 +1280,12 @@ export declare const methodParams: {
         } | undefined;
     }>, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1297,12 +1297,12 @@ export declare const methodParams: {
         } | undefined;
     }, {
         epic: string;
+        remove?: {
+            id: string;
+        } | undefined;
         add?: {
             name: string;
             after?: string | null | undefined;
-        } | undefined;
-        remove?: {
-            id: string;
         } | undefined;
         rename?: {
             id: string;
@@ -1372,33 +1372,35 @@ export declare const methodParams: {
                 }>;
                 replyTo: z.ZodOptional<z.ZodNumber>;
             }, "strip", z.ZodTypeAny, {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             }, {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             }>>>;
             session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
@@ -1413,14 +1415,14 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }, {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: unknown;
             session?: unknown;
             project?: string | undefined;
@@ -1433,20 +1435,20 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }>, {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
@@ -1461,14 +1463,14 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }, {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: unknown;
             session?: unknown;
             project?: string | undefined;
@@ -1481,20 +1483,20 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }>, "many">, {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
@@ -1509,14 +1511,14 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }[], {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: unknown;
             session?: unknown;
             project?: string | undefined;
@@ -1529,22 +1531,22 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }[]>;
     }, "strip", z.ZodTypeAny, {
         items: {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: {
+                text: string;
                 to: {
                     module: string;
                     session: string;
                 };
-                text: string;
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
@@ -1559,16 +1561,16 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }[];
     }, {
         items: {
             id: string;
-            state: "working" | "attention" | "done";
+            state: "done" | "working" | "attention";
             label: string;
+            projectId?: string | undefined;
+            refs?: string[] | undefined;
             question?: unknown;
             session?: unknown;
             project?: string | undefined;
@@ -1581,9 +1583,7 @@ export declare const methodParams: {
             since?: number | undefined;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            refs?: string[] | undefined;
             group?: string | undefined;
-            projectId?: string | undefined;
             event?: string | undefined;
         }[];
     }>;
@@ -1641,8 +1641,8 @@ export declare const methodParams: {
             at: number;
             path: string;
             status: number | null;
-            kind: string;
             host: string;
+            kind: string;
             reason: string | null;
             ok: boolean | null;
             ms: number | null;
@@ -1652,8 +1652,8 @@ export declare const methodParams: {
         }, {
             at: number;
             path: string;
-            kind: string;
             host: string;
+            kind: string;
             status?: number | null | undefined;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
@@ -1667,8 +1667,8 @@ export declare const methodParams: {
             at: number;
             path: string;
             status: number | null;
-            kind: string;
             host: string;
+            kind: string;
             reason: string | null;
             ok: boolean | null;
             ms: number | null;
@@ -1680,8 +1680,8 @@ export declare const methodParams: {
         calls: {
             at: number;
             path: string;
-            kind: string;
             host: string;
+            kind: string;
             status?: number | null | undefined;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
@@ -1831,7 +1831,8 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         body: string;
         token: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
+        thread?: string | undefined;
         to?: {
             module?: string | undefined;
             session?: {
@@ -1846,13 +1847,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
-        thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
         body: string;
         token: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
+        thread?: string | undefined;
         to?: {
             module?: string | undefined;
             session?: {
@@ -1867,13 +1868,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
-        thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>, {
         body: string;
         token: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
+        thread?: string | undefined;
         to?: {
             module?: string | undefined;
             session?: {
@@ -1888,13 +1889,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
-        thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
         body: string;
         token: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
+        thread?: string | undefined;
         to?: {
             module?: string | undefined;
             session?: {
@@ -1909,8 +1910,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
-        thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>;
     /** 2.41.0. What the session `token` names may read, answered with `messageReadResult`. */
@@ -2065,6 +2065,7 @@ export declare const methodParams: {
         thread: z.ZodOptional<z.ZodString>;
         once: z.ZodOptional<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2079,13 +2080,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
         once?: boolean | undefined;
     }, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2100,13 +2101,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
         once?: boolean | undefined;
     }>, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2121,13 +2122,13 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
         once?: boolean | undefined;
     }, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2142,10 +2143,9 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
         once?: boolean | undefined;
     }>;
@@ -2158,13 +2158,13 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         body: string;
         token: string;
-        thread?: string | undefined;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }, {
         body: string;
         token: string;
-        thread?: string | undefined;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }>;
     /** 2.75.0. From a module's server: its news to every session at a place; answered with `messageSendResult`. */
     readonly 'messages.tell': z.ZodObject<{
@@ -2234,6 +2234,7 @@ export declare const methodParams: {
         kind: z.ZodOptional<z.ZodEnum<["note", "report"]>>;
         thread: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
+        body: string;
         to: {
             place: {
                 space?: string[] | undefined;
@@ -2242,10 +2243,10 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             };
         };
-        body: string;
-        thread?: string | undefined;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }, {
+        body: string;
         to: {
             place: {
                 space?: string[] | undefined;
@@ -2254,9 +2255,8 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             };
         };
-        body: string;
-        thread?: string | undefined;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }>;
     /**
      * 2.50.0. From a page only, on the person's press, under `messages:as-person`: the person's message;
@@ -2381,6 +2381,7 @@ export declare const methodParams: {
         }>;
         thread: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2395,12 +2396,12 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2415,12 +2416,12 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2435,12 +2436,12 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }, {
+        body: string;
         to: {
             module?: string | undefined;
             session?: {
@@ -2455,10 +2456,9 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        body: string;
-        choices?: string[] | undefined;
+        kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
-        kind?: "question" | "report" | "note" | undefined;
+        choices?: string[] | undefined;
         replyTo?: number | undefined;
     }>;
     /**
@@ -2474,15 +2474,15 @@ export declare const methodParams: {
         kind: z.ZodOptional<z.ZodEnum<["note", "report"]>>;
         thread: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        session: string;
         body: string;
-        thread?: string | undefined;
+        session: string;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }, {
-        session: string;
         body: string;
-        thread?: string | undefined;
+        session: string;
         kind?: "report" | "note" | undefined;
+        thread?: string | undefined;
     }>;
     /** 2.81.0. From a module's server or page: who provides a service here; answered with `servicesFindResult`. See `services.ts`. */
     readonly 'services.find': z.ZodObject<{
@@ -2575,12 +2575,12 @@ export declare const methodParams: {
         offset: z.ZodDefault<z.ZodNumber>;
         limit: z.ZodDefault<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
-        limit: number;
         offset: number;
+        limit: number;
         scope: "here" | "everywhere";
     }, {
-        limit?: number | undefined;
         offset?: number | undefined;
+        limit?: number | undefined;
         scope?: "here" | "everywhere" | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press but for `seen`: answered with `inboxActResult`. */
@@ -2641,26 +2641,26 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         id: string;
         module: string;
-        project?: number | undefined;
         answer?: string | undefined;
+        project?: number | undefined;
         choice?: string | undefined;
     }, {
         id: string;
         module: string;
-        project?: number | undefined;
         answer?: string | undefined;
+        project?: number | undefined;
         choice?: string | undefined;
     }>, {
         id: string;
         module: string;
-        project?: number | undefined;
         answer?: string | undefined;
+        project?: number | undefined;
         choice?: string | undefined;
     }, {
         id: string;
         module: string;
-        project?: number | undefined;
         answer?: string | undefined;
+        project?: number | undefined;
         choice?: string | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press (or a host's `next`): answered with `inboxOpenResult`. */
@@ -2926,7 +2926,12 @@ export declare const methodParams: {
         text: string;
         permanent: boolean;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -2936,18 +2941,18 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }, {
         text: string;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -2957,20 +2962,20 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }>, {
         text: string;
         permanent: boolean;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -2980,18 +2985,18 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }, {
         text: string;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -3001,20 +3006,20 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }>, {
         text: string;
         permanent: boolean;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -3024,18 +3029,18 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }, {
         text: string;
         id?: number | undefined;
-        project?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -3045,14 +3050,9 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         } | undefined;
+        project?: number | undefined;
         permanent?: boolean | undefined;
         rev?: number | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
-        } | undefined;
         minutes?: number | undefined;
     }>;
     /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeReplyResult`. */
@@ -3186,6 +3186,12 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         text: string;
         id?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -3194,18 +3200,18 @@ export declare const methodParams: {
                 parts?: string[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
-        } | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         wants?: "permanent" | undefined;
         minutes?: number | undefined;
     }, {
         text: string;
         id?: number | undefined;
+        about?: {
+            space?: string[] | undefined;
+            refs?: string[] | undefined;
+            paths?: string[] | undefined;
+            branch?: string | undefined;
+        } | undefined;
         to?: {
             project?: true | undefined;
             place?: {
@@ -3214,12 +3220,6 @@ export declare const methodParams: {
                 parts?: string[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
-        } | undefined;
-        about?: {
-            space?: string[] | undefined;
-            refs?: string[] | undefined;
-            paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         wants?: "permanent" | undefined;
         minutes?: number | undefined;
@@ -3548,35 +3548,35 @@ export declare const partsGetResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }, {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     parts: {
         id: string;
         picked: boolean;
-        refs: string[];
         heading: string;
-        documents?: string[] | undefined;
+        refs: string[];
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[];
 }, {
     parts: {
         id: string;
         picked?: boolean | undefined;
-        refs?: string[] | undefined;
-        documents?: string[] | undefined;
         heading?: string | undefined;
+        refs?: string[] | undefined;
         files?: string[] | undefined;
+        documents?: string[] | undefined;
     }[];
 }>;
 export type PartsGetResult = z.infer<typeof partsGetResult>;
@@ -3592,25 +3592,25 @@ export declare const dispositionsGetResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }, {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     dispositions: {
         value: "done" | "wont-do" | "duplicate" | "superseded";
         at: string | null;
-        note: string;
         by: string | null;
         ref: string;
+        note: string;
         target: string | null;
     }[];
 }, {
@@ -3618,8 +3618,8 @@ export declare const dispositionsGetResult: z.ZodObject<{
         value: "done" | "wont-do" | "duplicate" | "superseded";
         ref: string;
         at?: string | null | undefined;
-        note?: string | undefined;
         by?: string | null | undefined;
+        note?: string | undefined;
         target?: string | null | undefined;
     }[];
 }>;
