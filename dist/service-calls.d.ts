@@ -14,7 +14,7 @@ export declare const AGENT_TASK_CALL_BRIEF_MAX = 8000;
  * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
  * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
  */
-export declare const agentTaskCallBody: z.ZodObject<{
+export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
     brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
     title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
     step: z.ZodOptional<z.ZodObject<Omit<{
@@ -28,6 +28,19 @@ export declare const agentTaskCallBody: z.ZodObject<{
         id: string;
         epic: string;
     }>>;
+    /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
+    prepare: z.ZodOptional<z.ZodLiteral<true>>;
+    /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
+    draft: z.ZodOptional<z.ZodObject<{
+        id: z.ZodString;
+        epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    }, "strict", z.ZodTypeAny, {
+        id: string;
+        epic: string | null;
+    }, {
+        id: string;
+        epic?: string | null | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     brief: string;
@@ -35,12 +48,70 @@ export declare const agentTaskCallBody: z.ZodObject<{
         id: string;
         epic: string;
     } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+    } | undefined;
 }, {
     title: string;
     brief: string;
     step?: {
         id: string;
         epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+    } | undefined;
+}, {
+    title: string;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+    } | undefined;
+}, {
+    title: string;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic?: string | null | undefined;
     } | undefined;
 }>;
 export type AgentTaskCallBody = z.infer<typeof agentTaskCallBody>;
@@ -79,30 +150,36 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
         id: string;
         epic: string;
     }>>;
+    /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
+    forDraft: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     session?: string | undefined;
     forStep?: {
         id: string;
         epic: string;
     } | undefined;
+    forDraft?: string | undefined;
 }, {
     session?: string | undefined;
     forStep?: {
         id: string;
         epic: string;
     } | undefined;
+    forDraft?: string | undefined;
 }>, {
     session?: string | undefined;
     forStep?: {
         id: string;
         epic: string;
     } | undefined;
+    forDraft?: string | undefined;
 }, {
     session?: string | undefined;
     forStep?: {
         id: string;
         epic: string;
     } | undefined;
+    forDraft?: string | undefined;
 }>;
 export type AgentTaskStopCallBody = z.infer<typeof agentTaskStopCallBody>;
 /** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
@@ -195,7 +272,7 @@ export declare const SERVICE_OPS: {
             readonly says: "Starts a new conversation with an agent, fed this brief.";
             readonly confirm: "person";
             readonly hostSays: readonly ["asker", "provider", "project", "place", "folder", "branch", "checkout"];
-            readonly body: z.ZodObject<{
+            readonly body: z.ZodEffects<z.ZodEffects<z.ZodObject<{
                 brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
                 title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
                 step: z.ZodOptional<z.ZodObject<Omit<{
@@ -209,12 +286,30 @@ export declare const SERVICE_OPS: {
                     id: string;
                     epic: string;
                 }>>;
+                /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
+                prepare: z.ZodOptional<z.ZodLiteral<true>>;
+                /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
+                draft: z.ZodOptional<z.ZodObject<{
+                    id: z.ZodString;
+                    epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+                }, "strict", z.ZodTypeAny, {
+                    id: string;
+                    epic: string | null;
+                }, {
+                    id: string;
+                    epic?: string | null | undefined;
+                }>>;
             }, "strip", z.ZodTypeAny, {
                 title: string;
                 brief: string;
                 step?: {
                     id: string;
                     epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
                 } | undefined;
             }, {
                 title: string;
@@ -223,8 +318,61 @@ export declare const SERVICE_OPS: {
                     id: string;
                     epic: string;
                 } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                } | undefined;
+            }, {
+                title: string;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                } | undefined;
+            }, {
+                title: string;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic?: string | null | undefined;
+                } | undefined;
             }>;
-            readonly request: z.ZodEffects<z.ZodObject<{
+            readonly request: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
                 project: z.ZodString;
                 brief: z.ZodString;
                 place: z.ZodNullable<z.ZodObject<{
@@ -269,6 +417,20 @@ export declare const SERVICE_OPS: {
                 }>>>;
                 folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
                 branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
+                prepare: z.ZodOptional<z.ZodLiteral<true>>;
+                draft: z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    id: z.ZodString;
+                    epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+                }, "strip", z.ZodTypeAny, {
+                    id: string;
+                    epic: string | null;
+                    module: string;
+                }, {
+                    id: string;
+                    module: string;
+                    epic?: string | null | undefined;
+                }>>;
             }, "strip", z.ZodTypeAny, {
                 title: string;
                 project: string;
@@ -290,6 +452,12 @@ export declare const SERVICE_OPS: {
                     module: string;
                     session?: string | undefined;
                 } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                    module: string;
+                } | undefined;
             }, {
                 title: string;
                 project: string;
@@ -304,6 +472,12 @@ export declare const SERVICE_OPS: {
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: unknown;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    module: string;
+                    epic?: string | null | undefined;
+                } | undefined;
             }>, {
                 title: string;
                 project: string;
@@ -325,6 +499,12 @@ export declare const SERVICE_OPS: {
                     module: string;
                     session?: string | undefined;
                 } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                    module: string;
+                } | undefined;
             }, {
                 title: string;
                 project: string;
@@ -339,6 +519,106 @@ export declare const SERVICE_OPS: {
                 branch?: string | undefined;
                 folder?: string | undefined;
                 asker?: unknown;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    module: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                project: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | undefined;
+                } | null;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
+                } | undefined;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: {
+                    module: string;
+                    session?: string | undefined;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                    module: string;
+                } | undefined;
+            }, {
+                title: string;
+                project: string;
+                place: {
+                    epic: string | null;
+                    space?: string[] | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | null | undefined;
+                } | null;
+                brief: string;
+                step?: unknown;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: unknown;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    module: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                project: string;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | undefined;
+                } | null;
+                brief: string;
+                step?: {
+                    id: string;
+                    epic: string;
+                    module: string;
+                } | undefined;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: {
+                    module: string;
+                    session?: string | undefined;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                    module: string;
+                } | undefined;
+            }, {
+                title: string;
+                project: string;
+                place: {
+                    epic: string | null;
+                    space?: string[] | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | null | undefined;
+                } | null;
+                brief: string;
+                step?: unknown;
+                branch?: string | undefined;
+                folder?: string | undefined;
+                asker?: unknown;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    module: string;
+                    epic?: string | null | undefined;
+                } | undefined;
             }>;
             readonly answer: z.ZodObject<Pick<{
                 outcome: z.ZodEnum<["started", "declined"]>;
@@ -373,30 +653,36 @@ export declare const SERVICE_OPS: {
                     id: string;
                     epic: string;
                 }>>;
+                /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
+                forDraft: z.ZodOptional<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
                 session?: string | undefined;
                 forStep?: {
                     id: string;
                     epic: string;
                 } | undefined;
+                forDraft?: string | undefined;
             }, {
                 session?: string | undefined;
                 forStep?: {
                     id: string;
                     epic: string;
                 } | undefined;
+                forDraft?: string | undefined;
             }>, {
                 session?: string | undefined;
                 forStep?: {
                     id: string;
                     epic: string;
                 } | undefined;
+                forDraft?: string | undefined;
             }, {
                 session?: string | undefined;
                 forStep?: {
                     id: string;
                     epic: string;
                 } | undefined;
+                forDraft?: string | undefined;
             }>;
             readonly request: z.ZodObject<{
                 project: z.ZodString;
@@ -451,6 +737,17 @@ export declare const SERVICE_OPS: {
         };
     };
 };
+/**
+ * 2.126.0. Whether a page's call is put to the person in the host's dialog. Every call is, but one: a stop `forDraft`
+ * (the person closed the draft a conversation that only reads was preparing). It read and changed nothing, so stopping
+ * it loses nothing the person kept, and a dialog to confirm closing what they just closed is clutter. The fresh press is
+ * still required, and the host still holds it to its own record of starts (`stopTarget`). Pure.
+ */
+export declare function asksPerson(call: {
+    service: string;
+    op: string;
+    body: Record<string, unknown>;
+}): boolean;
 /** The operation, when a module may call it; null for every other one. */
 export declare function openOp(service: string, op: string): ServiceOp | null;
 /** What a call of a closed operation is declined with. */
@@ -614,11 +911,14 @@ export interface StartedRecord {
         epic: string;
         id: string;
     } | null;
+    /** 2.126.0. The id of the draft it was started for, when it was. */
+    draft?: string | null;
 }
 /**
  * 2.125.0. WHICH conversation a module's `agent.tasks.stop` is for, and whether it may: only one this module
  * started, as the HOST's record of starts says (`starts`), never another module's and never one a person
- * started (it has no row). By `session` or by `forStep` (the latest start for that step). Anything else is
+ * started (it has no row). By `session`, by `forStep` (the latest start for that step) or (2.126.0) by `forDraft` (the
+ * latest start for that draft of this module's). Anything else is
  * `notYours`, said in words; nothing is relayed. `module` is the one that asks as the host knows it. Pure.
  */
 export declare function stopTarget(body: Record<string, unknown>, module: string, starts: readonly StartedRecord[]): {

@@ -130,6 +130,22 @@ export const doorPlaceSchema = z.object({
      * conversation was started for no step, or the host is older.
      */
     step: placeStepSchema.nullable().optional().catch(undefined),
+    /**
+     * 2.126.0. This conversation only reads (`agent.tasks.start { prepare: true }`), as the HOST's record of the start
+     * says. A door lists such a caller only its read-only tools and refuses the rest (`preparingRefuses`). Absent or false:
+     * an ordinary conversation, or an older host.
+     */
+    prepare: z.boolean().optional().catch(undefined),
+    /**
+     * 2.126.0. The draft this conversation was started to prepare (`agent.tasks.start { draft }`), as the HOST's record
+     * says: whose draft (`module`), its id, and the epic when it is of an existing one. What a door tool that acts on its
+     * caller's own draft acts on (`caller-draft`), and the only thing that makes such a tool listed. Absent or null: none.
+     */
+    draft: z
+        .object({ module: z.string().regex(MODULE_ID), id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/), epic: z.string().regex(EPIC_SLUG).nullable().default(null) })
+        .nullable()
+        .optional()
+        .catch(undefined),
 });
 /** The host's answer at `/host/place`: the place, or `null` for a token it does not hold. */
 export const placeResult = z.object({

@@ -34,6 +34,9 @@ import type { Landed, Opened } from '../messages.js';
  *      worktree inside the project and for one beside it; a folder that is none
  *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
  *      neither does the program run anywhere at all.
+ *    - (2.126.0) with `tasks.prepare`, which a module whose `takes` says `prepare` (and says `reads`) is given and no
+ *      other: `prepare` that is not exactly `true` declines and runs nothing; an ordinary start's run is not held to
+ *      reading and a start with `prepare: true` is, and so is its resume.
  * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
  *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
  * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
@@ -98,6 +101,26 @@ export interface AgentTasksConformance {
     step?: true;
     /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
     folder?: AgentFolderConformance;
+    /** 2.126.0. For a module whose `takes` says `prepare`: hold it to that. */
+    prepare?: AgentPrepareConformance;
+}
+/**
+ * 2.126.0. What the conformance needs of a module that holds a conversation to reading (`takes: ['prepare']`). The
+ * stand-in program records how it was run; `held` reads those runs by the module's OWN measure of its program — the
+ * flag, the mode, the sandbox, the allowed tools its program honours — and says, per run, whether it was held to
+ * reading. That a program honours its own setting is the program's; that the module never forgets to set it, on a
+ * start or a resume, is what is held here.
+ */
+export interface AgentPrepareConformance {
+    /** Every run of the stand-in program so far, the oldest first: whether that run was held to reading. */
+    held(): Promise<readonly boolean[]> | readonly boolean[];
+    /** Run the program again for a conversation that is asleep, as the module does when the person opens it: or why it would not. */
+    resume(conversation: string): Promise<{
+        ok: true;
+    } | {
+        ok: false;
+        why: string;
+    }>;
 }
 /** 2.117.0. One run of the stand-in program. */
 export interface AgentProgramRun {

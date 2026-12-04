@@ -1065,6 +1065,7 @@ export {
   CALLER_STEP_SAYS,
   actsOnCallerStep,
   toolsForCaller,
+  onlyReads,
   callerStepOf,
   stepChangeSchema,
   callerStepAnswerSchema,
@@ -1075,6 +1076,19 @@ export {
   type StepChange,
   type CallerStepAnswer,
 } from './caller-step.js'
+
+/* Preparing: a conversation that only reads fills a draft a module keeps (2.126.0). See `caller-draft.ts`. */
+export {
+  CALLER_DRAFT,
+  CALLER_DRAFT_NAMING,
+  CALLER_DRAFT_REFUSALS,
+  CALLER_DRAFT_SAYS,
+  actsOnCallerDraft,
+  callerDraftOf,
+  preparingRefuses,
+  type CallerDraft,
+  type CallerDraftRefusal,
+} from './caller-draft.js'
 
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
 export {
@@ -1359,6 +1373,13 @@ export {
   tasksTake,
   type TaskStep,
   type TaskTakes,
+  /* 2.126.0 */
+  DRAFT_ID,
+  PREPARE_SAYS,
+  prepareRefused,
+  taskDraftSchema,
+  tasksPrepare,
+  type TaskDraft,
   /* 2.123.0 */
   STEPS_BRIEF,
   STEPS_BRIEF_MAX,
@@ -1426,6 +1447,7 @@ export {
   stopCannotNoRoute,
   stopNotYours,
   stopTarget,
+  asksPerson,
   stopTold,
   whySaid,
   type AgentTaskCallAnswer,

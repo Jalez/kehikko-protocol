@@ -25,6 +25,8 @@ import type { DoorPlace } from './door.js';
 /** What a door tool may say it acts on, beside what its arguments name, each with what it means. */
 export declare const TOOL_ACTS: {
     readonly 'caller-step': "The step the calling conversation was started for, named by its place token alone, never by the call.";
+    /** 2.126.0 (`caller-draft.ts`). */
+    readonly 'caller-draft': "The draft the calling conversation was started to prepare, named by its place token alone, never by the call.";
 };
 export type ToolAct = keyof typeof TOOL_ACTS;
 export declare const TOOL_ACT_NAMES: ToolAct[];
@@ -37,10 +39,18 @@ export declare const actsOnCallerStep: (tool: {
 /**
  * The tools a door lists to one caller: every tool, but a caller-step tool only when the caller's place (from
  * the token on the door's URL) has a step. Order kept. Pure.
+ *
+ * 2.126.0: a caller-draft tool only when the place has a draft of THIS module's (`module`, the door's own id; without
+ * it, any draft); and to a caller that only reads (`place.prepare`), only the tools that say `readOnlyHint: true`.
  */
 export declare function toolsForCaller<T extends {
     acts?: unknown;
-}>(tools: readonly T[], place: Pick<DoorPlace, 'step'> | null | undefined): T[];
+    annotations?: unknown;
+}>(tools: readonly T[], place: Pick<DoorPlace, 'step' | 'draft' | 'prepare'> | null | undefined, module?: string): T[];
+/** 2.126.0. Whether a tool, as its door lists it, says it only reads: `annotations: { readOnlyHint: true }`, and nothing less. */
+export declare function onlyReads(tool: {
+    annotations?: unknown;
+} | null | undefined): boolean;
 /** The arguments that would name a step. A caller-step tool takes none of them; a call that names another step than the token's is refused. */
 export declare const CALLER_STEP_NAMING: readonly ["step", "epic"];
 /** Why a caller-step tool refused: no place for the call, a place with no step, or a call naming another step. */

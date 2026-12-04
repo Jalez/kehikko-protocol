@@ -64,7 +64,9 @@ export { RECORD_KINDS, RECORD_KIND_NAMES, RECORD_ID, RECORD_ADD_OUTCOMES, record
 /* Sections contributed beside a step's record, laid out by order and named by nobody (2.124.0). See `sections.ts`. */
 export { SECTION_PLACES, SECTION_STEP, SECTION_EPIC, SECTION_PROVIDER, SECTION_ID, stepSectionSchema, sectionsSchema, sectionsFor, sectionView, } from './sections.js';
 /* Door tools that act on the calling conversation's own step, by its token alone (2.124.0). See `caller-step.ts`. */
-export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP_REFUSALS, CALLER_STEP_SAYS, actsOnCallerStep, toolsForCaller, callerStepOf, stepChangeSchema, callerStepAnswerSchema, changeEntry, } from './caller-step.js';
+export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP_REFUSALS, CALLER_STEP_SAYS, actsOnCallerStep, toolsForCaller, onlyReads, callerStepOf, stepChangeSchema, callerStepAnswerSchema, changeEntry, } from './caller-step.js';
+/* Preparing: a conversation that only reads fills a draft a module keeps (2.126.0). See `caller-draft.ts`. */
+export { CALLER_DRAFT, CALLER_DRAFT_NAMING, CALLER_DRAFT_REFUSALS, CALLER_DRAFT_SAYS, actsOnCallerDraft, callerDraftOf, preparingRefuses, } from './caller-draft.js';
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
 export { SPACE_LINK_KINDS, SHARES_MEANS, BLOCKS_MEANS, SPACE_LINK_MEANS, SIBLINGS_SHARE, SPACE_LINKS_VERSION, spaceLinkBySchema, spaceLinkSchema, spaceLinksFileSchema, emptySpaceLinks, normalLink, linkKey, pathsNest, loopOf, linkRefusal, sharesOf, blockersOf, SPACE_STATES, SPACE_STATE_NAMES, SPACE_STATE_WORDS, STATE_ICONS, spaceStateOf, summaryStateOf, } from './space-links.js';
 /* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
@@ -89,6 +91,8 @@ workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DEL
 serviceAskerSchema, 
 /* 2.117.0 */
 TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasksTake, 
+/* 2.126.0 */
+DRAFT_ID, PREPARE_SAYS, prepareRefused, taskDraftSchema, tasksPrepare, 
 /* 2.123.0 */
 STEPS_BRIEF, STEPS_BRIEF_MAX, stepsBriefSchema, stepsBriefParams, stepsBriefResult, } from './services.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
@@ -96,7 +100,7 @@ export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, 
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
 export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
-export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, AGENT_TASK_STOP_CALL_OUTCOMES, STOP_SAYS, agentTaskStopCallAnswer, agentTaskStopCallBody, agentTaskStopRequest, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceGiven, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, stopCannotNoRoute, stopNotYours, stopTarget, stopTold, whySaid, } from './service-calls.js';
+export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, AGENT_TASK_STOP_CALL_OUTCOMES, STOP_SAYS, agentTaskStopCallAnswer, agentTaskStopCallBody, agentTaskStopRequest, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceGiven, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, stopCannotNoRoute, stopNotYours, stopTarget, asksPerson, stopTold, whySaid, } from './service-calls.js';
 export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, CONTENT_STEP_RECORD, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';

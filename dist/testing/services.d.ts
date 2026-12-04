@@ -17,6 +17,7 @@ export interface FakeServiceProvider {
         view: string;
         takes?: string[];
         stop?: string;
+        reads?: string;
     };
     bring: string;
     behaviour: ProviderBehaviour;

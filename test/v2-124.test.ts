@@ -221,7 +221,7 @@ describe('the place a token names, and the tool’s mark', () => {
     expect(doorPlaceSchema.parse({ ...place(), step: null }).step).toBeNull()
   })
   test('a tool says acts: caller-step; a word a later version adds reads as absent', () => {
-    expect(TOOL_ACT_NAMES).toEqual([CALLER_STEP])
+    expect(TOOL_ACT_NAMES).toEqual([CALLER_STEP, 'caller-draft'])
     expect(doorToolSchema.parse({ name: 't', acts: 'caller-step' }).acts).toBe('caller-step')
     expect(doorToolSchema.parse({ name: 't', acts: 'caller-kehikko' }).acts).toBeUndefined()
   })

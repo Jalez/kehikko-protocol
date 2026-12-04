@@ -1,4 +1,4 @@
-# Services (2.81.0, 2.83.0, 2.85.0, 2.86.0, 2.88.0, 2.116.0)
+# Services (2.81.0, 2.83.0, 2.85.0, 2.86.0, 2.88.0, 2.116.0, 2.126.0)
 
 One module PROVIDES a service; others CONSUME it; neither names the other. A consumer never hard-codes
 a provider's id, name, program path or tool names, and a provider never knows who consumes it. What
@@ -225,7 +225,7 @@ service nobody knows.
 
 | Operation | `confirm` | The caller says | The HOST says | The caller is given |
 | --- | --- | --- | --- | --- |
-| `agent.tasks.start` | `person` | `brief` (1 to 8000 characters), `title` (one line, at most 200), `step?` (`{ epic, id }`, 2.117.0) | `project`, `place`, `folder`, `branch`, `checkout`, `provider`, `asker` | `outcome`, `pending`, `why`; not the conversation's id |
+| `agent.tasks.start` | `person` | `brief` (1 to 8000 characters), `title` (one line, at most 200), `step?` (`{ epic, id }`, 2.117.0), `prepare?` (`true`) and `draft?` (`{ id, epic? }`), 2.126.0 | `project`, `place`, `folder`, `branch`, `checkout`, `provider`, `asker` | `outcome`, `pending`, `why`; not the conversation's id |
 
 - **What the host says, a caller can never say.** A body with one of those keys is declined, naming it, with
   any value at all: it is not overwritten in silence. `folder`, `branch` and `checkout` are among them: where a
@@ -264,7 +264,7 @@ so `hello.answers` and `answersMore` are unchanged.
 
 | The caller says | The HOST says | The caller is given |
 | --- | --- | --- |
-| exactly one of `session` (the conversation as the module knows it) or `forStep` (`{ epic, id }`; the plan need not have the step any more: a dropped step is the usual case) | `project`, `session`, `why`, `provider`, `asker` | `{ outcome, why }` as `answer` (`agentTaskStopCallAnswer`) |
+| exactly one of `session` (the conversation as the module knows it), `forStep` (`{ epic, id }`; the plan need not have the step any more: a dropped step is the usual case) or `forDraft` (a draft's id, 2.126.0) | `project`, `session`, `why`, `provider`, `asker` | `{ outcome, why }` as `answer` (`agentTaskStopCallAnswer`) |
 
 - **Only its own.** The host judges the ownership against its own record of starts (`agent_starts`: the module that
   asked, the session, the step), never what the body claims (`stopTarget`, pure). Another module's conversation, one a
@@ -346,7 +346,7 @@ from outside its CLI's own folders.
 
 ### `agent.tasks`
 
-`{ name, program, start, view, takes? }`.
+`{ name, program, start, view, takes?, stop?, reads? }`.
 
 - `POST <start> { project, brief, place, title, asker?, step?, folder?, branch? }` (`asker` since 2.116.0; the last three since 2.117.0, see below) → `{ outcome, session, why }`: a NEW conversation fed
   `brief` on launch, filed under `place`, kept in the module's records like any other.
@@ -457,6 +457,55 @@ holds a module to it: the descriptor says `stop`, a caller the host did not vouc
 started is `gone`, a run it started is `stopped` and its program no longer runs it (or `cannot`, saying why), and a
 second stop is `stopped` or `gone`. It is apart from `expectAgentConformance`, so a module that runs the shared check
 does not start failing before it takes `stop` on.
+
+#### Preparing: a conversation that only reads (2.126.0)
+
+A person drafting a step or an epic may have an agent help: a conversation that reads the project as much as it
+needs and **changes nothing** — writes no file, runs no command that changes anything, calls no tool that changes
+anything — while it fills the draft's fields through the module's own door. Nothing exists until the person makes it.
+
+- **`start { prepare: true, draft? }`.** `prepare` is exactly `true`; anything else declines the start (a conversation is
+  never started writing because the word was misspelled). `draft { module, id, epic }` (`taskDraftSchema`) is the draft it
+  prepares, only with `prepare`; `epic` when it is an existing epic's next steps. A start that only reads needs no
+  worktree, and is never sent `folder`.
+- **A module says it takes it, and says how**: `takes: ['prepare']` AND `reads`, one sentence for the person on how its
+  program is held to reading ("Claude Code runs in plan mode, with every tool that edits or runs a command refused.").
+  Without `reads` it takes no `prepare` (`tasksTake`, `tasksPrepare`). It is held by the PROGRAM's own setting — its
+  permission mode, its sandbox, its allowed tools — and the module says `PREPARE_SAYS.brief` to it first, so the agent
+  knows why a write is refused. A program that cannot be held to reading does not say `prepare`; words alone are not
+  holding it, and a module never pretends they are. **On every resume too**: a resumed conversation that only read
+  still only reads; the module keeps that it was started so.
+- **Never sent to a module that does not take it.** `taskTaken` leaves out what a module does not take, and a module that
+  never heard of `prepare` would start a conversation that writes. So whoever sends a start asks `prepareRefused` first
+  and says its sentence (`PREPARE_SAYS.cannot(name)`) instead of sending; `serviceRequest` puts nothing together for
+  such a provider.
+- **Through the host** (`services.call`): a module says `prepare: true` and its own draft `{ id, epic? }` in the body; the
+  host writes whose draft it is (the calling module), as for `step`, and records both with the start. A `draft` without
+  `prepare` declines, and so does `prepare` with `step`: it is never started for a step, and needs no worktree.
+- **The host's record goes to every door.** `DoorPlace.prepare` and `DoorPlace.draft` say it for the conversation's
+  token. A door lists a caller that only reads ONLY the tools that say `readOnlyHint: true` (`toolsForCaller`), and
+  refuses any other it calls, in words (`preparingRefuses`, `PREPARE_SAYS.door`), whatever the arguments. The host's
+  own door does the same.
+- **`acts: 'caller-draft'`** marks a door tool that fills the caller's own draft (`caller-draft.ts`), as `caller-step` does
+  for a step: it acts on the draft the token's start names, of THIS module (`callerDraftOf`), never one the call names
+  (`CALLER_DRAFT_SAYS`), and is listed only to a caller with a draft of this module's. It says `readOnlyHint: true`:
+  writing into a draft the person has not made is nothing they would have to undo ([asking.md](asking.md), "Read-only").
+- **Closing the draft** stops its conversation: `agent.tasks.stop { forDraft: id }`, held to the host's record like every
+  stop (`stopTarget`). From a page it is relayed on the fresh press with **no dialog** (`asksPerson`): the conversation
+  read and changed nothing, and asking to confirm closing what the person just closed is clutter.
+- **Showing it.** A host shows the conversation of a draft beneath the module that asked for it, framed as its `view`
+  (the contract above), for as long as the draft is open.
+
+`expectAgentConformance`: `tasks.prepare { held, resume }`, which a module that says it takes `prepare` (and says
+`reads`) must give and no other may. `held()` says, per run of the stand-in program, whether the module held it to
+reading by its own program's measure. It holds the module to: `prepare` that is not exactly `true` declines and runs
+nothing; an ordinary start runs NOT held (so the measure is real); a start with `prepare: true` runs held; so does its
+resume. A module that says neither is held to nothing new.
+
+**Older ones.** A host before 2.126.0 sends no `prepare` and reads past `reads`. A module before it is never sent one
+(it does not say `prepare`): the host says "<Name> can't hold a conversation to reading yet" and starts nothing. A
+door before it lists every tool to every caller; a module that keeps a draft lists its caller-draft tool only once it
+reads `DoorPlace.draft`.
 
 ### `agent.setup` (2.91.0)
 
