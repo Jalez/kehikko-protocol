@@ -1290,6 +1290,15 @@ export {
   tasksTake,
   type TaskStep,
   type TaskTakes,
+  /* 2.123.0 */
+  STEPS_BRIEF,
+  STEPS_BRIEF_MAX,
+  stepsBriefSchema,
+  stepsBriefParams,
+  stepsBriefResult,
+  type StepsBrief,
+  type StepsBriefParams,
+  type StepsBriefResult,
 } from './services.js'
 
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */

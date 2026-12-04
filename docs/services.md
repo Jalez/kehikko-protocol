@@ -69,6 +69,7 @@ Every word the consumer says about the provider comes from that descriptor.
 | `page.viewer` | `pageViewerSchema` | Shows web pages on the kehikko; opens an address an agent hands it (2.85.0). |
 | `cue.targets` | `cueTargetsSchema` | Tools a narrated walk-through may cue, with what each takes and the tool that checks a cue (2.85.0). |
 | `module.folders` | `moduleFoldersSchema` | The folders a module owns under `.kehikot/`, each with what is in it (2.85.0). |
+| `steps.brief` | `stepsBriefSchema` | What an agent asked to do one step of the module's plan is told, built from the plan alone; asked only by the host (2.123.0). |
 
 ### `work.queue`
 
@@ -464,3 +465,23 @@ itself is the host's (`send_message` / `read_messages` on the kehikko door); see
 
 A module that messages (`agents:message`) must provide it: `kehikot-check-agent` and the conformance
 harness (`kehikot-module-protocol/testing`) fail one that does not.
+
+### `steps.brief` (2.123.0)
+
+A module that publishes a plan (`steps.json`) says what an agent asked to do one of its steps is told: a
+title and a brief built from the plan alone — the same its own Start sends. A host asks it before it
+starts a step by itself (a space's own orchestrating starts each ready step of its plan), so what runs is
+the plan's own words, never a brief the host made up.
+
+- `brief`: a route on the module's origin. The host posts `{ project, epic, step }` (`stepsBriefParams`:
+  the project's folder, the epic's slug, the step's id in its plan) and the module answers
+  `stepsBriefResult` (`title`, and a `brief` of at most `STEPS_BRIEF_MAX`, what the host relays to
+  `agent.tasks`).
+- Only the host is answered: the module checks the call with `vouchHost` (behind `/serve`), and the
+  project with the host too. A page, an agent or another module cannot have a brief from it, so none can
+  steer a start through it. It reads, and writes nothing.
+- A host asks ONLY the module that publishes the step's plan. With none, it starts nothing by itself
+  and tells the person to start the step.
+
+The route needs the request's headers, which the doors' `answer` does not see: mount it as a `before`
+door (`beforeDoors` on Vite, `run({ before })` built).

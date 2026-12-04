@@ -1612,6 +1612,53 @@ export type AgentDeliverResult = z.infer<typeof agentDeliverResult>;
 /** How each provider of `agent.delivery` says a conversation is placed, as one sentence each: for `notPlacedText`. */
 export declare function adoptWays(deliveries: readonly Pick<AgentDelivery, 'program' | 'adopt'>[]): string[];
 /**
+ * 2.123.0. `steps.brief`: a module that publishes a plan (`steps.json`) says what an agent asked to do ONE of its
+ * steps is told — a title and a brief built from the plan alone, the same its own Start sends. A host asks it before
+ * it starts a step by itself (a space's own orchestrating), so what runs is the plan's own words, never a brief the
+ * host made up. A host asks only the module that publishes the step's plan.
+ *
+ * - `brief`: a route on the module's origin. The host posts `{ project, epic, step }` (`stepsBriefParams`) and the
+ *   module answers `stepsBriefResult`. Only the host is answered (`vouchHost` behind `/serve`), and only for a project
+ *   the host vouches for; it reads, and writes nothing.
+ */
+export declare const stepsBriefSchema: z.ZodObject<{
+    brief: z.ZodEffects<z.ZodString, string, string>;
+}, "strip", z.ZodTypeAny, {
+    brief: string;
+}, {
+    brief: string;
+}>;
+export type StepsBrief = z.infer<typeof stepsBriefSchema>;
+/** 2.123.0. The longest brief `steps.brief` answers: what the host relays to `agent.tasks` (`AGENT_TASK_CALL_BRIEF_MAX`). */
+export declare const STEPS_BRIEF_MAX = 8000;
+/** 2.123.0. What the host posts to `steps.brief`'s `brief`: the project's folder, the epic, the step's id in its plan. */
+export declare const stepsBriefParams: z.ZodObject<{
+    project: z.ZodString;
+    epic: z.ZodString;
+    step: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    epic: string;
+    step: string;
+    project: string;
+}, {
+    epic: string;
+    step: string;
+    project: string;
+}>;
+export type StepsBriefParams = z.infer<typeof stepsBriefParams>;
+/** 2.123.0. The module's answer: the start's title, and the brief an agent is fed. */
+export declare const stepsBriefResult: z.ZodObject<{
+    title: z.ZodString;
+    brief: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    brief: string;
+}, {
+    title: string;
+    brief: string;
+}>;
+export type StepsBriefResult = z.infer<typeof stepsBriefResult>;
+/**
  * Every service this protocol gives a descriptor's shape to, with what it means. Grows by an entry.
  * Names a module may say but this package does not know are carried as they came (`servicesSchema`).
  */
@@ -2108,6 +2155,16 @@ export declare const SERVICES: {
             adopt: string;
         }>;
     };
+    readonly 'steps.brief': {
+        readonly says: "Says what an agent asked to do one step of its plan is told, built from the plan alone; asked only by the host.";
+        readonly schema: z.ZodObject<{
+            brief: z.ZodEffects<z.ZodString, string, string>;
+        }, "strip", z.ZodTypeAny, {
+            brief: string;
+        }, {
+            brief: string;
+        }>;
+    };
 };
 export type Service = keyof typeof SERVICES;
 export declare const SERVICE_NAMES: Service[];
@@ -2139,6 +2196,8 @@ export declare const AGENT_TASKS = "agent.tasks";
 export declare const AGENT_SETUP = "agent.setup";
 /** 2.96.0. Hands kept messages to an agent module's own conversations; says how one is placed. */
 export declare const AGENT_DELIVERY = "agent.delivery";
+/** 2.123.0. The plan's own brief of one step, for the host. */
+export declare const STEPS_BRIEF = "steps.brief";
 /**
  * `services` in a manifest: each service this module provides, by name, and its descriptor. A known
  * service's descriptor must parse with its schema, or the whole field is dropped (the manifest still
