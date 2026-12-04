@@ -56,7 +56,7 @@ describe('the version', () => {
   test('is in the CHANGELOG, PROTOCOL is still 2, and running sessions are told the new rule once', () => {
     expect(PROTOCOL).toBe(2)
     expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.120.0')
-    expect(NOTES_VERSION).toBe(12)
+    expect(NOTES_VERSION).toBeGreaterThanOrEqual(12)
     expect(ACTIVITY_FIELD_SINCE.session).toBe('2.120.0')
     expect(INBOX_ITEM_FIELD_SINCE.asks).toBe('2.120.0')
     expect(WIRE_SINCE['kehikot.landed']).toBe('2.120.0')

@@ -6,6 +6,9 @@ import { basename, delimiter, dirname, join } from 'node:path'
 
 import { NOT_PLACED_HEAD, MESSAGE_TOOL_NAMES, PLACE_TOKEN_ARG, placeTokenIn } from '../agent-messages.js'
 import { RECORDED_PLACE_PATH, placeIssueSchema } from '../door.js'
+import { PROTOCOL } from '../constants.js'
+import type { Landed, Opened } from '../messages.js'
+import { MESSAGE } from '../constants.js'
 import { METHODS } from '../methods.js'
 import { SERVER_ASK_PATH } from '../server-ask.js'
 import {
@@ -18,6 +21,7 @@ import {
   SERVICE_PASS_HEADER,
   agentDeliverResult,
   agentTaskStartResult,
+  agentTaskView,
   serviceDescriptor,
   taskStepSchema,
   tasksReportParams,
@@ -656,3 +660,88 @@ export async function expectAgentConformance(options: AgentConformanceOptions): 
   if (said.failures.length) throw new Error(`${options.manifest.id} fails the agent-module conformance:\n- ${said.failures.join('\n- ')}`)
   return said
 }
+
+/* ------------------------------------------------------------------------ *
+ * 2.121.0. The agent-tasks view
+ * ------------------------------------------------------------------------ */
+
+/**
+ * 2.121.0. What the view check needs: the module's manifest, a conversation it keeps that no task started, and
+ * a way to show its `agent.tasks` view as a host frames it. Separate from `expectAgentConformance` (it is
+ * `expectAgentConformance.view`), so a module that runs the shared check does not start failing before it
+ * takes this one on.
+ */
+export interface AgentViewConformanceOptions {
+  /** The module's manifest, as it exports it. */
+  manifest: AgentConformanceOptions['manifest']
+  /**
+   * A conversation this module keeps that NO task started — one the person started in the module's own page,
+   * or one placed afterwards — by its own id. Its id may hold characters a URL must encode.
+   */
+  conversation(): Promise<string>
+  /** Show the view at `path` (the `view` with the conversation in it, encoded) as a host frames it, in the test's DOM. */
+  show(path: string): Promise<ShownAgentView>
+}
+
+/** 2.121.0. The view, shown. Each answer is read from the page itself, as a person would see it. */
+export interface ShownAgentView {
+  /** Which conversation the page shows, by its own id; null when it shows none. */
+  showing(): Promise<string | null> | string | null
+  /** Hand the page `message` as the host posts it after its greeting; the `kehikot.landed` the page sent back, or null when none came. */
+  opened(message: Opened): Promise<Landed | null>
+  /** Type `text` in the view's input and send it as the person would; what the conversation received, or null when nothing reached it. */
+  type(text: string): Promise<string | null>
+  close(): Promise<void> | void
+}
+
+/**
+ * 2.121.0. THE CONTRACT of an `agent.tasks` view (docs/services.md, "The view"):
+ *
+ * 1. the module provides `agent.tasks`, and its descriptor parses;
+ * 2. the view shows ANY conversation the module keeps, by its own id — not only one a task started;
+ * 3. when the host greets the framed view and sends `kehikot.opened` with `go`, the view lands with `land()`:
+ *    `kehikot.landed` carrying that `go`, on the `question` or in the `conversation` (then saying why);
+ * 4. typing in the view reaches the conversation.
+ */
+export async function agentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance> {
+  const failures: string[] = []
+  const passed: string[] = []
+  const check: Check = (ok, what, why) => (ok ? passed : failures).push(ok ? what : `${what}: ${why}`)
+  const tasks = serviceDescriptor(AGENT_TASKS, options.manifest.services?.[AGENT_TASKS])
+  check(Boolean(tasks), 'provides agent.tasks with a view', `${options.manifest.id} has no agent.tasks service whose descriptor parses (services['agent.tasks']: { name, program, start, view }).`)
+  if (!tasks) return { failures, passed }
+  const conversation = await options.conversation()
+  const path = agentTaskView(tasks, conversation)
+  check(path.includes(encodeURIComponent(conversation)), 'puts the conversation in its view encoded', `the view ${tasks.view} does not carry the conversation where {session} is.`)
+  const shown = await options.show(path)
+  try {
+    const showing = await shown.showing()
+    check(showing === conversation, 'shows a conversation no task started', `the view at ${path} shows ${showing === null ? 'no conversation' : JSON.stringify(showing)}; it must show any conversation the module keeps, by its own id.`)
+    const go = randomBytes(12).toString('base64url')
+    const item = `conformance-${randomBytes(4).toString('hex')}`
+    const landed = await shown.opened({ type: MESSAGE.OPENED, protocol: PROTOCOL, item, go })
+    const where = landed?.landed
+    check(
+      landed !== null && landed.go === go && landed.item === item && (where === 'question' || where === 'conversation'),
+      'lands when greeted with go',
+      landed === null ? 'kehikot.opened with go got no kehikot.landed; call land() from onOpened.' : `it answered ${JSON.stringify({ go: landed.go === go, item: landed.item === item, landed: where })}; land on the question, or in the conversation saying why.`,
+    )
+    if (where === 'conversation') check(Boolean(landed?.why?.trim()), 'says why it landed in the conversation', 'landed: conversation without why; say in words why the question could not be brought into view.')
+    const typed = 'conformance: typed in the view'
+    const received = await shown.type(typed)
+    check(received !== null && received.includes(typed), 'takes what is typed in the view', `typing in the view ${received === null ? 'reached nothing' : `reached ${JSON.stringify(received.slice(0, 120))}`}.`)
+  } finally {
+    await shown.close()
+  }
+  return { failures, passed }
+}
+
+/** 2.121.0. `agentViewConformance`, throwing one error that lists every failure. */
+export async function expectAgentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance> {
+  const said = await agentViewConformance(options)
+  if (said.failures.length) throw new Error(`${options.manifest.id} fails the agent-tasks view contract:\n- ${said.failures.join('\n- ')}`)
+  return said
+}
+
+/** 2.121.0. The view contract, beside the shared check and apart from it. */
+expectAgentConformance.view = expectAgentViewConformance

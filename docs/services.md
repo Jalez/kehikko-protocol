@@ -392,6 +392,27 @@ its worktree left in it). A module that says neither is held to nothing new.
 **Older ones.** A host before 2.117.0 sends none of the three and reads past `takes`. A module before it reads past `step`
 and is sent no `folder`. A `takes` that cannot be read is none; a word in it that a host does not know means nothing to it.
 
+#### The view (2.121.0)
+
+A host frames `view` for more than a task's run: its Spaces Map shows the conversation that waits for the person beside
+the space it is in, whatever started it. No field changes; the contract does. A view:
+
+1. **shows ANY conversation the module keeps, by its own id** — one the person started in the module's page, one placed
+   afterwards, one a task started. A page that shows only task runs shows the person nothing there.
+2. **lands when greeted with `go`.** After its greeting the host sends `kehikot.opened` with a `go` token; the page calls
+   `land()` from `onOpened` (`connect`), on the question (`question`) or in the conversation saying why (`conversation`,
+   `why`). A program that cannot scroll to the question says so with `landed: 'conversation'` and its reason.
+3. **takes typing.** What the person types in the view reaches the conversation, as it would in the module's own page.
+
+The session goes into the view URL-encoded (`agentTaskView`). A host frames only a ready, registered origin and only a
+`view` that parses, in the same sandbox as a container, with no credential of its own in the address.
+
+`expectAgentConformance.view({ manifest, conversation, show })` (`agentViewConformance`) holds a module to the three:
+`conversation()` gives the id of one that no task started, `show(path)` shows the view in the test's DOM and answers
+what it shows, the `kehikot.landed` it sent and what typing reached. It is apart from `expectAgentConformance`, so a
+module that runs the shared check does not start failing before it takes this on. A host whose module is older than
+the contract says "<Name> can't show this conversation here yet" and goes to the place instead.
+
 ### `agent.setup` (2.91.0)
 
 `{ name, program, cli }`. An agent module whose program can use every module's MCP tools and skills
