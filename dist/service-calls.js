@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { plainWords, whySaid } from './plain.js';
-import { agentTaskStartParams, agentTaskStartResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken } from './services.js';
+import { agentTaskStartParams, agentTaskStartResult, agentTaskStopParams, agentTaskStopResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken } from './services.js';
 /**
  * 2.116.0. A module calls another module's SERVICE through the host (`services.call`), by the service's
  * name and the operation's, and never learns which module answered. Only the host answers it: it relays
@@ -43,6 +43,35 @@ export const agentTaskCallBody = z.object({
 });
 /** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
 export const agentTaskCallAnswer = agentTaskStartResult.pick({ outcome: true, pending: true, why: true });
+/**
+ * 2.125.0. `agent.tasks.stop` as a module calls it: the conversation THIS module started, named by the `session`
+ * it knows it by, or by the step (`forStep`: an epic and a step's id, which a plan need not have any more: a
+ * dropped step is the usual case) the host started it for. Exactly one. The host judges the ownership against its
+ * own record of starts (`stopTarget`), and writes the project and the reason.
+ */
+export const agentTaskStopCallBody = z
+    .object({
+    session: z.string().trim().min(1).max(128).optional(),
+    forStep: taskStepSchema.omit({ module: true }).strict().optional(),
+})
+    .refine((body) => (body.session === undefined) !== (body.forStep === undefined), { message: 'name the conversation by its session or by its step, not both and not neither' });
+/** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
+export const AGENT_TASK_STOP_CALL_OUTCOMES = ['stopped', 'cannot', 'notYours'];
+export const agentTaskStopCallAnswer = z.object({
+    outcome: z.enum(AGENT_TASK_STOP_CALL_OUTCOMES),
+    why: z.string().max(LIMITS.REASON).default(''),
+});
+/** What the provider is sent to stop a run: the host's own project, session and reason, and who asked. */
+export const agentTaskStopRequest = agentTaskStopParams.extend({ asker: serviceAskerSchema.optional().catch(undefined) });
+/** The words a stop is answered with when the host, and not the provider, says. */
+export const STOP_SAYS = {
+    stopped: 'Its conversation was stopped.',
+    gone: 'Its conversation was no longer running.',
+    notYours: 'Nothing was stopped: Kehikot did not start that conversation for this module. A module stops only what it started itself.',
+    noStop: 'Nothing was stopped: the agent in use cannot stop a conversation yet.',
+    cannot: 'It could not be stopped from here.',
+    reason: 'The module that started it asked for it to stop.',
+};
 /** Said by the host in every call, whatever the operation. */
 const HOST_SAYS = ['asker', 'provider', 'project'];
 /**
@@ -59,6 +88,17 @@ export const SERVICE_OPS = {
             body: agentTaskCallBody,
             request: agentTaskStartParams,
             answer: agentTaskCallAnswer,
+        },
+        stop: {
+            route: 'stop',
+            says: 'Stops a conversation this module started.',
+            confirm: 'person',
+            hostSays: [...HOST_SAYS, 'why'],
+            body: agentTaskStopCallBody,
+            request: agentTaskStopRequest,
+            answer: agentTaskStopCallAnswer,
+            provides: agentTaskStopResult,
+            told: stopTold,
         },
     },
 };
@@ -178,10 +218,44 @@ export function serviceRequest(call, host, asker, takes = []) {
     const read = call.spec.request.safeParse(taskTaken({ ...call.body, ...own, ...host, asker }, takes));
     return read.success ? read.data : null;
 }
-/** A provider's answer as the caller is given it: the operation's shape and nothing beside it. Null when it is not one. */
+/**
+ * A PROVIDER's answer as the caller is given it: read with what the provider answers (`provides`, else the
+ * operation's own shape), turned by `told` where the two differ, and nothing beside it. Null when it is not one.
+ */
 export function serviceAnswer(spec, answer) {
+    const read = (spec.provides ?? spec.answer).safeParse(answer);
+    if (!read.success)
+        return null;
+    return serviceGiven(spec, spec.told ? spec.told(read.data) : read.data);
+}
+/** An answer already in the shape the caller is given: the operation's, and nothing beside it. Null when it is not one. */
+export function serviceGiven(spec, answer) {
     const read = spec.answer.safeParse(answer);
     return read.success && jsonBytes(read.data) <= LIMITS.SERVICE_CALL_BYTES ? read.data : null;
+}
+/** 2.125.0. A provider's `stop` answer as the module is told it: `gone` (it forgot the run) is stopped, and a `cannot` always says why. */
+export function stopTold(provided) {
+    if (provided.outcome === 'stopped')
+        return { outcome: 'stopped', why: STOP_SAYS.stopped };
+    if (provided.outcome === 'gone')
+        return { outcome: 'stopped', why: STOP_SAYS.gone };
+    return { outcome: 'cannot', why: whySaid(provided.why, STOP_SAYS.cannot) };
+}
+const stopAnswer = (answer) => ({ outcome: 'answered', why: '', answer });
+/** 2.125.0. A stop the host answers itself: the conversation is not one this module started. */
+export const stopNotYours = () => stopAnswer({ outcome: 'notYours', why: STOP_SAYS.notYours });
+/** 2.125.0. A stop the host answers itself: the provider in use says no `stop` route. */
+export const stopCannotNoRoute = () => stopAnswer({ outcome: 'cannot', why: STOP_SAYS.noStop });
+/**
+ * 2.125.0. WHICH conversation a module's `agent.tasks.stop` is for, and whether it may: only one this module
+ * started, as the HOST's record of starts says (`starts`), never another module's and never one a person
+ * started (it has no row). By `session` or by `forStep` (the latest start for that step). Anything else is
+ * `notYours`, said in words; nothing is relayed. `module` is the one that asks as the host knows it. Pure.
+ */
+export function stopTarget(body, module, starts) {
+    const own = starts.filter((one) => one.module === module);
+    const found = typeof body.session === 'string' ? own.find((one) => one.session === body.session) : body.forStep ? own.findLast((one) => one.step?.epic === body.forStep.epic && one.step?.id === body.forStep.id) : undefined;
+    return found ? { ok: true, session: found.session } : { ok: false, result: stopNotYours() };
 }
 /** `services.call`'s answer read by the module that asked: never throws, and an answer that does not fit the operation is `unavailable`. */
 export function serviceCalled(service, op, data) {
@@ -191,7 +265,7 @@ export function serviceCalled(service, op, data) {
     if (read.data.answer === null)
         return read.data;
     const spec = openOp(service, op);
-    const answer = spec ? serviceAnswer(spec, read.data.answer) : read.data.answer;
+    const answer = spec ? serviceGiven(spec, read.data.answer) : read.data.answer;
     return answer ? { ...read.data, answer } : callUnavailable('Kehikot answered with something of another shape.');
 }
 /* ---------------------------------------------------------------- the provider's side */

@@ -94,8 +94,8 @@ test('a token is spelled as everywhere', () => {
 })
 
 describe('what is open', () => {
-  test('one operation, with a person before it', () => {
-    expect(Object.entries(SERVICE_OPS).flatMap(([service, ops]) => Object.keys(ops).map((op) => `${service}.${op}`))).toEqual(['agent.tasks.start'])
+  test('two operations, each with a person before it', () => {
+    expect(Object.entries(SERVICE_OPS).flatMap(([service, ops]) => Object.keys(ops).map((op) => `${service}.${op}`))).toEqual(['agent.tasks.start', 'agent.tasks.stop'])
     expect(spec.confirm).toBe('person')
     expect([...spec.hostSays].sort()).toEqual([...HOST_SAYS].sort())
   })
@@ -104,7 +104,6 @@ describe('what is open', () => {
     ['conversations.finder', 'find'],
     ['agent.delivery', 'deliver'],
     ['agent.tasks', 'view'],
-    ['agent.tasks', 'stop'],
     ['work.queue', 'hold'],
     ['review.drafts', 'send'],
     ['document.proposals', 'propose'],

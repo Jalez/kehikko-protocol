@@ -255,6 +255,32 @@ service nobody knows.
   deep a started conversation may start another), keeps them through a restart, and declines in words past
   them. The person's "never" is one of them.
 
+### `agent.tasks.stop` (2.125.0)
+
+The second open operation: a module stops a conversation **it started itself** through `agent.tasks.start`. Same
+method (`services.call`), same capability (`services:call`), same `confirm: 'person'` rules as the start: from a
+page a fresh press and the host's dialog every time, from a server the conversation's place token. No new method,
+so `hello.answers` and `answersMore` are unchanged.
+
+| The caller says | The HOST says | The caller is given |
+| --- | --- | --- |
+| exactly one of `session` (the conversation as the module knows it) or `forStep` (`{ epic, id }`; the plan need not have the step any more: a dropped step is the usual case) | `project`, `session`, `why`, `provider`, `asker` | `{ outcome, why }` as `answer` (`agentTaskStopCallAnswer`) |
+
+- **Only its own.** The host judges the ownership against its own record of starts (`agent_starts`: the module that
+  asked, the session, the step), never what the body claims (`stopTarget`, pure). Another module's conversation, one a
+  person started (it has no row) and one nobody knows are all `notYours`; nothing is relayed. `forStep` is the latest
+  start for that step by the asking module.
+- **The answer is in words**, always `answered` (`outcome` of the call), with `answer.outcome`:
+  - `stopped`: the provider stopped it, or had already forgotten it (`gone`, told as stopped: `stopTold`).
+  - `cannot`: the provider in use has no `stop` route (`stopCannotNoRoute`), or answered `cannot` with its own words.
+  - `notYours`: this module did not start that conversation (`stopNotYours`).
+  `declined` and `unavailable` are as for every call (a person's no, nothing in use, no answer in time).
+- The relay posts to the provider's `stop` route (`agentTaskStopParams`, with `asker`), as the host's own
+  (`vouchHost`). `ServiceOp.route` says which descriptor route an operation goes to; `provides` and `told` say what
+  the provider answers and how it is told to the caller (`serviceAnswer` provider side, `serviceGiven` caller side).
+- `fakeServiceHost` keeps `starts` (the record; a relayed start adds its row, tests add rows for others), and
+  `fakeServiceProvider` has a `stop` route (`stops: false` for a provider without one) and `stopped`.
+
 ### Sizes and time
 
 | | |

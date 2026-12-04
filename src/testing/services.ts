@@ -12,12 +12,16 @@ import {
   serviceAnswer,
   serviceRequest,
   openOp,
+  STOP_SAYS,
+  stopCannotNoRoute,
+  stopTarget,
+  type StartedRecord,
   SERVICE_CALL_SAYS,
   stepOfCall,
   type ServicesCallResult,
 } from '../service-calls.js'
 import type { Plan } from '../plan.js'
-import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, type ServiceAsker } from '../services.js'
+import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, agentTaskStopParams, type ServiceAsker } from '../services.js'
 import { vouchHost } from '../serve/services.js'
 import { relayServiceCall } from '../serve/service-call.js'
 
@@ -76,23 +80,26 @@ export type ProviderBehaviour = 'accepts' | 'declines' | 'refuses' | 'wordless' 
 export interface FakeServiceProvider {
   origin: string
   /** Its descriptor for `agent.tasks`, and a closed route of `conversations.finder`. */
-  tasks: { name: string; program: string; start: string; view: string; takes?: string[] }
+  tasks: { name: string; program: string; start: string; view: string; takes?: string[]; stop?: string }
   bring: string
   behaviour: ProviderBehaviour
   /** What its `start` was sent by a host that vouched for it, and who it says asked. */
   started: { request: Record<string, unknown>; asker: ServiceAsker | null }[]
+  /** 2.125.0. What its `stop` was sent by a host that vouched for it. */
+  stopped: { request: Record<string, unknown>; asker: ServiceAsker | null }[]
   /** Every request it refused, and why. */
   refused: { path: string; why: string }[]
   close(): Promise<void>
 }
 
 /** A module that provides `agent.tasks`: `hosts()` are the origins it asks about a pass (`vouchHost`); `takes` (2.117.0), what its descriptor says it takes. */
-export async function fakeServiceProvider(options: { hosts(): string; behaviour?: ProviderBehaviour; lateMs?: number; takes?: string[] }): Promise<FakeServiceProvider> {
+export async function fakeServiceProvider(options: { hosts(): string; behaviour?: ProviderBehaviour; lateMs?: number; takes?: string[]; stops?: boolean }): Promise<FakeServiceProvider> {
   const started: FakeServiceProvider['started'] = []
   const refused: FakeServiceProvider['refused'] = []
-  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}) }
+  const stopped: FakeServiceProvider['stopped'] = []
+  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}), ...(options.stops === false ? {} : { stop: '/api/tasks/stop' }) }
   const bring = '/api/conversations/bring'
-  const provider: FakeServiceProvider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, refused, close: async () => {} }
+  const provider: FakeServiceProvider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, stopped, refused, close: async () => {} }
   const accepted = { outcome: 'started', session: 'stand-in-conversation', pending: true, why: '', origin: 'http://127.0.0.1:1/never-said' }
   const at = await listening(async (request, response) => {
     const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname
@@ -106,6 +113,12 @@ export async function fakeServiceProvider(options: { hosts(): string; behaviour?
     if (path === bring) {
       const why = refuseRelayed('conversations.finder', 'bring', body)
       return why ? no(403, why) : reply(response, 200, { outcome: 'brought', place: null })
+    }
+    if (tasks.stop && path === tasks.stop) {
+      const asked = agentTaskStopParams.safeParse(body)
+      if (!asked.success) return no(400, 'That is not a stop.')
+      stopped.push({ request: body ?? {}, asker: askerIn(body) })
+      return reply(response, 200, { outcome: asked.data.session === accepted.session ? 'stopped' : 'gone', why: '' })
     }
     if (path !== tasks.start) return no(404, 'There is nothing here by that name.')
     const read = agentTaskStartParams.safeParse(body)
@@ -162,6 +175,8 @@ export interface FakeServiceHost {
   dialogs: FakeDialog[]
   /** Every call that reached the provider. */
   relayed: { module: string; service: string; op: string; request: Record<string, unknown> }[]
+  /** 2.125.0. The host's own record of the conversations it started for a module (`agent_starts`): a relayed start adds its row; add rows for other modules' and for a person's to hold a stop to them. */
+  starts: StartedRecord[]
   /** A pass this host vouches for once, as it mints one for each relayed call. */
   mintPass(): string
   close(): Promise<void>
@@ -171,7 +186,7 @@ export interface FakeServiceHostOptions {
   /** False: a host before 2.116.0, which answers no such question. */
   relays?: boolean
   /** The provider in use; null when nothing provides it. */
-  provider?: () => { origin: string; start: string; takes?: readonly string[] } | null
+  provider?: () => { origin: string; start: string; stop?: string; takes?: readonly string[] } | null
   /** What the host says of a page's frame, and the conversations it knows by their tokens. */
   project?: string
   conversations?: Map<string, { project: string; place: { epic: string; parts: string[]; kehikko: string | null } | null; session: string }>
@@ -193,6 +208,7 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
   const passes = new Set<string>()
   const dialogs: FakeDialog[] = []
   const relayed: FakeServiceHost['relayed'] = []
+  const starts: StartedRecord[] = []
   let byConversations = 0
   /* One dialog at a time. */
   let waiting = false
@@ -208,7 +224,18 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
     const request = serviceRequest(call, { ...host, ...(options.checkout?.() ?? {}) }, asker, provider.takes)
     if (!request) return callUnavailable('Kehikot could not put that call together.')
     relayed.push({ module: asker.module, service: call.service, op: call.op, request })
-    return (await relayServiceCall({ origin: provider.origin, path: provider.start, spec: call.spec, request, pass: mintPass(), ...(options.providerMs ? { timeoutMs: options.providerMs } : {}) })).result
+    const path = call.spec.route === 'stop' ? provider.stop : provider.start
+    if (!path) return stopCannotNoRoute()
+    const done = await relayServiceCall({ origin: provider.origin, path, spec: call.spec, request, pass: mintPass(), ...(options.providerMs ? { timeoutMs: options.providerMs } : {}) })
+    const said = done.whole as { outcome?: unknown; session?: unknown } | null
+    if (call.spec.route !== 'stop' && said?.outcome === 'started' && typeof said.session === 'string') starts.push({ module: asker.module, session: said.session, step: (request.step as StartedRecord['step']) ?? null })
+    return done.result
+  }
+  /** A stop: only a conversation this module started (`stopTarget`), and nothing is relayed for any other. */
+  const stop = async (call: Call, host: Record<string, unknown>, asker: ServiceAsker): Promise<ServicesCallResult> => {
+    const target = stopTarget(call.body, asker.module, starts)
+    if (!target.ok) return target.result
+    return relay(call, { ...host, session: target.session, why: STOP_SAYS.reason }, asker)
   }
   const granted = (module: string) => options.grants?.(module) ?? true
 
@@ -219,6 +246,7 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
     if (project !== undefined && project !== known!.project) return callDeclined('Nothing was done: that conversation is in another project.')
     const step = stepOfCall(call.body, module, options.plans?.(module))
     if (!step.ok) return step.result
+    if (call.op === 'stop') return stop(call, { project: known!.project }, { module, session: known!.session })
     if (byConversations >= (options.most ?? 4)) return callDeclined('Nothing was done: conversations have started as many tasks here as they may for now. Ask the person.')
     byConversations += 1
     return relay(call, { project: known!.project, place: known!.place }, { module, session: known!.session })
@@ -241,6 +269,7 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
     origin: at.origin,
     dialogs,
     relayed,
+    starts,
     mintPass,
     close: at.close,
     async page(module, params, from = {}) {
@@ -261,7 +290,8 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
           if (taken) return null
           taken = true
           waiting = false
-          return go ? relay(call, { project: options.project ?? '/project', place: null }, { module }) : null
+          if (!go) return null
+          return call.op === 'stop' ? stop(call, { project: options.project ?? '/project' }, { module }) : relay(call, { project: options.project ?? '/project', place: null }, { module })
         },
       })
       waiting = true

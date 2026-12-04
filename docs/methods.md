@@ -383,6 +383,12 @@ and a module that declares none gets none of the methods below.
 | `record.add` | `steps:record` |
 | `record.read` | `steps:read` |
 
+**`services.call` relays two operations (2.125.0)**, both under `services:call`: `agent.tasks.start` and
+`agent.tasks.stop`. A module may ask the host to stop a conversation THIS module started (named by `session` or
+`forStep`); the host knows which from its record of starts, and answers `stopped`, `cannot` (the provider has no
+stop) or `notYours` (another module's or a person's conversation), in words. It is the same method, so it is not a
+new entry in `hello.answers` or `hello.answersMore`. See [services](services.md#agenttasksstop-21250).
+
 The host's table is the protocol's `METHODS`, read by its `capabilityOf`
 (`src/host/grants.ts`): there is no second list to keep in step. A host keeps a
 short list of methods it answers though the capability was not declared
