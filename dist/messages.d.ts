@@ -3989,15 +3989,37 @@ export type Opened = z.infer<typeof openedSchema>;
 export declare const LANDINGS: readonly ["question", "conversation", "none"];
 export type Landing = (typeof LANDINGS)[number];
 /**
- * 2.120.0. How long a host waits for `kehikot.landed`, in ms, before it takes a page that says nothing
- * (one before 2.120.0) as having opened the conversation.
+ * 2.122.1. How long a page may take, from receiving `kehikot.opened` with `go`, to answer with
+ * `kehikot.landed`, in ms. Finding its conversation can take a while (the agent kit waits up to this
+ * long for it), so a page that cannot find it within this time answers `none` rather than keep the host
+ * waiting. A page on 2.120.0 or later ALWAYS answers within it: silence means it did not land.
  */
-export declare const LANDED_WAIT_MS = 1500;
+export declare const LAND_WITHIN_MS = 4000;
+/**
+ * 2.120.0 (1500), 2.122.1 (derived). How long a host waits for `kehikot.landed`, in ms: longer than
+ * `LAND_WITHIN_MS`, so a slow but working page is never taken as silent. Silence after it from a page on
+ * 2.120.0 or later means `none` (it did not land), never "opened"; only a page before 2.120.0, which
+ * cannot answer, is taken as having opened the conversation. `landedWaitFor` says which applies.
+ */
+export declare const LANDED_WAIT_MS: number;
+/** 2.122.1. The first version whose pages answer `kehikot.opened` with `kehikot.landed`. */
+export declare const LANDED_SINCE = "2.120.0";
+/**
+ * 2.122.1. What a host does about a page's answer to `kehikot.opened` with `go`: how long to wait for
+ * `kehikot.landed`, and whether silence after that counts as landed. A page on 2.120.0 or later can answer
+ * and is bound by `LAND_WITHIN_MS`, so its silence is `none` (`silenceIsLanded: false`); a page before
+ * 2.120.0 (or one whose version is unreadable) cannot answer, so its silence counts as opened (`true`),
+ * after the same wait.
+ */
+export declare function landedWaitFor(protocolVersion: string): {
+    waitMs: number;
+    silenceIsLanded: boolean;
+};
 /**
  * Module → host (2.120.0). The answer to `kehikot.opened` with `go`: where the page put the person
  * (`LANDINGS`), with the host's `go` token and the `item` it was for, and `why` in the page's words when
  * it did not land on the question. At most once per `go`; optional — a host waits `LANDED_WAIT_MS` and
- * goes on. A host before 2.120.0 drops it unread. What the host does with it is its own: after
+ * goes on (`landedWaitFor` says what silence means), and a page answers within `LAND_WITHIN_MS` or says `none`. A host before 2.120.0 drops it unread. What the host does with it is its own: after
  * `question` or `conversation` it counts the conversation's questions as gone to; after `none` it clears
  * nothing.
  */

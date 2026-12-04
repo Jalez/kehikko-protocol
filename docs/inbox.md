@@ -70,7 +70,10 @@ before 2.120.0: the row says "Answered: …" until the module withdraws it.
 - A page on a host before 2.120.0 gets `question` on modules' items too: it shows it as text unless the
   item is one of the host's own lists, by exact id.
 - After Go to it the host clears the items of that conversation that were open when the person pressed,
-  once the module's page landed (`kehikot.landed`) or said nothing for `LANDED_WAIT_MS`.
+  once the module's page landed (`kehikot.landed`). A page on 2.120.0+ answers within `LAND_WITHIN_MS` (4 s; `none` if
+  it cannot find its conversation) and the host waits `LANDED_WAIT_MS` (5 s): silence from such a page means it did not
+  land (`none`), never "opened". Only a page before 2.120.0, which cannot answer, counts as opened by silence
+  (`landedWaitFor`).
 
 ## Who says an item, and where it is
 

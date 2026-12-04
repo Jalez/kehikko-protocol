@@ -8,6 +8,8 @@ import {
   INBOX_GO_TO_LABEL,
   INBOX_ITEM_FIELD_SINCE,
   LANDED_WAIT_MS,
+  LAND_WITHIN_MS,
+  landedWaitFor,
   LANDINGS,
   LIMITS,
   MESSAGE,
@@ -116,7 +118,13 @@ describe('Go to it: opened with a token, landed once', () => {
   test('`landed` is a module message: one of three landings, the token, the item', () => {
     expect(MODULE_MESSAGES).toContain(MESSAGE.LANDED)
     expect([...LANDINGS]).toEqual(['question', 'conversation', 'none'])
-    expect(LANDED_WAIT_MS).toBe(1500)
+    expect(LANDED_WAIT_MS).toBeGreaterThan(LAND_WITHIN_MS)
+    expect(LAND_WITHIN_MS).toBe(4000)
+    expect(LANDED_WAIT_MS).toBe(5000)
+    expect(landedWaitFor('2.120.0')).toEqual({ waitMs: 5000, silenceIsLanded: false })
+    expect(landedWaitFor('2.122.1').silenceIsLanded).toBe(false)
+    expect(landedWaitFor('2.119.9')).toEqual({ waitMs: 5000, silenceIsLanded: true })
+    expect(landedWaitFor('nonsense').silenceIsLanded).toBe(true)
     const good = { type: MESSAGE.LANDED, protocol: PROTOCOL, item: 'a', go: GO, landed: 'question' }
     expect(landedSchema.safeParse(good).success).toBe(true)
     expect(moduleMessageSchema.safeParse({ ...good, landed: 'conversation', why: 'It is further up.' }).success).toBe(true)
