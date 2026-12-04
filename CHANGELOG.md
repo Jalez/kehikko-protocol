@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.123.0 — 2026-12-04
+
+Kind: feature
+
+`steps.brief`, a known service: a module that publishes a plan says what an agent asked to do one of its steps is
+told — a title and a brief built from the plan alone — for the host, which asks it before a space's own orchestrating
+starts a step by itself. `STEPS_BRIEF`, `stepsBriefSchema` (`{ brief }`, a route on the module's own origin),
+`stepsBriefParams` (`{ project, epic, step }`), `stepsBriefResult` (`{ title, brief }`), `STEPS_BRIEF_MAX` (8000, what
+the host relays to `agent.tasks`). Only the host is answered (`vouchHost`). **Additive**; `PROTOCOL` is still 2. A
+manifest that already declared it is unchanged: its descriptor now parses with the schema.
+
 ## 2.122.1 — 2026-12-04
 
 Kind: fix

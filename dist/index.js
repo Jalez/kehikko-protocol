@@ -82,7 +82,9 @@ workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DEL
 /* 2.116.0 */
 serviceAskerSchema, 
 /* 2.117.0 */
-TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasksTake, } from './services.js';
+TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasksTake, 
+/* 2.123.0 */
+STEPS_BRIEF, STEPS_BRIEF_MAX, stepsBriefSchema, stepsBriefParams, stepsBriefResult, } from './services.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
