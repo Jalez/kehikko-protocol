@@ -116,6 +116,13 @@ conversation for a step, what an agent module reports of a conversation, the
 tracker reading — at most once a second for a project, with `epic: null` when
 it cannot tell which epic. A reader re-reads `steps.status` on a change.
 
+#### `CONTENT_STEP_RECORD`
+
+2.124.0. `'step-record'`: a step's record has new rows. The host moves it with
+the step's `epic` whenever it adds a row (a module's `record.add`, or its own
+`state` rows), at most once a second for a project. A reader re-reads
+`record.read` with `since` its last row's `at`. See [a step's record](step-record.md).
+
 #### `contentChangeSchema`
 
 One source's last change for one epic.

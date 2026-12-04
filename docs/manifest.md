@@ -562,6 +562,24 @@ Top-level like `help`, so a host before 2.57.0 ignores it and runs the module; N
 `INTRO_VIEW`, `INTRO_LIMITS`, `INTRO_TONES`, `INTRO_MOTIONS`, `introSchema`, `introOf`, `hasIntro`,
 `introSeconds` (`src/intro.ts`).
 
+### Sections beside a step's record (2.124.0)
+
+A module may contribute sections to a step's page, beside its record, at the top level:
+
+```ts
+sections: [
+  { id: 'version-control', order: 20, title: 'Version control', view: '/app?view=vc&step={step}&epic={epic}' },
+]
+```
+
+`order` places it (0 to 1000, the lowest first; ties by module id, then section id), `title` is one line
+drawn as text, and `view` is the module's own page, `/app?…`, with `{step}` (required), `{epic}` and
+`{provider}` (the module that publishes the step's plan), filled and URL-encoded by the host
+(`sectionView`). The step's page names no section: it lays out what `sectionsFor('step', modules)` gives.
+A section that does not parse, or repeats an id, is dropped and the rest kept; a `sections` that is no
+list is none; a host before 2.124.0 ignores the field. `for` is `step` (the default); a later version may
+add the Inbox's sections under another word. See [a step's record](step-record.md).
+
 ### A module's settings (2.15.0)
 
 `declares.settings` lists the settings a person can see and change from the host: each field's key, label, sentence, type (`boolean`, `string`, `number`, `choice`, `list`), default, scope (`project` or `machine`) and whether only a person may change it. The host draws one form from it and asks the module to read and write the values at its door. Optional; a list that does not parse is dropped and the rest of the manifest is read. See [settings](settings.md).

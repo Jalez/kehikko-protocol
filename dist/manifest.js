@@ -15,6 +15,7 @@ import { agentSaysSchema } from './notes.js';
 import { helpSchema } from './help.js';
 import { guardsSchema } from './guards.js';
 import { introSchema } from './intro.js';
+import { sectionsSchema } from './sections.js';
 import { navigatesSchema, showsSchema } from './show.js';
 import { modeScopeSchema, scopeSaysSchema, supportedScopes } from './scope.js';
 /**
@@ -346,6 +347,14 @@ const manifestFields = z.object({
      * `intro.ts`.
      */
     intro: introSchema.optional().catch(undefined),
+    /**
+     * 2.124.0. The sections this module contributes beside a step's record (`sectionsSchema`): each an id, an
+     * `order`, a one-line `title` and the `view` of its own page that draws it, `/app?…{step}…`. The step's page
+     * lays every module's out by `order` and names none. Top-level, optional; a section that does not parse is
+     * dropped and the rest kept, and a list that is not one is none. A host before 2.124.0 ignores it. See
+     * `sections.ts`.
+     */
+    sections: sectionsSchema.optional().catch(undefined),
     /**
      * The scopes this module can work at, as modes: one per scope, the default first (2.29.0; see
      * `modeSchema.scope`). Required, at least one, so a host older than 2.29.0 still parses it.

@@ -15,6 +15,7 @@ import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
 import { stepsStatusResult } from './step-status.js'
+import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } from './step-record.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -218,6 +219,12 @@ export const CAPABILITIES = {
    * page. Reads and changes no value; the person changes it in the host's form.
    */
   'settings:open': "Open this module's settings when you press to, at the setting it names. Nothing is changed until you change it.",
+  /**
+   * 2.124.0. Add rows to a step's record, the one timeline the host keeps per step (`record.add`,
+   * `step-record.ts`): what was said and done in its conversation, what changed, notes, links. Reading the
+   * record is `steps:read`'s.
+   */
+  'steps:record': "Add to a step's record — what was said and done in its conversation, what changed, notes and links — which everyone working on the step reads.",
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -353,6 +360,10 @@ export const METHODS = {
   'settings.open': 'settings:open',
   /** Whose turn each step of an epic is, worked out on every ask and never stored (2.119.0, `step-status.ts`). */
   'steps.status': 'steps:read',
+  /** Add a row to a step's record, which the host keeps (2.124.0, `step-record.ts`). */
+  'record.add': 'steps:record',
+  /** A step's record, oldest first (2.124.0, `step-record.ts`). */
+  'record.read': 'steps:read',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -784,6 +795,14 @@ export const methodParams = {
    * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
    */
   'steps.status': z.object({ epic }),
+  /**
+   * 2.124.0. From a page or a server (`SERVER_METHODS`, naming its project): add a row to a step's record. The
+   * host stamps `id`, `at` and `by.module`; with `token`, `by.session` too, and only for the token's own step.
+   * Answered with `recordAddResult`.
+   */
+  'record.add': recordAddParams,
+  /** 2.124.0. From a page or a server (naming its project): a step's record, after `since`; answered with `recordReadResult`. */
+  'record.read': recordReadParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1067,6 +1086,9 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'settings.open': settingsOpenResult,
   /** 2.119.0: whose turn each step is (`step-status.ts`). */
   'steps.status': stepsStatusResult,
+  /** 2.124.0: a step's record (`step-record.ts`). */
+  'record.add': recordAddResult,
+  'record.read': recordReadResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */

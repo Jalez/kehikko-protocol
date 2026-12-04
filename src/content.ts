@@ -32,6 +32,13 @@ export const CONTENT_STEPS = 'steps'
  */
 export const CONTENT_STEP_STATUS = 'step-status'
 
+/**
+ * 2.124.0. The `source` when a step's record has new rows (`record.add`, or the host's own): a host announces it
+ * with the step's `epic` whenever it adds a row, at most once a second for a project. A reader of a record
+ * re-reads it with `since` its last row's `at`.
+ */
+export const CONTENT_STEP_RECORD = 'step-record'
+
 const instant = z.string().datetime({ offset: true })
 
 /**

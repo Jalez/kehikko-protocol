@@ -495,6 +495,21 @@ export const LIMITS = {
     PLAN_MARK_SAYS: 200,
     /** How many conversations `steps.status` lists for one step, the newest first (2.119.0). */
     STEP_RUNS: 8,
+    /* A step's record: one timeline any module adds to, kept by the host (2.124.0). See `step-record.ts`. */
+    /** One row's `text`, in characters: one line. */
+    RECORD_TEXT: 200,
+    /** One row's `more`, in characters: plain text, line breaks kept. */
+    RECORD_MORE: 4000,
+    /** How many rows one `record.read` answers; past it, `more` is true and the reader asks again from the last row. */
+    RECORD_READ: 500,
+    /** How many rows a host keeps for one step at least: past it, it may let the oldest go. */
+    RECORD_KEPT: 5000,
+    /** A row's id, and a take back's `op`, in characters. */
+    RECORD_ID: 128,
+    /** How many inspector sections one manifest may contribute (`sections`). */
+    SECTIONS: 8,
+    /** A section's title, in characters: one line. */
+    SECTION_TITLE: 60,
     /** How many words one manifest may list in `declares.provides` (2.21.0). */
     PROVIDES: 8,
     /** One word of `declares.provides`, and the value of a skill's `{ provides }` need, in characters. */

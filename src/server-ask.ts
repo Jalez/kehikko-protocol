@@ -69,6 +69,9 @@ export const SERVER_METHODS = [
   'services.call',
   /* 2.119.0: whose turn each step of an epic is. About one project, so it names it. */
   'steps.status',
+  /* 2.124.0: a step's record, added to and read. About one project, so they name it. */
+  'record.add',
+  'record.read',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -91,6 +94,8 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'notices.post',
   'notices.end',
   'steps.status',
+  'record.add',
+  'record.read',
 ]
 
 /** Whether a question with this method has to name its project. */

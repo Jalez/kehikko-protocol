@@ -9,6 +9,7 @@ import {
   LIMITS,
   MAP_TOOL_NAMES,
   METHODS,
+  METHOD_SINCE,
   NOTES_VERSION,
   PROTOCOL,
   SHARES_MEANS,
@@ -59,7 +60,9 @@ describe('the version', () => {
 
   test('adds no method: the greeting says what it said, and answersMore is unchanged', () => {
     expect(ANSWERS_METHODS.length).toBe(64)
-    expect([...ANSWERS_MORE_METHODS]).toEqual(['steps.status'])
+    /* What this version said: steps.status alone. Later versions add after it (2.124.0: the record), none in 2.121. */
+    expect(ANSWERS_MORE_METHODS[0]).toBe('steps.status')
+    expect(ANSWERS_MORE_METHODS.filter((method) => METHOD_SINCE[method] <= '2.121.0')).toEqual(['steps.status'])
     expect(Object.keys(METHODS)).toEqual([...ANSWERS_METHODS, ...ANSWERS_MORE_METHODS])
   })
 })

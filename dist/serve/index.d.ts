@@ -34,6 +34,8 @@ export { SETTINGS_PATH, SETTINGS_PASS_PATH } from '../settings.js';
 export { askHost, hostAskUrls, mintServerPass, serverPassReply, spendServerPass, NO_HOST_TO_ASK, type AskedHost, type AskHostOptions, type ServerAnswers, } from './ask.js';
 export { SERVER_ASK_PATH, SERVER_PASS_PATH, SERVER_METHODS, type ServerMethod } from '../server-ask.js';
 export { answerMessageTool, forgetMessageHosts, hostKeepsMessages, hostOnMessages, messageToolsFor, messageWaker, messageDelivery, DELIVERY_KEEP_MS, ASLEEP_EVERY_MS, DELIVERY_SAFETY_MS, WAKE_EVERY_MS, WAKE_SETTLE_MS, type MessageToolAnswer, type MessageToolOptions, type MessageWaker, type MessageWakerOptions, type WakeSession, type DeliverySession, type MessageDelivery, type MessageDeliveryOptions, placeTeller, tellDigest, TELL_EVERY_MS, type PlaceTeller, type PlaceTellerOptions, callToken, } from './messages.js';
+export { callerTools, recordChange, recordOnStep, resolveCallerStep } from './caller-step.js';
+export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange } from '../caller-step.js';
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, type TypedOptions, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, type DeliveryState, type MessageToolDefinition, } from '../agent-messages.js';
 export { callService, relayServiceCall, type CallThroughHostOptions, type Relayed, type RelayOptions } from './service-call.js';

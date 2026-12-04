@@ -59,6 +59,12 @@ export { JOURNEYS_MODULE, JOURNEYS_FILE, journeyStepSchema, journeyGroupSchema, 
 export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, planMarkSchema, planAsideSchema, } from './plan.js';
 /* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
 export { STEP_TURNS, STEP_TURN_NAMES, STEP_RUN_STATES, STEP_RUN_STATE_NAMES, STEP_REF_STATES, stepRunSchema, stepRefSchema, stepStatusSchema, stepsStatusResult, turnOf, stepsStatusOf, stepIsDone, gateOpen, refSettled, runStateOf, } from './step-status.js';
+/* A step's record, one timeline any module adds to and the host keeps (2.124.0). See `step-record.ts`. */
+export { RECORD_KINDS, RECORD_KIND_NAMES, RECORD_ID, RECORD_ADD_OUTCOMES, recordBySchema, takeBackSchema, recordRowSchema, recordEntrySchema, recordAddParams, recordAddResult, recordReadParams, recordReadResult, recordKey, sameStep, nextRecordAt, recordRowOf, recordAfter, recordKept, } from './step-record.js';
+/* Sections contributed beside a step's record, laid out by order and named by nobody (2.124.0). See `sections.ts`. */
+export { SECTION_PLACES, SECTION_STEP, SECTION_EPIC, SECTION_PROVIDER, SECTION_ID, stepSectionSchema, sectionsSchema, sectionsFor, sectionView, } from './sections.js';
+/* Door tools that act on the calling conversation's own step, by its token alone (2.124.0). See `caller-step.ts`. */
+export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP_REFUSALS, CALLER_STEP_SAYS, actsOnCallerStep, toolsForCaller, callerStepOf, stepChangeSchema, callerStepAnswerSchema, changeEntry, } from './caller-step.js';
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
 export { SPACE_LINK_KINDS, SHARES_MEANS, BLOCKS_MEANS, SPACE_LINK_MEANS, SIBLINGS_SHARE, SPACE_LINKS_VERSION, spaceLinkBySchema, spaceLinkSchema, spaceLinksFileSchema, emptySpaceLinks, normalLink, linkKey, pathsNest, loopOf, linkRefusal, sharesOf, blockersOf, SPACE_STATES, SPACE_STATE_NAMES, SPACE_STATE_WORDS, STATE_ICONS, spaceStateOf, summaryStateOf, } from './space-links.js';
 /* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
@@ -91,7 +97,7 @@ export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, 
 export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
 export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, whySaid, } from './service-calls.js';
-export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
+export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, CONTENT_STEP_RECORD, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';
 /* The names a module's server and its own page agree on. See `page.ts`. */

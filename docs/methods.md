@@ -380,6 +380,8 @@ and a module that declares none gets none of the methods below.
 | `notices.read` | `agents:message` |
 | `settings.open` | `settings:open` |
 | `steps.status` | `steps:read` |
+| `record.add` | `steps:record` |
+| `record.read` | `steps:read` |
 
 The host's table is the protocol's `METHODS`, read by its `capabilityOf`
 (`src/host/grants.ts`): there is no second list to keep in step. A host keeps a
@@ -461,6 +463,13 @@ The capability is unchanged; its sentence now says what the answer carries:
 the union of every module's plan — titles, bodies, order (`under`, `after`),
 phases, gates and refs — each step saying which module provides it. See
 [plans](plans.md).
+
+#### `CAPABILITIES.steps:record`
+
+2.124.0. Add rows to a step's record (`record.add`), the one timeline the host
+keeps per step. Reading it (`record.read`) is `steps:read`'s, since a record
+is what a step is. A capability of its own because adding writes into what
+everyone working on the step reads. See [a step's record](step-record.md).
 
 #### `CAPABILITIES.traffic:read` and `CAPABILITIES.traffic:report`
 

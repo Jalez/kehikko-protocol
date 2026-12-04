@@ -8,6 +8,7 @@ import { kehikkoSkillsSchema } from './kehikko-skills.js';
 import { placedGuardsSchema } from './guards.js';
 import { noticeBoardSchema, sessionFactsSchema } from './notices.js';
 import { doorSpace, epicPartsOf, spaceFromEpicParts, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js';
+import { PLAN_ID } from './plan.js';
 /**
  * What a module's MCP door agrees with every other module's: how its tools spell the two context
  * arguments, how a tool says whether it only reads, and the shape of the two answers a caller acts
@@ -86,6 +87,8 @@ export const DOOR_PROJECT_SAYS = {
 export const PLACE_PARAM = 'kehikot-place';
 /** A place token's spelling: 22 to 64 URL-safe characters (the issuing module mints 32 random bytes, base64url). */
 export const PLACE_TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
+/** 2.124.0. A step, as `steps.list` keys it and `taskStepSchema` (services.ts) spells it: the same shape, here so the door imports no services. */
+const placeStepSchema = z.object({ module: z.string().regex(MODULE_ID), epic: z.string().regex(EPIC_SLUG), id: z.string().regex(PLAN_ID) });
 const placeKehikko = z.object({ key: z.string().regex(KEHIKKO_KEY), name: z.string().max(LIMITS.SUMMARY).optional().catch(undefined) });
 /** Where a person is looking now, as the host sends it beside a place: the same three fields, or null when no page is open. */
 export const lookingSchema = z.object({
@@ -120,6 +123,13 @@ export const doorPlaceSchema = z.object({
      * a record that says only an epic and parts — then read `spaceFromEpicParts(epic, parts)`.
      */
     space: spacePathSchema.nullable().optional().catch(undefined),
+    /**
+     * 2.124.0. The step this conversation was started for (`agent.tasks.start { step }`), as the HOST's own record
+     * of the start says — never what an agent or a call names. What a door tool that acts on its caller's own
+     * step acts on (`caller-step.ts`), and the only thing that makes such a tool listed. Absent or null: the
+     * conversation was started for no step, or the host is older.
+     */
+    step: placeStepSchema.nullable().optional().catch(undefined),
 });
 /** The host's answer at `/host/place`: the place, or `null` for a token it does not hold. */
 export const placeResult = z.object({
@@ -265,6 +275,12 @@ export const recordedPlaceResult = z.object({
         space: spaceIdsSchema.nullable().optional().catch(undefined),
         /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
         facts: sessionFactsSchema.optional().catch(undefined),
+        /**
+         * 2.124.0. The step the module's record says the conversation was started for (the start's `step`). A hint
+         * the host checks against its own record of the starts it made; a host fills `doorPlaceSchema.step` from
+         * its own record, never from this alone.
+         */
+        step: placeStepSchema.nullable().optional().catch(undefined),
     })
         .nullable(),
     /**
@@ -445,6 +461,12 @@ export const doorToolSchema = z
         .object({ readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional() })
         .passthrough()
         .optional(),
+    /**
+     * 2.124.0. What the tool acts on, when that is not what its arguments name (`TOOL_ACTS`, `caller-step.ts`):
+     * `caller-step`, the step the calling conversation was started for, by its place token alone. A word a
+     * later version adds reads as absent.
+     */
+    acts: z.enum(['caller-step']).optional().catch(undefined),
 })
     .passthrough();
 /**
