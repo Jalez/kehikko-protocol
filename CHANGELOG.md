@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.125.0 — 2026-12-04
+
+Kind: feature
+
+A module may ask the host to stop a conversation it started.
+
+- `agent.tasks.stop` joins `agent.tasks.start` in `SERVICE_OPS`, relayed through the existing `services.call` under `services:call`: no new method, `hello.answers` and `hello.answersMore` unchanged. The body names the conversation by `session` or by `forStep { epic, id }` (`agentTaskStopCallBody`), exactly one. The host holds it to its own record of starts (`stopTarget`, `StartedRecord`): only a conversation THIS module started; another module's or a person's is refused.
+- The answer is `{ outcome, why }` (`agentTaskStopCallAnswer`): `stopped`, `cannot` (the provider has no `stop`, or says it cannot), `notYours`, in words (`STOP_SAYS`, `stopTold`, `stopNotYours`, `stopCannotNoRoute`).
+- `ServiceOp` gains `route`, `provides` and `told`; `serviceGiven` reads an answer in the shape a caller is given (`serviceAnswer` is the provider's side).
+- `/testing`: `fakeServiceHost.starts` and the stop path, `fakeServiceProvider` with a `stop` route (`stops: false`) and `stopped`. See [services](docs/services.md).
+
 ## 2.124.0 — 2026-12-04
 
 Kind: feature

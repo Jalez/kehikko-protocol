@@ -1,4 +1,4 @@
-import { type ServicesCallResult } from '../service-calls.js';
+import { type StartedRecord, type ServicesCallResult } from '../service-calls.js';
 import type { Plan } from '../plan.js';
 import { type ServiceAsker } from '../services.js';
 /**
@@ -16,11 +16,17 @@ export interface FakeServiceProvider {
         start: string;
         view: string;
         takes?: string[];
+        stop?: string;
     };
     bring: string;
     behaviour: ProviderBehaviour;
     /** What its `start` was sent by a host that vouched for it, and who it says asked. */
     started: {
+        request: Record<string, unknown>;
+        asker: ServiceAsker | null;
+    }[];
+    /** 2.125.0. What its `stop` was sent by a host that vouched for it. */
+    stopped: {
         request: Record<string, unknown>;
         asker: ServiceAsker | null;
     }[];
@@ -37,6 +43,7 @@ export declare function fakeServiceProvider(options: {
     behaviour?: ProviderBehaviour;
     lateMs?: number;
     takes?: string[];
+    stops?: boolean;
 }): Promise<FakeServiceProvider>;
 /** A dialog the stand-in host shows for a call from a page: what would be started, and the person's answer. */
 export interface FakeDialog {
@@ -62,6 +69,8 @@ export interface FakeServiceHost {
         op: string;
         request: Record<string, unknown>;
     }[];
+    /** 2.125.0. The host's own record of the conversations it started for a module (`agent_starts`): a relayed start adds its row; add rows for other modules' and for a person's to hold a stop to them. */
+    starts: StartedRecord[];
     /** A pass this host vouches for once, as it mints one for each relayed call. */
     mintPass(): string;
     close(): Promise<void>;
@@ -73,6 +82,7 @@ export interface FakeServiceHostOptions {
     provider?: () => {
         origin: string;
         start: string;
+        stop?: string;
         takes?: readonly string[];
     } | null;
     /** What the host says of a page's frame, and the conversations it knows by their tokens. */

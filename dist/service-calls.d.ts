@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { plainWords, whySaid } from './plain.js';
 import type { Plan } from './plan.js';
-import { type Service, type ServiceAsker, type TaskStep } from './services.js';
+import { type AgentTaskStopResult, type Service, type ServiceAsker, type TaskStep } from './services.js';
 /** An operation's name: the key the service's descriptor gives it under. */
 export declare const SERVICE_OP: RegExp;
 /** How many bytes a value is as JSON (UTF-8); `Infinity` for one that is not JSON. */
@@ -60,8 +60,107 @@ export declare const agentTaskCallAnswer: z.ZodObject<Pick<{
     pending?: boolean | undefined;
 }>;
 export type AgentTaskCallAnswer = z.infer<typeof agentTaskCallAnswer>;
+/**
+ * 2.125.0. `agent.tasks.stop` as a module calls it: the conversation THIS module started, named by the `session`
+ * it knows it by, or by the step (`forStep`: an epic and a step's id, which a plan need not have any more: a
+ * dropped step is the usual case) the host started it for. Exactly one. The host judges the ownership against its
+ * own record of starts (`stopTarget`), and writes the project and the reason.
+ */
+export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
+    session: z.ZodOptional<z.ZodString>;
+    forStep: z.ZodOptional<z.ZodObject<Omit<{
+        module: z.ZodString;
+        epic: z.ZodString;
+        id: z.ZodString;
+    }, "module">, "strict", z.ZodTypeAny, {
+        id: string;
+        epic: string;
+    }, {
+        id: string;
+        epic: string;
+    }>>;
+}, "strip", z.ZodTypeAny, {
+    session?: string | undefined;
+    forStep?: {
+        id: string;
+        epic: string;
+    } | undefined;
+}, {
+    session?: string | undefined;
+    forStep?: {
+        id: string;
+        epic: string;
+    } | undefined;
+}>, {
+    session?: string | undefined;
+    forStep?: {
+        id: string;
+        epic: string;
+    } | undefined;
+}, {
+    session?: string | undefined;
+    forStep?: {
+        id: string;
+        epic: string;
+    } | undefined;
+}>;
+export type AgentTaskStopCallBody = z.infer<typeof agentTaskStopCallBody>;
+/** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
+export declare const AGENT_TASK_STOP_CALL_OUTCOMES: readonly ["stopped", "cannot", "notYours"];
+export declare const agentTaskStopCallAnswer: z.ZodObject<{
+    outcome: z.ZodEnum<["stopped", "cannot", "notYours"]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "stopped" | "cannot" | "notYours";
+}, {
+    outcome: "stopped" | "cannot" | "notYours";
+    why?: string | undefined;
+}>;
+export type AgentTaskStopCallAnswer = z.infer<typeof agentTaskStopCallAnswer>;
+/** What the provider is sent to stop a run: the host's own project, session and reason, and who asked. */
+export declare const agentTaskStopRequest: z.ZodObject<{
+    project: z.ZodString;
+    session: z.ZodString;
+    why: z.ZodDefault<z.ZodString>;
+} & {
+    asker: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        session?: string | undefined;
+    }, {
+        module: string;
+        session?: unknown;
+    }>>>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    session: string;
+    project: string;
+    asker?: {
+        module: string;
+        session?: string | undefined;
+    } | undefined;
+}, {
+    session: string;
+    project: string;
+    why?: string | undefined;
+    asker?: unknown;
+}>;
+/** The words a stop is answered with when the host, and not the provider, says. */
+export declare const STOP_SAYS: {
+    readonly stopped: "Its conversation was stopped.";
+    readonly gone: "Its conversation was no longer running.";
+    readonly notYours: "Nothing was stopped: Kehikot did not start that conversation for this module. A module stops only what it started itself.";
+    readonly noStop: "Nothing was stopped: the agent in use cannot stop a conversation yet.";
+    readonly cannot: "It could not be stopped from here.";
+    readonly reason: "The module that started it asked for it to stop.";
+};
 /** One operation a module may call. */
 export interface ServiceOp {
+    /** Which route of the provider's descriptor it is relayed to. 2.125.0; `start` before. */
+    route?: 'start' | 'stop';
     /** What it does, for the host's dialog. */
     says: string;
     /**
@@ -81,6 +180,9 @@ export interface ServiceOp {
     request: z.ZodTypeAny;
     /** What of the provider's answer the caller is given: what this does not know is left out. */
     answer: z.ZodTypeAny;
+    /** 2.125.0. What the provider answers, when that is not what the caller is given (`told` turns one into the other). Default: `answer`. */
+    provides?: z.ZodTypeAny;
+    told?: (provided: any) => unknown;
 }
 /**
  * What a module may call, per service: a closed table, in code. A manifest opens nothing, an entry here
@@ -253,6 +355,100 @@ export declare const SERVICE_OPS: {
                 pending?: boolean | undefined;
             }>;
         };
+        readonly stop: {
+            readonly route: "stop";
+            readonly says: "Stops a conversation this module started.";
+            readonly confirm: "person";
+            readonly hostSays: readonly ["asker", "provider", "project", "why"];
+            readonly body: z.ZodEffects<z.ZodObject<{
+                session: z.ZodOptional<z.ZodString>;
+                forStep: z.ZodOptional<z.ZodObject<Omit<{
+                    module: z.ZodString;
+                    epic: z.ZodString;
+                    id: z.ZodString;
+                }, "module">, "strict", z.ZodTypeAny, {
+                    id: string;
+                    epic: string;
+                }, {
+                    id: string;
+                    epic: string;
+                }>>;
+            }, "strip", z.ZodTypeAny, {
+                session?: string | undefined;
+                forStep?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+            }, {
+                session?: string | undefined;
+                forStep?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+            }>, {
+                session?: string | undefined;
+                forStep?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+            }, {
+                session?: string | undefined;
+                forStep?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+            }>;
+            readonly request: z.ZodObject<{
+                project: z.ZodString;
+                session: z.ZodString;
+                why: z.ZodDefault<z.ZodString>;
+            } & {
+                asker: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    session: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+                }, "strip", z.ZodTypeAny, {
+                    module: string;
+                    session?: string | undefined;
+                }, {
+                    module: string;
+                    session?: unknown;
+                }>>>;
+            }, "strip", z.ZodTypeAny, {
+                why: string;
+                session: string;
+                project: string;
+                asker?: {
+                    module: string;
+                    session?: string | undefined;
+                } | undefined;
+            }, {
+                session: string;
+                project: string;
+                why?: string | undefined;
+                asker?: unknown;
+            }>;
+            readonly answer: z.ZodObject<{
+                outcome: z.ZodEnum<["stopped", "cannot", "notYours"]>;
+                why: z.ZodDefault<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                why: string;
+                outcome: "stopped" | "cannot" | "notYours";
+            }, {
+                outcome: "stopped" | "cannot" | "notYours";
+                why?: string | undefined;
+            }>;
+            readonly provides: z.ZodObject<{
+                outcome: z.ZodEnum<["stopped", "gone", "cannot"]>;
+                why: z.ZodDefault<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                why: string;
+                outcome: "stopped" | "gone" | "cannot";
+            }, {
+                outcome: "stopped" | "gone" | "cannot";
+                why?: string | undefined;
+            }>;
+            readonly told: typeof stopTold;
+        };
     };
 };
 /** The operation, when a module may call it; null for every other one. */
@@ -395,8 +591,43 @@ export declare function serviceRequest(call: {
     spec: ServiceOp;
     body: Record<string, unknown>;
 }, host: Record<string, unknown>, asker: ServiceAsker, takes?: readonly string[]): Record<string, unknown> | null;
-/** A provider's answer as the caller is given it: the operation's shape and nothing beside it. Null when it is not one. */
+/**
+ * A PROVIDER's answer as the caller is given it: read with what the provider answers (`provides`, else the
+ * operation's own shape), turned by `told` where the two differ, and nothing beside it. Null when it is not one.
+ */
 export declare function serviceAnswer(spec: ServiceOp, answer: unknown): Record<string, unknown> | null;
+/** An answer already in the shape the caller is given: the operation's, and nothing beside it. Null when it is not one. */
+export declare function serviceGiven(spec: ServiceOp, answer: unknown): Record<string, unknown> | null;
+/** 2.125.0. A provider's `stop` answer as the module is told it: `gone` (it forgot the run) is stopped, and a `cannot` always says why. */
+export declare function stopTold(provided: AgentTaskStopResult): AgentTaskStopCallAnswer;
+/** 2.125.0. A stop the host answers itself: the conversation is not one this module started. */
+export declare const stopNotYours: () => ServicesCallResult;
+/** 2.125.0. A stop the host answers itself: the provider in use says no `stop` route. */
+export declare const stopCannotNoRoute: () => ServicesCallResult;
+/** A conversation the host started for a module: its own record of starts (the host's `agent_starts`), as far as a stop reads it. */
+export interface StartedRecord {
+    /** The module that asked for it. A conversation a person started has no row at all. */
+    module: string;
+    session: string;
+    /** The step it was started for, when it was. */
+    step?: {
+        epic: string;
+        id: string;
+    } | null;
+}
+/**
+ * 2.125.0. WHICH conversation a module's `agent.tasks.stop` is for, and whether it may: only one this module
+ * started, as the HOST's record of starts says (`starts`), never another module's and never one a person
+ * started (it has no row). By `session` or by `forStep` (the latest start for that step). Anything else is
+ * `notYours`, said in words; nothing is relayed. `module` is the one that asks as the host knows it. Pure.
+ */
+export declare function stopTarget(body: Record<string, unknown>, module: string, starts: readonly StartedRecord[]): {
+    ok: true;
+    session: string;
+} | {
+    ok: false;
+    result: ServicesCallResult;
+};
 /** `services.call`'s answer read by the module that asked: never throws, and an answer that does not fit the operation is `unavailable`. */
 export declare function serviceCalled(service: string, op: string, data: unknown): ServicesCallResult;
 /** Who a relayed request says asked, or null: the host itself did. Data to record, never a reason to allow anything: the host's pass (`vouchHost`) is that. */
