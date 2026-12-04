@@ -1007,6 +1007,75 @@ export {
   type StatusStep,
 } from './step-status.js'
 
+/* A step's record, one timeline any module adds to and the host keeps (2.124.0). See `step-record.ts`. */
+export {
+  RECORD_KINDS,
+  RECORD_KIND_NAMES,
+  RECORD_ID,
+  RECORD_ADD_OUTCOMES,
+  recordBySchema,
+  takeBackSchema,
+  recordRowSchema,
+  recordEntrySchema,
+  recordAddParams,
+  recordAddResult,
+  recordReadParams,
+  recordReadResult,
+  recordKey,
+  sameStep,
+  nextRecordAt,
+  recordRowOf,
+  recordAfter,
+  recordKept,
+  type RecordKind,
+  type RecordBy,
+  type TakeBack,
+  type RecordRow,
+  type RecordEntry,
+  type RecordAddParams,
+  type RecordAddOutcome,
+  type RecordAddResult,
+  type RecordReadParams,
+  type RecordReadResult,
+} from './step-record.js'
+
+/* Sections contributed beside a step's record, laid out by order and named by nobody (2.124.0). See `sections.ts`. */
+export {
+  SECTION_PLACES,
+  SECTION_STEP,
+  SECTION_EPIC,
+  SECTION_PROVIDER,
+  SECTION_ID,
+  stepSectionSchema,
+  sectionsSchema,
+  sectionsFor,
+  sectionView,
+  type SectionPlace,
+  type StepSection,
+  type PlacedSection,
+} from './sections.js'
+
+/* Door tools that act on the calling conversation's own step, by its token alone (2.124.0). See `caller-step.ts`. */
+export {
+  TOOL_ACTS,
+  TOOL_ACT_NAMES,
+  CALLER_STEP,
+  CALLER_STEP_NAMING,
+  CALLER_STEP_REFUSALS,
+  CALLER_STEP_SAYS,
+  actsOnCallerStep,
+  toolsForCaller,
+  callerStepOf,
+  stepChangeSchema,
+  callerStepAnswerSchema,
+  changeEntry,
+  type ToolAct,
+  type CallerStep,
+  type CallerStepRefusal,
+  type StepChange,
+  type CallerStepAnswer,
+} from './caller-step.js'
+
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
 export {
   SPACE_LINK_KINDS,
@@ -1363,6 +1432,7 @@ export {
   CONTENT_HOST,
   CONTENT_STEPS,
   CONTENT_STEP_STATUS,
+  CONTENT_STEP_RECORD,
   contentChangeSchema,
   contentSignalSchema,
   contentStamp,

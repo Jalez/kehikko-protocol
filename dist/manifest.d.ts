@@ -998,6 +998,20 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         }[];
     }>>>;
     /**
+     * 2.124.0. The sections this module contributes beside a step's record (`sectionsSchema`): each an id, an
+     * `order`, a one-line `title` and the `view` of its own page that draws it, `/app?…{step}…`. The step's page
+     * lays every module's out by `order` and names none. Top-level, optional; a section that does not parse is
+     * dropped and the rest kept, and a list that is not one is none. A host before 2.124.0 ignores it. See
+     * `sections.ts`.
+     */
+    sections: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodUnknown, "many">, {
+        id: string;
+        title: string;
+        view: string;
+        for: "step";
+        order: number;
+    }[], unknown[]>>>;
+    /**
      * The scopes this module can work at, as modes: one per scope, the default first (2.29.0; see
      * `modeSchema.scope`). Required, at least one, so a host older than 2.29.0 still parses it.
      */
@@ -1380,6 +1394,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: Record<string, unknown> | undefined;
     icon?: string | undefined;
+    sections?: {
+        id: string;
+        title: string;
+        view: string;
+        for: "step";
+        order: number;
+    }[] | undefined;
     shows?: string[] | undefined;
     agentSays?: string | undefined;
     absentSays?: string | undefined;
@@ -1531,6 +1552,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: unknown;
     icon?: string | undefined;
+    sections?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
     shows?: unknown;
@@ -1634,6 +1656,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: Record<string, unknown> | undefined;
     icon?: string | undefined;
+    sections?: {
+        id: string;
+        title: string;
+        view: string;
+        for: "step";
+        order: number;
+    }[] | undefined;
     shows?: string[] | undefined;
     agentSays?: string | undefined;
     absentSays?: string | undefined;
@@ -1785,6 +1814,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     } | undefined;
     services?: unknown;
     icon?: string | undefined;
+    sections?: unknown;
     summary?: string | undefined;
     version?: string | undefined;
     shows?: unknown;

@@ -53,6 +53,21 @@ export {
   type StepsStatusConformanceOptions,
   type StepsStatusFixture,
 } from './step-status.js'
+/* 2.124.0. Door tools that act on the caller's own step, held to their refusals by a stand-in host; and a host's step record. */
+export {
+  CONFORMANCE_OTHER_STEP,
+  CONFORMANCE_STEP,
+  callerStepConformance,
+  expectCallerStepConformance,
+  expectStepRecordConformance,
+  fakeCallerStepHost,
+  stepRecordConformance,
+  type CallerStepConformance,
+  type CallerStepConformanceOptions,
+  type CallerStepDoor,
+  type FakeCallerStepHost,
+  type StepRecordConformanceOptions,
+} from './caller-step.js'
 /* 2.104.0. A test run starts without the running app's environment. */
 export { APP_ENV_PREFIXES, clearAppEnvironment } from './env.js'
 /* 2.105.0. Following the place, and waiting for what a test does not control. */

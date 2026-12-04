@@ -77,6 +77,9 @@ export const ANSWERS_METHODS = [
 export const ANSWERS_MORE_METHODS = [
     /* 2.119.0 */
     'steps.status',
+    /* 2.124.0 */
+    'record.add',
+    'record.read',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

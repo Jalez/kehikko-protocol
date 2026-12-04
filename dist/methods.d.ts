@@ -186,6 +186,12 @@ export declare const CAPABILITIES: {
      * page. Reads and changes no value; the person changes it in the host's form.
      */
     readonly 'settings:open': "Open this module's settings when you press to, at the setting it names. Nothing is changed until you change it.";
+    /**
+     * 2.124.0. Add rows to a step's record, the one timeline the host keeps per step (`record.add`,
+     * `step-record.ts`): what was said and done in its conversation, what changed, notes, links. Reading the
+     * record is `steps:read`'s.
+     */
+    readonly 'steps:record': "Add to a step's record — what was said and done in its conversation, what changed, notes and links — which everyone working on the step reads.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -319,6 +325,10 @@ export declare const METHODS: {
     readonly 'settings.open': "settings:open";
     /** Whose turn each step of an epic is, worked out on every ask and never stored (2.119.0, `step-status.ts`). */
     readonly 'steps.status': "steps:read";
+    /** Add a row to a step's record, which the host keeps (2.124.0, `step-record.ts`). */
+    readonly 'record.add': "steps:record";
+    /** A step's record, oldest first (2.124.0, `step-record.ts`). */
+    readonly 'record.read': "steps:read";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3263,6 +3273,146 @@ export declare const methodParams: {
         epic: string;
     }, {
         epic: string;
+    }>;
+    /**
+     * 2.124.0. From a page or a server (`SERVER_METHODS`, naming its project): add a row to a step's record. The
+     * host stamps `id`, `at` and `by.module`; with `token`, `by.session` too, and only for the token's own step.
+     * Answered with `recordAddResult`.
+     */
+    readonly 'record.add': z.ZodIntersection<z.ZodObject<{
+        step: z.ZodObject<{
+            module: z.ZodString;
+            epic: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string;
+            module: string;
+        }, {
+            id: string;
+            epic: string;
+            module: string;
+        }>;
+        token: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        step: {
+            id: string;
+            epic: string;
+            module: string;
+        };
+        token?: string | undefined;
+    }, {
+        step: {
+            id: string;
+            epic: string;
+            module: string;
+        };
+        token?: string | undefined;
+    }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
+        kind: z.ZodEnum<["link" | "note" | "state" | "changed" | "said" | "did", ...("link" | "note" | "state" | "changed" | "said" | "did")[]]>;
+        text: z.ZodEffects<z.ZodString, string, string>;
+        more: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        ref: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+        takeBack: z.ZodOptional<z.ZodObject<{
+            op: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            op: string;
+        }, {
+            op: string;
+        }>>;
+        session: z.ZodOptional<z.ZodString>;
+        person: z.ZodOptional<z.ZodLiteral<true>>;
+    }, "strip", z.ZodTypeAny, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }>, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }>, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }, {
+        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        text: string;
+        ref?: string | undefined;
+        person?: true | undefined;
+        session?: string | undefined;
+        more?: string | undefined;
+        takeBack?: {
+            op: string;
+        } | undefined;
+    }>>;
+    /** 2.124.0. From a page or a server (naming its project): a step's record, after `since`; answered with `recordReadResult`. */
+    readonly 'record.read': z.ZodObject<{
+        step: z.ZodObject<{
+            module: z.ZodString;
+            epic: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string;
+            module: string;
+        }, {
+            id: string;
+            epic: string;
+            module: string;
+        }>;
+        since: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        step: {
+            id: string;
+            epic: string;
+            module: string;
+        };
+        since?: string | undefined;
+    }, {
+        step: {
+            id: string;
+            epic: string;
+            module: string;
+        };
+        since?: string | undefined;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */

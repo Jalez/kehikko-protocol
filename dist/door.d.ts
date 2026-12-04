@@ -198,6 +198,25 @@ export declare const doorPlaceSchema: z.ZodObject<{
         id: string;
         name?: unknown;
     }>, "many">>>>;
+    /**
+     * 2.124.0. The step this conversation was started for (`agent.tasks.start { step }`), as the HOST's own record
+     * of the start says — never what an agent or a call names. What a door tool that acts on its caller's own
+     * step acts on (`caller-step.ts`), and the only thing that makes such a tool listed. Absent or null: the
+     * conversation was started for no step, or the host is older.
+     */
+    step: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        module: z.ZodString;
+        epic: z.ZodString;
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        epic: string;
+        module: string;
+    }, {
+        id: string;
+        epic: string;
+        module: string;
+    }>>>>;
 }, "strip", z.ZodTypeAny, {
     epic: string | null;
     parts: string[];
@@ -212,6 +231,11 @@ export declare const doorPlaceSchema: z.ZodObject<{
         id: string;
         name: string;
     }[] | null | undefined;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | null | undefined;
     conversation?: string | undefined;
     projectName?: string | undefined;
     looking?: {
@@ -239,6 +263,7 @@ export declare const doorPlaceSchema: z.ZodObject<{
     project: string;
     token: string;
     space?: unknown;
+    step?: unknown;
     conversation?: unknown;
     projectName?: unknown;
     looking?: unknown;
@@ -328,6 +353,25 @@ export declare const placeResult: z.ZodObject<{
             id: string;
             name?: unknown;
         }>, "many">>>>;
+        /**
+         * 2.124.0. The step this conversation was started for (`agent.tasks.start { step }`), as the HOST's own record
+         * of the start says — never what an agent or a call names. What a door tool that acts on its caller's own
+         * step acts on (`caller-step.ts`), and the only thing that makes such a tool listed. Absent or null: the
+         * conversation was started for no step, or the host is older.
+         */
+        step: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            module: z.ZodString;
+            epic: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string;
+            module: string;
+        }, {
+            id: string;
+            epic: string;
+            module: string;
+        }>>>>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
@@ -342,6 +386,11 @@ export declare const placeResult: z.ZodObject<{
             id: string;
             name: string;
         }[] | null | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | null | undefined;
         conversation?: string | undefined;
         projectName?: string | undefined;
         looking?: {
@@ -369,6 +418,7 @@ export declare const placeResult: z.ZodObject<{
         project: string;
         token: string;
         space?: unknown;
+        step?: unknown;
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;
@@ -390,6 +440,11 @@ export declare const placeResult: z.ZodObject<{
             id: string;
             name: string;
         }[] | null | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | null | undefined;
         conversation?: string | undefined;
         projectName?: string | undefined;
         looking?: {
@@ -421,6 +476,7 @@ export declare const placeResult: z.ZodObject<{
         project: string;
         token: string;
         space?: unknown;
+        step?: unknown;
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;
@@ -1310,12 +1366,35 @@ export declare const recordedPlaceResult: z.ZodObject<{
             waits?: unknown;
             warned?: unknown;
         }>>>;
+        /**
+         * 2.124.0. The step the module's record says the conversation was started for (the start's `step`). A hint
+         * the host checks against its own record of the starts it made; a host fills `doorPlaceSchema.step` from
+         * its own record, never from this alone.
+         */
+        step: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            module: z.ZodString;
+            epic: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string;
+            module: string;
+        }, {
+            id: string;
+            epic: string;
+            module: string;
+        }>>>>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
         conversation: string;
         space?: string[] | null | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | null | undefined;
         facts?: {
             refs?: string[] | undefined;
             work?: {
@@ -1335,6 +1414,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: string | null;
         conversation: string;
         space?: unknown;
+        step?: unknown;
         facts?: unknown;
     }>>;
     /**
@@ -1350,6 +1430,11 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: string | null;
         conversation: string;
         space?: string[] | null | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | null | undefined;
         facts?: {
             refs?: string[] | undefined;
             work?: {
@@ -1373,6 +1458,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
         kehikko: string | null;
         conversation: string;
         space?: unknown;
+        step?: unknown;
         facts?: unknown;
     } | null;
     ok: true;
@@ -1608,6 +1694,12 @@ export declare const doorToolSchema: z.ZodObject<{
         readOnlyHint: z.ZodOptional<z.ZodBoolean>;
         destructiveHint: z.ZodOptional<z.ZodBoolean>;
     }, z.ZodTypeAny, "passthrough">>>;
+    /**
+     * 2.124.0. What the tool acts on, when that is not what its arguments name (`TOOL_ACTS`, `caller-step.ts`):
+     * `caller-step`, the step the calling conversation was started for, by its place token alone. A word a
+     * later version adds reads as absent.
+     */
+    acts: z.ZodCatch<z.ZodOptional<z.ZodEnum<["caller-step"]>>>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     name: z.ZodString;
     inputSchema: z.ZodOptional<z.ZodObject<{
@@ -1634,6 +1726,12 @@ export declare const doorToolSchema: z.ZodObject<{
         readOnlyHint: z.ZodOptional<z.ZodBoolean>;
         destructiveHint: z.ZodOptional<z.ZodBoolean>;
     }, z.ZodTypeAny, "passthrough">>>;
+    /**
+     * 2.124.0. What the tool acts on, when that is not what its arguments name (`TOOL_ACTS`, `caller-step.ts`):
+     * `caller-step`, the step the calling conversation was started for, by its place token alone. A word a
+     * later version adds reads as absent.
+     */
+    acts: z.ZodCatch<z.ZodOptional<z.ZodEnum<["caller-step"]>>>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     name: z.ZodString;
     inputSchema: z.ZodOptional<z.ZodObject<{
@@ -1660,6 +1758,12 @@ export declare const doorToolSchema: z.ZodObject<{
         readOnlyHint: z.ZodOptional<z.ZodBoolean>;
         destructiveHint: z.ZodOptional<z.ZodBoolean>;
     }, z.ZodTypeAny, "passthrough">>>;
+    /**
+     * 2.124.0. What the tool acts on, when that is not what its arguments name (`TOOL_ACTS`, `caller-step.ts`):
+     * `caller-step`, the step the calling conversation was started for, by its place token alone. A word a
+     * later version adds reads as absent.
+     */
+    acts: z.ZodCatch<z.ZodOptional<z.ZodEnum<["caller-step"]>>>;
 }, z.ZodTypeAny, "passthrough">>;
 export type DoorTool = z.infer<typeof doorToolSchema>;
 /**

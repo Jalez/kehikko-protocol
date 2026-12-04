@@ -80,6 +80,8 @@ export const METHOD_SINCE = {
   'notices.read': '2.114.0',
   'settings.open': '2.90.0',
   'steps.status': '2.119.0',
+  'record.add': '2.124.0',
+  'record.read': '2.124.0',
 } as const satisfies Record<Method, string>
 
 /** Each capability, and the version that added it: the oldest of its methods. */
@@ -119,6 +121,7 @@ export const CAPABILITY_SINCE = {
   'services:call': '2.116.0',
   'sessions:place': '2.85.0',
   'app:restart': '2.110.0',
+  'steps:record': '2.124.0',
 } as const satisfies Record<Capability, string>
 
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
@@ -147,6 +150,8 @@ export const SERVER_METHOD_SINCE = {
   'notices.end': '2.114.0',
   'notices.read': '2.114.0',
   'steps.status': '2.119.0',
+  'record.add': '2.124.0',
+  'record.read': '2.124.0',
 } as const satisfies Record<ServerMethod, string>
 
 /**
@@ -456,6 +461,7 @@ export const PIECE_SAID = {
     'services:call': 'calls of other modules’ services through Kehikot',
     'sessions:place': 'which epic, parts and kehikko an agent session is on',
     'app:restart': 'letting Kehikot restart when it may',
+    'steps:record': "rows in a step's record",
   } as const satisfies Record<Capability, string>,
   declarations: {
     'mcp.subjects': 'door subjects',

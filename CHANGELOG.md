@@ -11,6 +11,37 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.124.0 — 2026-12-04
+
+Kind: feature
+
+A step's record, the sections beside it, and door tools that act on the calling conversation's own step (#185, #186).
+
+- A step's RECORD, one timeline per step, kept by the host (`step-record.ts`). `record.add { step, token?, kind, text, more?, ref?,
+  takeBack?, session?, person? }` under the new capability `steps:record`, from a page or a server (`SERVER_METHODS`, naming its
+  project), answered `recordAddResult` (`added` with the row's `id`, `unknown`, `declined` with why). `record.read { step, since? }`
+  under `steps:read`, answered `recordReadResult` (`{ rows, more }`, oldest first, at most `LIMITS.RECORD_READ`). A row is `{ id, at,
+  by: { module, session?, person? }, kind, text, more?, ref?, takeBack? }`; `kind` is `said | did | changed | note | link | state`
+  (`RECORD_KINDS`). The host stamps `id`, `at` (strictly growing within a record, `nextRecordAt`) and `by.module`; with `token`, also
+  `by.session`, and only for the token's own step. Every string is TEXT: one line for `text` (`LIMITS.RECORD_TEXT`), plain text for `more`;
+  a `link` names a tracker `ref`, never a URL; only a `changed` row has a `takeBack { op }`. Pure host helpers: `recordRowOf`,
+  `recordAfter`, `recordKept`, `recordKey`, `sameStep`. `CONTENT_STEP_RECORD` (`'step-record'`) when a record has new rows.
+- Both methods are said in `hello.answersMore`, never in `hello.answers`.
+- SECTIONS beside the record, contributed and never named (`sections.ts`): a manifest's top-level `sections: [{ id, order, title, view }]`
+  (`stepSectionSchema`, `sectionsSchema`, at most `LIMITS.SECTIONS`; `view` is `/app?…{step}…`, with `{epic}` and `{provider}`).
+  `sectionsFor('step', modules)` lays them out by `order`, then module, then id; `sectionView` fills a view for one step.
+- Door tools that act on their CALLER's own step (`caller-step.ts`): a tool marked `acts: 'caller-step'` (`doorToolSchema.acts`,
+  `TOOL_ACTS`) acts on the step the host's record of the conversation's start names (`doorPlaceSchema.step`; a module's
+  `recordedPlaceResult.place.step` is a hint), never on a step the call names. `callerStepOf(place, args)` is the rule; it refuses in words
+  (`CALLER_STEP_SAYS.noPlace`, `noStep`, `notYours`). `toolsForCaller` lists such a tool only to a caller whose place has a step. A tool that
+  changes something answers `stepChangeSchema` (the change shape of #181) in `callerStepAnswerSchema`, and `changeEntry` makes it a
+  `changed` row. In `/serve`: `callerTools`, `resolveCallerStep`, `recordOnStep`, `recordChange`.
+- `/testing`: `expectCallerStepConformance` (a stand-in host, `fakeCallerStepHost`, that knows a conversation with a step, one without and
+  one it does not know: listing, the three refusals in words, no row on a refusal, rows only on the token's step) and
+  `expectStepRecordConformance` for a host's record.
+
+A host or a module before 2.124.0 goes on as it did. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.123.0 — 2026-12-04
 
 Kind: feature
