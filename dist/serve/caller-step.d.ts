@@ -2,12 +2,20 @@ import { type CallerStep, type StepChange } from '../caller-step.js';
 import type { RecordEntry } from '../step-record.js';
 import { type AskedHost, type AskHostOptions } from './ask.js';
 import { type HostHasProjectOptions } from './host.js';
-/** The tools to list for this request: a caller-step tool only when the token on the URL names a place with a step (`toolsForCaller`). */
+/**
+ * The tools to list for this request, by the whole rule of `toolsForCaller`: a caller-step tool only when the token on
+ * the URL names a place with a step; 2.126.1: a caller-draft tool only with a draft of THIS module's (`options.module`,
+ * the door's own id; without it, any draft), and to a caller that only reads (`DoorPlace.prepare`), only the tools that
+ * say `readOnlyHint: true`. A request with no token or an unknown one is an ordinary caller.
+ */
 export declare function callerTools<T extends {
     acts?: unknown;
+    annotations?: unknown;
 }>(tools: readonly T[], query: URLSearchParams | string | {
     url?: string;
-} | null | undefined, options?: HostHasProjectOptions): Promise<T[]>;
+} | null | undefined, options?: HostHasProjectOptions & {
+    module?: string;
+}): Promise<T[]>;
 /**
  * What a caller-step call acts on (`callerStepOf`): the step the host's record of the caller's start names, or a
  * refusal in words when the call carried no token the host knows, its place has no step, or it names another

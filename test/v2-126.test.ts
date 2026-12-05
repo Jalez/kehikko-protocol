@@ -27,7 +27,7 @@ import {
   toolsForCaller,
   type DoorPlace,
 } from '../src/index.js'
-import { acceptTask, callService, vouchHost } from '../src/serve/index.js'
+import { acceptTask, callService, callerTools, vouchHost } from '../src/serve/index.js'
 import { agentConformance, fakeServiceHost, fakeServiceProvider, type AgentTasksConformance, type FakeServiceHost, type FakeServiceProvider, type StandInProgram } from '../src/testing/index.js'
 
 const START = { project: '/p', brief: 'Look around.', place: null, title: 'Prepare a step' }
@@ -309,4 +309,34 @@ describe('the agent conformance holds a module that takes prepare', () => {
     expect(failures).toEqual([])
     expect(passed.join('\n')).not.toMatch(/reading/)
   }, 30_000)
+})
+
+describe('callerTools applies the whole rule of toolsForCaller (2.126.1)', () => {
+  const TOKEN = 'T'.repeat(32)
+  const PLACE = { token: TOKEN, projectId: 'project-aaaa', project: '/p', epic: null, parts: [], kehikko: null }
+  const TOOLS = [
+    { name: 'read_it', annotations: { readOnlyHint: true } },
+    { name: 'write_it', annotations: { readOnlyHint: false } },
+    { name: 'step_tool', acts: 'caller-step' },
+    { name: 'draft_tool', acts: 'caller-draft', annotations: { readOnlyHint: true } },
+  ]
+  const STEP = { module: 'kehikot.journeys', epic: 'e', id: 'p-1' }
+  const listed = async (more: Record<string, unknown> | null, module?: string) => {
+    const fetch = (async () => Response.json({ ok: true, place: more ? { ...PLACE, ...more } : null })) as unknown as typeof globalThis.fetch
+    const query = new URLSearchParams({ 'kehikot-place': TOKEN })
+    return (await callerTools(TOOLS, query, { fetch, env: { KEHIKOT_ORIGIN: 'http://127.0.0.1:1' }, module })).map((one) => one.name)
+  }
+  test('a caller-draft tool is hidden from a caller without a draft of this module', async () => {
+    expect(await listed({}, 'kehikot.journeys')).toEqual(['read_it', 'write_it'])
+    expect(await listed({ draft: DRAFT }, 'kehikot.other')).toEqual(['read_it', 'write_it'])
+    expect(await listed({ draft: DRAFT }, 'kehikot.journeys')).toEqual(['read_it', 'write_it', 'draft_tool'])
+  })
+  test('a caller-step tool is hidden from a caller without a step', async () => {
+    expect(await listed({})).toEqual(['read_it', 'write_it'])
+    expect(await listed({ step: STEP })).toEqual(['read_it', 'write_it', 'step_tool'])
+  })
+  test('a caller that only reads is listed only the read-only tools', async () => {
+    expect(await listed({ prepare: true, step: STEP, draft: DRAFT }, 'kehikot.journeys')).toEqual(['read_it', 'draft_tool'])
+    expect(await listed({ prepare: true })).toEqual(['read_it'])
+  })
 })
