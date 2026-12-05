@@ -1184,6 +1184,8 @@ export declare const SERVICE_SESSION = "{session}";
  * - `takes` (2.117.0): which of the request's later fields the module acts on, each one word. `folder` is the
  *   one there is (`TASK_TAKES`); words of a later version are kept. A host sends `folder` and `branch` to a
  *   module that says `folder` and to no other (`taskTaken`), which would run the task in the project folder.
+ *   `prepare` (2.126.0): it holds a conversation to reading, and says how in `reads`; a host never sends a start that
+ *   only reads to a module that does not (`prepareRefused`).
  *
  * ## `start` answers at once (2.99.0)
  *
@@ -1217,6 +1219,12 @@ export declare const agentTasksSchema: z.ZodObject<{
      * does not parse is none.
      */
     stop: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
+    /**
+     * 2.126.0. How its program is held to READING in a conversation started with `prepare: true`, in one sentence for the
+     * person ("Claude Code runs in plan mode: it reads and proposes, and edits nothing."). A module that says `prepare`
+     * in `takes` says this too; without it, it takes no `prepare` (`tasksPrepare`). A sentence that does not parse is none.
+     */
+    reads: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     start: string;
@@ -1224,6 +1232,7 @@ export declare const agentTasksSchema: z.ZodObject<{
     view: string;
     stop?: string | undefined;
     takes?: string[] | undefined;
+    reads?: string | undefined;
 }, {
     name: string;
     start: string;
@@ -1231,6 +1240,7 @@ export declare const agentTasksSchema: z.ZodObject<{
     view: string;
     stop?: unknown;
     takes?: unknown;
+    reads?: unknown;
 }>;
 export type AgentTasks = z.infer<typeof agentTasksSchema>;
 /**
@@ -1298,13 +1308,36 @@ export declare const taskFolderSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.
 /** 2.117.0. The branch checked out in that folder, as the host made it: one line, never read as an option. */
 export declare const taskBranchSchema: z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>;
 /**
- * What `start` is asked. `folder` (2.117.0): where the program runs, and runs again whenever the conversation
+ * 2.126.0. The draft a `prepare` conversation was started for: the module whose draft it is (the HOST writes it, the
+ * module that asked), the draft's own id in that module, and the epic when the draft is of an existing one's next
+ * steps. Data to record and to show; what makes a door tool act on it is the host's record (`DoorPlace.draft`).
+ */
+export declare const DRAFT_ID: RegExp;
+export declare const taskDraftSchema: z.ZodObject<{
+    module: z.ZodString;
+    id: z.ZodString;
+    epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    epic: string | null;
+    module: string;
+}, {
+    id: string;
+    module: string;
+    epic?: string | null | undefined;
+}>;
+export type TaskDraft = z.infer<typeof taskDraftSchema>;
+/**
+ * What `start` is asked. `prepare` (2.126.0): a conversation that only READS — see `PREPARE_SAYS` and docs/services.md,
+ * "Preparing". Only from a host, only to a module whose descriptor `takes` it and says how (`tasksPrepare`); never read
+ * leniently: `prepare` that is not `true` declines the start, so a conversation is never started writing because the
+ * word was misspelled. `folder` (2.117.0): where the program runs, and runs again whenever the conversation
  * is resumed, instead of in `project`, which stays the project its place, its records and its doors are of.
  * Only from a host, only to a module whose descriptor `takes` it. Never read leniently: a `folder` that does
  * not fit, like one `taskFolder` refuses, DECLINES the start. A task never starts in the project folder
  * because the folder it was sent to was no good.
  */
-export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
+export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
     project: z.ZodString;
     brief: z.ZodString;
     place: z.ZodNullable<z.ZodObject<{
@@ -1351,6 +1384,22 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
     }>>>;
     folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
     branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
+    /** 2.126.0. A conversation that only reads: it may read the project, and never writes a file, runs a command that changes anything, or calls a tool that changes anything. */
+    prepare: z.ZodOptional<z.ZodLiteral<true>>;
+    /** 2.126.0. The draft it prepares, written by the host; only with `prepare`. */
+    draft: z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+        epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        epic: string | null;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     title: string;
     project: string;
@@ -1372,6 +1421,12 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         module: string;
         session?: string | undefined;
     } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+        module: string;
+    } | undefined;
 }, {
     title: string;
     project: string;
@@ -1386,6 +1441,12 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: unknown;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    } | undefined;
 }>, {
     title: string;
     project: string;
@@ -1407,6 +1468,12 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
         module: string;
         session?: string | undefined;
     } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+        module: string;
+    } | undefined;
 }, {
     title: string;
     project: string;
@@ -1421,17 +1488,140 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodObject<{
     branch?: string | undefined;
     folder?: string | undefined;
     asker?: unknown;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    project: string;
+    place: {
+        epic: string | null;
+        parts: string[];
+        kehikko: string | null;
+        space?: string[] | undefined;
+    } | null;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
+    branch?: string | undefined;
+    folder?: string | undefined;
+    asker?: {
+        module: string;
+        session?: string | undefined;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+        module: string;
+    } | undefined;
+}, {
+    title: string;
+    project: string;
+    place: {
+        epic: string | null;
+        space?: string[] | undefined;
+        parts?: string[] | undefined;
+        kehikko?: string | null | undefined;
+    } | null;
+    brief: string;
+    step?: unknown;
+    branch?: string | undefined;
+    folder?: string | undefined;
+    asker?: unknown;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    project: string;
+    place: {
+        epic: string | null;
+        parts: string[];
+        kehikko: string | null;
+        space?: string[] | undefined;
+    } | null;
+    brief: string;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
+    branch?: string | undefined;
+    folder?: string | undefined;
+    asker?: {
+        module: string;
+        session?: string | undefined;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+        module: string;
+    } | undefined;
+}, {
+    title: string;
+    project: string;
+    place: {
+        epic: string | null;
+        space?: string[] | undefined;
+        parts?: string[] | undefined;
+        kehikko?: string | null | undefined;
+    } | null;
+    brief: string;
+    step?: unknown;
+    branch?: string | undefined;
+    folder?: string | undefined;
+    asker?: unknown;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    } | undefined;
 }>;
 export type AgentTaskStartParams = z.infer<typeof agentTaskStartParams>;
-/** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. */
+/** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. `prepare` 2.126.0. */
 export declare const TASK_TAKES: {
     readonly folder: readonly ["folder", "branch"];
+    readonly prepare: readonly ["prepare", "draft"];
 };
 export type TaskTakes = keyof typeof TASK_TAKES;
-/** 2.117.0. Whether a module that starts tasks acts on this of a start (`takes`). */
-export declare const tasksTake: (tasks: Pick<AgentTasks, "takes"> | null | undefined, what: TaskTakes) => boolean;
+/** 2.117.0. Whether a module that starts tasks acts on this of a start (`takes`). `prepare` (2.126.0) also needs the sentence saying how (`reads`). */
+export declare const tasksTake: (tasks: Pick<AgentTasks, "takes" | "reads"> | null | undefined, what: TaskTakes) => boolean;
+/** 2.126.0. How a module holds a conversation to reading, in its own sentence; null when it takes no `prepare`. */
+export declare const tasksPrepare: (tasks: Pick<AgentTasks, "takes" | "reads"> | null | undefined) => string | null;
 /** 2.117.0. A start as THIS module is sent it: without the fields it did not say it takes, whatever they hold. For whoever sends one. */
 export declare function taskTaken(request: Record<string, unknown>, takes: readonly string[] | null | undefined): Record<string, unknown>;
+/**
+ * 2.126.0. Why a start may NOT be sent to this module at all, or null. A start with `prepare` goes only to a module that
+ * takes it (`tasksTake`): `taskTaken` would leave the word out, and a module that never heard of it would start a
+ * conversation that writes — the one thing the person did not ask for. Whoever sends a start asks this first, and says
+ * the answer instead of sending. Pure.
+ */
+export declare function prepareRefused(request: Record<string, unknown>, tasks: Pick<AgentTasks, 'takes' | 'reads'> | null | undefined, name: string): string | null;
+/**
+ * 2.126.0. The words of preparing, one wording for every module and host.
+ *
+ * - `brief`: what a `prepare` conversation is told FIRST, before the brief, by the module that starts it. Words are not
+ *   what holds it — its program's own setting is (`reads`) — but the agent should know why a write is refused.
+ * - `cannot`: a host's answer when the agent in use takes no `prepare`; nothing is started.
+ * - `door`: a door tool that changes something, called by a `prepare` conversation (`preparingRefuses`).
+ */
+export declare const PREPARE_SAYS: {
+    readonly brief: "This conversation only reads. Read the project as much as you need, and change nothing: write no file, run no command that changes anything, call no tool that changes anything. What you prepare goes where the brief says, through the tool it names, and the person decides.";
+    readonly cannot: (name: string) => string;
+    readonly door: "This conversation only reads, and this tool changes something, so nothing was done. Say what you would change in what you prepare instead.";
+};
 /**
  * `start`'s answer. `started` with `pending: true` (2.99.0) is an acceptance: the module has the task and
  * is starting its conversation, and says what became of it with `tasks.report`. `started` without it is a
@@ -2104,6 +2294,12 @@ export declare const SERVICES: {
              * does not parse is none.
              */
             stop: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
+            /**
+             * 2.126.0. How its program is held to READING in a conversation started with `prepare: true`, in one sentence for the
+             * person ("Claude Code runs in plan mode: it reads and proposes, and edits nothing."). A module that says `prepare`
+             * in `takes` says this too; without it, it takes no `prepare` (`tasksPrepare`). A sentence that does not parse is none.
+             */
+            reads: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
             start: string;
@@ -2111,6 +2307,7 @@ export declare const SERVICES: {
             view: string;
             stop?: string | undefined;
             takes?: string[] | undefined;
+            reads?: string | undefined;
         }, {
             name: string;
             start: string;
@@ -2118,6 +2315,7 @@ export declare const SERVICES: {
             view: string;
             stop?: unknown;
             takes?: unknown;
+            reads?: unknown;
         }>;
     };
     readonly 'agent.setup': {

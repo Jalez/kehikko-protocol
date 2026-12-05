@@ -391,7 +391,7 @@ describe('what a provider takes', () => {
     for (const none of [null, undefined, {}, { takes: [] }, { takes: ['folders'] }]) expect(tasksTake(none, 'folder')).toBe(false)
   })
   test('is all it is sent', () => {
-    expect(TASK_TAKES).toEqual({ folder: ['folder', 'branch'] })
+    expect(TASK_TAKES).toEqual({ folder: ['folder', 'branch'], prepare: ['prepare', 'draft'] })
     const full = { ...START, step: STEP, folder: FOLDER, branch: 'step/wire' }
     expect(taskTaken(full, ['folder'])).toEqual(full)
     for (const takes of [null, undefined, [], ['later']]) expect(taskTaken(full, takes)).toEqual({ ...START, step: STEP })

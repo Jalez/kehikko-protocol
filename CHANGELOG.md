@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.126.0 — 2026-12-05
+
+Kind: feature
+
+Preparing: a conversation that only reads fills a draft a module keeps, and nothing exists until the person makes it.
+
+- `agent.tasks.start` takes `prepare: true` (exactly; anything else declines) and `draft { module, id, epic }` (`taskDraftSchema`, `DRAFT_ID`), only with `prepare`, never with `folder`. `TASK_TAKES.prepare`; the descriptor's `reads`, one sentence on how its program is held to reading, without which it takes no `prepare` (`tasksTake`, `tasksPrepare`). `prepareRefused`: a start that only reads is never sent to a module that does not take it; `serviceRequest` puts none together. `PREPARE_SAYS` (`brief`, `cannot`, `door`).
+- Through the host: `agentTaskCallBody` takes `prepare` and the caller's own `draft { id, epic? }` (the host writes the module); `agentTaskStopCallBody` takes `forDraft`; `StartedRecord.draft`, and `stopTarget` finds by it. `asksPerson`: a page's stop `forDraft` is relayed on the fresh press with no dialog.
+- At every door: `DoorPlace.prepare` and `DoorPlace.draft`, from the host's record of the start. `toolsForCaller` lists a caller that only reads only `readOnlyHint: true` tools (`onlyReads`), and a caller-draft tool only with a draft of this module's (new `module` argument); `preparingRefuses` refuses the rest in words. `acts: 'caller-draft'` (`TOOL_ACTS`, `caller-draft.ts`: `callerDraftOf`, `CALLER_DRAFT_SAYS`, `actsOnCallerDraft`).
+- `/testing`: `expectAgentConformance` `tasks.prepare { held, resume }` (`AgentPrepareConformance`): misspelled `prepare` declines and runs nothing, an ordinary start runs not held, a prepare start and its resume run held. `fakeServiceHost` declines a prepare start to a provider that does not take it, records `draft`, and stops `forDraft` with no dialog; `fakeServiceProvider` says `reads` when it takes `prepare`.
+
 ## 2.125.0 — 2026-12-04
 
 Kind: feature

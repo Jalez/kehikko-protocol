@@ -31,6 +31,8 @@ import type { DoorPlace } from './door.js'
 /** What a door tool may say it acts on, beside what its arguments name, each with what it means. */
 export const TOOL_ACTS = {
   'caller-step': 'The step the calling conversation was started for, named by its place token alone, never by the call.',
+  /** 2.126.0 (`caller-draft.ts`). */
+  'caller-draft': 'The draft the calling conversation was started to prepare, named by its place token alone, never by the call.',
 } as const
 export type ToolAct = keyof typeof TOOL_ACTS
 export const TOOL_ACT_NAMES = Object.keys(TOOL_ACTS) as ToolAct[]
@@ -44,10 +46,20 @@ export const actsOnCallerStep = (tool: { acts?: unknown } | null | undefined): b
 /**
  * The tools a door lists to one caller: every tool, but a caller-step tool only when the caller's place (from
  * the token on the door's URL) has a step. Order kept. Pure.
+ *
+ * 2.126.0: a caller-draft tool only when the place has a draft of THIS module's (`module`, the door's own id; without
+ * it, any draft); and to a caller that only reads (`place.prepare`), only the tools that say `readOnlyHint: true`.
  */
-export function toolsForCaller<T extends { acts?: unknown }>(tools: readonly T[], place: Pick<DoorPlace, 'step'> | null | undefined): T[] {
+export function toolsForCaller<T extends { acts?: unknown; annotations?: unknown }>(tools: readonly T[], place: Pick<DoorPlace, 'step' | 'draft' | 'prepare'> | null | undefined, module?: string): T[] {
   const served = !!place?.step
-  return tools.filter((tool) => served || !actsOnCallerStep(tool))
+  const drafted = !!place?.draft && (module === undefined || place.draft.module === module)
+  return tools.filter((tool) => (served || !actsOnCallerStep(tool)) && (drafted || tool.acts !== 'caller-draft') && (!place?.prepare || onlyReads(tool)))
+}
+
+/** 2.126.0. Whether a tool, as its door lists it, says it only reads: `annotations: { readOnlyHint: true }`, and nothing less. */
+export function onlyReads(tool: { annotations?: unknown } | null | undefined): boolean {
+  const said = tool?.annotations
+  return !!said && typeof said === 'object' && (said as { readOnlyHint?: unknown }).readOnlyHint === true
 }
 
 /** The arguments that would name a step. A caller-step tool takes none of them; a call that names another step than the token's is refused. */

@@ -495,6 +495,8 @@ export const SERVICE_SESSION = '{session}';
  * - `takes` (2.117.0): which of the request's later fields the module acts on, each one word. `folder` is the
  *   one there is (`TASK_TAKES`); words of a later version are kept. A host sends `folder` and `branch` to a
  *   module that says `folder` and to no other (`taskTaken`), which would run the task in the project folder.
+ *   `prepare` (2.126.0): it holds a conversation to reading, and says how in `reads`; a host never sends a start that
+ *   only reads to a module that does not (`prepareRefused`).
  *
  * ## `start` answers at once (2.99.0)
  *
@@ -532,6 +534,12 @@ export const agentTasksSchema = z.object({
      * does not parse is none.
      */
     stop: servicePath.optional().catch(undefined),
+    /**
+     * 2.126.0. How its program is held to READING in a conversation started with `prepare: true`, in one sentence for the
+     * person ("Claude Code runs in plan mode: it reads and proposes, and edits nothing."). A module that says `prepare`
+     * in `takes` says this too; without it, it takes no `prepare` (`tasksPrepare`). A sentence that does not parse is none.
+     */
+    reads: oneLine(LIMITS.SERVICE_LINE).optional().catch(undefined),
 });
 /**
  * 2.122.0. What `stop` is asked: the project, the session `start` answered (or the conversation's own id, once
@@ -583,7 +591,21 @@ export const taskBranchSchema = z
     .refine((name) => !name.startsWith('-'), { message: 'a branch name does not start with -' })
     .refine((name) => !/\s/.test(name) && plainWords(name) === name, { message: 'a branch name is one word, as it is read' });
 /**
- * What `start` is asked. `folder` (2.117.0): where the program runs, and runs again whenever the conversation
+ * 2.126.0. The draft a `prepare` conversation was started for: the module whose draft it is (the HOST writes it, the
+ * module that asked), the draft's own id in that module, and the epic when the draft is of an existing one's next
+ * steps. Data to record and to show; what makes a door tool act on it is the host's record (`DoorPlace.draft`).
+ */
+export const DRAFT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+export const taskDraftSchema = z.object({
+    module: z.string().regex(MODULE_ID),
+    id: z.string().regex(DRAFT_ID),
+    epic: z.string().regex(EPIC_SLUG).nullable().default(null),
+});
+/**
+ * What `start` is asked. `prepare` (2.126.0): a conversation that only READS — see `PREPARE_SAYS` and docs/services.md,
+ * "Preparing". Only from a host, only to a module whose descriptor `takes` it and says how (`tasksPrepare`); never read
+ * leniently: `prepare` that is not `true` declines the start, so a conversation is never started writing because the
+ * word was misspelled. `folder` (2.117.0): where the program runs, and runs again whenever the conversation
  * is resumed, instead of in `project`, which stays the project its place, its records and its doors are of.
  * Only from a host, only to a module whose descriptor `takes` it. Never read leniently: a `folder` that does
  * not fit, like one `taskFolder` refuses, DECLINES the start. A task never starts in the project folder
@@ -601,12 +623,20 @@ export const agentTaskStartParams = z
     step: taskStepSchema.optional().catch(undefined),
     folder: taskFolderSchema.optional(),
     branch: taskBranchSchema.optional(),
+    /** 2.126.0. A conversation that only reads: it may read the project, and never writes a file, runs a command that changes anything, or calls a tool that changes anything. */
+    prepare: z.literal(true).optional(),
+    /** 2.126.0. The draft it prepares, written by the host; only with `prepare`. */
+    draft: taskDraftSchema.optional(),
 })
-    .refine((asked) => asked.branch === undefined || asked.folder !== undefined, { message: 'a branch goes with the folder it is checked out in', path: ['branch'] });
-/** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. */
-export const TASK_TAKES = { folder: ['folder', 'branch'] };
-/** 2.117.0. Whether a module that starts tasks acts on this of a start (`takes`). */
-export const tasksTake = (tasks, what) => tasks?.takes?.includes(what) === true;
+    .refine((asked) => asked.branch === undefined || asked.folder !== undefined, { message: 'a branch goes with the folder it is checked out in', path: ['branch'] })
+    .refine((asked) => asked.draft === undefined || asked.prepare === true, { message: 'a draft is prepared by a conversation that only reads', path: ['draft'] })
+    .refine((asked) => asked.prepare === undefined || asked.folder === undefined, { message: 'a conversation that only reads needs no worktree', path: ['folder'] });
+/** 2.117.0. What `takes` may say, and the fields of a start that a module saying it is sent. `prepare` 2.126.0. */
+export const TASK_TAKES = { folder: ['folder', 'branch'], prepare: ['prepare', 'draft'] };
+/** 2.117.0. Whether a module that starts tasks acts on this of a start (`takes`). `prepare` (2.126.0) also needs the sentence saying how (`reads`). */
+export const tasksTake = (tasks, what) => tasks?.takes?.includes(what) === true && (what !== 'prepare' || typeof tasks.reads === 'string');
+/** 2.126.0. How a module holds a conversation to reading, in its own sentence; null when it takes no `prepare`. */
+export const tasksPrepare = (tasks) => (tasksTake(tasks, 'prepare') ? tasks.reads : null);
 /** 2.117.0. A start as THIS module is sent it: without the fields it did not say it takes, whatever they hold. For whoever sends one. */
 export function taskTaken(request, takes) {
     const out = { ...request };
@@ -616,6 +646,30 @@ export function taskTaken(request, takes) {
                 delete out[field];
     return out;
 }
+/**
+ * 2.126.0. Why a start may NOT be sent to this module at all, or null. A start with `prepare` goes only to a module that
+ * takes it (`tasksTake`): `taskTaken` would leave the word out, and a module that never heard of it would start a
+ * conversation that writes — the one thing the person did not ask for. Whoever sends a start asks this first, and says
+ * the answer instead of sending. Pure.
+ */
+export function prepareRefused(request, tasks, name) {
+    if (request.prepare === undefined)
+        return null;
+    return tasksTake(tasks, 'prepare') ? null : PREPARE_SAYS.cannot(name);
+}
+/**
+ * 2.126.0. The words of preparing, one wording for every module and host.
+ *
+ * - `brief`: what a `prepare` conversation is told FIRST, before the brief, by the module that starts it. Words are not
+ *   what holds it — its program's own setting is (`reads`) — but the agent should know why a write is refused.
+ * - `cannot`: a host's answer when the agent in use takes no `prepare`; nothing is started.
+ * - `door`: a door tool that changes something, called by a `prepare` conversation (`preparingRefuses`).
+ */
+export const PREPARE_SAYS = {
+    brief: 'This conversation only reads. Read the project as much as you need, and change nothing: write no file, run no command that changes anything, call no tool that changes anything. What you prepare goes where the brief says, through the tool it names, and the person decides.',
+    cannot: (name) => `${name} can't hold a conversation to reading yet, so nothing was started. Update ${name}, or choose another agent.`,
+    door: 'This conversation only reads, and this tool changes something, so nothing was done. Say what you would change in what you prepare instead.',
+};
 /**
  * `start`'s answer. `started` with `pending: true` (2.99.0) is an acceptance: the module has the task and
  * is starting its conversation, and says what became of it with `tasks.report`. `started` without it is a

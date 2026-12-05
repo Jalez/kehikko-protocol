@@ -206,6 +206,9 @@ It is the tool's own claim and nothing verifies it, exactly like `declares.uses`
 
 "Read-only" here means: nothing is written that a person would have to undo. A show tool moves a page that is open; that is the point of it, and it is still read-only.
 
+A tool that fills a draft the person has not made yet (`acts: 'caller-draft'`, 2.126.0) is read-only in this sense: nothing
+exists until the person makes it, so a conversation that only reads may call it ([services.md](services.md), "Preparing").
+
 ### `check:door`
 
 ```

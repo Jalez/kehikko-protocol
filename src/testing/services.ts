@@ -15,13 +15,14 @@ import {
   STOP_SAYS,
   stopCannotNoRoute,
   stopTarget,
+  asksPerson,
   type StartedRecord,
   SERVICE_CALL_SAYS,
   stepOfCall,
   type ServicesCallResult,
 } from '../service-calls.js'
 import type { Plan } from '../plan.js'
-import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, agentTaskStopParams, type ServiceAsker } from '../services.js'
+import { HOST_CALLER, HOST_PASS_PATH, PREPARE_SAYS, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, agentTaskStopParams, type ServiceAsker } from '../services.js'
 import { vouchHost } from '../serve/services.js'
 import { relayServiceCall } from '../serve/service-call.js'
 
@@ -80,7 +81,7 @@ export type ProviderBehaviour = 'accepts' | 'declines' | 'refuses' | 'wordless' 
 export interface FakeServiceProvider {
   origin: string
   /** Its descriptor for `agent.tasks`, and a closed route of `conversations.finder`. */
-  tasks: { name: string; program: string; start: string; view: string; takes?: string[]; stop?: string }
+  tasks: { name: string; program: string; start: string; view: string; takes?: string[]; stop?: string; reads?: string }
   bring: string
   behaviour: ProviderBehaviour
   /** What its `start` was sent by a host that vouched for it, and who it says asked. */
@@ -97,7 +98,7 @@ export async function fakeServiceProvider(options: { hosts(): string; behaviour?
   const started: FakeServiceProvider['started'] = []
   const refused: FakeServiceProvider['refused'] = []
   const stopped: FakeServiceProvider['stopped'] = []
-  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}), ...(options.stops === false ? {} : { stop: '/api/tasks/stop' }) }
+  const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}), ...(options.takes?.includes('prepare') ? { reads: 'The stand-in reads and writes nothing.' } : {}), ...(options.stops === false ? {} : { stop: '/api/tasks/stop' }) }
   const bring = '/api/conversations/bring'
   const provider: FakeServiceProvider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, stopped, refused, close: async () => {} }
   const accepted = { outcome: 'started', session: 'stand-in-conversation', pending: true, why: '', origin: 'http://127.0.0.1:1/never-said' }
@@ -221,6 +222,8 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
   const relay = async (call: Call, host: Record<string, unknown>, asker: ServiceAsker): Promise<ServicesCallResult> => {
     const provider = options.provider?.() ?? null
     if (!provider) return callUnavailable(SERVICE_CALL_SAYS.none)
+    /* 2.126.0: one that only reads goes to a provider that takes it, or nowhere. */
+    if (call.spec.route !== 'stop' && call.body.prepare !== undefined && !provider.takes?.includes('prepare')) return callDeclined(PREPARE_SAYS.cannot('Stand-in agent'))
     const request = serviceRequest(call, { ...host, ...(options.checkout?.() ?? {}) }, asker, provider.takes)
     if (!request) return callUnavailable('Kehikot could not put that call together.')
     relayed.push({ module: asker.module, service: call.service, op: call.op, request })
@@ -228,7 +231,7 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
     if (!path) return stopCannotNoRoute()
     const done = await relayServiceCall({ origin: provider.origin, path, spec: call.spec, request, pass: mintPass(), ...(options.providerMs ? { timeoutMs: options.providerMs } : {}) })
     const said = done.whole as { outcome?: unknown; session?: unknown } | null
-    if (call.spec.route !== 'stop' && said?.outcome === 'started' && typeof said.session === 'string') starts.push({ module: asker.module, session: said.session, step: (request.step as StartedRecord['step']) ?? null })
+    if (call.spec.route !== 'stop' && said?.outcome === 'started' && typeof said.session === 'string') starts.push({ module: asker.module, session: said.session, step: (request.step as StartedRecord['step']) ?? null, draft: (request.draft as { id?: string } | undefined)?.id ?? null })
     return done.result
   }
   /** A stop: only a conversation this module started (`stopTarget`), and nothing is relayed for any other. */
@@ -278,8 +281,10 @@ export async function fakeServiceHost(options: FakeServiceHostOptions = {}): Pro
       if (!call.ok) return call.result
       const step = stepOfCall(call.body, module, options.plans?.(module))
       if (!step.ok) return step.result
-      if (waiting) return callDeclined('Nothing was done: you are being asked about another one.')
       if (!options.provider?.()) return callUnavailable(SERVICE_CALL_SAYS.none)
+      /* 2.126.0: closing a draft stops its conversation on the press alone (`asksPerson`). */
+      if (!asksPerson(call)) return stop(call, { project: options.project ?? '/project' }, { module })
+      if (waiting) return callDeclined('Nothing was done: you are being asked about another one.')
       let taken = false
       dialogs.push({
         module,

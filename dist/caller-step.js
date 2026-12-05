@@ -27,6 +27,8 @@ import { RECORD_ID, sameStep, takeBackSchema } from './step-record.js';
 /** What a door tool may say it acts on, beside what its arguments name, each with what it means. */
 export const TOOL_ACTS = {
     'caller-step': 'The step the calling conversation was started for, named by its place token alone, never by the call.',
+    /** 2.126.0 (`caller-draft.ts`). */
+    'caller-draft': 'The draft the calling conversation was started to prepare, named by its place token alone, never by the call.',
 };
 export const TOOL_ACT_NAMES = Object.keys(TOOL_ACTS);
 /** The mark, as a tool carries it: `{ name, …, acts: CALLER_STEP }`. */
@@ -36,10 +38,19 @@ export const actsOnCallerStep = (tool) => tool?.acts === CALLER_STEP;
 /**
  * The tools a door lists to one caller: every tool, but a caller-step tool only when the caller's place (from
  * the token on the door's URL) has a step. Order kept. Pure.
+ *
+ * 2.126.0: a caller-draft tool only when the place has a draft of THIS module's (`module`, the door's own id; without
+ * it, any draft); and to a caller that only reads (`place.prepare`), only the tools that say `readOnlyHint: true`.
  */
-export function toolsForCaller(tools, place) {
+export function toolsForCaller(tools, place, module) {
     const served = !!place?.step;
-    return tools.filter((tool) => served || !actsOnCallerStep(tool));
+    const drafted = !!place?.draft && (module === undefined || place.draft.module === module);
+    return tools.filter((tool) => (served || !actsOnCallerStep(tool)) && (drafted || tool.acts !== 'caller-draft') && (!place?.prepare || onlyReads(tool)));
+}
+/** 2.126.0. Whether a tool, as its door lists it, says it only reads: `annotations: { readOnlyHint: true }`, and nothing less. */
+export function onlyReads(tool) {
+    const said = tool?.annotations;
+    return !!said && typeof said === 'object' && said.readOnlyHint === true;
 }
 /** The arguments that would name a step. A caller-step tool takes none of them; a call that names another step than the token's is refused. */
 export const CALLER_STEP_NAMING = ['step', 'epic'];

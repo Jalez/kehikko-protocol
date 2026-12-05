@@ -70,6 +70,9 @@ import { forgetMessageHosts } from '../serve/messages.js'
  *      worktree inside the project and for one beside it; a folder that is none
  *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
  *      neither does the program run anywhere at all.
+ *    - (2.126.0) with `tasks.prepare`, which a module whose `takes` says `prepare` (and says `reads`) is given and no
+ *      other: `prepare` that is not exactly `true` declines and runs nothing; an ordinary start's run is not held to
+ *      reading and a start with `prepare: true` is, and so is its resume.
  * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
  *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
  * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
@@ -127,6 +130,22 @@ export interface AgentTasksConformance {
   step?: true
   /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
   folder?: AgentFolderConformance
+  /** 2.126.0. For a module whose `takes` says `prepare`: hold it to that. */
+  prepare?: AgentPrepareConformance
+}
+
+/**
+ * 2.126.0. What the conformance needs of a module that holds a conversation to reading (`takes: ['prepare']`). The
+ * stand-in program records how it was run; `held` reads those runs by the module's OWN measure of its program — the
+ * flag, the mode, the sandbox, the allowed tools its program honours — and says, per run, whether it was held to
+ * reading. That a program honours its own setting is the program's; that the module never forgets to set it, on a
+ * start or a resume, is what is held here.
+ */
+export interface AgentPrepareConformance {
+  /** Every run of the stand-in program so far, the oldest first: whether that run was held to reading. */
+  held(): Promise<readonly boolean[]> | readonly boolean[]
+  /** Run the program again for a conversation that is asleep, as the module does when the person opens it: or why it would not. */
+  resume(conversation: string): Promise<{ ok: true } | { ok: false; why: string }>
 }
 
 /** 2.117.0. One run of the stand-in program. */
@@ -510,6 +529,63 @@ async function tasksChecks(options: AgentConformanceOptions, host: FakeHost, che
   if (takes || tasks.folder) {
     check(takes && Boolean(tasks.folder), 'says it takes a folder, and is held to it', takes ? `${manifest.id} says agent.tasks takes \`folder\` and the conformance was given no \`tasks.folder\` ({ worktree, ran, resume }).` : `the conformance was given \`tasks.folder\` and ${manifest.id}'s agent.tasks does not say it takes \`folder\`: no host sends it one.`)
     if (takes && tasks.folder) for (const where of ['inside', 'beside'] as const) await folderChecks(options, host, start, check, where)
+  }
+  const prepares = tasksTake(descriptor, 'prepare')
+  if (prepares || tasks.prepare || descriptor.takes?.includes('prepare')) {
+    check(
+      prepares && Boolean(tasks.prepare),
+      'says it holds a conversation to reading, says how, and is held to it',
+      !descriptor.takes?.includes('prepare')
+        ? `the conformance was given \`tasks.prepare\` and ${manifest.id}'s agent.tasks does not say it takes \`prepare\`: no host sends it one.`
+        : !prepares
+          ? `${manifest.id} says agent.tasks takes \`prepare\` and says no \`reads\`: say, in one sentence, how its program is held to reading. Without it no host sends it one.`
+          : `${manifest.id} says agent.tasks takes \`prepare\` and the conformance was given no \`tasks.prepare\` ({ held, resume }).`,
+    )
+    if (prepares && tasks.prepare) await prepareChecks(options, host, start, check)
+  }
+}
+
+/** 8, 2.126.0. A conversation that only reads: every run of it is held to reading, a start and a resume alike, and an ordinary one is not. */
+async function prepareChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check): Promise<void> {
+  const given = options.tasks!.prepare!
+  const runs = async () => [...(await given.held())]
+  const next = async (count: number): Promise<boolean | undefined> => {
+    const until = Date.now() + (options.reportWithinMs ?? 15_000)
+    while ((await runs()).length <= count && Date.now() < until) await pause(50)
+    return (await runs()).at(count)
+  }
+  const undo = await options.tasks!.program({ bootMs: 100 })
+  try {
+    /* Misspelled, it declines: a conversation is never started writing because the word was not `true`. */
+    for (const said of ['yes', 1, false]) {
+      const before = (await runs()).length
+      const got = await start({ prepare: said })
+      const read = agentTaskStartResult.safeParse(got?.body)
+      const declined = got !== null && (got.status === 400 || (read.success && read.data.outcome === 'declined'))
+      await pause(300)
+      check(declined && (await runs()).length === before, `declines prepare: ${JSON.stringify(said)}, and runs nothing`, `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}; prepare is exactly true, and anything else declines before the program runs.`)
+    }
+    let count = (await runs()).length
+    const plain = await start({})
+    const ran = await next(count)
+    check(ran === false, 'runs an ordinary task NOT held to reading (so the measure is real)', ran === undefined ? 'the stand-in program did not run for an ordinary start.' : 'an ordinary start was held to reading: `held` does not tell the two apart, so it holds nothing.')
+    void plain
+    count = (await runs()).length
+    const got = await start({ prepare: true, draft: { module: 'kehikot.conformance', id: 'a-draft', epic: null } })
+    const read = agentTaskStartResult.safeParse(got?.body)
+    check(got?.status === 200 && read.success && read.data.outcome === 'started', 'takes a start that only reads', `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}.`)
+    const first = await next(count)
+    check(first === true, 'runs a conversation that only reads held to reading', first === undefined ? 'the stand-in program did not run for a start with prepare.' : 'a start with prepare: true ran its program NOT held to reading: it could write.')
+    const report = read.success && read.data.session ? await reported(options, host, read.data.session) : undefined
+    const conversation = typeof report?.conversation === 'string' ? report.conversation : null
+    if (conversation) {
+      count = (await runs()).length
+      const resumed = await given.resume(conversation)
+      const again = resumed.ok ? await next(count) : undefined
+      check(resumed.ok && again === true, 'resumes a conversation that only reads still held to reading', resumed.ok ? (again === undefined ? 'the program did not run on resume.' : 'resumed, it ran NOT held to reading: it could write.') : `it would not resume: ${resumed.why}`)
+    } else check(false, 'reports the conversation that only reads', 'no tasks.report started with a conversation came for the start with prepare.')
+  } finally {
+    await undo()
   }
 }
 

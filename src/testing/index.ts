@@ -14,6 +14,7 @@ export {
   type AgentConformanceOptions,
   type AgentDoor,
   type AgentFolderConformance,
+  type AgentPrepareConformance,
   type AgentProgramRun,
   type AgentTasksConformance,
   type FakeHost,

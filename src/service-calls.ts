@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { LIMITS } from './limits.js'
 import { plainWords, whySaid } from './plain.js'
 import type { Plan } from './plan.js'
-import { agentTaskStartParams, agentTaskStartResult, agentTaskStopParams, agentTaskStopResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken, type AgentTaskStopResult, type Service, type ServiceAsker, type TaskStep } from './services.js'
+import { DRAFT_ID, agentTaskStartParams, agentTaskStartResult, agentTaskStopParams, agentTaskStopResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken, type AgentTaskStopResult, type Service, type ServiceAsker, type TaskStep } from './services.js'
+import { EPIC_SLUG } from './ids.js'
 
 /**
  * 2.116.0. A module calls another module's SERVICE through the host (`services.call`), by the service's
@@ -47,11 +48,18 @@ export const AGENT_TASK_CALL_BRIEF_MAX = 8000
  * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
  * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
  */
-export const agentTaskCallBody = z.object({
-  brief: words(AGENT_TASK_CALL_BRIEF_MAX),
-  title: words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }),
-  step: taskStepSchema.omit({ module: true }).strict().optional(),
-})
+export const agentTaskCallBody = z
+  .object({
+    brief: words(AGENT_TASK_CALL_BRIEF_MAX),
+    title: words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }),
+    step: taskStepSchema.omit({ module: true }).strict().optional(),
+    /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
+    prepare: z.literal(true).optional(),
+    /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
+    draft: z.object({ id: z.string().regex(DRAFT_ID), epic: z.string().regex(EPIC_SLUG).nullable().default(null) }).strict().optional(),
+  })
+  .refine((body) => body.draft === undefined || body.prepare === true, { message: 'a draft is prepared by a conversation that only reads', path: ['draft'] })
+  .refine((body) => body.prepare === undefined || body.step === undefined, { message: 'a conversation that only reads is not started for a step: it prepares a draft', path: ['prepare'] })
 export type AgentTaskCallBody = z.infer<typeof agentTaskCallBody>
 
 /** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
@@ -68,8 +76,10 @@ export const agentTaskStopCallBody = z
   .object({
     session: z.string().trim().min(1).max(128).optional(),
     forStep: taskStepSchema.omit({ module: true }).strict().optional(),
+    /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
+    forDraft: z.string().regex(DRAFT_ID).optional(),
   })
-  .refine((body) => (body.session === undefined) !== (body.forStep === undefined), { message: 'name the conversation by its session or by its step, not both and not neither' })
+  .refine((body) => [body.session, body.forStep, body.forDraft].filter((one) => one !== undefined).length === 1, { message: 'name the conversation by its session, its step or its draft: exactly one' })
 export type AgentTaskStopCallBody = z.infer<typeof agentTaskStopCallBody>
 
 /** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
@@ -152,6 +162,16 @@ export const SERVICE_OPS = {
     },
   },
 } as const satisfies Partial<Record<Service, Record<string, ServiceOp>>>
+
+/**
+ * 2.126.0. Whether a page's call is put to the person in the host's dialog. Every call is, but one: a stop `forDraft`
+ * (the person closed the draft a conversation that only reads was preparing). It read and changed nothing, so stopping
+ * it loses nothing the person kept, and a dialog to confirm closing what they just closed is clutter. The fresh press is
+ * still required, and the host still holds it to its own record of starts (`stopTarget`). Pure.
+ */
+export function asksPerson(call: { service: string; op: string; body: Record<string, unknown> }): boolean {
+  return !(call.service === 'agent.tasks' && call.op === 'stop' && typeof call.body.forDraft === 'string')
+}
 
 /** The operation, when a module may call it; null for every other one. */
 export function openOp(service: string, op: string): ServiceOp | null {
@@ -273,8 +293,13 @@ export function stepOfCall(body: Record<string, unknown>, module: string, plans:
  * given nothing of the kind is. Null when the rest does not fit the operation, which is the host's own mistake.
  */
 export function serviceRequest(call: { spec: ServiceOp; body: Record<string, unknown> }, host: Record<string, unknown>, asker: ServiceAsker, takes: readonly string[] = []): Record<string, unknown> | null {
-  const { step } = call.body
-  const own = step && typeof step === 'object' ? { step: { ...step, module: asker.module } } : {}
+  const { step, draft } = call.body
+  const own = {
+    ...(step && typeof step === 'object' ? { step: { ...step, module: asker.module } } : {}),
+    ...(draft && typeof draft === 'object' ? { draft: { ...draft, module: asker.module } } : {}),
+  }
+  /* 2.126.0: a start that only reads is never sent as one that writes. A provider that does not take `prepare` gets nothing (`prepareRefused` says why). */
+  if (call.body.prepare !== undefined && !takes.includes('prepare')) return null
   const read = call.spec.request.safeParse(taskTaken({ ...call.body, ...own, ...host, asker }, takes))
   return read.success ? (read.data as Record<string, unknown>) : null
 }
@@ -315,17 +340,27 @@ export interface StartedRecord {
   session: string
   /** The step it was started for, when it was. */
   step?: { epic: string; id: string } | null
+  /** 2.126.0. The id of the draft it was started for, when it was. */
+  draft?: string | null
 }
 
 /**
  * 2.125.0. WHICH conversation a module's `agent.tasks.stop` is for, and whether it may: only one this module
  * started, as the HOST's record of starts says (`starts`), never another module's and never one a person
- * started (it has no row). By `session` or by `forStep` (the latest start for that step). Anything else is
+ * started (it has no row). By `session`, by `forStep` (the latest start for that step) or (2.126.0) by `forDraft` (the
+ * latest start for that draft of this module's). Anything else is
  * `notYours`, said in words; nothing is relayed. `module` is the one that asks as the host knows it. Pure.
  */
 export function stopTarget(body: Record<string, unknown>, module: string, starts: readonly StartedRecord[]): { ok: true; session: string } | { ok: false; result: ServicesCallResult } {
   const own = starts.filter((one) => one.module === module)
-  const found = typeof body.session === 'string' ? own.find((one) => one.session === body.session) : body.forStep ? own.findLast((one) => one.step?.epic === (body.forStep as TaskStep).epic && one.step?.id === (body.forStep as TaskStep).id) : undefined
+  const found =
+    typeof body.session === 'string'
+      ? own.find((one) => one.session === body.session)
+      : body.forStep
+        ? own.findLast((one) => one.step?.epic === (body.forStep as TaskStep).epic && one.step?.id === (body.forStep as TaskStep).id)
+        : typeof body.forDraft === 'string'
+          ? own.findLast((one) => one.draft === body.forDraft)
+          : undefined
   return found ? { ok: true, session: found.session } : { ok: false, result: stopNotYours() }
 }
 

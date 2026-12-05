@@ -217,6 +217,30 @@ export declare const doorPlaceSchema: z.ZodObject<{
         epic: string;
         module: string;
     }>>>>;
+    /**
+     * 2.126.0. This conversation only reads (`agent.tasks.start { prepare: true }`), as the HOST's record of the start
+     * says. A door lists such a caller only its read-only tools and refuses the rest (`preparingRefuses`). Absent or false:
+     * an ordinary conversation, or an older host.
+     */
+    prepare: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    /**
+     * 2.126.0. The draft this conversation was started to prepare (`agent.tasks.start { draft }`), as the HOST's record
+     * says: whose draft (`module`), its id, and the epic when it is of an existing one. What a door tool that acts on its
+     * caller's own draft acts on (`caller-draft`), and the only thing that makes such a tool listed. Absent or null: none.
+     */
+    draft: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+        epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        epic: string | null;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+        epic?: string | null | undefined;
+    }>>>>;
 }, "strip", z.ZodTypeAny, {
     epic: string | null;
     parts: string[];
@@ -234,6 +258,12 @@ export declare const doorPlaceSchema: z.ZodObject<{
     step?: {
         id: string;
         epic: string;
+        module: string;
+    } | null | undefined;
+    prepare?: boolean | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
         module: string;
     } | null | undefined;
     conversation?: string | undefined;
@@ -264,6 +294,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
     token: string;
     space?: unknown;
     step?: unknown;
+    prepare?: unknown;
+    draft?: unknown;
     conversation?: unknown;
     projectName?: unknown;
     looking?: unknown;
@@ -372,6 +404,30 @@ export declare const placeResult: z.ZodObject<{
             epic: string;
             module: string;
         }>>>>;
+        /**
+         * 2.126.0. This conversation only reads (`agent.tasks.start { prepare: true }`), as the HOST's record of the start
+         * says. A door lists such a caller only its read-only tools and refuses the rest (`preparingRefuses`). Absent or false:
+         * an ordinary conversation, or an older host.
+         */
+        prepare: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+        /**
+         * 2.126.0. The draft this conversation was started to prepare (`agent.tasks.start { draft }`), as the HOST's record
+         * says: whose draft (`module`), its id, and the epic when it is of an existing one. What a door tool that acts on its
+         * caller's own draft acts on (`caller-draft`), and the only thing that makes such a tool listed. Absent or null: none.
+         */
+        draft: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            module: z.ZodString;
+            id: z.ZodString;
+            epic: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            epic: string | null;
+            module: string;
+        }, {
+            id: string;
+            module: string;
+            epic?: string | null | undefined;
+        }>>>>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
@@ -389,6 +445,12 @@ export declare const placeResult: z.ZodObject<{
         step?: {
             id: string;
             epic: string;
+            module: string;
+        } | null | undefined;
+        prepare?: boolean | undefined;
+        draft?: {
+            id: string;
+            epic: string | null;
             module: string;
         } | null | undefined;
         conversation?: string | undefined;
@@ -419,6 +481,8 @@ export declare const placeResult: z.ZodObject<{
         token: string;
         space?: unknown;
         step?: unknown;
+        prepare?: unknown;
+        draft?: unknown;
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;
@@ -443,6 +507,12 @@ export declare const placeResult: z.ZodObject<{
         step?: {
             id: string;
             epic: string;
+            module: string;
+        } | null | undefined;
+        prepare?: boolean | undefined;
+        draft?: {
+            id: string;
+            epic: string | null;
             module: string;
         } | null | undefined;
         conversation?: string | undefined;
@@ -477,6 +547,8 @@ export declare const placeResult: z.ZodObject<{
         token: string;
         space?: unknown;
         step?: unknown;
+        prepare?: unknown;
+        draft?: unknown;
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;

@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { LIMITS } from '../limits.js';
 import { SERVER_ASK_PATH, serverAskSchema } from '../server-ask.js';
-import { callDeclined, callUnavailable, refuseRelayed, askerIn, readServiceCall, serviceAnswer, serviceRequest, openOp, STOP_SAYS, stopCannotNoRoute, stopTarget, SERVICE_CALL_SAYS, stepOfCall, } from '../service-calls.js';
-import { HOST_CALLER, HOST_PASS_PATH, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, agentTaskStopParams } from '../services.js';
+import { callDeclined, callUnavailable, refuseRelayed, askerIn, readServiceCall, serviceAnswer, serviceRequest, openOp, STOP_SAYS, stopCannotNoRoute, stopTarget, asksPerson, SERVICE_CALL_SAYS, stepOfCall, } from '../service-calls.js';
+import { HOST_CALLER, HOST_PASS_PATH, PREPARE_SAYS, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, agentTaskStartParams, agentTaskStopParams } from '../services.js';
 import { vouchHost } from '../serve/services.js';
 import { relayServiceCall } from '../serve/service-call.js';
 /**
@@ -52,7 +52,7 @@ export async function fakeServiceProvider(options) {
     const started = [];
     const refused = [];
     const stopped = [];
-    const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}), ...(options.stops === false ? {} : { stop: '/api/tasks/stop' }) };
+    const tasks = { name: 'Stand-in agent', program: 'Stand-in', start: '/api/tasks/start', view: '/app?session={session}', ...(options.takes ? { takes: options.takes } : {}), ...(options.takes?.includes('prepare') ? { reads: 'The stand-in reads and writes nothing.' } : {}), ...(options.stops === false ? {} : { stop: '/api/tasks/stop' }) };
     const bring = '/api/conversations/bring';
     const provider = { origin: '', tasks, bring, behaviour: options.behaviour ?? 'accepts', started, stopped, refused, close: async () => { } };
     const accepted = { outcome: 'started', session: 'stand-in-conversation', pending: true, why: '', origin: 'http://127.0.0.1:1/never-said' };
@@ -131,6 +131,9 @@ export async function fakeServiceHost(options = {}) {
         const provider = options.provider?.() ?? null;
         if (!provider)
             return callUnavailable(SERVICE_CALL_SAYS.none);
+        /* 2.126.0: one that only reads goes to a provider that takes it, or nowhere. */
+        if (call.spec.route !== 'stop' && call.body.prepare !== undefined && !provider.takes?.includes('prepare'))
+            return callDeclined(PREPARE_SAYS.cannot('Stand-in agent'));
         const request = serviceRequest(call, { ...host, ...(options.checkout?.() ?? {}) }, asker, provider.takes);
         if (!request)
             return callUnavailable('Kehikot could not put that call together.');
@@ -141,7 +144,7 @@ export async function fakeServiceHost(options = {}) {
         const done = await relayServiceCall({ origin: provider.origin, path, spec: call.spec, request, pass: mintPass(), ...(options.providerMs ? { timeoutMs: options.providerMs } : {}) });
         const said = done.whole;
         if (call.spec.route !== 'stop' && said?.outcome === 'started' && typeof said.session === 'string')
-            starts.push({ module: asker.module, session: said.session, step: request.step ?? null });
+            starts.push({ module: asker.module, session: said.session, step: request.step ?? null, draft: request.draft?.id ?? null });
         return done.result;
     };
     /** A stop: only a conversation this module started (`stopTarget`), and nothing is relayed for any other. */
@@ -202,10 +205,13 @@ export async function fakeServiceHost(options = {}) {
             const step = stepOfCall(call.body, module, options.plans?.(module));
             if (!step.ok)
                 return step.result;
-            if (waiting)
-                return callDeclined('Nothing was done: you are being asked about another one.');
             if (!options.provider?.())
                 return callUnavailable(SERVICE_CALL_SAYS.none);
+            /* 2.126.0: closing a draft stops its conversation on the press alone (`asksPerson`). */
+            if (!asksPerson(call))
+                return stop(call, { project: options.project ?? '/project' }, { module });
+            if (waiting)
+                return callDeclined('Nothing was done: you are being asked about another one.');
             let taken = false;
             dialogs.push({
                 module,
