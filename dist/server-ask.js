@@ -67,6 +67,8 @@ export const SERVER_METHODS = [
     /* 2.124.0: a step's record, added to and read. About one project, so they name it. */
     'record.add',
     'record.read',
+    /* 2.127.0: the worktrees the host made for a project's spaces. About one project, so it names it. */
+    'checkouts.list',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are
@@ -89,6 +91,7 @@ export const SERVER_PROJECT_METHODS = [
     'steps.status',
     'record.add',
     'record.read',
+    'checkouts.list',
 ];
 /** Whether a question with this method has to name its project. */
 export const needsProject = (method) => SERVER_PROJECT_METHODS.includes(method);

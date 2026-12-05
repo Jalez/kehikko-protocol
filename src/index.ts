@@ -1389,7 +1389,39 @@ export {
   type StepsBrief,
   type StepsBriefParams,
   type StepsBriefResult,
+  /* 2.127.0 */
+  CHECKOUTS_KEEPER,
+  checkoutsKeeperSchema,
+  type CheckoutsKeeper,
 } from './services.js'
+
+/* The worktrees Kehikot made, and the one module that removes them (2.127.0). See `checkouts.ts`. */
+export {
+  FULL_COMMIT_SHA,
+  CHECKOUTS_MAX,
+  CHECKOUT_DEFAULTS,
+  CHECKOUT_REMOVE_WHYS,
+  CHECKOUT_REMOVE_OUTCOMES,
+  checkoutsListParams,
+  checkoutsListResult,
+  madeCheckoutSchema,
+  checkoutRemoveParams,
+  checkoutRemoveResult,
+  checkoutSizesParams,
+  checkoutSizesResult,
+  checkoutSizeSchema,
+  mergedCheckout,
+  type CheckoutsListParams,
+  type CheckoutsListResult,
+  type MadeCheckout,
+  type CheckoutRemoveWhy,
+  type CheckoutRemoveParams,
+  type CheckoutRemoveResult,
+  type CheckoutSizesParams,
+  type CheckoutSize,
+  type CheckoutSizesResult,
+  type MergedFacts,
+} from './checkouts.js'
 
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js'

@@ -94,7 +94,11 @@ TASK_TAKES, taskBranchSchema, taskFolderSchema, taskStepSchema, taskTaken, tasks
 /* 2.126.0 */
 DRAFT_ID, PREPARE_SAYS, prepareRefused, taskDraftSchema, tasksPrepare, 
 /* 2.123.0 */
-STEPS_BRIEF, STEPS_BRIEF_MAX, stepsBriefSchema, stepsBriefParams, stepsBriefResult, } from './services.js';
+STEPS_BRIEF, STEPS_BRIEF_MAX, stepsBriefSchema, stepsBriefParams, stepsBriefResult, 
+/* 2.127.0 */
+CHECKOUTS_KEEPER, checkoutsKeeperSchema, } from './services.js';
+/* The worktrees Kehikot made, and the one module that removes them (2.127.0). See `checkouts.ts`. */
+export { FULL_COMMIT_SHA, CHECKOUTS_MAX, CHECKOUT_DEFAULTS, CHECKOUT_REMOVE_WHYS, CHECKOUT_REMOVE_OUTCOMES, checkoutsListParams, checkoutsListResult, madeCheckoutSchema, checkoutRemoveParams, checkoutRemoveResult, checkoutSizesParams, checkoutSizesResult, checkoutSizeSchema, mergedCheckout, } from './checkouts.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */

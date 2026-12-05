@@ -84,6 +84,8 @@ export const ANSWERS_MORE_METHODS = [
   /* 2.124.0 */
   'record.add',
   'record.read',
+  /* 2.127.0 */
+  'checkouts.list',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

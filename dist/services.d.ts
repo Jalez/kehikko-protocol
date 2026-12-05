@@ -1802,6 +1802,34 @@ export type AgentDeliverResult = z.infer<typeof agentDeliverResult>;
 /** How each provider of `agent.delivery` says a conversation is placed, as one sentence each: for `notPlacedText`. */
 export declare function adoptWays(deliveries: readonly Pick<AgentDelivery, 'program' | 'adopt'>[]): string[];
 /**
+ * 2.127.0. `checkouts.keeper`: the ONE module that removes worktrees Kehikot made (`checkouts.ts`). It holds every
+ * guard — merged (`mergedCheckout`), nothing uncommitted or untracked, nothing unpushed, no program inside, not
+ * locked — and removes only a worktree the host lists (`checkouts.list`); any other it lists and never touches.
+ *
+ * - `name`: what it is called where it is told about.
+ * - `remove`: a route on its origin. The host posts `checkoutRemoveParams` as its own (`vouchHost` behind
+ *   `/serve`), only on the person's press, and the keeper answers `checkoutRemoveResult`. No page, agent or other
+ *   module can reach it.
+ * - `sizes`: a route on its origin. Another module's server posts `checkoutSizesParams` (`vouchCaller`) and is
+ *   answered `checkoutSizesResult`: what each worktree of the project takes. Read-only.
+ *
+ * With no keeper, nothing is removed: the host says so and keeps the folder.
+ */
+export declare const checkoutsKeeperSchema: z.ZodObject<{
+    name: z.ZodEffects<z.ZodString, string, string>;
+    remove: z.ZodEffects<z.ZodString, string, string>;
+    sizes: z.ZodEffects<z.ZodString, string, string>;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    remove: string;
+    sizes: string;
+}, {
+    name: string;
+    remove: string;
+    sizes: string;
+}>;
+export type CheckoutsKeeper = z.infer<typeof checkoutsKeeperSchema>;
+/**
  * 2.123.0. `steps.brief`: a module that publishes a plan (`steps.json`) says what an agent asked to do ONE of its
  * steps is told — a title and a brief built from the plan alone, the same its own Start sends. A host asks it before
  * it starts a step by itself (a space's own orchestrating), so what runs is the plan's own words, never a brief the
@@ -2363,6 +2391,22 @@ export declare const SERVICES: {
             brief: string;
         }>;
     };
+    readonly 'checkouts.keeper': {
+        readonly says: "Keeps the worktrees on this computer: says what each takes, and is the one that removes a worktree Kehikot made, when it is safe.";
+        readonly schema: z.ZodObject<{
+            name: z.ZodEffects<z.ZodString, string, string>;
+            remove: z.ZodEffects<z.ZodString, string, string>;
+            sizes: z.ZodEffects<z.ZodString, string, string>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            remove: string;
+            sizes: string;
+        }, {
+            name: string;
+            remove: string;
+            sizes: string;
+        }>;
+    };
 };
 export type Service = keyof typeof SERVICES;
 export declare const SERVICE_NAMES: Service[];
@@ -2396,6 +2440,8 @@ export declare const AGENT_SETUP = "agent.setup";
 export declare const AGENT_DELIVERY = "agent.delivery";
 /** 2.123.0. The plan's own brief of one step, for the host. */
 export declare const STEPS_BRIEF = "steps.brief";
+/** 2.127.0. The one module that removes worktrees Kehikot made, and says their sizes. */
+export declare const CHECKOUTS_KEEPER = "checkouts.keeper";
 /**
  * `services` in a manifest: each service this module provides, by name, and its descriptor. A known
  * service's descriptor must parse with its schema, or the whole field is dropped (the manifest still

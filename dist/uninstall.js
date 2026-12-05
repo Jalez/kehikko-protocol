@@ -36,7 +36,7 @@ const where = z.string().min(1).max(LIMITS.PATH);
 export const uninstallItemSchema = z.object({ what, path: where.optional() });
 /** One thing left in place: what, where, and why ("you changed it", "it could not be read"). */
 export const uninstallLeftSchema = z.object({ what, path: where.optional(), why: what });
-/** What a module's clean-up did. Extra items past `LIMITS.UNINSTALL_ITEMS` are cut, never refused. */
+/* Typed by hand, so its declaration prints the same on every build (an inferred one's key order followed tsc's own). */
 export const uninstallReportSchema = z.object({
     removed: z.array(uninstallItemSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
     left: z.array(uninstallLeftSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),

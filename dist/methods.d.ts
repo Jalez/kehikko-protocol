@@ -192,6 +192,12 @@ export declare const CAPABILITIES: {
      * record is `steps:read`'s.
      */
     readonly 'steps:record': "Add to a step's record — what was said and done in its conversation, what changed, notes and links — which everyone working on the step reads.";
+    /**
+     * 2.127.0. Read which worktrees Kehikot made for the spaces of a project (`checkouts.list`, `checkouts.ts`):
+     * each one's space, folder, branch, and what the tracker says of its change. For the module that keeps
+     * worktrees (`checkouts.keeper`), so it removes only what Kehikot made. Reads; never removes.
+     */
+    readonly 'checkouts:read': "See which worktrees Kehikot made for your project's spaces — their folders, branches and whether their changes are merged — so only those are ever cleaned up.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -329,6 +335,8 @@ export declare const METHODS: {
     readonly 'record.add': "steps:record";
     /** A step's record, oldest first (2.124.0, `step-record.ts`). */
     readonly 'record.read': "steps:read";
+    /** The worktrees the host made for a project's spaces (2.127.0, `checkouts.ts`). */
+    readonly 'checkouts.list': "checkouts:read";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3414,6 +3422,8 @@ export declare const methodParams: {
         };
         since?: string | undefined;
     }>;
+    /** 2.127.0. From a server naming its project: the worktrees the host made for its spaces; answered with `checkoutsListResult`. */
+    readonly 'checkouts.list': z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
 };
 /** The params one method takes, as a caller must construct them. */
 export type MethodParams<M extends Method> = z.input<(typeof methodParams)[M]>;

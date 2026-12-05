@@ -80,6 +80,8 @@ export const ANSWERS_MORE_METHODS = [
     /* 2.124.0 */
     'record.add',
     'record.read',
+    /* 2.127.0 */
+    'checkouts.list',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */
