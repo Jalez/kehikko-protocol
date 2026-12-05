@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.126.1 — 2026-12-05
+
+Kind: fix
+
+`callerTools` (`/serve`) returned the tools unchanged when none was marked `caller-step`, so a module using it listed a `caller-draft` tool to a caller without a draft and every tool to a caller that only reads. It now applies the whole rule of `toolsForCaller`: caller-step tools only with a step, caller-draft tools only with a draft of this module's (new `options.module`, the door's own id; without it, any draft), and only `readOnlyHint: true` tools to a caller with `DoorPlace.prepare`. A request with no token is an ordinary caller. Nothing else changed.
+
 ## 2.126.0 — 2026-12-05
 
 Kind: feature

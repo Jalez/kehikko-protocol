@@ -24,15 +24,19 @@ async function placeOfCall(query: URLSearchParams | string | { url?: string } | 
   return token ? hostPlace(token, options) : null
 }
 
-/** The tools to list for this request: a caller-step tool only when the token on the URL names a place with a step (`toolsForCaller`). */
-export async function callerTools<T extends { acts?: unknown }>(
+/**
+ * The tools to list for this request, by the whole rule of `toolsForCaller`: a caller-step tool only when the token on
+ * the URL names a place with a step; 2.126.1: a caller-draft tool only with a draft of THIS module's (`options.module`,
+ * the door's own id; without it, any draft), and to a caller that only reads (`DoorPlace.prepare`), only the tools that
+ * say `readOnlyHint: true`. A request with no token or an unknown one is an ordinary caller.
+ */
+export async function callerTools<T extends { acts?: unknown; annotations?: unknown }>(
   tools: readonly T[],
   query: URLSearchParams | string | { url?: string } | null | undefined,
-  options: HostHasProjectOptions = {},
+  options: HostHasProjectOptions & { module?: string } = {},
 ): Promise<T[]> {
-  if (!tools.some((tool) => tool.acts === 'caller-step')) return [...tools]
   const token = placeTokenOf(query)
-  return toolsForCaller(tools, token ? await hostPlace(token, options) : null)
+  return toolsForCaller(tools, token ? await hostPlace(token, options) : null, options.module)
 }
 
 /**
