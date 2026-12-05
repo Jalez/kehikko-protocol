@@ -70,6 +70,7 @@ Every word the consumer says about the provider comes from that descriptor.
 | `cue.targets` | `cueTargetsSchema` | Tools a narrated walk-through may cue, with what each takes and the tool that checks a cue (2.85.0). |
 | `module.folders` | `moduleFoldersSchema` | The folders a module owns under `.kehikot/`, each with what is in it (2.85.0). |
 | `steps.brief` | `stepsBriefSchema` | What an agent asked to do one step of the module's plan is told, built from the plan alone; asked only by the host (2.123.0). |
+| `checkouts.keeper` | `checkoutsKeeperSchema` | The one module that removes worktrees Kehikot made, when safe, on the host's ask or by its own rule; and says what each worktree takes (2.127.0). See [worktrees](checkouts.md). |
 
 ### `work.queue`
 

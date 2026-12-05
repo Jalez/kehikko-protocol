@@ -72,6 +72,8 @@ export const SERVER_METHODS = [
   /* 2.124.0: a step's record, added to and read. About one project, so they name it. */
   'record.add',
   'record.read',
+  /* 2.127.0: the worktrees the host made for a project's spaces. About one project, so it names it. */
+  'checkouts.list',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -96,6 +98,7 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'steps.status',
   'record.add',
   'record.read',
+  'checkouts.list',
 ]
 
 /** Whether a question with this method has to name its project. */

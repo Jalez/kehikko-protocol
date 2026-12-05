@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.127.0 — 2026-12-05
+
+Kind: feature
+
+The worktrees Kehikot made, and the one module that removes them (`checkouts.ts`).
+
+- `checkouts.list` (new capability `checkouts:read`, from a module's server naming its project; `SERVER_METHODS`, said in `hello.answersMore`): every worktree the host made for a space of the project — `space`, `spaceName`, `repository`, `folder`, `branch`, `main`, `head` (the change's head commit as the tracker recorded it, `FULL_COMMIT_SHA` or null), `merged` (what the tracker says, null when no change is known), `base`, `change`, `madeAt`, `finished`. A worktree it does not list is not Kehikot's. `checkoutsListParams`, `checkoutsListResult`, `madeCheckoutSchema`, `CHECKOUTS_MAX`.
+- `checkouts.keeper`, a known service (`CHECKOUTS_KEEPER`, `checkoutsKeeperSchema`: `name`, `remove`, `sizes`): the one module that removes a worktree Kehikot made. `remove` is posted only by the host as its own (`vouchHost`), only on the person's press, with `checkoutRemoveParams` (`why`: `finish`, `remove` or `unused`, `CHECKOUT_REMOVE_WHYS`) and answered `checkoutRemoveResult` (`removed`, `kept` with why, `gone`; `branchDeleted`, `bytes`). `sizes` is read by another module's server (`vouchCaller`) with `checkoutSizesParams`, answered `checkoutSizesResult` (`checkoutSizeSchema`: a space only for one Kehikot made).
+- `mergedCheckout`: THE RULE for "its work is merged" — the tracker says merged, and either the local HEAD is in the target branch, or the head the tracker recorded is exactly the local HEAD (a squash or a rebase). `MergedFacts`.
+- `CHECKOUT_DEFAULTS`: the settings a host and a keeper start with — ask past 15 folders, one Inbox line after 30 quiet days, automatic removal on, after 1 quiet hour.
+
+**Additive**; `PROTOCOL` is still 2. See [worktrees](docs/checkouts.md).
+
 ## 2.126.1 — 2026-12-05
 
 Kind: fix

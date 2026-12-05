@@ -773,6 +773,26 @@ export const agentDeliverResult = z.object({
 export function adoptWays(deliveries) {
     return deliveries.map((one) => `In ${one.program}: ${one.adopt}`);
 }
+/* ---------------------------------------------------------------- checkouts.keeper (2.127.0) */
+/**
+ * 2.127.0. `checkouts.keeper`: the ONE module that removes worktrees Kehikot made (`checkouts.ts`). It holds every
+ * guard — merged (`mergedCheckout`), nothing uncommitted or untracked, nothing unpushed, no program inside, not
+ * locked — and removes only a worktree the host lists (`checkouts.list`); any other it lists and never touches.
+ *
+ * - `name`: what it is called where it is told about.
+ * - `remove`: a route on its origin. The host posts `checkoutRemoveParams` as its own (`vouchHost` behind
+ *   `/serve`), only on the person's press, and the keeper answers `checkoutRemoveResult`. No page, agent or other
+ *   module can reach it.
+ * - `sizes`: a route on its origin. Another module's server posts `checkoutSizesParams` (`vouchCaller`) and is
+ *   answered `checkoutSizesResult`: what each worktree of the project takes. Read-only.
+ *
+ * With no keeper, nothing is removed: the host says so and keeps the folder.
+ */
+export const checkoutsKeeperSchema = z.object({
+    name: oneLine(LIMITS.TITLE),
+    remove: servicePath,
+    sizes: servicePath,
+});
 /* ---------------------------------------------------------------- steps.brief (2.123.0) */
 /**
  * 2.123.0. `steps.brief`: a module that publishes a plan (`steps.json`) says what an agent asked to do ONE of its
@@ -860,6 +880,10 @@ export const SERVICES = {
         says: 'Says what an agent asked to do one step of its plan is told, built from the plan alone; asked only by the host.',
         schema: stepsBriefSchema,
     },
+    'checkouts.keeper': {
+        says: 'Keeps the worktrees on this computer: says what each takes, and is the one that removes a worktree Kehikot made, when it is safe.',
+        schema: checkoutsKeeperSchema,
+    },
 };
 export const SERVICE_NAMES = Object.keys(SERVICES);
 /** The first service: a module that runs heavy work in turn. */
@@ -890,6 +914,8 @@ export const AGENT_SETUP = 'agent.setup';
 export const AGENT_DELIVERY = 'agent.delivery';
 /** 2.123.0. The plan's own brief of one step, for the host. */
 export const STEPS_BRIEF = 'steps.brief';
+/** 2.127.0. The one module that removes worktrees Kehikot made, and says their sizes. */
+export const CHECKOUTS_KEEPER = 'checkouts.keeper';
 /**
  * `services` in a manifest: each service this module provides, by name, and its descriptor. A known
  * service's descriptor must parse with its schema, or the whole field is dropped (the manifest still

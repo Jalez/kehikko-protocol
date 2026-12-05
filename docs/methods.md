@@ -382,6 +382,7 @@ and a module that declares none gets none of the methods below.
 | `steps.status` | `steps:read` |
 | `record.add` | `steps:record` |
 | `record.read` | `steps:read` |
+| `checkouts.list` | `checkouts:read` |
 
 **`services.call` relays two operations (2.125.0)**, both under `services:call`: `agent.tasks.start` and
 `agent.tasks.stop`. A module may ask the host to stop a conversation THIS module started (named by `session` or
@@ -476,6 +477,13 @@ phases, gates and refs — each step saying which module provides it. See
 keeps per step. Reading it (`record.read`) is `steps:read`'s, since a record
 is what a step is. A capability of its own because adding writes into what
 everyone working on the step reads. See [a step's record](step-record.md).
+
+#### `CAPABILITIES.checkouts:read`
+
+2.127.0. Read which worktrees Kehikot made for the spaces of a project (`checkouts.list`), each with its
+space, folder, branch, main checkout, the head commit of its change as the tracker last read it and whether
+the tracker says it is merged. For the one module that removes worktrees (`checkouts.keeper`), so it
+removes only what Kehikot made. It reads; nothing here removes. See [worktrees](checkouts.md).
 
 #### `CAPABILITIES.traffic:read` and `CAPABILITIES.traffic:report`
 

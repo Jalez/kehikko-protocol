@@ -16,6 +16,7 @@ import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
 import { stepsStatusResult } from './step-status.js'
 import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } from './step-record.js'
+import { checkoutsListParams, checkoutsListResult } from './checkouts.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -225,6 +226,12 @@ export const CAPABILITIES = {
    * record is `steps:read`'s.
    */
   'steps:record': "Add to a step's record — what was said and done in its conversation, what changed, notes and links — which everyone working on the step reads.",
+  /**
+   * 2.127.0. Read which worktrees Kehikot made for the spaces of a project (`checkouts.list`, `checkouts.ts`):
+   * each one's space, folder, branch, and what the tracker says of its change. For the module that keeps
+   * worktrees (`checkouts.keeper`), so it removes only what Kehikot made. Reads; never removes.
+   */
+  'checkouts:read': "See which worktrees Kehikot made for your project's spaces — their folders, branches and whether their changes are merged — so only those are ever cleaned up.",
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -364,6 +371,8 @@ export const METHODS = {
   'record.add': 'steps:record',
   /** A step's record, oldest first (2.124.0, `step-record.ts`). */
   'record.read': 'steps:read',
+  /** The worktrees the host made for a project's spaces (2.127.0, `checkouts.ts`). */
+  'checkouts.list': 'checkouts:read',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -803,6 +812,8 @@ export const methodParams = {
   'record.add': recordAddParams,
   /** 2.124.0. From a page or a server (naming its project): a step's record, after `since`; answered with `recordReadResult`. */
   'record.read': recordReadParams,
+  /** 2.127.0. From a server naming its project: the worktrees the host made for its spaces; answered with `checkoutsListResult`. */
+  'checkouts.list': checkoutsListParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1089,6 +1100,8 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   /** 2.124.0: a step's record (`step-record.ts`). */
   'record.add': recordAddResult,
   'record.read': recordReadResult,
+  /** 2.127.0: the worktrees the host made (`checkouts.ts`). */
+  'checkouts.list': checkoutsListResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */

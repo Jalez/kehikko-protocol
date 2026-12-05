@@ -54,6 +54,7 @@ const marks = await askHost('dispositions.get', {}, asking)             // { dis
 | `services.call` | `services:call` | `servicesCallResult` (2.116.0; names no project — the token's is used; ask it with `callService`, see [services](services.md#a-call-through-the-host-servicescall-21160)) |
 | `record.add` | `steps:record` | `recordAddResult` (2.124.0; names its project; with `token`, only for that token's own step, see [a step's record](step-record.md)) |
 | `record.read` | `steps:read` | `recordReadResult` (2.124.0; names its project) |
+| `checkouts.list` | `checkouts:read` | `checkoutsListResult` (2.127.0; names its project; the worktrees the host made for its spaces, see [worktrees](checkouts.md)) |
 | `providers.list` | `providers:read` | `providersListResult` (2.81.0; names no project; who provides a word here, with each offer) |
 
 Each is held to the same capability as on the page, through the same pass and the same grant, and answered from the same code: a server and a page asking the same question at the same moment get the same answer. `parts:read` and `dispositions:read` are new in 2.21.0 because a page is handed that material in its context and never asked for it; a server asks by name, with nobody looking, and says so in `declares.uses`.

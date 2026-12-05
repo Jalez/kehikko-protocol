@@ -78,6 +78,7 @@ export const METHOD_SINCE = {
     'steps.status': '2.119.0',
     'record.add': '2.124.0',
     'record.read': '2.124.0',
+    'checkouts.list': '2.127.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export const CAPABILITY_SINCE = {
@@ -117,6 +118,7 @@ export const CAPABILITY_SINCE = {
     'sessions:place': '2.85.0',
     'app:restart': '2.110.0',
     'steps:record': '2.124.0',
+    'checkouts:read': '2.127.0',
 };
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
 export const SERVER_METHOD_SINCE = {
@@ -146,6 +148,7 @@ export const SERVER_METHOD_SINCE = {
     'steps.status': '2.119.0',
     'record.add': '2.124.0',
     'record.read': '2.124.0',
+    'checkouts.list': '2.127.0',
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -425,6 +428,7 @@ export const PIECE_SAID = {
         'sessions:place': 'which epic, parts and kehikko an agent session is on',
         'app:restart': 'letting Kehikot restart when it may',
         'steps:record': "rows in a step's record",
+        'checkouts:read': 'which worktrees Kehikot made for your spaces',
     },
     declarations: {
         'mcp.subjects': 'door subjects',
