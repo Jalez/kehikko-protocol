@@ -47,12 +47,19 @@ export const uninstallLeftSchema = z.object({ what, path: where.optional(), why:
 export type UninstallLeft = z.infer<typeof uninstallLeftSchema>
 
 /** What a module's clean-up did. Extra items past `LIMITS.UNINSTALL_ITEMS` are cut, never refused. */
-export const uninstallReportSchema = z.object({
+export interface UninstallReport {
+  removed: UninstallItem[]
+  left: UninstallLeft[]
+}
+export interface UninstallReportInput {
+  removed?: z.input<typeof uninstallItemSchema>[]
+  left?: z.input<typeof uninstallLeftSchema>[]
+}
+/* Typed by hand, so its declaration prints the same on every build (an inferred one's key order followed tsc's own). */
+export const uninstallReportSchema: z.ZodType<UninstallReport, z.ZodTypeDef, UninstallReportInput> = z.object({
   removed: z.array(uninstallItemSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
   left: z.array(uninstallLeftSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
 })
-export type UninstallReport = z.infer<typeof uninstallReportSchema>
-export type UninstallReportInput = z.input<typeof uninstallReportSchema>
 
 /** The line a clean-up prints. */
 export function uninstallLine(report: UninstallReportInput): string {

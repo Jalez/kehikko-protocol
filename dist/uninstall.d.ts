@@ -57,67 +57,15 @@ export declare const uninstallLeftSchema: z.ZodObject<{
 }>;
 export type UninstallLeft = z.infer<typeof uninstallLeftSchema>;
 /** What a module's clean-up did. Extra items past `LIMITS.UNINSTALL_ITEMS` are cut, never refused. */
-export declare const uninstallReportSchema: z.ZodObject<{
-    removed: z.ZodEffects<z.ZodDefault<z.ZodArray<z.ZodObject<{
-        what: z.ZodString;
-        path: z.ZodOptional<z.ZodString>;
-    }, "strip", z.ZodTypeAny, {
-        what: string;
-        path?: string | undefined;
-    }, {
-        what: string;
-        path?: string | undefined;
-    }>, "many">>, {
-        what: string;
-        path?: string | undefined;
-    }[], {
-        what: string;
-        path?: string | undefined;
-    }[] | undefined>;
-    left: z.ZodEffects<z.ZodDefault<z.ZodArray<z.ZodObject<{
-        what: z.ZodString;
-        path: z.ZodOptional<z.ZodString>;
-        why: z.ZodString;
-    }, "strip", z.ZodTypeAny, {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }, {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }>, "many">>, {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }[], {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }[] | undefined>;
-}, "strip", z.ZodTypeAny, {
-    left: {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }[];
-    removed: {
-        what: string;
-        path?: string | undefined;
-    }[];
-}, {
-    left?: {
-        why: string;
-        what: string;
-        path?: string | undefined;
-    }[] | undefined;
-    removed?: {
-        what: string;
-        path?: string | undefined;
-    }[] | undefined;
-}>;
-export type UninstallReport = z.infer<typeof uninstallReportSchema>;
-export type UninstallReportInput = z.input<typeof uninstallReportSchema>;
+export interface UninstallReport {
+    removed: UninstallItem[];
+    left: UninstallLeft[];
+}
+export interface UninstallReportInput {
+    removed?: z.input<typeof uninstallItemSchema>[];
+    left?: z.input<typeof uninstallLeftSchema>[];
+}
+export declare const uninstallReportSchema: z.ZodType<UninstallReport, z.ZodTypeDef, UninstallReportInput>;
 /** The line a clean-up prints. */
 export declare function uninstallLine(report: UninstallReportInput): string;
 /** The report in a clean-up's output: the last marked line that parses, or null when there is none. Pure. */
