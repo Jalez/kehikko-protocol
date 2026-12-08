@@ -227,9 +227,16 @@ describe('the adapter', () => {
 
   test('send_message passes the token, body, to and thread, and says the id', async () => {
     answer = () => ({ ok: true, data: { outcome: 'sent', id: 7, why: '' } })
-    const said = await answerMessageTool('send_message', { body: 'hi', to: { project: true }, thread: 't', extra: 1 }, { ...options, token: TOKEN })
+    const said = await answerMessageTool('send_message', { body: 'hi', to: { project: true }, thread: 't' }, { ...options, token: TOKEN })
     expect(said).toEqual({ text: 'Sent (message #7).', isError: false })
     expect(asked[0]).toEqual({ method: 'messages.send', params: { token: TOKEN, body: 'hi', to: { project: true }, thread: 't' } })
+    /* 2.138.0: an argument it does not take is refused, nothing sent — `project` names the door that takes it. */
+    asked = []
+    const refused = await answerMessageTool('send_message', { body: 'hi', extra: 1, project: '/p' }, { ...options, token: TOKEN })
+    expect(refused?.isError).toBe(true)
+    expect(refused?.text).toContain('send_message here does not take "extra", "project", so nothing was done.')
+    expect(refused?.text).toContain('kehikko door')
+    expect(asked).toHaveLength(0)
   })
 
   test('a decline is an error the agent reads; a call without a token sends nothing', async () => {
@@ -241,8 +248,11 @@ describe('the adapter', () => {
   })
 
   test('read_messages passes its filters; any other tool is not its to answer', async () => {
-    await answerMessageTool('read_messages', { unread: true, limit: 5, nonsense: 1 }, { ...options, token: TOKEN })
+    await answerMessageTool('read_messages', { unread: true, limit: 5 }, { ...options, token: TOKEN })
     expect(asked[0]).toEqual({ method: 'messages.read', params: { token: TOKEN, unread: true, limit: 5 } })
+    /* 2.138.0: an argument it does not take is refused, nothing read. */
+    expect((await answerMessageTool('read_messages', { unread: true, nonsense: 1 }, { ...options, token: TOKEN }))?.isError).toBe(true)
+    expect(asked).toHaveLength(1)
     expect(await answerMessageTool('sessions', {}, { ...options, token: TOKEN })).toBeNull()
   })
 })

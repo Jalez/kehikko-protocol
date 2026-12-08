@@ -226,6 +226,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.138.0 | 2026-12-08 | Additive, no method. `DoorPlace.address`: the session's address as `send_message` takes it, worked out by the host; `sessionAddressText` writes it for an agent to pass back. |
 | 2.137.0 | 2026-12-08 | Additive, no method. A space's subtree, one rule at every depth with Root a node like any other: `subtree.ts` (`rooted`, `nodeOf`, `walk`, `flatten`, `nest`, `rollUp`, `unionOf`, `inSubtree`, `strictlyBelow`, `familyOf(tree, [])`, `spaceArgument`, `doorSpaceOf`); `tracker.get`/`tracker.refresh` take `space`, the subtree; `DOOR_ARGUMENTS.space`; epic/part mapping in `compat.ts`. Removed with no user: `kehikko-flows.ts`, `spaceBelow`, the orchestrator's line, digest and marker. Notes 19. See [a space's subtree](docs/subtree.md). |
 | 2.136.0 | 2026-12-08 | Additive. `.kehikot/` mirrors the tree of spaces: `spaceDir`, `moduleDir(p, id, space)`, `moduleFile(p, id, name, space)`, `context.storage`, `storageOf`, `spaceOfHeld` and `spaces.tree` `holds`, `{space}` documents, the moves log and `relocateKehikotPath`; `/serve`: `ensureModuleDir`, `adoptRootFolder`, `copyIntoTree`, space holdings and plans. See [the tree](docs/project-data.md#the-tree-2136). |
 | 2.135.0 | 2026-12-08 | Additive. One walk of a tree of spaces: `eachSpace`, `mapSpaces`; `SpaceMapNode.kehikko` optional in the type. |

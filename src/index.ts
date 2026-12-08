@@ -797,6 +797,7 @@ export {
 
 /* Messages between agent sessions, kept by the host (2.41.0). See `agent-messages.ts`. */
 export {
+  sessionAddressText,
   MESSAGE_THREAD,
   MESSAGE_SEND_OUTCOMES,
   MESSAGE_TOOL_NAMES,

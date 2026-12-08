@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.138.0 — 2026-12-08
+
+Kind: feature
+
+A session's address, one spelling everywhere (Jalez/kehikko#555, Jalez/kehikko-queue#59). **Additive**; `PROTOCOL` is still 2.
+
+- `DoorPlace.address` (`GET /host/place`): the session's address as `send_message` takes it, `{ module, session }` with the whole id, worked out by the host. A module that names who asked (a run, a lease) shows it as it is, so an agent can pass it on. Absent from an older host.
+- `sessionAddressText(ref)`: the address written as the JSON an agent passes back. A short id beside it is for people, never an address.
+- `/serve`'s `answerMessageTool`: a module's forwarding `send_message` and `read_messages` refuse an argument they do not take (`forwarderRefuses`) instead of dropping it, and point at the kehikko door's, which takes `project` (Jalez/kehikko#556). Nothing is sent or read.
+
 ## 2.137.0 — 2026-12-08
 
 Kind: feature

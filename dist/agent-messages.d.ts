@@ -31,6 +31,12 @@ export declare const agentSessionRefSchema: z.ZodObject<{
 }>;
 export type AgentSessionRef = z.infer<typeof agentSessionRefSchema>;
 /**
+ * 2.138.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
+ * `{"module":…,"session":…}` with the whole id. Every door that names a session writes it this way; a
+ * short id beside it is for people, never an address.
+ */
+export declare const sessionAddressText: (ref: AgentSessionRef) => string;
+/**
  * A place a message is sent to: every agent session whose place is in that epic, on that kehikko, or both.
  * 2.75.0: `parts`, only with `epic` — the sessions at any of those parts of it, or at the whole epic. A
  * host before 2.75.0 drops it and reaches every session in the epic.
