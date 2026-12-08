@@ -659,8 +659,10 @@ export declare const contextSchema: z.ZodObject<{
     prompt: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     /**
      * Which kehikko (canvas) this context is about. Null when the host has no canvases; compare with
-     * an event's `kehikko` to tell near from far. Anything written down per kehikko is written under
-     * its `key`, not its `id`: see `kehikkoSchema`.
+     * an event's `kehikko` to tell near from far. A kehikko is an arrangement: since 2.133.0 nothing a
+     * module holds for its container is filed by it — that is the space's instance (`instance`). Where a
+     * module still keeps something about the arrangement itself, it writes it under the `key`, not the
+     * `id`: see `kehikkoSchema`.
      */
     kehikko: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         id: z.ZodNumber;
@@ -676,6 +678,34 @@ export declare const contextSchema: z.ZodObject<{
         key?: string | undefined;
     }>>>;
     /**
+     * 2.133.0. The instance this context is for: this module in the space the person stands in (`instance.ts`).
+     * Everything a module holds for its container — a conversation, a terminal, a view, a draft — is filed
+     * under `instance.key`, so a space that swaps its kehikko shows the same state. Absent from a host before
+     * 2.133.0, which keeps one view per kehikko; read it with `instanceKeyOf`, which falls back to the key
+     * made from `space`. Optional, not defaulted; one that does not parse reads as absent.
+     */
+    instance: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        key: z.ZodString;
+        space: z.ZodArray<z.ZodString, "many">;
+        module: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
+    }>, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
+    }>>>;
+    /**
      * Which of the filters this module offered are currently chosen for it, per container. `{}` when
      * nothing is narrowed. For an id it does not recognise a module uses its own default for that
      * group and says nothing: the first choice it receives may predate what it now offers.
@@ -686,6 +716,9 @@ export declare const contextSchema: z.ZodObject<{
      * and opaque, or `null` when nothing is kept for it. A container is one module on one kehikko, so
      * the same module on two kehikot keeps two views, and its one page is told the other one's when the
      * person moves between them. Each frame is told its own, like `filters`; no other module sees it.
+     *
+     * 2.133.0. From a host that sends `instance`, this is the INSTANCE's string: this module in this space,
+     * whatever kehikko shows it. A kehikko swap hands the page the same string; another space, another one.
      *
      * Absent (not null) from a host before 2.51.0, which keeps one string per MODULE and hands it over
      * only in the greeting (`hello.state`). The client reads this field when it is present and the
@@ -1124,6 +1157,11 @@ export declare const contextSchema: z.ZodObject<{
         source: string;
     }[];
     scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+    instance?: {
+        space: string[];
+        key: string;
+        module: string;
+    } | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -1169,6 +1207,7 @@ export declare const contextSchema: z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
+    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;

@@ -225,6 +225,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.133.0 | 2026-12-08 | Additive. Module instances belong to the space, not the kehikko: `context.instance` (`key`, `space`, `module`), `kept` and `state.set` (`instance`) per instance, `ConversationPlace.kehikko` deprecated for filing; `instanceKey`, `readInstanceKey`, `instanceKeyOf`, `placeSpaceIds`, `placeInstanceKey`, `sameSpacePlace`, `INSTANCE_KEY`. See [instances](docs/instances.md). |
 | 2.132.0 | 2026-12-08 | Additive. The spaces' map for a module: `spaces.tree`, `spaces.links`, `spaces.states` (`spaces:read`), `spaces.link` (the person's from a page on their press, an agent's from a server for its conversation's token) and `spaces.parent` (`spaces:links`), `CONTENT_SPACES`. See [the spaces' map](docs/space-map.md). |
 | 2.131.0 | 2026-12-08 | Additive, no method. The root space is called Root, not the project's name: `parentLine` says it (notes 18). See [parent spaces](docs/parents.md). |
 | 2.130.0 | 2026-12-08 | Additive, no method. A space has one kehikko and the Spaces Map is the only map: `mapLine` and `MAP_TOOL_NAMES` drop `link_kehikot` (notes 17); `kehikko-flows.ts` is deprecated, still exported. See [links between spaces](docs/space-links.md). |

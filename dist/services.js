@@ -466,7 +466,11 @@ export const conversationsBringResult = z.object({
     resumed: z.boolean().default(false),
     why: z.string().max(LIMITS.REASON).default(''),
 });
-/** Whether two places are the same place (parts in any order); null is no place. */
+/**
+ * Whether two places are the same place (parts in any order, and the same kehikko); null is no place.
+ * 2.133.0: what a conversation is filed under is its space — `sameSpacePlace` (`instance.ts`) — and this,
+ * which also compares the deprecated `kehikko`, stays for what it always answered.
+ */
 export function sameConversationPlace(a, b) {
     if (!a || !b)
         return !a && !b;

@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.133.0 — 2026-12-08
+
+Kind: feature
+
+Module instances belong to the space, not the kehikko. A kehikko is an arrangement; what a module holds for its container is the instance of (project, space, module), so a space that swaps its kehikko shows every module's same state. `PROTOCOL` is still 2. See [instances](docs/instances.md).
+
+- `context.instance` `{ key, space, module }` (`instanceSchema`): the instance a context is for. The key is `<space ids joined by '/'>:<module id>`, the root space being the empty path (`INSTANCE_KEY`, `instanceKey`, `readInstanceKey`). Optional; absent from an older host. `instanceKeyOf(context, module)` reads it and falls back to the key made from `context.space`, never the kehikko.
+- `context.kept` is the instance's string from a host that sends `instance`. `state.set` takes `instance` beside `kehikko`, which is deprecated for filing. The client reads `kept` again when the instance changes, not when only the kehikko does, and stamps each write with both.
+- `ConversationPlace.kehikko` is deprecated for filing: `placeSpaceIds`, `placeInstanceKey` and `sameSpacePlace` file and compare a conversation by its space. `sameConversationPlace` is unchanged.
+
 ## 2.132.0 — 2026-12-08
 
 Kind: feature

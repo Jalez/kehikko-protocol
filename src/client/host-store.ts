@@ -386,9 +386,13 @@ export function hostStore<Kept = unknown>(
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | null = null
   let unwatch: (() => void) | null = null
-  /* 2.51.0. The kehikko the kept value is for (`undefined` before the greeting), and a write waiting to be sent. */
+  /*
+   * 2.51.0. The kehikko the kept value is for (`undefined` before the greeting), and a write waiting to be sent.
+   * 2.133.0. And the instance it is for, from a host that says one: what the kept value follows when it is there.
+   */
   let keptOn: number | null | undefined = undefined
-  let waitingWrite: { state: string; kehikko: number | null } | null = null
+  let keptFor: string | null = null
+  let waitingWrite: { state: string; kehikko: number | null; instance: string | null } | null = null
   let writeTimer: ReturnType<typeof setTimeout> | null = null
   const sendWrite = () => {
     if (writeTimer !== null) clearTimeout(writeTimer)
@@ -397,7 +401,7 @@ export function hostStore<Kept = unknown>(
     waitingWrite = null
     if (!write || !live || !live.greeted()) return
     keptRaw = write.state
-    void live.request('state.set', write.kehikko === null ? { state: write.state } : { state: write.state, kehikko: write.kehikko }).catch(() => {
+    void live.request('state.set', { state: write.state, ...(write.kehikko === null ? {} : { kehikko: write.kehikko }), ...(write.instance === null ? {} : { instance: write.instance }) }).catch(() => {
       /* Reported nowhere on purpose: the choice holds for this session. */
     })
   }
@@ -415,7 +419,7 @@ export function hostStore<Kept = unknown>(
     if (standing.answers !== null && !standing.answers.includes('state.set')) return
     const state = keptString()
     if (state === null || state === keptRaw) return
-    waitingWrite = { state, kehikko: keptOn ?? null }
+    waitingWrite = { state, kehikko: keptOn ?? null, instance: keptFor }
     if (writeTimer !== null) clearTimeout(writeTimer)
     writeTimer = setTimeout(sendWrite, after)
   }
@@ -514,17 +518,26 @@ export function hostStore<Kept = unknown>(
      * container, read on the greeting and whenever the context names another kehikko — never on a
      * context for the same one, which may be the echo of a write this page has since overtaken.
      * From an older host, the greeting's `state`, as before.
+     *
+     * 2.133.0. From a host that says `context.instance`, the string is the INSTANCE's (this module in this
+     * space): read again when the context names another instance, and NOT when only the kehikko changed —
+     * a kehikko swap shows the same instance, and its string is the one this page already holds.
      */
     const on = context.kehikko?.id ?? null
+    const instance = context.instance?.key ?? null
+    const moved = instance !== null || keptFor !== null ? instance !== keptFor : on !== keptOn
     const greeting = state !== undefined
     let kept: string | null | undefined
-    if (context.kept !== undefined && (greeting || on !== keptOn)) kept = context.kept
+    if (context.kept !== undefined && (greeting || moved)) kept = context.kept
     else if (greeting) kept = state
     let own: string | null | undefined
+    /* The same instance on another kehikko: its writes name the kehikko it is on now. */
+    if (kept === undefined && instance !== null && keptOn !== undefined) keptOn = on
     if (kept !== undefined) {
-      /* A write still waiting is about the kehikko it was made on: sent before the next one's value arrives. */
-      if (waitingWrite && on !== keptOn) sendWrite()
+      /* A write still waiting is about the place it was made on: sent before the next one's value arrives. */
+      if (waitingWrite && moved) sendWrite()
       keptOn = on
+      keptFor = instance
       /* 2.70.0. The module's own string out of the envelope, and the view to give back. */
       const opened = unwrapKept(kept)
       own = opened.state
@@ -655,7 +668,7 @@ export function hostStore<Kept = unknown>(
       change({ kept: next })
       ownRaw = codec.write(next)
       if (!live || !live.greeted()) return
-      waitingWrite = { state: keptString() ?? ownRaw, kehikko: keptOn ?? null }
+      waitingWrite = { state: keptString() ?? ownRaw, kehikko: keptOn ?? null, instance: keptFor }
       if (after > 0) {
         if (writeTimer !== null) clearTimeout(writeTimer)
         writeTimer = setTimeout(sendWrite, after)

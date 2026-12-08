@@ -445,10 +445,18 @@ export const inboxAdoptionParams = inboxItemKeyParams
 const epicSlug = z.string().regex(EPIC_SLUG)
 const partId = z.string().regex(EPIC_SLUG)
 
-/** A place a conversation is filed under: an epic (or none), its parts, a kehikko key (or none). */
+/**
+ * A place a conversation is filed under: an epic (or none), its parts, a kehikko key (or none), the space.
+ *
+ * 2.133.0. A conversation belongs to the SPACE, not the kehikko (`instance.ts`): file it under
+ * `placeInstanceKey(place, module)`, compare with `sameSpacePlace`. `kehikko` is deprecated for filing —
+ * still read, still written by a host for a module that reads it, never part of where it is kept — so a
+ * space that swaps its kehikko finds its conversations where they were.
+ */
 export const conversationPlaceSchema = z.object({
   epic: epicSlug.nullable(),
   parts: z.array(partId).max(LIMITS.PARTS).default([]),
+  /** Deprecated for filing (2.133.0): the kehikko the place was on when it was written. Read, never keyed by. */
   kehikko: z.string().regex(KEHIKKO_KEY).nullable().default(null),
   /** 2.89.0. The space by ids, with the `epic` it is in; absent when the place says only epic and parts. */
   space: placeSpace.optional(),
