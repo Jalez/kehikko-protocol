@@ -93,13 +93,21 @@ export declare function writeSpaceOwn(projectPath: string | null | undefined, mo
     file: string;
     changed: boolean;
 } | null;
+/**
+ * 2.141.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
+ */
+export declare function projectOnTree(projectPath: string | null | undefined): boolean;
 /** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */
 export declare function readMoves(projectPath: string | null | undefined): KehikotMove[];
 /** A module's `moved.json` in a project (Root's `modules/<m>/`), or `[]`: what it moved where. Never throws. */
 export declare function readMoved(projectPath: string | null | undefined, moduleId: string): MovedEntry[];
 /** What moving a module's old folder into the tree did. */
 export interface TreeAdopted {
-    /** `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder; `refused`: see `why`. */
+    /**
+     * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.141.0: in a
+     * project the host moved, `moved.json` is written all the same, with nothing in it); `refused`: see `why`.
+     */
     outcome: 'moved' | 'already' | 'nothing' | 'refused';
     why: string;
     /** How many files were copied. */
@@ -121,6 +129,12 @@ export interface TreeCopy {
         space: SpaceLike | null;
         path: string;
     };
+    /**
+     * 2.141.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
+     * epic's data and is split by space (each space's part of `notes.json` as its own file). `from` still names the old
+     * file it came from, for `moved.json`; one `from` may go to many spaces. Read back byte for byte like a copy.
+     */
+    text?: string;
 }
 /**
  * A module's old flat folder moved into the tree, split as the module says (`entries`: each piece of

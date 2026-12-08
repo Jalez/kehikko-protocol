@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path';
 import { HOLDINGS_FILE, HOLDINGS_VERSION, partHoldings } from '../holdings.js';
 import { LIMITS } from '../limits.js';
 import { PLAN_FILE, PLAN_VERSION, planIn, planSchema } from '../plan.js';
-import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js';
+import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, SPACE_RECORD_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js';
 import { SPACE_ID, spaceIdsOf } from '../spaces.js';
 import { readKehikotMoves, readMovedFile } from '../tree.js';
 import { nest, nodeOf } from '../subtree.js';
@@ -320,6 +320,21 @@ export function writeSpaceOwn(projectPath, moduleId, space, own) {
     writeAtomic(file, next);
     return { file, changed: true };
 }
+/**
+ * 2.141.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
+ */
+export function projectOnTree(projectPath) {
+    const base = kehikotDir(projectPath);
+    if (base === null)
+        return false;
+    try {
+        return statSync(`${base}/${TREE_MODULES}/${HOST_FOLDER}/${SPACE_RECORD_FILE}.json`).isFile();
+    }
+    catch {
+        return false;
+    }
+}
 /** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */
 export function readMoves(projectPath) {
     const root = rootOf(projectPath);
@@ -419,8 +434,13 @@ export function copyIntoTree(projectPath, moduleId, entries) {
         return refused(error.message);
     }
     const root = rootOf(projectPath);
+    if (root === null)
+        return refused('There is no project.');
+    /* 2.141.0: every path from the project as it resolves, so a project named through a link (macOS's /var, a linked
+       projects folder) is compared with the folders it really holds instead of refused as outside itself. */
+    projectPath = root;
     const base = kehikotDir(projectPath);
-    if (root === null || base === null)
+    if (base === null)
         return refused('There is no project.');
     const rootDir = moduleDir(projectPath, moduleId, []);
     const switchFile = `${rootDir}/${MOVED_FILE}.json`;
@@ -450,10 +470,23 @@ export function copyIntoTree(projectPath, moduleId, entries) {
             return refused(`${to.slice(root.length + 1)} already holds something, so ${folder} was not moved.`);
         if (!within(root, from) || !within(root, to))
             return refused(`${from} or ${to} is outside the project.`);
-        plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1) });
+        if (entry.text !== undefined && (!entry.to.path || plan.some((one) => one.to === to)))
+            return refused(`"${entry.to.path}" in ${ids.length ? ids.join('/') : 'Root'} is not one file of its own, so ${folder} was not moved.`);
+        plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1), ...(entry.text !== undefined ? { text: entry.text } : {}) });
     }
-    if (!plan.length && !isDir(old))
+    if (!plan.length && !isDir(old)) {
+        /* 2.141.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
+        if (projectOnTree(projectPath)) {
+            try {
+                mkdirSync(rootDir, { recursive: true });
+                writeAtomic(switchFile, `${JSON.stringify({ version: 1, at: stamp(), moved: [] }, null, 2)}\n`);
+            }
+            catch (error) {
+                return refused(`${folder} could not be switched to the tree: ${error.message}.`);
+            }
+        }
         return { outcome: 'nothing', why: '', files: 0 };
+    }
     let files = 0;
     const staged = [];
     try {
@@ -461,9 +494,14 @@ export function copyIntoTree(projectPath, moduleId, entries) {
             const staging = `${one.to}.staging-${process.pid}`;
             rmSync(staging, { recursive: true, force: true });
             mkdirSync(`${one.to}/..`, { recursive: true });
-            copyInto(one.from, staging);
-            /* Read back: the same files with the same bytes. */
-            const want = isDir(one.from) ? filesUnder(one.from) : new Map([['', createHash('sha1').update(readFileSync(one.from)).digest('hex')]]);
+            if (one.text !== undefined)
+                writeFileSync(staging, one.text);
+            else
+                copyInto(one.from, staging);
+            /* Read back: the same files with the same bytes (a written piece: the text it was given). */
+            const want = one.text !== undefined
+                ? new Map([['', createHash('sha1').update(one.text).digest('hex')]])
+                : isDir(one.from) ? filesUnder(one.from) : new Map([['', createHash('sha1').update(readFileSync(one.from)).digest('hex')]]);
             const got = isDir(staging) ? filesUnder(staging) : new Map([['', createHash('sha1').update(readFileSync(staging)).digest('hex')]]);
             if (want.size !== got.size || [...want].some(([name, hash]) => got.get(name) !== hash)) {
                 throw new Error(`${one.relFrom} did not read back as copied`);

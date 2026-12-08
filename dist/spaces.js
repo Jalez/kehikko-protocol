@@ -28,7 +28,7 @@ export const spacePathSchema = z.array(spaceStepSchema).min(1).max(LIMITS.SPACE_
 export const spaceIdsSchema = z.array(spaceId).min(1).max(LIMITS.SPACE_DEPTH);
 /** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
 export const spaceRefSchema = z.array(spaceId).max(LIMITS.SPACE_DEPTH);
-/** 2.141.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
+/** 2.142.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
 export const spaceRefPathSchema = z.array(spaceStepSchema).max(LIMITS.SPACE_DEPTH);
 /**
  * Where the person stands, as `context.space` and a place carry it: the picked space (`id`, the last

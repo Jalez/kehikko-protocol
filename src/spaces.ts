@@ -38,7 +38,7 @@ export const spaceIdsSchema = z.array(spaceId).min(1).max(LIMITS.SPACE_DEPTH)
 export const spaceRefSchema = z.array(spaceId).max(LIMITS.SPACE_DEPTH)
 export type SpaceRef = z.infer<typeof spaceRefSchema>
 
-/** 2.141.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
+/** 2.142.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
 export const spaceRefPathSchema = z.array(spaceStepSchema).max(LIMITS.SPACE_DEPTH)
 
 /**

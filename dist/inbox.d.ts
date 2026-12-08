@@ -141,7 +141,7 @@ export declare const INBOX_ANSWERED_THERE = "Questions are answered in their con
  * Dropped, not fatal, each on its own, when it does not parse.
  */
 export declare const inboxPlaceSchema: z.ZodObject<{
-    /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+    /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
     space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         name: z.ZodCatch<z.ZodString>;
@@ -210,7 +210,7 @@ export declare const inboxItemSchema: z.ZodObject<{
     where: z.ZodDefault<z.ZodString>;
     /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
     place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-        /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+        /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
@@ -434,7 +434,7 @@ export declare const inboxReadResult: z.ZodObject<{
         where: z.ZodDefault<z.ZodString>;
         /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
         place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-            /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+            /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
             space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
@@ -668,7 +668,7 @@ export declare const inboxReadResult: z.ZodObject<{
             where: z.ZodDefault<z.ZodString>;
             /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
             place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-                /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+                /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
                 space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                     id: z.ZodString;
                     name: z.ZodCatch<z.ZodString>;
@@ -1209,7 +1209,7 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     where: z.ZodDefault<z.ZodString>;
     /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
     place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-        /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+        /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
@@ -1278,7 +1278,7 @@ export declare const inboxLogResult: z.ZodObject<{
         where: z.ZodDefault<z.ZodString>;
         /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
         place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-            /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+            /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
             space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
@@ -2367,7 +2367,7 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
 } & {
     here: z.ZodDefault<z.ZodBoolean>;
     place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-        /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+        /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
@@ -2807,7 +2807,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
     } & {
         here: z.ZodDefault<z.ZodBoolean>;
         place: z.ZodCatch<z.ZodOptional<z.ZodObject<{
-            /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+            /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
             space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;

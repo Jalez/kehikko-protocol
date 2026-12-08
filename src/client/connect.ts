@@ -547,7 +547,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
   /* 1.8.0. Whether this host said it files each item under its `project` (`activitySetResult.projects`),
      and the project it has open — until it has said so, only that project's items are sent, untagged. */
   let byProject = false
-  /* 2.141.0. Whether this host said it takes a place of Root (`activitySetResult.roots`): until it has, such a space is left out. */
+  /* 2.142.0. Whether this host said it takes a place of Root (`activitySetResult.roots`): until it has, such a space is left out. */
   let roots = false
   let projectNow: string | null = null
   let projectIdNow: string | null = null
@@ -1075,7 +1075,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
           byProject = true
           again ||= spans
         }
-        /* 2.141.0. The host takes a place of Root: the list goes again with it. */
+        /* 2.142.0. The host takes a place of Root: the list goes again with it. */
         if (said.roots === true && !roots) {
           roots = true
           again ||= rooted
@@ -1091,7 +1091,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
       })
   }
 
-  /** The items with a place of Root left as the project, for a host that has not said it takes one (2.141.0). */
+  /** The items with a place of Root left as the project, for a host that has not said it takes one (2.142.0). */
   function withoutRoot(items: readonly ActivityItem[]): ActivityItem[] {
     return items.map((item) => {
       if (!placeIsRoot(item.place)) return item

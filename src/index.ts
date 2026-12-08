@@ -63,6 +63,7 @@ export {
   STORAGE_TREE,
   MOVED_FILE,
   MOVES_FILE,
+  SPACE_RECORD_FILE,
   spaceDir,
   spaceDirUnder,
   spaceFolder,
@@ -2057,7 +2058,7 @@ export {
   type SpaceNode,
   type SpaceLike,
 } from './spaces.js'
-/* 2.141.0: a place may name Root (`space: []`). */
+/* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js'
 export { placeSpaceDefaults } from './door.js'
 

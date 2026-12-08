@@ -3765,8 +3765,8 @@ export declare const activitySetResult: z.ZodObject<{
      */
     projects: z.ZodOptional<z.ZodBoolean>;
     /**
-     * 2.141.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
-     * (a host before 2.141.0 refuses the whole list for one), and the protocol's client leaves such a space out.
+     * 2.142.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
+     * (a host before 2.142.0 refuses the whole list for one), and the protocol's client leaves such a space out.
      */
     roots: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {

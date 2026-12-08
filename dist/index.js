@@ -11,7 +11,7 @@ export { LIMITS } from './limits.js';
 export { MODULE_ID, MODE_ID, EPIC_SLUG, KEHIKKO_KEY, PROJECT_ID, PROTOCOL_VERSION, own, slugFrom } from './ids.js';
 export { KEHIKOT_DIR, DATA_FILE, MODULE_FOLDER, KEHIKOT_IGNORE, moduleFolder, kehikotDir, moduleDir, moduleFile, within, ignoresKehikot, withKehikotIgnored, withoutKehikotIgnored, PROJECT_FILE, PROJECT_FILE_IGNORE, HOST_FOLDER, LEGACY_HOST_FOLDER, hostDir, hostFile, legacyHostFile, projectFile, projectFileSchema, readProjectFile, projectKey, ignoresProjectFile, withProjectFileIgnored, 
 /* 2.136.0: `.kehikot/` mirrors the tree of spaces. */
-TREE_MODULES, TREE_SPACES, STORAGE_TREE, MOVED_FILE, MOVES_FILE, spaceDir, spaceDirUnder, spaceFolder, } from './project.js';
+TREE_MODULES, TREE_SPACES, STORAGE_TREE, MOVED_FILE, MOVES_FILE, SPACE_RECORD_FILE, spaceDir, spaceDirUnder, spaceFolder, } from './project.js';
 export { STORAGE, storageOf, spaceHoldSchema, spaceHoldsSchema, spaceOfHeld, kehikotMoveSchema, kehikotMovesSchema, readKehikotMoves, movedEntrySchema, movedFileSchema, readMovedFile, relocateKehikotPath, treeModuleFolder, } from './tree.js';
 export { DOOR_NAME, manifestSchema, speaks, partsDeclaration, scopesOf, showsProject, MODULE_CONDITIONS, REACTS_TO, REACTION_NAMES, TAGS, TAG_NAMES, } from './manifest.js';
 /* A module's scope: what its content belongs to, the modes it can work at and the default (2.29.0). */
@@ -142,7 +142,7 @@ inboxGoSchema, INBOX_GO_LABEL,
 inboxAsksSchema, INBOX_GO_TO_LABEL, INBOX_ANSWERED_THERE, INBOX_ITEMS_MAX, inboxReadParams, inboxReadResult, INBOX_SCOPES, inboxLogParams, inboxLogRowSchema, inboxLogResult, INBOX_ACTS, inboxActParams, INBOX_OUTCOMES, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxOpenParams, inboxOpenResult, inboxUseParams, inboxUseResult, inboxItemKeyParams, inboxAdoptionParams, conversationPlaceSchema, CONVERSATION_MATCHES, CONFIDENT_MATCHES, confidentMatch, adoptionConversationSchema, inboxAdoptionResult, inboxAdoptParams, ADOPT_BROUGHT, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticeSchema, inboxOverlapSchema, INBOX_NOTICES_MAX, inboxNoticesResult, INBOX_NOTICE_ACTS, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult, INBOX_SIGNALS, INBOX_NEXT_MS, } from './inbox.js';
 /* 2.89.0: spaces, one nested concept in place of epic → parts. See docs/spaces.md. */
 export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, eachSpace, mapSpaces, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, } from './spaces.js';
-/* 2.141.0: a place may name Root (`space: []`). */
+/* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js';
 export { placeSpaceDefaults } from './door.js';
 /* 2.137.0: a space's subtree, the one rule at every depth; Root is a node like any other. See docs/subtree.md. */

@@ -146,7 +146,7 @@ export const INBOX_ANSWERED_THERE = 'Questions are answered in their conversatio
  * Dropped, not fatal, each on its own, when it does not parse.
  */
 export const inboxPlaceSchema = z.object({
-  /** 2.141.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+  /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
   space: spaceRefPathSchema.optional().catch(undefined),
   kehikko: kehikkoSchema.shape.name.optional().catch(undefined),
 })

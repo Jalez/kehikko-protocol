@@ -1,87 +1,90 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { MESSAGE, PROTOCOL, activityItemsSchema, activitySetResult, inboxPlaceSchema, placeIsRoot } from '../src/index.js'
-import { connect, type MessageSource } from '../src/client/index.js'
+import { moduleFile, spaceDir } from '../src/index.js'
+import { adoptRootFolder, copyIntoTree, movedIntoTree, projectOnTree, readMoved } from '../src/serve/index.js'
 
-/** 2.141.0: a place may name Root (`space: []`), the project itself, as every other space reference does. */
+/** 2.141.0: a piece moved into the tree may be written, so one old file is split by space. */
 
-const item = (id: string, more: Record<string, unknown> = {}) => ({ id, state: 'attention', label: id, ...more })
+const made: string[] = []
+afterEach(() => {
+  for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+function moved(spaces: string[][]): string {
+  const p = realpathSync(mkdtempSync(join(tmpdir(), 'kehikot-written-')))
+  made.push(p)
+  mkdirSync(join(p, '.kehikot', 'modules', 'host'), { recursive: true })
+  for (const ids of spaces) mkdirSync(spaceDir(p, ids)!, { recursive: true })
+  return p
+}
 
-describe('a place of Root', () => {
-  test('`space: []` is Root: no epic, no parts; a kehikko may be named', () => {
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [] } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], kehikko: 'wide' } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], epic: 'auth' } })]).success).toBe(false)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], parts: ['p'] } })]).success).toBe(false)
-    /* Every other depth as before: the space's first id is the epic. */
-    expect(activityItemsSchema.safeParse([item('a', { place: { epic: 'auth', space: ['auth', 'login', 'errors'] } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { epic: 'other', space: ['auth'] } })]).success).toBe(false)
+describe('copyIntoTree with written pieces', () => {
+  test('one old file becomes a file per space, each read back, the old file kept, moved.json naming it', () => {
+    const p = moved([['auth'], ['auth', 'login']])
+    mkdirSync(join(p, '.kehikot', 'example'), { recursive: true })
+    const old = '{"notes":[{"epic":"auth"},{"epic":"auth","part":"login"},{"epic":null}]}\n'
+    writeFileSync(join(p, '.kehikot', 'example', 'notes.json'), old)
+    const done = copyIntoTree(p, 'kehikot.example', [
+      { from: 'notes.json', text: '{"notes":[{"epic":"auth"}]}\n', to: { space: ['auth'], path: 'notes.json' } },
+      { from: 'notes.json', text: '{"notes":[{"epic":"auth","part":"login"}]}\n', to: { space: ['auth', 'login'], path: 'notes.json' } },
+      { from: 'notes.json', text: '{"notes":[{"epic":null}]}\n', to: { space: [], path: 'notes.json' } },
+    ])
+    expect(done).toEqual({ outcome: 'moved', why: '', files: 3 })
+    expect(readFileSync(moduleFile(p, 'kehikot.example', 'notes', ['auth', 'login'])!, 'utf8')).toBe('{"notes":[{"epic":"auth","part":"login"}]}\n')
+    expect(readFileSync(moduleFile(p, 'kehikot.example', 'notes', [])!, 'utf8')).toBe('{"notes":[{"epic":null}]}\n')
+    expect(readFileSync(join(p, '.kehikot', 'example', 'notes.json'), 'utf8')).toBe(old)
+    expect(readMoved(p, 'kehikot.example').map((one) => one.from)).toEqual(['.kehikot/example/notes.json', '.kehikot/example/notes.json', '.kehikot/example/notes.json'])
   })
 
-  test('placeIsRoot says it; a place naming no space is not Root', () => {
-    expect(placeIsRoot({ space: [] })).toBe(true)
-    expect(placeIsRoot({ space: ['auth'] })).toBe(false)
-    expect(placeIsRoot({})).toBe(false)
-    expect(placeIsRoot(undefined)).toBe(false)
-  })
-
-  test('an Inbox item’s place may say Root by an empty path', () => {
-    expect(inboxPlaceSchema.parse({ space: [] }).space).toEqual([])
-    expect(inboxPlaceSchema.parse({}).space).toBeUndefined()
-  })
-
-  test('a host says it takes one; saying nothing is not saying yes', () => {
-    expect(activitySetResult.parse({ outcome: 'taken', taken: 1, roots: true }).roots).toBe(true)
-    expect(activitySetResult.parse({ outcome: 'taken', taken: 1 }).roots).toBeUndefined()
+  test('two written pieces for one file are refused before anything is written', () => {
+    const p = moved([['auth']])
+    mkdirSync(join(p, '.kehikot', 'example'), { recursive: true })
+    writeFileSync(join(p, '.kehikot', 'example', 'notes.json'), '{}')
+    const done = copyIntoTree(p, 'kehikot.example', [
+      { from: 'notes.json', text: 'a', to: { space: ['auth'], path: 'notes.json' } },
+      { from: 'notes.json', text: 'b', to: { space: ['auth'], path: 'notes.json' } },
+    ])
+    expect(done.outcome).toBe('refused')
+    expect(existsSync(moduleFile(p, 'kehikot.example', 'notes', ['auth'])!)).toBe(false)
   })
 })
 
-describe('the client helper, Root places', () => {
-  function rig() {
-    const listeners = new Set<(ev: MessageEvent) => void>()
-    const source: MessageSource = {
-      parent: {} as Window,
-      addEventListener: (_t, fn) => void listeners.add(fn),
-      removeEventListener: (_t, fn) => void listeners.delete(fn),
-    }
-    const said: any[] = []
-    const host = { postMessage: (m: unknown) => void said.push(m) }
-    const deliver = (data: unknown) => listeners.forEach((fn) => fn({ data, origin: 'null', source: host } as unknown as MessageEvent))
-    const live = connect('kehikot.example', {}, { source })
-    live.listen()
-    const greet = () => deliver({ type: MESSAGE.HELLO, protocol: PROTOCOL, session: 's', context: { epic: null, project: null, projectPath: '/work/a', theme: 'light' } })
-    const sets = () => said.filter((m) => m.type === MESSAGE.REQUEST && m.method === 'activity.set')
-    const answer = (n: number, data: Record<string, unknown>) => deliver({ type: MESSAGE.RESPONSE, id: sets()[n].id, ok: true, data })
-    return { live, greet, sets, answer }
-  }
-  const flush = () => new Promise((done) => setTimeout(done, 0))
-
-  test('a host that has not said it takes Root is sent the item without that space (an older host would refuse the list)', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { space: [], kehikko: 'wide' } }), item('b', { place: { space: [] } }), item('c', { place: { epic: 'x', space: ['x'] } })] as any)
-    expect(r.sets()[0].params).toEqual({ items: [item('a', { place: { kehikko: 'wide' } }), item('b'), item('c', { place: { epic: 'x', space: ['x'] } })] })
-    r.answer(0, { outcome: 'taken', taken: 3 })
-    await flush()
-    expect(r.sets()).toHaveLength(1)
+describe('projectOnTree', () => {
+  test("is the host's switch: Root's modules/host/space.json", () => {
+    const p = moved([])
+    expect(projectOnTree(p)).toBe(false)
+    writeFileSync(join(p, '.kehikot', 'modules', 'host', 'space.json'), '{}')
+    expect(projectOnTree(p)).toBe(true)
+    expect(projectOnTree(null)).toBe(false)
   })
+})
 
-  test('one that says so is sent the list again with Root, once; with projects in the same answer, still once', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { space: [] } })] as any)
-    r.answer(0, { outcome: 'taken', taken: 1, roots: true, projects: true })
-    await flush()
-    expect(r.sets()).toHaveLength(2)
-    expect(r.sets()[1].params).toEqual({ items: [item('a', { place: { space: [] } })] })
+describe('nothing to move', () => {
+  test('in a project the host moved, the switch is written all the same; in one it has not, nothing is', () => {
+    const p = moved([])
+    expect(copyIntoTree(p, 'kehikot.example', [{ from: 'notes.json', to: { space: [], path: 'notes.json' } }]).outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.example')).toBe(false)
+    writeFileSync(join(p, '.kehikot', 'modules', 'host', 'space.json'), '{}')
+    expect(copyIntoTree(p, 'kehikot.example', [{ from: 'notes.json', to: { space: [], path: 'notes.json' } }]).outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.example')).toBe(true)
+    expect(readMoved(p, 'kehikot.example')).toEqual([])
+    expect(adoptRootFolder(p, 'kehikot.other').outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.other')).toBe(true)
   })
+})
 
-  test('a list with no Root place is not sent again for it', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { epic: 'x' } })] as any)
-    r.answer(0, { outcome: 'taken', taken: 1, roots: true })
-    await flush()
-    expect(r.sets()).toHaveLength(1)
+describe('a project named through a link', () => {
+  test('moves into the tree as the folder it resolves to (2.141.0)', () => {
+    const real = moved([])
+    const link = `${real}-link`
+    symlinkSync(real, link)
+    made.push(link)
+    mkdirSync(join(real, '.kehikot', 'linked'), { recursive: true })
+    writeFileSync(join(real, '.kehikot', 'linked', 'data.json'), '{"a":1}\n')
+    const done = adoptRootFolder(link, 'kehikot.linked')
+    expect(done.outcome).toBe('moved')
+    expect(readFileSync(join(real, '.kehikot', 'modules', 'linked', 'data.json'), 'utf8')).toBe('{"a":1}\n')
   })
 })
