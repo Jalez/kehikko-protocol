@@ -64,7 +64,8 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
 
 /** 2.134.0. A space of `spaces.tree`: a space of the tree (`spaceNodeSchema`) with the kehikko it uses. */
 export interface SpaceMapNode extends SpaceNode {
-  kehikko: SpaceKehikko | null
+  /** Always there once parsed (null when not said); optional (2.135.0) so a tree is easy to write by hand. */
+  kehikko?: SpaceKehikko | null
   children: SpaceMapNode[]
 }
 

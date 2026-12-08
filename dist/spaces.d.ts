@@ -215,6 +215,26 @@ export declare function findSpace(tree: readonly SpaceNode[], asked: {
 export declare function spaceAt(tree: readonly SpaceNode[], ids: readonly string[]): SpaceStep[] | null;
 /** A `Space` built from a tree and a path of ids (and children picked), or null when it is not there. Pure. */
 export declare function spaceOf(tree: readonly SpaceNode[], ids: readonly string[], picked?: readonly string[]): Space | null;
+/**
+ * 2.135.0. Every space of a tree, depth first, each with its path of ids from the top: the one walk of a tree of spaces,
+ * the same at every depth, so a host and a module walk it alike rather than each with a copy. Works on any tree whose
+ * nodes have an `id` and `children` of their own kind (`SpaceNode`, `SpaceMapNode`, a map's nodes). Pure.
+ */
+export declare function eachSpace<N extends {
+    id: string;
+    children: readonly N[];
+}>(tree: readonly N[], above?: readonly string[]): {
+    node: N;
+    path: string[];
+}[];
+/**
+ * 2.135.0. A tree of spaces made into another tree of the same shape: `make` is called for each space with its path of
+ * ids and its children already made, top-level first, at every depth alike. Pure.
+ */
+export declare function mapSpaces<N extends {
+    id: string;
+    children: readonly N[];
+}, T>(tree: readonly N[], make: (node: N, path: string[], children: T[]) => T, above?: readonly string[]): T[];
 /** The node of a tree at a path of ids, or null. Pure. */
 export declare function nodeAt(tree: readonly SpaceNode[], ids: readonly string[]): SpaceNode | null;
 /**
