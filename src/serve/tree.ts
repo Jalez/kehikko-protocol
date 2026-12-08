@@ -399,7 +399,10 @@ function copyInto(from: string, to: string): void {
 
 /** What moving a module's old folder into the tree did. */
 export interface TreeAdopted {
-  /** `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder; `refused`: see `why`. */
+  /**
+   * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.140.0: in a
+   * project the host moved, `moved.json` is written all the same, with nothing in it); `refused`: see `why`.
+   */
   outcome: 'moved' | 'already' | 'nothing' | 'refused'
   why: string
   /** How many files were copied. */
@@ -490,7 +493,18 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
     if (entry.text !== undefined && (!entry.to.path || plan.some((one) => one.to === to))) return refused(`"${entry.to.path}" in ${ids.length ? ids.join('/') : 'Root'} is not one file of its own, so ${folder} was not moved.`)
     plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1), ...(entry.text !== undefined ? { text: entry.text } : {}) })
   }
-  if (!plan.length && !isDir(old)) return { outcome: 'nothing', why: '', files: 0 }
+  if (!plan.length && !isDir(old)) {
+    /* 2.140.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
+    if (projectOnTree(projectPath)) {
+      try {
+        mkdirSync(rootDir, { recursive: true })
+        writeAtomic(switchFile, `${JSON.stringify({ version: 1, at: stamp(), moved: [] }, null, 2)}\n`)
+      } catch (error) {
+        return refused(`${folder} could not be switched to the tree: ${(error as Error).message}.`)
+      }
+    }
+    return { outcome: 'nothing', why: '', files: 0 }
+  }
 
   let files = 0
   const staged: { staging: string; to: string }[] = []

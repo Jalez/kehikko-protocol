@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { moduleFile, spaceDir } from '../src/index.js'
-import { copyIntoTree, projectOnTree, readMoved } from '../src/serve/index.js'
+import { adoptRootFolder, copyIntoTree, movedIntoTree, projectOnTree, readMoved } from '../src/serve/index.js'
 
 /** 2.140.0: a piece moved into the tree may be written, so one old file is split by space. */
 
@@ -58,5 +58,19 @@ describe('projectOnTree', () => {
     writeFileSync(join(p, '.kehikot', 'modules', 'host', 'space.json'), '{}')
     expect(projectOnTree(p)).toBe(true)
     expect(projectOnTree(null)).toBe(false)
+  })
+})
+
+describe('nothing to move', () => {
+  test('in a project the host moved, the switch is written all the same; in one it has not, nothing is', () => {
+    const p = moved([])
+    expect(copyIntoTree(p, 'kehikot.example', [{ from: 'notes.json', to: { space: [], path: 'notes.json' } }]).outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.example')).toBe(false)
+    writeFileSync(join(p, '.kehikot', 'modules', 'host', 'space.json'), '{}')
+    expect(copyIntoTree(p, 'kehikot.example', [{ from: 'notes.json', to: { space: [], path: 'notes.json' } }]).outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.example')).toBe(true)
+    expect(readMoved(p, 'kehikot.example')).toEqual([])
+    expect(adoptRootFolder(p, 'kehikot.other').outcome).toBe('nothing')
+    expect(movedIntoTree(p, 'kehikot.other')).toBe(true)
   })
 })
