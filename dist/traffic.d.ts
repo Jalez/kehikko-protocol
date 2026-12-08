@@ -115,16 +115,16 @@ export declare const trafficCallerSchema: z.ZodObject<{
     kind: "host" | "module" | "session" | "program" | "gone" | "remote";
     how: "token" | "address" | "closed" | "origin" | "process" | "route";
     place?: string | undefined;
-    process?: string | undefined;
     parent?: string | undefined;
+    process?: string | undefined;
     pid?: number | undefined;
 }, {
     name: string;
     kind: "host" | "module" | "session" | "program" | "gone" | "remote";
     how: "token" | "address" | "closed" | "origin" | "process" | "route";
     place?: string | undefined;
-    process?: string | undefined;
     parent?: string | undefined;
+    process?: string | undefined;
     pid?: number | undefined;
 }>;
 export type TrafficCaller = z.infer<typeof trafficCallerSchema>;
@@ -166,16 +166,16 @@ export declare const trafficCallSchema: z.ZodObject<{
         kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
-        process?: string | undefined;
         parent?: string | undefined;
+        process?: string | undefined;
         pid?: number | undefined;
     }, {
         name: string;
         kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
-        process?: string | undefined;
         parent?: string | undefined;
+        process?: string | undefined;
         pid?: number | undefined;
     }>>>;
 }, "strip", z.ZodTypeAny, {
@@ -200,8 +200,8 @@ export declare const trafficCallSchema: z.ZodObject<{
         kind: "host" | "module" | "session" | "program" | "gone" | "remote";
         how: "token" | "address" | "closed" | "origin" | "process" | "route";
         place?: string | undefined;
-        process?: string | undefined;
         parent?: string | undefined;
+        process?: string | undefined;
         pid?: number | undefined;
     } | undefined;
 }, {
@@ -1211,16 +1211,16 @@ export declare const trafficReadResult: z.ZodObject<{
             kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
-            process?: string | undefined;
             parent?: string | undefined;
+            process?: string | undefined;
             pid?: number | undefined;
         }, {
             name: string;
             kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
-            process?: string | undefined;
             parent?: string | undefined;
+            process?: string | undefined;
             pid?: number | undefined;
         }>>>;
     }, "strip", z.ZodTypeAny, {
@@ -1245,8 +1245,8 @@ export declare const trafficReadResult: z.ZodObject<{
             kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
-            process?: string | undefined;
             parent?: string | undefined;
+            process?: string | undefined;
             pid?: number | undefined;
         } | undefined;
     }, {
@@ -1983,8 +1983,8 @@ export declare const trafficReadResult: z.ZodObject<{
             kind: "host" | "module" | "session" | "program" | "gone" | "remote";
             how: "token" | "address" | "closed" | "origin" | "process" | "route";
             place?: string | undefined;
-            process?: string | undefined;
             parent?: string | undefined;
+            process?: string | undefined;
             pid?: number | undefined;
         } | undefined;
     }[];

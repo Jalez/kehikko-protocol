@@ -198,6 +198,18 @@ export declare const CAPABILITIES: {
      * worktrees (`checkouts.keeper`), so it removes only what Kehikot made. Reads; never removes.
      */
     readonly 'checkouts:read': "See which worktrees Kehikot made for your project's spaces — their folders, branches and whether their changes are merged — so only those are ever cleaned up.";
+    /**
+     * 2.132.0. Read the project's tree of spaces at any depth, the links between them with whose each is, and the state
+     * each space is in (`spaces.tree`, `spaces.links`, `spaces.states`, `space-map.ts`). Reads; changes nothing.
+     */
+    readonly 'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, and the state each space is in.";
+    /**
+     * 2.132.0. Edit the links between spaces (`spaces.link`): from the module's page on the person's press, as theirs;
+     * from its server for an agent's conversation that asks, signed as that agent's, held to the host's rules and pace,
+     * and never removing a link the person made. And the person's switch of whether a parent space runs its sub-spaces
+     * (`spaces.parent`), on their press only.
+     */
+    readonly 'spaces:links': "Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and switch whether a parent space runs its sub-spaces when you press to.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -337,6 +349,16 @@ export declare const METHODS: {
     readonly 'record.read': "steps:read";
     /** The worktrees the host made for a project's spaces (2.127.0, `checkouts.ts`). */
     readonly 'checkouts.list': "checkouts:read";
+    /** The project's tree of spaces at every depth, and the finished ones (2.132.0, `space-map.ts`). */
+    readonly 'spaces.tree': "spaces:read";
+    /** The links between spaces, with whose each is, and the plans' order between spaces (2.132.0). */
+    readonly 'spaces.links': "spaces:read";
+    /** Every space's state, why, watches and parent mark (2.132.0). */
+    readonly 'spaces.states': "spaces:read";
+    /** One edit of the links: the person's from a page on their press, an agent's from a server for its conversation (2.132.0). */
+    readonly 'spaces.link': "spaces:links";
+    /** The person's switch of whether a parent space runs its sub-spaces, from a page on their press (2.132.0). */
+    readonly 'spaces.parent': "spaces:links";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3424,6 +3446,74 @@ export declare const methodParams: {
     }>;
     /** 2.127.0. From a server naming its project: the worktrees the host made for its spaces; answered with `checkoutsListResult`. */
     readonly 'checkouts.list': z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
+    /** 2.132.0. From a page or a server naming its project: the tree of spaces; answered with `spacesTreeResult`. */
+    readonly 'spaces.tree': z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
+    /** 2.132.0. From a page or a server naming its project: the edges between spaces; answered with `spacesLinksResult`. */
+    readonly 'spaces.links': z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
+    /** 2.132.0. From a page or a server naming its project: every space's state; answered with `spacesStatesResult`. */
+    readonly 'spaces.states': z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        space?: string[] | undefined;
+    }, {
+        space?: string[] | undefined;
+    }>;
+    /**
+     * 2.132.0. From a page on the person's fresh press (theirs, no `token`), or a server for the conversation its `token`
+     * names (an agent's; the project is the token's): one edit of the links (`spaceLinkCallRefusal`); answered with `spacesLinkResult`.
+     */
+    readonly 'spaces.link': z.ZodEffects<z.ZodObject<{
+        act: z.ZodEnum<["add", "remove", "take-back", "keep", "stack", "unstack"]>;
+        from: z.ZodArray<z.ZodString, "many">;
+        to: z.ZodArray<z.ZodString, "many">;
+        kind: z.ZodEnum<["blocks", "shares"]>;
+        stacked: z.ZodOptional<z.ZodBoolean>;
+        why: z.ZodOptional<z.ZodString>;
+        token: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        kind: "blocks" | "shares";
+        to: string[];
+        act: "keep" | "remove" | "add" | "stack" | "take-back" | "unstack";
+        from: string[];
+        why?: string | undefined;
+        token?: string | undefined;
+        stacked?: boolean | undefined;
+    }, {
+        kind: "blocks" | "shares";
+        to: string[];
+        act: "keep" | "remove" | "add" | "stack" | "take-back" | "unstack";
+        from: string[];
+        why?: string | undefined;
+        token?: string | undefined;
+        stacked?: boolean | undefined;
+    }>, {
+        kind: "blocks" | "shares";
+        to: string[];
+        act: "keep" | "remove" | "add" | "stack" | "take-back" | "unstack";
+        from: string[];
+        why?: string | undefined;
+        token?: string | undefined;
+        stacked?: boolean | undefined;
+    }, {
+        kind: "blocks" | "shares";
+        to: string[];
+        act: "keep" | "remove" | "add" | "stack" | "take-back" | "unstack";
+        from: string[];
+        why?: string | undefined;
+        token?: string | undefined;
+        stacked?: boolean | undefined;
+    }>;
+    /** 2.132.0. From a page only, on the person's fresh press: a parent space's running of its sub-spaces; answered with `spacesParentResult`. */
+    readonly 'spaces.parent': z.ZodObject<{
+        space: z.ZodArray<z.ZodString, "many">;
+        runs: z.ZodBoolean;
+    }, "strip", z.ZodTypeAny, {
+        space: string[];
+        runs: boolean;
+    }, {
+        space: string[];
+        runs: boolean;
+    }>;
 };
 /** The params one method takes, as a caller must construct them. */
 export type MethodParams<M extends Method> = z.input<(typeof methodParams)[M]>;

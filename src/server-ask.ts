@@ -74,6 +74,12 @@ export const SERVER_METHODS = [
   'record.read',
   /* 2.127.0: the worktrees the host made for a project's spaces. About one project, so it names it. */
   'checkouts.list',
+  /* 2.132.0: the spaces' map, read: about one project, so each names it. */
+  'spaces.tree',
+  'spaces.links',
+  'spaces.states',
+  /* 2.132.0: an agent's edit of the links, for the conversation a token names. The project is the token's. */
+  'spaces.link',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -99,6 +105,9 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'record.add',
   'record.read',
   'checkouts.list',
+  'spaces.tree',
+  'spaces.links',
+  'spaces.states',
 ]
 
 /** Whether a question with this method has to name its project. */

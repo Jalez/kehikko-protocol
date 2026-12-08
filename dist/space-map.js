@@ -1,0 +1,198 @@
+import { z } from 'zod';
+import { LIMITS } from './limits.js';
+import { spaceIdsSchema, spaceNodeSchema, SPACE_ID } from './spaces.js';
+import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js';
+/**
+ * 2.132.0. The spaces' map, read and edited by a module: the project's tree of spaces at any depth, the links between
+ * them (`space-links.ts`) with whose each is, the state each space is in (`spaceStateOf`), and the person's and an
+ * agent's edits of the links and the person's switch of whether a parent space runs its sub-spaces. The host keeps
+ * the data and its one writers, and enforces the rules (`linkRefusal`, provenance, limits); a module that draws the
+ * map, or an agent tool a module serves, reads and asks through these methods only. Design notes: docs/space-map.md.
+ *
+ * - `spaces.tree`, `spaces.links`, `spaces.states` (`spaces:read`): reads, from a page or a server naming its project.
+ * - `spaces.link` (`spaces:links`): one edit of the links. From a PAGE it is the person's, only on their fresh press
+ *   in the frame, and the link it adds is theirs (no `by`). From a SERVER it is an AGENT's, only for the conversation
+ *   whose place token it passes (`token`): the link is signed with that conversation's module, marked with the
+ *   conversation and `why`, held to the host's per-conversation and per-project pace, and it may never remove,
+ *   keep or take back a link the person made. The two are told apart by where the call came from, never by a field
+ *   the caller sets (`spaceLinkCallRefusal`).
+ * - `spaces.parent` (`spaces:links`): the person's switch of one space's running of its sub-spaces (`[]`: the project
+ *   itself, the root). From a page only, on the person's fresh press.
+ *
+ * Opening a space from a node is `view.goto` with `space` (2.89.0): no method here. The host announces a change of
+ * anything these answer with `CONTENT_SPACES` in `context.content`.
+ */
+/**
+ * The `source` in `context.content` when what `spaces.tree`, `spaces.links` or `spaces.states` answer may have changed:
+ * a space made, renamed, moved, removed or finished, a link changed, a parent switched or watched, a conversation in a
+ * space waiting, working or finishing. `epic` null (any epic). Follow it with `contentStamp(content, { sources:
+ * [CONTENT_SPACES] })` and re-read on a difference rather than poll.
+ */
+export const CONTENT_SPACES = 'spaces';
+/** A space's path of ids, root first; `[]` only where a method says it names the project itself (the root). */
+const spaceOrRoot = z.array(z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH);
+/* ---------------------------------------------------------------- spaces.tree */
+/** `spaces.tree`: the whole tree; nothing to ask. */
+export const spacesTreeParams = z.object({});
+/**
+ * The project's tree of spaces, top-level first, in order, at every depth (`spaceNodeSchema`; the root is the project
+ * itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished with it).
+ */
+export const spacesTreeResult = z.object({
+    tree: z.array(spaceNodeSchema).max(LIMITS.SPACES),
+    finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
+});
+/* ---------------------------------------------------------------- spaces.links */
+/** `spaces.links`: every link of the project, and the plans' order between spaces; nothing to ask. */
+export const spacesLinksParams = z.object({});
+/**
+ * One edge between two spaces. `source: 'link'`: a link of the project's file (`key` is `linkKey`), with `at`, `by`
+ * (the agent's module; absent: the person's), and for an agent's link made on this computer the conversation
+ * (`session`) and its `why`; `stacked` for a blocks link marked "start on an unmerged branch". `source: 'plan'`: a
+ * plan's own order (`after`) between the spaces two of its steps were started in, drawn and never copied (`plan`: the
+ * plan's module as the person reads it); changed in the plan, never with `spaces.link`.
+ */
+export const spaceEdgeSchema = z.object({
+    key: z.string().min(1).max(LIMITS.SPACE_DEPTH * 2 * 64 + 16),
+    from: spaceIdsSchema,
+    to: spaceIdsSchema,
+    kind: z.enum(SPACE_LINK_KINDS),
+    source: z.enum(['link', 'plan']),
+    at: z.string().datetime({ offset: true }).nullable().default(null),
+    by: spaceLinkBySchema.nullable().default(null),
+    session: z.string().max(LIMITS.ACTIVITY_ID).nullable().default(null),
+    why: z.string().max(LIMITS.SPACE_LINK_WHY).nullable().default(null),
+    stacked: z.boolean().default(false),
+    plan: z.string().max(LIMITS.TITLE).nullable().default(null),
+});
+/**
+ * The project's edges. `off`: the links file does not read, so there are no links and the host says why (plan edges
+ * may still come); null when the links are on.
+ */
+export const spacesLinksResult = z.object({
+    edges: z.array(spaceEdgeSchema).max(LIMITS.SPACE_LINKS * 2),
+    off: z.string().max(LIMITS.REASON).nullable().default(null),
+});
+/* ---------------------------------------------------------------- spaces.states */
+/**
+ * `spaces.states`: the state of every space of the project. `space`: the space being looked at; the host works out the
+ * steps' turns of the top-level space it is in (the turns are the costly part), and every other space's state from its
+ * conversations and links alone. Absent: the root, where no step's turn is needed.
+ */
+export const spacesStatesParams = z.object({ space: spaceIdsSchema.optional() });
+/** Whether a parent space runs its sub-spaces: it does (`on`), the person switched that off (`off`), or stopped it (`stopped`). */
+export const PARENT_MARKS = ['on', 'off', 'stopped'];
+/**
+ * One space's state as `spaceStateOf` says it, with why in words; `watched`: how many open watches of its parent's
+ * conversation name it; `parent`: for a space that is a parent of sub-spaces, whether it runs them, null when it is no
+ * parent (or the host does not say); `finished`: the person finished it.
+ */
+export const spaceStateRowSchema = z.object({
+    space: spaceIdsSchema,
+    state: z.enum(SPACE_STATE_NAMES),
+    why: z.string().max(LIMITS.REASON).default(''),
+    watched: z.number().int().min(0).max(1_000_000).default(0),
+    parent: z.enum(PARENT_MARKS).nullable().default(null),
+    finished: z.boolean().default(false),
+});
+/** Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not said. */
+export const spacesStatesResult = z.object({
+    states: z.array(spaceStateRowSchema).max(LIMITS.SPACES),
+    root: z.object({ parent: z.enum(PARENT_MARKS).nullable().default(null) }).default({ parent: null }),
+});
+/* ---------------------------------------------------------------- spaces.link */
+/**
+ * The edits of one link. `add`: a new link (or, for a blocks link there already with `stacked` given, only its stacked
+ * mark). `remove`: away, whoever made it — the person's alone for a link the person made. `take-back`: remove an
+ * agent's link (refused for the person's). `keep`: make an agent's link the person's (its `by` cleared). `stack`,
+ * `unstack`: a blocks link's "start on an unmerged branch" mark.
+ */
+export const SPACE_LINK_ACTS = ['add', 'remove', 'take-back', 'keep', 'stack', 'unstack'];
+/** The acts an agent may ask through a module's server: never `keep` or `take-back`, which are the person's verdicts on an agent's link. */
+export const AGENT_LINK_ACTS = ['add', 'remove', 'stack', 'unstack'];
+/** A conversation's place token (`PLACE_TOKEN`), which names who asks and the project. */
+const TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
+/**
+ * `spaces.link`'s params: the act, the link's ends and kind (a shares link either way round). `stacked` with `add` of a
+ * blocks link. `why`: one line the person reads beside an agent's link. `token`: from a SERVER only, the place token of
+ * the conversation the edit is for (the agent's); a page passes none (the person's).
+ */
+export const spacesLinkParams = z
+    .object({
+    act: z.enum(SPACE_LINK_ACTS),
+    from: spaceIdsSchema,
+    to: spaceIdsSchema,
+    kind: z.enum(SPACE_LINK_KINDS),
+    stacked: z.boolean().optional(),
+    why: z.string().max(LIMITS.SPACE_LINK_WHY).optional(),
+    token: z.string().regex(TOKEN).optional(),
+})
+    .refine((p) => p.stacked === undefined || (p.act === 'add' && p.kind === 'blocks'), {
+    message: 'stacked goes with adding a blocks link: a shares link makes nothing wait',
+    path: ['stacked'],
+});
+/** - `changed`: done. `unchanged`: it was so already. `declined`: the host would not, and `why` says why. */
+export const SPACE_EDIT_OUTCOMES = ['changed', 'unchanged', 'declined'];
+/** An edit's answer: what came of it, why in words (always for `declined`), and the link's key when there is one. */
+export const spacesLinkResult = z
+    .object({
+    outcome: z.enum(SPACE_EDIT_OUTCOMES),
+    why: z.string().max(LIMITS.REASON).default(''),
+    key: z.string().max(LIMITS.SPACE_DEPTH * 2 * 64 + 16).nullable().default(null),
+})
+    .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
+/** The words an edit is declined with before the host looks at the links. */
+export const SPACE_EDIT_SAYS = {
+    noPress: 'Nothing was changed: this takes your press in the module’s page, just before.',
+    pageToken: 'Nothing was changed: a page edits for the person, and passes no conversation’s token.',
+    noToken: 'Nothing was changed: a module’s server edits a link only for an agent’s conversation, whose place token it passes.',
+    noPlace: 'Nothing was changed: Kehikot does not know the conversation that token names.',
+    agentAct: 'Nothing was changed: keeping or taking back an agent’s link is the person’s, in the page.',
+    personsLink: 'That link is the person’s; only they remove it.',
+    notAgents: 'That link is yours already.',
+    serverParent: 'Nothing was changed: whether a parent space runs its sub-spaces is the person’s switch, in the page.',
+};
+/**
+ * THE RULE for who may ask an edit, before any link is looked at: null when the call may go on (and is then the
+ * person's from a page, an agent's from a server), else the words it is declined with. A page: no token, and the
+ * person's fresh press. A server: a token naming a conversation the host knows, and only `AGENT_LINK_ACTS`. Pure.
+ */
+export function spaceLinkCallRefusal(from, params) {
+    if (from.kind === 'page') {
+        if (params.token !== undefined)
+            return SPACE_EDIT_SAYS.pageToken;
+        return from.pressed ? null : SPACE_EDIT_SAYS.noPress;
+    }
+    if (params.token === undefined)
+        return SPACE_EDIT_SAYS.noToken;
+    if (!AGENT_LINK_ACTS.includes(params.act))
+        return SPACE_EDIT_SAYS.agentAct;
+    return from.placed ? null : SPACE_EDIT_SAYS.noPlace;
+}
+/**
+ * Whether an act may touch an existing link, by whose it is: an agent never removes the person's link; `take-back`
+ * and `keep` are only for an agent's link. Null when it may; else the words. `byAgent`: the call is an agent's. Pure.
+ */
+export function spaceLinkOwnerRefusal(act, link, byAgent) {
+    if (!link)
+        return null;
+    const agents = link.by !== undefined && link.by !== null;
+    if (byAgent && act === 'remove' && !agents)
+        return SPACE_EDIT_SAYS.personsLink;
+    if ((act === 'take-back' || act === 'keep') && !agents)
+        return SPACE_EDIT_SAYS.notAgents;
+    return null;
+}
+/* ---------------------------------------------------------------- spaces.parent */
+/** `spaces.parent`: one space (`[]`: the project itself) runs its sub-spaces, or they work with the person directly. */
+export const spacesParentParams = z.object({ space: spaceOrRoot, runs: z.boolean() });
+/** Its answer: what came of it and, for a no, why; `mark` is what is in force after. */
+export const spacesParentResult = z
+    .object({
+    outcome: z.enum(SPACE_EDIT_OUTCOMES),
+    why: z.string().max(LIMITS.REASON).default(''),
+    mark: z.enum(PARENT_MARKS).nullable().default(null),
+})
+    .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
+/** The methods of the spaces' map that only a page asks, and only on the person's fresh press. */
+export const SPACE_PRESSED_METHODS = ['spaces.parent'];

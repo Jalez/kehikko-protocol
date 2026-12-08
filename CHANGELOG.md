@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.132.0 — 2026-12-08
+
+Kind: feature
+
+The spaces' map, for a module: everything a module needs to draw the map of a project's spaces and to serve an agent's map tools, read and edited through the host, which keeps the data and enforces the rules. `PROTOCOL` is still 2. See [the spaces' map](docs/space-map.md).
+
+- `spaces.tree`, `spaces.links`, `spaces.states` (new capability `spaces:read`; from a page, or a server naming its project — in `SERVER_METHODS`; said in `hello.answersMore`): the tree at every depth and the finished spaces (`spacesTreeResult`); every link with `by`, `session`, `why` and `stacked`, and the plans' order between spaces, `off` when the links file does not read (`spacesLinksResult`, `spaceEdgeSchema`); every space's state and why (`spaceStateOf`), its watches, its parent mark and whether it is finished (`spacesStatesResult`, `spaceStateRowSchema`, `PARENT_MARKS`).
+- `spaces.link` (new capability `spaces:links`): one edit of the links — `add`, `remove`, `take-back`, `keep`, `stack`, `unstack` (`SPACE_LINK_ACTS`). From a page it is the person's, on their fresh press, with no `token`; from a server (`SERVER_METHODS`) it is an agent's, for the conversation whose place token it passes (the project is the token's), signed, paced and held to `linkRefusal` by the host, and never `keep`, `take-back` or removing the person's link (`AGENT_LINK_ACTS`). `spaceLinkCallRefusal`, `spaceLinkOwnerRefusal`, `SPACE_EDIT_SAYS`, `spacesLinkParams`, `spacesLinkResult`.
+- `spaces.parent` (`spaces:links`, page only, on the person's press): whether a space (`[]`: the root) runs its sub-spaces. `spacesParentParams`, `spacesParentResult`.
+- `CONTENT_SPACES`: the `context.content` source a host announces when any of these may have changed.
+- Opening a space from a node is `view.goto` with `space`: no new method.
+
 ## 2.131.0 — 2026-12-08
 
 Kind: feature

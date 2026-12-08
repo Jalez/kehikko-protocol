@@ -383,6 +383,11 @@ and a module that declares none gets none of the methods below.
 | `record.add` | `steps:record` |
 | `record.read` | `steps:read` |
 | `checkouts.list` | `checkouts:read` |
+| `spaces.tree` | `spaces:read` |
+| `spaces.links` | `spaces:read` |
+| `spaces.states` | `spaces:read` |
+| `spaces.link` | `spaces:links` |
+| `spaces.parent` | `spaces:links` |
 
 **`services.call` relays two operations (2.125.0)**, both under `services:call`: `agent.tasks.start` and
 `agent.tasks.stop`. A module may ask the host to stop a conversation THIS module started (named by `session` or
@@ -484,6 +489,16 @@ everyone working on the step reads. See [a step's record](step-record.md).
 space, folder, branch, main checkout, the head commit of its change as the tracker last read it and whether
 the tracker says it is merged. For the one module that removes worktrees (`checkouts.keeper`), so it
 removes only what Kehikot made. It reads; nothing here removes. See [worktrees](checkouts.md).
+
+#### `CAPABILITIES.spaces:read` and `CAPABILITIES.spaces:links`
+
+2.132.0. `spaces:read` reads the project's tree of spaces at every depth (`spaces.tree`), the links between
+them with whose each is and the plans' order (`spaces.links`), and every space's state (`spaces.states`).
+`spaces:links` edits the links (`spaces.link`) and switches a parent space's running of its sub-spaces
+(`spaces.parent`). A link edit from a page is the person's and needs their fresh press; from a server it is
+an agent's, for the conversation whose token it passes, and is signed, paced and refused as an agent's
+(`spaceLinkCallRefusal`). Apart from the reads because it writes what every conversation is told about how
+the work is arranged. See [the spaces' map](space-map.md).
 
 #### `CAPABILITIES.traffic:read` and `CAPABILITIES.traffic:report`
 
