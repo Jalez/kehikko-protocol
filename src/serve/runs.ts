@@ -2,7 +2,8 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSy
 import { isAbsolute } from 'node:path'
 
 import { LIMITS } from '../limits.js'
-import { MODULE_FOLDER, PROJECT_FILE, kehikotDir, moduleDir, moduleFile, within } from '../project.js'
+import { HOST_FOLDER, MODULE_FOLDER, PROJECT_FILE, TREE_MODULES, TREE_SPACES, kehikotDir, moduleDir, moduleFile, within } from '../project.js'
+import type { SpaceLike } from '../spaces.js'
 import { RUNS_FILE, RUNS_VERSION, runResultSchema, runsIn, type PublishedRun, type RunResult } from '../runs.js'
 
 /**
@@ -29,15 +30,23 @@ export function readRuns(projectPath: string | null | undefined): PublishedRun[]
   const root = rootOf(projectPath)
   const dir = kehikotDir(projectPath)
   if (root === null || dir === null) return []
-  let folders: string[]
-  try {
-    folders = readdirSync(dir).filter((name) => MODULE_FOLDER.test(name) && name !== PROJECT_FILE).sort().slice(0, LIMITS.HOLDINGS_MODULES)
-  } catch {
-    return []
+  const list = (at: string): string[] => {
+    try {
+      return readdirSync(at)
+        .filter((name) => MODULE_FOLDER.test(name) && name !== PROJECT_FILE && name !== TREE_MODULES && name !== TREE_SPACES && name !== HOST_FOLDER)
+        .sort()
+        .slice(0, LIMITS.HOLDINGS_MODULES)
+    } catch {
+      return []
+    }
   }
+  /* The flat folders, then (2.136.0) Root's in the tree: runs are the whole project's, so Root keeps them. */
+  const files = [
+    ...list(dir).map((folder) => ({ folder, file: `${dir}/${folder}/${RUNS_FILE}.json` })),
+    ...list(`${dir}/${TREE_MODULES}`).map((folder) => ({ folder, file: `${dir}/${TREE_MODULES}/${folder}/${RUNS_FILE}.json` })),
+  ]
   const out: PublishedRun[] = []
-  for (const folder of folders) {
-    const file = `${dir}/${folder}/${RUNS_FILE}.json`
+  for (const { folder, file } of files) {
     try {
       const real = realpathSync(file)
       if (!within(root, real)) continue
@@ -67,9 +76,10 @@ export interface RunsWritten {
  * outside the project. A file of that name that is not a readable JSON object is set aside as
  * `runs.json.unreadable`, never written through.
  */
-export function writeRuns(projectPath: string | null | undefined, moduleId: string, runs: readonly RunResult[]): RunsWritten | null {
-  const file = moduleFile(projectPath, moduleId, RUNS_FILE)
-  const dir = moduleDir(projectPath, moduleId)
+export function writeRuns(projectPath: string | null | undefined, moduleId: string, runs: readonly RunResult[], options: { space?: SpaceLike | null } = {}): RunsWritten | null {
+  /* 2.136.0: `{ space: null }` writes Root's file in the tree (`context.storage === 'tree'`); without it, the flat folder. */
+  const file = moduleFile(projectPath, moduleId, RUNS_FILE, options.space)
+  const dir = moduleDir(projectPath, moduleId, options.space)
   const root = rootOf(projectPath)
   if (file === null || dir === null || root === null) return null
 

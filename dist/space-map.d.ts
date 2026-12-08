@@ -102,7 +102,30 @@ export declare const spacesTreeResult: z.ZodObject<{
     }, {
         kehikko?: unknown;
     }>>;
+    /**
+     * 2.136.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
+     * the rest): what a module moving its epic-keyed data into the tree reads with `spaceOfHeld`. `[]` from an older host.
+     */
+    holds: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        path: z.ZodArray<z.ZodString, "many">;
+        epic: z.ZodString;
+        part: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        path: string[];
+        epic: string;
+        part?: string | undefined;
+    }, {
+        path: string[];
+        epic: string;
+        part?: string | undefined;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
+    holds: {
+        path: string[];
+        epic: string;
+        part?: string | undefined;
+    }[];
+    tree: SpaceMapNode[];
     root: {
         kehikko: {
             name: string;
@@ -112,9 +135,13 @@ export declare const spacesTreeResult: z.ZodObject<{
         } | null;
     };
     finished: string[][];
-    tree: SpaceMapNode[];
 }, {
     tree: unknown[];
+    holds?: {
+        path: string[];
+        epic: string;
+        part?: string | undefined;
+    }[] | undefined;
     root?: {
         kehikko?: unknown;
     } | undefined;

@@ -9,7 +9,10 @@
 export { PROTOCOL, WELL_KNOWN, MANIFEST_KIND, MESSAGE, MESSAGE_PREFIX, HOST_MESSAGES, MODULE_MESSAGES, MIN_HEIGHT, MAX_HEIGHT, REFRESH_EVERY_MIN, REFRESH_EVERY_MAX, HOLD_COVER_MS, LOADING_COVER_AFTER_MS, clampHeight, } from './constants.js';
 export { LIMITS } from './limits.js';
 export { MODULE_ID, MODE_ID, EPIC_SLUG, KEHIKKO_KEY, PROJECT_ID, PROTOCOL_VERSION, own, slugFrom } from './ids.js';
-export { KEHIKOT_DIR, DATA_FILE, MODULE_FOLDER, KEHIKOT_IGNORE, moduleFolder, kehikotDir, moduleDir, moduleFile, within, ignoresKehikot, withKehikotIgnored, withoutKehikotIgnored, PROJECT_FILE, PROJECT_FILE_IGNORE, HOST_FOLDER, LEGACY_HOST_FOLDER, hostDir, hostFile, legacyHostFile, projectFile, projectFileSchema, readProjectFile, projectKey, ignoresProjectFile, withProjectFileIgnored, } from './project.js';
+export { KEHIKOT_DIR, DATA_FILE, MODULE_FOLDER, KEHIKOT_IGNORE, moduleFolder, kehikotDir, moduleDir, moduleFile, within, ignoresKehikot, withKehikotIgnored, withoutKehikotIgnored, PROJECT_FILE, PROJECT_FILE_IGNORE, HOST_FOLDER, LEGACY_HOST_FOLDER, hostDir, hostFile, legacyHostFile, projectFile, projectFileSchema, readProjectFile, projectKey, ignoresProjectFile, withProjectFileIgnored, 
+/* 2.136.0: `.kehikot/` mirrors the tree of spaces. */
+TREE_MODULES, TREE_SPACES, STORAGE_TREE, MOVED_FILE, MOVES_FILE, spaceDir, spaceDirUnder, spaceFolder, } from './project.js';
+export { STORAGE, storageOf, spaceHoldSchema, spaceHoldsSchema, spaceOfHeld, kehikotMoveSchema, kehikotMovesSchema, readKehikotMoves, movedEntrySchema, movedFileSchema, readMovedFile, relocateKehikotPath, treeModuleFolder, } from './tree.js';
 export { DOOR_NAME, manifestSchema, speaks, partsDeclaration, scopesOf, showsProject, MODULE_CONDITIONS, REACTS_TO, REACTION_NAMES, TAGS, TAG_NAMES, } from './manifest.js';
 /* A module's scope: what its content belongs to, the modes it can work at and the default (2.29.0). */
 export { MODULE_SCOPES, SCOPE_NAMES, SCOPE_MEANS, DEFAULT_SCOPE, readScope, scopeNeedsEpic, supportedScopes, defaultScope, supportsScope, activeScope, scopeSaysOf, toldScope, } from './scope.js';
@@ -78,7 +81,7 @@ export { SESSION_ROLES, ORCHESTRATOR_ROLE, ORCHESTRATION, ORCHESTRATOR_SETTINGS,
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
 export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
-export { SERVICES, SERVICE_NAMES, SERVICE_NAME, serviceName, servicesSchema, serviceDescriptor, servicesOf, servicesFindParams, servicesFindResult, serviceProviderSchema, providerOf, WORK_QUEUE, WORK_KINDS, WORK_COMMAND, workQueueSchema, workRunLine, workQueueSaid, DOCUMENT_PROPOSALS, REVIEW_DRAFTS, CHECKLIST_HOLDER, WORK_STATUS, DIAGRAM_WRITER, DIAGRAM_KINDS, SERVICE_EPIC, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, serviceTool, servicePath, documentProposalsSchema, reviewDraftsSchema, checklistHolderSchema, workStatusSchema, workJobSchema, workJobsIn, diagramWriterSchema, documentRoot, documentsFolder, 
+export { SERVICES, SERVICE_NAMES, SERVICE_NAME, serviceName, servicesSchema, serviceDescriptor, servicesOf, servicesFindParams, servicesFindResult, serviceProviderSchema, providerOf, WORK_QUEUE, WORK_KINDS, WORK_COMMAND, workQueueSchema, workRunLine, workQueueSaid, DOCUMENT_PROPOSALS, REVIEW_DRAFTS, CHECKLIST_HOLDER, WORK_STATUS, DIAGRAM_WRITER, DIAGRAM_KINDS, SERVICE_EPIC, SERVICE_SPACE, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, serviceTool, servicePath, documentProposalsSchema, reviewDraftsSchema, checklistHolderSchema, workStatusSchema, workJobSchema, workJobsIn, diagramWriterSchema, documentRoot, documentsFolder, 
 /* 2.91.0 */
 AGENT_SETUP, AGENT_CLI, agentSetupSchema, 
 /* 2.88.0 */

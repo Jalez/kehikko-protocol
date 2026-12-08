@@ -2385,6 +2385,7 @@ export declare const helloSchema: z.ZodObject<{
             id: string;
             picked?: string[] | undefined;
         }>>>;
+        storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -2500,6 +2501,7 @@ export declare const helloSchema: z.ZodObject<{
             background: "none" | "card";
         } | undefined;
         kept?: string | null | undefined;
+        storage?: "tree" | null | undefined;
     }, {
         space?: {
             path: {
@@ -2609,6 +2611,7 @@ export declare const helloSchema: z.ZodObject<{
             source: string;
             epic?: string | null | undefined;
         }[] | undefined;
+        storage?: unknown;
     }>;
     /**
      * Whatever this module last asked the host to keep for it (`state.set`), verbatim and opaque. This
@@ -2787,6 +2790,7 @@ export declare const helloSchema: z.ZodObject<{
             background: "none" | "card";
         } | undefined;
         kept?: string | null | undefined;
+        storage?: "tree" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -2909,6 +2913,7 @@ export declare const helloSchema: z.ZodObject<{
             source: string;
             epic?: string | null | undefined;
         }[] | undefined;
+        storage?: unknown;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -3455,6 +3460,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         id: string;
         picked?: string[] | undefined;
     }>>>;
+    storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -3575,6 +3581,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         background: "none" | "card";
     } | undefined;
     kept?: string | null | undefined;
+    storage?: "tree" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;
@@ -3686,6 +3693,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         source: string;
         epic?: string | null | undefined;
     }[] | undefined;
+    storage?: unknown;
 }>;
 /**
  * Why a request was refused, a closed set: `unknown-module`, this host has no module by that name;
@@ -5056,6 +5064,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             id: string;
             picked?: string[] | undefined;
         }>>>;
+        storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -5171,6 +5180,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             background: "none" | "card";
         } | undefined;
         kept?: string | null | undefined;
+        storage?: "tree" | null | undefined;
     }, {
         space?: {
             path: {
@@ -5280,6 +5290,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             source: string;
             epic?: string | null | undefined;
         }[] | undefined;
+        storage?: unknown;
     }>;
     /**
      * Whatever this module last asked the host to keep for it (`state.set`), verbatim and opaque. This
@@ -5458,6 +5469,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             background: "none" | "card";
         } | undefined;
         kept?: string | null | undefined;
+        storage?: "tree" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -5580,6 +5592,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             source: string;
             epic?: string | null | undefined;
         }[] | undefined;
+        storage?: unknown;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -6120,6 +6133,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         id: string;
         picked?: string[] | undefined;
     }>>>;
+    storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -6240,6 +6254,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         background: "none" | "card";
     } | undefined;
     kept?: string | null | undefined;
+    storage?: "tree" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;
@@ -6351,6 +6366,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         source: string;
         epic?: string | null | undefined;
     }[] | undefined;
+    storage?: unknown;
 }>, z.ZodDiscriminatedUnion<"ok", [z.ZodObject<{
     type: z.ZodLiteral<"kehikot.response">;
     id: z.ZodString;

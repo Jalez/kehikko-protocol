@@ -144,6 +144,26 @@ export { HOLDINGS_FILE, HOLDING_KINDS, type HoldingKind, type EpicHoldings, type
 
 /* Run results any module publishes (2.27.0): read every publisher's, write one's own. */
 export { readRuns, writeRuns, type RunsWritten } from './runs.js'
+/* 2.136.0: `.kehikot/` mirrors the tree of spaces. See `tree.ts`. */
+export {
+  adoptRootFolder,
+  copyIntoTree,
+  ensureModuleDir,
+  movedIntoTree,
+  readMoved,
+  readMoves,
+  readSpaceHoldings,
+  readSpacePlans,
+  spaceFoldersUnder,
+  type FoundSpace,
+  writeSpaceHoldings,
+  writeSpacePlan,
+  SpaceFolderMissing,
+  type SpaceHoldings,
+  type SpacePlan,
+  type TreeAdopted,
+  type TreeCopy,
+} from './tree.js'
 export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded, runResultSchema, runsIn, latestRuns, type RunResult, type RunResultState, type RunResultKind, type PublishedRun } from '../runs.js'
 
 /* The shared plumbing of a module's server: its page, its ticket, its doors. */

@@ -1203,6 +1203,19 @@ export declare const placeDoorsSchema: z.ZodObject<{
             lines: string[];
         }[];
     } | undefined;
+    modules?: {
+        name: string;
+        module: string;
+        summary: string;
+        door: string | null;
+        skills: string[];
+        says?: string | undefined;
+        version?: string | undefined;
+        changes?: {
+            version: string;
+            lines: string[];
+        }[] | undefined;
+    }[] | undefined;
     messages?: {
         at: string;
         id: number;
@@ -1312,19 +1325,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
         version: string;
         origin: string;
     }[] | undefined;
-    modules?: {
-        name: string;
-        module: string;
-        summary: string;
-        door: string | null;
-        skills: string[];
-        says?: string | undefined;
-        version?: string | undefined;
-        changes?: {
-            version: string;
-            lines: string[];
-        }[] | undefined;
-    }[] | undefined;
     absent?: {
         name: string;
         says: string;
@@ -1367,10 +1367,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
         transport?: unknown;
     }[];
     host?: unknown;
+    modules?: unknown;
     messages?: unknown;
     notices?: unknown;
     everywhere?: unknown;
-    modules?: unknown;
     absent?: unknown;
     messagesMore?: unknown;
     kehikkoSkills?: unknown;
