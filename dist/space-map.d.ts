@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type SpaceNode } from './spaces.js';
 /**
  * 2.132.0. The spaces' map, read and edited by a module: the project's tree of spaces at any depth, the links between
  * them (`space-links.ts`) with whose each is, the state each space is in (`spaceStateOf`), and the person's and an
@@ -29,17 +30,93 @@ export declare const CONTENT_SPACES = "spaces";
 /** `spaces.tree`: the whole tree; nothing to ask. */
 export declare const spacesTreeParams: z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
 /**
- * The project's tree of spaces, top-level first, in order, at every depth (`spaceNodeSchema`; the root is the project
- * itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished with it).
+ * 2.134.0. The one kehikko a space uses (one space, one kehikko): its `key` and `name`, and `id`, the whole number
+ * read_canvas prints. `own`: the space has a kehikko of its own (made with it, or the person's swap); false when it uses
+ * the one of the nearest space above it that has one — up to the root — or, with none anywhere, the project's first.
+ */
+export declare const spaceKehikkoSchema: z.ZodObject<{
+    key: z.ZodString;
+    name: z.ZodCatch<z.ZodString>;
+    id: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
+    own: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    key: string;
+    own: boolean;
+    id?: number | undefined;
+}, {
+    key: string;
+    own: boolean;
+    id?: unknown;
+    name?: unknown;
+}>;
+export type SpaceKehikko = z.infer<typeof spaceKehikkoSchema>;
+/** 2.134.0. A space of `spaces.tree`: a space of the tree (`spaceNodeSchema`) with the kehikko it uses. */
+export interface SpaceMapNode extends SpaceNode {
+    kehikko: SpaceKehikko | null;
+    children: SpaceMapNode[];
+}
+/**
+ * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say.
+ */
+export declare const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>;
+/**
+ * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
+ * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own.
  */
 export declare const spacesTreeResult: z.ZodObject<{
-    tree: z.ZodArray<z.ZodType<import("./spaces.js").SpaceNode, z.ZodTypeDef, unknown>, "many">;
+    tree: z.ZodArray<z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>, "many">;
     finished: z.ZodDefault<z.ZodArray<z.ZodArray<z.ZodString, "many">, "many">>;
+    root: z.ZodDefault<z.ZodObject<{
+        kehikko: z.ZodEffects<z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            key: z.ZodString;
+            name: z.ZodCatch<z.ZodString>;
+            id: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
+            own: z.ZodBoolean;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            key: string;
+            own: boolean;
+            id?: number | undefined;
+        }, {
+            key: string;
+            own: boolean;
+            id?: unknown;
+            name?: unknown;
+        }>>>>, {
+            name: string;
+            key: string;
+            own: boolean;
+            id?: number | undefined;
+        } | null, unknown>;
+    }, "strip", z.ZodTypeAny, {
+        kehikko: {
+            name: string;
+            key: string;
+            own: boolean;
+            id?: number | undefined;
+        } | null;
+    }, {
+        kehikko?: unknown;
+    }>>;
 }, "strip", z.ZodTypeAny, {
+    root: {
+        kehikko: {
+            name: string;
+            key: string;
+            own: boolean;
+            id?: number | undefined;
+        } | null;
+    };
     finished: string[][];
-    tree: import("./spaces.js").SpaceNode[];
+    tree: SpaceMapNode[];
 }, {
     tree: unknown[];
+    root?: {
+        kehikko?: unknown;
+    } | undefined;
     finished?: string[][] | undefined;
 }>;
 export type SpacesTreeResult = z.infer<typeof spacesTreeResult>;
@@ -244,7 +321,50 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     parent?: "off" | "stopped" | "on" | null | undefined;
 }>;
 export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>;
-/** Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not said. */
+/**
+ * 2.134.0. One step of the plans of the top-level space `spaces.states` was asked about (`space`), whether or not it
+ * was started: `module` and `id` name it, `title` is the plan's, `after` the ids of the steps of the same plan it
+ * waits for. `space`: the space a start made for it, still in the tree; null when it has none yet — a step the map
+ * draws as a ghost, not started. `top`: the top-level space whose plan it is. `plan`: the plan's module, as the person
+ * reads it. `state` and `why` as `spaceStateOf` says them for the step (a ghost's too), with its turn and the plan's order.
+ */
+export declare const spaceStepRowSchema: z.ZodObject<{
+    top: z.ZodString;
+    module: z.ZodString;
+    id: z.ZodString;
+    title: z.ZodCatch<z.ZodString>;
+    after: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    space: z.ZodDefault<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>;
+    plan: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    state: z.ZodEnum<[string, ...string[]]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    space: string[] | null;
+    why: string;
+    title: string;
+    after: string[];
+    module: string;
+    plan: string | null;
+    state: string;
+    top: string;
+}, {
+    id: string;
+    module: string;
+    state: string;
+    top: string;
+    space?: string[] | null | undefined;
+    why?: string | undefined;
+    title?: unknown;
+    after?: string[] | undefined;
+    plan?: string | null | undefined;
+}>;
+export type SpaceStepRow = z.infer<typeof spaceStepRowSchema>;
+/**
+ * Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not
+ * said. `steps` (2.134.0): the plans' steps of the top-level space asked about, in plan order, started or not
+ * (`spaceStepRowSchema`); `[]` when `space` was left out, the space has no plan, or the host is older.
+ */
 export declare const spacesStatesResult: z.ZodObject<{
     states: z.ZodArray<z.ZodObject<{
         space: z.ZodArray<z.ZodString, "many">;
@@ -275,7 +395,49 @@ export declare const spacesStatesResult: z.ZodObject<{
     }, {
         parent?: "off" | "stopped" | "on" | null | undefined;
     }>>;
+    steps: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        top: z.ZodString;
+        module: z.ZodString;
+        id: z.ZodString;
+        title: z.ZodCatch<z.ZodString>;
+        after: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        space: z.ZodDefault<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>;
+        plan: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+        state: z.ZodEnum<[string, ...string[]]>;
+        why: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        space: string[] | null;
+        why: string;
+        title: string;
+        after: string[];
+        module: string;
+        plan: string | null;
+        state: string;
+        top: string;
+    }, {
+        id: string;
+        module: string;
+        state: string;
+        top: string;
+        space?: string[] | null | undefined;
+        why?: string | undefined;
+        title?: unknown;
+        after?: string[] | undefined;
+        plan?: string | null | undefined;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
+    steps: {
+        id: string;
+        space: string[] | null;
+        why: string;
+        title: string;
+        after: string[];
+        module: string;
+        plan: string | null;
+        state: string;
+        top: string;
+    }[];
     root: {
         parent: "off" | "stopped" | "on" | null;
     };
@@ -296,6 +458,17 @@ export declare const spacesStatesResult: z.ZodObject<{
         watched?: number | undefined;
         parent?: "off" | "stopped" | "on" | null | undefined;
     }[];
+    steps?: {
+        id: string;
+        module: string;
+        state: string;
+        top: string;
+        space?: string[] | null | undefined;
+        why?: string | undefined;
+        title?: unknown;
+        after?: string[] | undefined;
+        plan?: string | null | undefined;
+    }[] | undefined;
     root?: {
         parent?: "off" | "stopped" | "on" | null | undefined;
     } | undefined;

@@ -1464,6 +1464,13 @@ export {
   type SpaceStateRow,
   type SpacesLinkResult,
   type SpacesParentResult,
+  /* 2.134.0: each space's kehikko, and the plans' steps started or not. */
+  spaceKehikkoSchema,
+  spaceMapNodeSchema,
+  spaceStepRowSchema,
+  type SpaceKehikko,
+  type SpaceMapNode,
+  type SpaceStepRow,
 } from './space-map.js'
 
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */

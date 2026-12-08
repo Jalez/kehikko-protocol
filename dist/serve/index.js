@@ -10,7 +10,7 @@ export { DEFAULT_FRAME_ORIGINS, frameAncestors, frameOrigins } from './origins.j
 /* The host that started this module, and the only doors a session is handed on it (2.95.0). */
 export { askedHosts, doorConfigProblems, doorTarget, doorUrl, isStableDoor, keptFolderName, legacyKeptFolderName, loopbackOrigin, stableDoor, stableDoors, startingHost, tokenOnDoor, HOST_DOOR_MODULE, HOST_ENV, MODULE_PATH_PREFIX, } from './host-door.js';
 /* Whether a folder is a project the host holds: a module's server asks before it reads one. */
-export { hostHasProject, hostIsProjectUrls, hostProject, forgetHostProjects, resolveDoorProject, hostPlace, hostPlaceUrls, placeTokenOf, resolveDoorPlace, PLACE_PATH, IS_PROJECT_PATH, isProjectResult, NO_HOST_ANSWERED, } from './host.js';
+export { hostHasProject, hostIsProjectUrls, hostProject, forgetHostProjects, resolveDoorProject, hostProjectNamed, hostProjectNamedUrls, PROJECT_NAMED_PATH, projectNamedResult, hostPlace, hostPlaceUrls, placeTokenOf, resolveDoorPlace, PLACE_PATH, IS_PROJECT_PATH, isProjectResult, NO_HOST_ANSWERED, } from './host.js';
 export { DOOR_PROJECT_SAYS, DOOR_PLACE_SAYS, PLACE_PARAM, placeDefaults } from '../door.js';
 export { neighbourPorts, portOf, readRegistration, registerAt, registerNotice, takesOver, registryDir, } from './registry.js';
 export { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound, serves, } from './plugin.js';

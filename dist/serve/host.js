@@ -172,17 +172,84 @@ async function askHost(path, urls, asked, options) {
 export async function hostHasProject(folder, options = {}) {
     return (await hostProject(folder, options)).project;
 }
+/* ------------------------------------------------------------------------ *
+ * A project by its name or id (2.134.0)
+ * ------------------------------------------------------------------------ */
+/**
+ * The host's route for one project named by its id, its folder or its exact name: `GET /host/project-named?named=<it>`
+ * (2.134.0), answered to programs on this machine like `/host/is-project`. Strict: an id, a folder, or a name only one
+ * project has, case aside — never a prefix or a guess. One project at most is named, never the list.
+ */
+export const PROJECT_NAMED_PATH = '/host/project-named';
+/** What the host answers: `project: true` with the project's folder (`path`), `id` and `name`; or `project: false` and why, in words. */
+export const projectNamedResult = z.object({
+    ok: z.literal(true),
+    project: z.boolean(),
+    path: optional(z.string().min(1).max(4096).refine((path) => isAbsolute(path))),
+    id: optional(z.string().regex(PROJECT_ID)),
+    name: optional(z.string().max(LIMITS.TITLE)),
+    why: optional(z.string().max(LIMITS.REASON)),
+});
+/** The URLs `hostProjectNamed` asks, in order. Pure; exported for tests. */
+export function hostProjectNamedUrls(named, env = process.env) {
+    return hostOrigins(env).map((origin) => `${origin}${PROJECT_NAMED_PATH}?named=${encodeURIComponent(named)}`);
+}
+/**
+ * The project the host holds by `named` — its id, folder or exact name (2.134.0). Asks the host that started this module
+ * (`askedHosts`) until one says `project: true` with a folder. Fails closed: no answer, an answer of another shape, or an
+ * older host that has no such route is `project: false` (with the host's words when it said some). Never throws.
+ */
+export async function hostProjectNamed(named, options = {}) {
+    if (typeof named !== 'string' || !named.trim() || named.length > 4096)
+        return { project: false, why: DOOR_PROJECT_SAYS.unnamed };
+    const asked = options.fetch ?? fetch;
+    let no = null;
+    for (const url of hostProjectNamedUrls(named.trim(), options.env ?? process.env)) {
+        const control = new AbortController();
+        const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
+        try {
+            const response = await asked(url, { signal: control.signal });
+            if (!response.ok)
+                continue;
+            const read = projectNamedResult.safeParse(await response.json());
+            if (!read.success)
+                continue;
+            const said = read.data;
+            if (said.project && said.path)
+                return { project: true, path: said.path, ...(said.id ? { id: said.id } : {}), ...(said.name ? { name: said.name } : {}) };
+            if (!no?.why)
+                no = { project: false, ...(said.why ? { why: said.why } : {}) };
+        }
+        catch {
+            /* Not this origin. */
+        }
+        finally {
+            clearTimeout(timer);
+        }
+    }
+    return no ?? { project: false, why: NO_HOST_ANSWERED };
+}
 /**
  * Resolves the project a door was handed (2.3.0): a tool call's arguments (read with `doorContext`,
  * so `projectPath` still counts) or the folder itself. Asks the host; when the folder is a path a
  * project had, follows `movedTo` ONCE — the new path must answer `project: true` with the same id —
  * and otherwise refuses in `DOOR_PROJECT_SAYS`'s words. Never throws. Server-side only, like
  * `hostProject`.
+ *
+ * Since 2.134.0 a project may also be named by its id or its exact name, as the host's own door takes
+ * it: anything that is not an absolute folder is asked of the host by name (`hostProjectNamed`), and the
+ * answer's folder is the one to work on. A host older than 2.134.0 answers no such name: refused as before.
  */
 export async function resolveDoorProject(input, options = {}) {
     const named = typeof input === 'string' ? (input.trim() ? input.trim() : null) : doorContext(input).project?.trim() || null;
     if (!named)
         return { ok: false, reason: 'unnamed', why: DOOR_PROJECT_SAYS.unnamed };
+    if (!isAbsolute(named)) {
+        const byName = await hostProjectNamed(named, options);
+        if (byName.project)
+            return { ok: true, path: byName.path, ...(byName.id ? { id: byName.id } : {}), ...(byName.name ? { name: byName.name } : {}) };
+        return { ok: false, reason: 'not-project', why: byName.why && byName.why !== NO_HOST_ANSWERED ? byName.why : DOOR_PROJECT_SAYS.notProject(named) };
+    }
     const first = await hostProject(named, options);
     if (first.project)
         return { ok: true, path: first.path, ...(first.id ? { id: first.id } : {}) };

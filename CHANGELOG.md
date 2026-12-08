@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.134.0 — 2026-12-08
+
+Kind: feature
+
+What a Map module needs that 2.132.0 left out: which kehikko each space uses, the plans' steps that were not started yet, and a project named by its name or id. `PROTOCOL` is still 2. See [the spaces' map](docs/space-map.md).
+
+- `spaces.tree`: each node carries `kehikko` (`spaceKehikkoSchema`: `key`, `name`, `id`, `own` — its own, or the nearest one above it), and the answer `root.kehikko`. `spaceMapNodeSchema`, `SpaceMapNode`. Null from an older host; a malformed one is dropped.
+- `spaces.states` with `space`: `steps`, every step of that top-level space's plans, started or not (`spaceStepRowSchema`: `top`, `module`, `id`, `title`, `after`, `space` — null when not started, a ghost — `plan`, `state`, `why`). `[]` from an older host.
+- `/serve`: `hostProjectNamed`, `hostProjectNamedUrls`, `PROJECT_NAMED_PATH` (`GET /host/project-named?named=`), `projectNamedResult`: one project by its id, folder or exact name, never the list. `resolveDoorProject` asks it for anything that is not an absolute folder and says the project's `name`; an older host refuses a name as before.
+
 ## 2.133.0 — 2026-12-08
 
 Kind: feature
