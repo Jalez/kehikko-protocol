@@ -4,6 +4,7 @@ import { MODULE_ID } from './ids.js'
 import { LIMITS } from './limits.js'
 import { PLAN_ID } from './plan.js'
 import { spaceIdsSchema, SPACE_ID, type SpaceNode } from './spaces.js'
+import { spaceHoldsSchema } from './tree.js'
 import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js'
 
 /**
@@ -90,6 +91,11 @@ export const spacesTreeResult = z.object({
   tree: z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
   finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
   root: z.object({ kehikko: kehikkoOrNull }).default({ kehikko: null }),
+  /**
+   * 2.135.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
+   * the rest): what a module moving its epic-keyed data into the tree reads with `spaceOfHeld`. `[]` from an older host.
+   */
+  holds: spaceHoldsSchema.default([]),
 })
 export type SpacesTreeResult = z.infer<typeof spacesTreeResult>
 

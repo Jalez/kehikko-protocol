@@ -1275,6 +1275,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         settings?: unknown;
         protocol?: string | undefined;
         prompt?: boolean | undefined;
+        storage?: boolean | undefined;
         scopes?: ("epic" | "project")[] | undefined;
         skills?: {
             name: string;
@@ -1282,7 +1283,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
         }[] | undefined;
-        storage?: boolean | undefined;
         agentSessions?: unknown;
         navigates?: unknown;
     }>>;
@@ -1525,6 +1525,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         settings?: unknown;
         protocol?: string | undefined;
         prompt?: boolean | undefined;
+        storage?: boolean | undefined;
         scopes?: ("epic" | "project")[] | undefined;
         skills?: {
             name: string;
@@ -1532,7 +1533,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
         }[] | undefined;
-        storage?: boolean | undefined;
         agentSessions?: unknown;
         navigates?: unknown;
     } | undefined;
@@ -1787,6 +1787,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         settings?: unknown;
         protocol?: string | undefined;
         prompt?: boolean | undefined;
+        storage?: boolean | undefined;
         scopes?: ("epic" | "project")[] | undefined;
         skills?: {
             name: string;
@@ -1794,7 +1795,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
         }[] | undefined;
-        storage?: boolean | undefined;
         agentSessions?: unknown;
         navigates?: unknown;
     } | undefined;

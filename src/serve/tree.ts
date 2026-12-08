@@ -1,0 +1,445 @@
+import { createHash } from 'node:crypto'
+import { copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { isAbsolute } from 'node:path'
+
+import { HOLDINGS_FILE, HOLDINGS_VERSION, partHoldings, type PartHoldings } from '../holdings.js'
+import { LIMITS } from '../limits.js'
+import { PLAN_FILE, PLAN_VERSION, planIn, planSchema, type Plan, type PlanInput } from '../plan.js'
+import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js'
+import { SPACE_ID, spaceIdsOf, type SpaceLike } from '../spaces.js'
+import { readKehikotMoves, readMovedFile, type KehikotMove, type MovedEntry } from '../tree.js'
+
+/**
+ * 2.135.0. `.kehikot/` mirrors the tree of spaces (`TREE_MODULES` in `project.ts`): the I/O. A module
+ * makes only its own `modules/<m>/` folder in a space the host has made (`ensureModuleDir`); it never
+ * makes a space's folder, so a stale path cannot bring back the ghost of a space that moved. Reading
+ * every space's files at once (`readSpaceHoldings`, `readSpacePlans`) is the host's. Moving a module's
+ * old flat folder into the tree is `adoptRootFolder` (all of it to Root) or `copyIntoTree` (split by
+ * space): copied, read back, and switched by writing `moved.json` LAST; the old folder is never touched.
+ * Synchronous, like the other files here.
+ */
+
+/** The project's root, resolved, or null for no project, a relative path or a folder that is not there. */
+function rootOf(projectPath: string | null | undefined): string | null {
+  if (typeof projectPath !== 'string' || !projectPath.trim() || !isAbsolute(projectPath.trim())) return null
+  try {
+    return realpathSync(projectPath.trim())
+  } catch {
+    return null
+  }
+}
+
+const isDir = (path: string): boolean => {
+  try {
+    return lstatSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+/** Why a module could not have its folder in a space: the space is not there (moved, removed) or the project has not moved. */
+export class SpaceFolderMissing extends Error {
+  readonly code = 'ESPACEGONE'
+}
+
+/**
+ * Make (when missing) and answer ONE module's folder in ONE space: `<space>/modules/<m>`, Root's for
+ * `null` / `[]`. Only that folder (and `modules/` beside the space's `spaces/`) is ever made: when the
+ * space's own folder is not there — it moved or was removed, or the project's `.kehikot` has not moved
+ * to the tree — this throws `SpaceFolderMissing` with a sentence, and the module reads the tree again
+ * (`spaces.tree`) rather than making the folder. Null when there is no project. Throws when the folder
+ * resolves outside the project.
+ */
+export function ensureModuleDir(projectPath: string | null | undefined, moduleId: string, space: SpaceLike | null): string | null {
+  const root = rootOf(projectPath)
+  const dir = moduleDir(projectPath, moduleId, space)
+  const home = spaceDir(projectPath, space)
+  if (root === null || dir === null || home === null) return null
+  /* One rule at every depth, Root included: the space's own folder is there, made by the host. */
+  if (!isDir(home)) {
+    const ids = spaceIdsOf(space)
+    throw new SpaceFolderMissing(
+      `The space ${ids.length ? ids.join('/') : 'Root'} has no folder in ${KEHIKOT_DIR}/: it moved or was removed, or the project has no ${KEHIKOT_DIR}/ yet. Read the tree again (spaces.tree) and write where it is now.`,
+    )
+  }
+  const real = realpathSync(home)
+  if (!within(root, real)) throw new Error(`${home} resolves outside ${root}. A module writes inside the project it is about.`)
+  mkdirSync(dir, { recursive: true })
+  if (!within(root, realpathSync(dir))) throw new Error(`${dir} resolves outside ${root}. A module writes inside the project it is about.`)
+  return dir
+}
+
+/** One space's folder found on disk: its path of ids (`[]` for Root) and its folder. */
+export interface FoundSpace {
+  ids: string[]
+  dir: string
+}
+
+/**
+ * THE walk of the tree's folders: the space at `from` (`[]`, Root, by default) and every space folder under it,
+ * depth first, by name — the one helper every subtree read is made of, at every depth, Root being a space like any
+ * other. Under a `.kehikot` folder or a copy of one. Bounded by `LIMITS.SPACES` and `LIMITS.SPACE_DEPTH`; links
+ * are not followed and a name that is no space id is skipped; `[]` when `from` has no folder. The HOST's read of what is
+ * on disk: a module reads the tree from `spaces.tree` and its own subtree through the protocol's subtree core
+ * (`readSubtree`), never from folders.
+ */
+export function spaceFoldersUnder(kehikotFolder: string, from: SpaceLike | null = []): FoundSpace[] {
+  const start = spaceIdsOf(from)
+  const top = spaceDirUnder(kehikotFolder, start)
+  if (!isDir(top)) return []
+  const out: FoundSpace[] = [{ ids: start, dir: top }]
+  const walk = (dir: string, above: string[]): void => {
+    if (above.length >= LIMITS.SPACE_DEPTH) return
+    let names: string[]
+    try {
+      names = readdirSync(`${dir}/${TREE_SPACES}`).sort()
+    } catch {
+      return
+    }
+    for (const name of names) {
+      if (out.length > LIMITS.SPACES || !SPACE_ID.test(name)) continue
+      const at = `${dir}/${TREE_SPACES}/${name}`
+      if (!isDir(at)) continue
+      const ids = [...above, name]
+      out.push({ ids, dir: at })
+      walk(at, ids)
+    }
+  }
+  walk(top, start)
+  return out
+}
+
+/** A small JSON object file under the project, or null: no link out, a regular file, at most `bytes`. */
+function readSmall(root: string, file: string, bytes: number): Record<string, unknown> | null {
+  try {
+    const real = realpathSync(file)
+    if (!within(root, real)) return null
+    const found = statSync(real)
+    if (!found.isFile() || found.size > bytes) return null
+    const parsed: unknown = JSON.parse(readFileSync(real, 'utf8'))
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+/** The module folders in one space's `modules/`, by name, the host's own left out. */
+function moduleFoldersIn(spaceFolder: string): string[] {
+  try {
+    return readdirSync(`${spaceFolder}/${TREE_MODULES}`)
+      .filter((name) => MODULE_FOLDER.test(name) && name !== HOST_FOLDER)
+      .sort()
+      .slice(0, LIMITS.HOLDINGS_MODULES)
+  } catch {
+    return []
+  }
+}
+
+/** What one module holds for one space, as `readSpaceHoldings` found it. */
+export interface SpaceHoldings {
+  ids: string[]
+  folder: string
+  holdings: PartHoldings
+}
+
+/**
+ * What every module holds for every space of a subtree (`from`, Root's by default: the whole project, Root
+ * itself included), in the tree layout: each space's `modules/<m>/parts.json` says what THAT module holds for
+ * THAT space (`{ documents, refs }`). The host's reader; never throws,
+ * never writes; `[]` for no project or a project that has not moved. A file over
+ * `LIMITS.HOLDINGS_BYTES`, not a regular file, or resolving outside the project is skipped.
+ */
+export function readSpaceHoldings(projectPath: string | null | undefined, from: SpaceLike | null = []): SpaceHoldings[] {
+  const root = rootOf(projectPath)
+  const base = kehikotDir(projectPath)
+  if (root === null || base === null) return []
+  const out: SpaceHoldings[] = []
+  for (const space of spaceFoldersUnder(base, from)) {
+    for (const folder of moduleFoldersIn(space.dir)) {
+      const held = partHoldings(readSmall(root, `${space.dir}/${TREE_MODULES}/${folder}/${HOLDINGS_FILE}.json`, LIMITS.HOLDINGS_BYTES))
+      if (held) out.push({ ids: space.ids, folder, holdings: held })
+    }
+  }
+  return out
+}
+
+/** Write a JSON text beside and rename it into place: a reader never finds half. */
+function writeAtomic(file: string, text: string): void {
+  const temporary = `${file}.${process.pid}.tmp`
+  try {
+    rmSync(temporary, { force: true })
+    writeFileSync(temporary, text, { flag: 'wx' })
+    renameSync(temporary, file)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
+  }
+}
+
+/** The file's text when it is a regular file, else null (a link or a folder is never read through). */
+function before(file: string): string | null {
+  const found = lstatSync(file, { throwIfNoEntry: false })
+  if (!found?.isFile()) return null
+  try {
+    return readFileSync(file, 'utf8')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Publish what ONE module holds for ONE space, in the tree layout: the space's `modules/<m>/parts.json`
+ * becomes `{ version, documents, refs }`; nothing held removes what it said (the file says nothing
+ * held). Documents are project-relative paths. Atomic. Null when there is no project; throws
+ * `SpaceFolderMissing` when the space has no folder (`ensureModuleDir`).
+ */
+export function writeSpaceHoldings(
+  projectPath: string | null | undefined,
+  moduleId: string,
+  space: SpaceLike,
+  holdings: { documents?: readonly string[]; refs?: readonly string[] },
+): { file: string; changed: boolean } | null {
+  const dir = ensureModuleDir(projectPath, moduleId, space)
+  if (dir === null) return null
+  const file = `${dir}/${HOLDINGS_FILE}.json`
+  const held = partHoldings({ documents: [...(holdings.documents ?? [])], refs: [...(holdings.refs ?? [])] }) ?? { documents: [], refs: [] }
+  const text = `${JSON.stringify({ version: HOLDINGS_VERSION, ...held }, null, 2)}\n`
+  if (before(file) === text) return { file, changed: false }
+  writeAtomic(file, text)
+  return { file, changed: true }
+}
+
+/** One module's plan for one space, as `readSpacePlans` found it. */
+export interface SpacePlan {
+  ids: string[]
+  folder: string
+  /** The module the file says wrote it, when that module's folder is this folder; else null. */
+  module: string | null
+  plan: Plan
+}
+
+/**
+ * Every module's plan for every space of a subtree (`from`, Root's by default, Root included), in the tree layout (`<space>/modules/<m>/steps.json`,
+ * `{ version, module, plan }`). The host's reader; never throws, never writes.
+ */
+export function readSpacePlans(projectPath: string | null | undefined, from: SpaceLike | null = []): SpacePlan[] {
+  const root = rootOf(projectPath)
+  const base = kehikotDir(projectPath)
+  if (root === null || base === null) return []
+  const out: SpacePlan[] = []
+  for (const space of spaceFoldersUnder(base, from)) {
+    for (const folder of moduleFoldersIn(space.dir)) {
+      const raw = readSmall(root, `${space.dir}/${TREE_MODULES}/${folder}/${PLAN_FILE}.json`, LIMITS.HOLDINGS_BYTES)
+      const plan = raw ? planIn(raw.plan) : null
+      if (!raw || !plan) continue
+      let module: string | null = null
+      try {
+        if (typeof raw.module === 'string' && moduleFolder(raw.module) === folder) module = raw.module
+      } catch {
+        /* Not a module id: the file names no module. */
+      }
+      out.push({ ids: space.ids, folder, module, plan })
+    }
+  }
+  return out
+}
+
+/**
+ * Publish ONE module's plan for ONE space, in the tree layout; `null` takes it out (the file is
+ * removed). Held to `planSchema` and refused whole with the issue. Atomic. Null when there is no
+ * project; throws `SpaceFolderMissing` when the space has no folder.
+ */
+export function writeSpacePlan(projectPath: string | null | undefined, moduleId: string, space: SpaceLike, plan: PlanInput | null): { file: string; changed: boolean } | null {
+  const dir = ensureModuleDir(projectPath, moduleId, space)
+  if (dir === null) return null
+  const file = `${dir}/${PLAN_FILE}.json`
+  if (plan === null) {
+    const had = before(file) !== null
+    if (had) rmSync(file, { force: true })
+    return { file, changed: had }
+  }
+  const parsed = planSchema.safeParse(plan)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    throw new Error(`The plan for ${spaceIdsOf(space).join('/')} does not fit the protocol's shape: ${issue?.path.join('.') || 'plan'} — ${issue?.message ?? 'malformed'}.`)
+  }
+  const text = `${JSON.stringify({ version: PLAN_VERSION, module: moduleId, plan: planIn(parsed.data) }, null, 2)}\n`
+  if (before(file) === text) return { file, changed: false }
+  writeAtomic(file, text)
+  return { file, changed: true }
+}
+
+/** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */
+export function readMoves(projectPath: string | null | undefined): KehikotMove[] {
+  const root = rootOf(projectPath)
+  const base = kehikotDir(projectPath)
+  if (root === null || base === null) return []
+  return readKehikotMoves(readSmall(root, `${base}/${TREE_MODULES}/${HOST_FOLDER}/${MOVES_FILE}.json`, LIMITS.HOLDINGS_BYTES * 4))
+}
+
+/** A module's `moved.json` in a project (Root's `modules/<m>/`), or `[]`: what it moved where. Never throws. */
+export function readMoved(projectPath: string | null | undefined, moduleId: string): MovedEntry[] {
+  const root = rootOf(projectPath)
+  const dir = moduleDir(projectPath, moduleId, null)
+  if (root === null || dir === null) return []
+  return readMovedFile(readSmall(root, `${dir}/${MOVED_FILE}.json`, LIMITS.HOLDINGS_BYTES * 4))
+}
+
+/** Every regular file under a folder, relative to it, with a hash of its bytes; links are not followed. Bounded. */
+function filesUnder(dir: string, limit = 10_000): Map<string, string> {
+  const out = new Map<string, string>()
+  const walk = (at: string, rel: string): void => {
+    let names: string[]
+    try {
+      names = readdirSync(at).sort()
+    } catch {
+      return
+    }
+    for (const name of names) {
+      if (out.size >= limit) return
+      const full = `${at}/${name}`
+      const one = rel ? `${rel}/${name}` : name
+      const found = lstatSync(full, { throwIfNoEntry: false })
+      if (found?.isDirectory()) walk(full, one)
+      else if (found?.isFile()) out.set(one, createHash('sha1').update(readFileSync(full)).digest('hex'))
+    }
+  }
+  walk(dir, '')
+  return out
+}
+
+/** Copy a file or a folder (regular files and folders only; links are left out). */
+function copyInto(from: string, to: string): void {
+  const found = lstatSync(from, { throwIfNoEntry: false })
+  if (found?.isDirectory()) {
+    mkdirSync(to, { recursive: true })
+    for (const name of readdirSync(from)) copyInto(`${from}/${name}`, `${to}/${name}`)
+  } else if (found?.isFile()) {
+    copyFileSync(from, to)
+  }
+}
+
+/** What moving a module's old folder into the tree did. */
+export interface TreeAdopted {
+  /** `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder; `refused`: see `why`. */
+  outcome: 'moved' | 'already' | 'nothing' | 'refused'
+  why: string
+  /** How many files were copied. */
+  files: number
+}
+
+const stamp = (): string => new Date().toISOString()
+
+/**
+ * The whole of a project-wide module's old flat folder (`.kehikot/<m>/`) moved to Root's
+ * `.kehikot/modules/<m>/`: copied into a staging folder beside it, read back (every file, by hash),
+ * renamed into place, and switched by writing `modules/<m>/moved.json` LAST (`{ from: .kehikot/<m>,
+ * to: .kehikot/modules/<m> }`). The old folder is kept untouched. Idempotent: with `moved.json` there
+ * it does nothing. Refuses, with a sentence, when the project's `.kehikot` has not moved to the tree,
+ * or Root already has a folder for the module that holds something and no `moved.json`. Never throws.
+ */
+export function adoptRootFolder(projectPath: string | null | undefined, moduleId: string): TreeAdopted {
+  const folder = (() => {
+    try {
+      return moduleFolder(moduleId)
+    } catch {
+      return null
+    }
+  })()
+  const root = rootOf(projectPath)
+  const base = kehikotDir(projectPath)
+  if (folder === null || root === null || base === null) return { outcome: 'refused', why: 'There is no project, or no module of that id.', files: 0 }
+  /* The whole folder is one piece, for Root: the general move, not a second one. */
+  return copyIntoTree(projectPath, moduleId, isDir(`${base}/${folder}`) ? [{ from: '', to: { space: [], path: '' } }] : [])
+}
+
+/** One piece of a module's old folder and where in the tree it goes: `from` relative to `.kehikot/<m>/` (`''`: all of it), `to.path` relative to the space's `modules/<m>/`. */
+export interface TreeCopy {
+  from: string
+  to: { space: SpaceLike | null; path: string }
+}
+
+const safeRel = (rel: string): boolean => rel === '' || rel.split('/').every((one) => one !== '' && one !== '.' && one !== '..' && !one.includes('\\'))
+
+/**
+ * A module's old flat folder moved into the tree, split as the module says (`entries`: each piece of
+ * `.kehikot/<m>/` and the space it belongs to; `spaceOfHeld` says where epic-keyed data goes): every
+ * piece copied into a staging name beside where it goes, read back by hash, renamed into place, and the
+ * move switched by writing Root's `modules/<m>/moved.json` LAST with every piece's `from` and `to`. The
+ * old folder is never touched. A space with no folder refuses the whole move before anything is copied
+ * (the module reads the tree again). A piece whose place already holds something refuses it too. Never
+ * throws; idempotent once `moved.json` is written.
+ */
+export function copyIntoTree(projectPath: string | null | undefined, moduleId: string, entries: readonly TreeCopy[]): TreeAdopted {
+  const refused = (why: string): TreeAdopted => ({ outcome: 'refused', why, files: 0 })
+  let folder: string
+  try {
+    folder = moduleFolder(moduleId)
+  } catch (error) {
+    return refused((error as Error).message)
+  }
+  const root = rootOf(projectPath)
+  const base = kehikotDir(projectPath)
+  if (root === null || base === null) return refused('There is no project.')
+  const rootDir = moduleDir(projectPath, moduleId, [])!
+  const switchFile = `${rootDir}/${MOVED_FILE}.json`
+  if (before(switchFile) !== null) return { outcome: 'already', why: '', files: 0 }
+
+  /* Every piece checked and placed before anything is copied. */
+  const old = `${base}/${folder}`
+  const plan: { from: string; to: string; relFrom: string; relTo: string }[] = []
+  for (const entry of entries) {
+    if (!safeRel(entry.from) || !safeRel(entry.to.path)) return refused(`"${entry.from}" → "${entry.to.path}" is not a path inside the module's folder.`)
+    const ids = spaceIdsOf(entry.to.space)
+    let dir: string
+    try {
+      dir = moduleDir(projectPath, moduleId, ids)!
+    } catch (error) {
+      return refused((error as Error).message)
+    }
+    if (!isDir(spaceDir(projectPath, ids)!)) return refused(`The space ${ids.length ? ids.join('/') : 'Root'} has no folder in ${KEHIKOT_DIR}/: read the tree again and say where its data goes now.`)
+    const from = entry.from ? `${old}/${entry.from}` : old
+    if (!lstatSync(from, { throwIfNoEntry: false })) continue
+    const to = entry.to.path ? `${dir}/${entry.to.path}` : dir
+    if (lstatSync(to, { throwIfNoEntry: false }) && !(isDir(to) && readdirSync(to).length === 0)) return refused(`${to.slice(root.length + 1)} already holds something, so ${folder} was not moved.`)
+    if (!within(root, from) || !within(root, to)) return refused(`${from} or ${to} is outside the project.`)
+    plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1) })
+  }
+  if (!plan.length && !isDir(old)) return { outcome: 'nothing', why: '', files: 0 }
+
+  let files = 0
+  const staged: { staging: string; to: string }[] = []
+  try {
+    for (const one of plan) {
+      const staging = `${one.to}.staging-${process.pid}`
+      rmSync(staging, { recursive: true, force: true })
+      mkdirSync(`${one.to}/..`, { recursive: true })
+      copyInto(one.from, staging)
+      /* Read back: the same files with the same bytes. */
+      const want = isDir(one.from) ? filesUnder(one.from) : new Map([['', createHash('sha1').update(readFileSync(one.from)).digest('hex')]])
+      const got = isDir(staging) ? filesUnder(staging) : new Map([['', createHash('sha1').update(readFileSync(staging)).digest('hex')]])
+      if (want.size !== got.size || [...want].some(([name, hash]) => got.get(name) !== hash)) {
+        throw new Error(`${one.relFrom} did not read back as copied`)
+      }
+      files += want.size
+      staged.push({ staging, to: one.to })
+    }
+    for (const one of staged) {
+      if (isDir(one.to)) rmSync(one.to, { recursive: true })
+      renameSync(one.staging, one.to)
+    }
+    mkdirSync(rootDir, { recursive: true })
+    const moved = plan.map((one) => ({ from: one.relFrom, to: one.relTo }))
+    writeAtomic(switchFile, `${JSON.stringify({ version: 1, at: stamp(), moved }, null, 2)}\n`)
+  } catch (error) {
+    for (const one of staged) rmSync(one.staging, { recursive: true, force: true })
+    return refused(`${folder} was not moved into the tree: ${(error as Error).message}. Its old folder is as it was.`)
+  }
+  return { outcome: 'moved', why: '', files }
+}
+
+/** Whether a module has moved its data into the tree in this project: its Root `moved.json` is there. */
+export function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean {
+  const dir = moduleDir(projectPath, moduleId, null)
+  return dir !== null && before(`${dir}/${MOVED_FILE}.json`) !== null
+}

@@ -577,4 +577,15 @@ export const LIMITS = {
   UNINSTALL_MS: 60_000,
   /** 2.108.0. How many items each list of a clean-up's report holds; more are cut. */
   UNINSTALL_ITEMS: 200,
+  /** 2.135.0. How many moves the host's moves log (`.kehikot/modules/host/moves.json`) keeps; the oldest go first. */
+  KEHIKOT_MOVES: 500,
+  /** 2.135.0. How long a path under `.kehikot/` in a moves record may be, in characters (macOS allows 1024 in all). */
+  KEHIKOT_PATH: 1024,
+  /** 2.135.0. How many entries one module's `moved.json` holds. */
+  MOVED_ENTRIES: 2000,
+  /**
+   * 2.135.0. The longest path, relative to `.kehikot/`, a host lets a space folder reach by a create or a move: well
+   * under the 1024 characters macOS allows a whole path, leaving room for the project's own folder and a module's files.
+   */
+  SPACE_PATH: 600,
 } as const

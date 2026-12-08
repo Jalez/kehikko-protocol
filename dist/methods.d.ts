@@ -3540,9 +3540,9 @@ export declare const navigationResult: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     why: string;
     epic: string | null;
-    outcome: "declined" | "moved" | "no-such-target";
+    outcome: "moved" | "declined" | "no-such-target";
 }, {
-    outcome: "declined" | "moved" | "no-such-target";
+    outcome: "moved" | "declined" | "no-such-target";
     why?: string | undefined;
     epic?: string | null | undefined;
 }>;

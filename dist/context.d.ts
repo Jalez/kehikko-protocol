@@ -1051,6 +1051,14 @@ export declare const contextSchema: z.ZodObject<{
         id: string;
         picked?: string[] | undefined;
     }>>>;
+    /**
+     * 2.135.0. How the open project's `.kehikot/` is laid out: `'tree'` once it mirrors the tree of spaces
+     * (`TREE_MODULES` in `project.ts`), where a module keeps a space's data in `moduleDir(p, id, space)`
+     * and the whole project's in `moduleDir(p, id, null)`. Absent or null: the flat layout, one folder per
+     * module (`moduleDir(p, id)`), from an older host or a project that has not moved. Read it with
+     * `storageOf`. One that does not parse reads as absent.
+     */
+    storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
 }, "strip", z.ZodTypeAny, {
     space: {
         path: {
@@ -1166,6 +1174,7 @@ export declare const contextSchema: z.ZodObject<{
         background: "none" | "card";
     } | undefined;
     kept?: string | null | undefined;
+    storage?: "tree" | null | undefined;
 }, {
     space?: {
         path: {
@@ -1275,6 +1284,7 @@ export declare const contextSchema: z.ZodObject<{
         source: string;
         epic?: string | null | undefined;
     }[] | undefined;
+    storage?: unknown;
 }>;
 export type ModuleContext = z.infer<typeof contextSchema>;
 /**

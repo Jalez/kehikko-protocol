@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SpaceLike } from './spaces.js';
 import { type ConversationPlace } from './inbox.js';
 /**
  * 2.81.0. SERVICES: one module provides a service, others consume it, and neither names the other.
@@ -316,6 +317,11 @@ export declare const serviceTool: z.ZodString;
 export declare const servicePath: z.ZodEffects<z.ZodString, string, string>;
 /** Where the epic goes in a folder template (`document.proposals`'s `root`). */
 export declare const SERVICE_EPIC = "{epic}";
+/**
+ * 2.135.0. Where the space's folder goes in a folder template: `.kehikot/spaces/<a>/…` (`spaceFolder`), so a
+ * document kept in the tree says `{space}/modules/paper`. A template may name `{epic}`, `{space}` or both.
+ */
+export declare const SERVICE_SPACE = "{space}";
 /**
  * `document.proposals` (2.83.0): a module that keeps a document per epic — its source files under one
  * folder — and takes edits to it only as PROPOSALS the person accepts or rejects.
@@ -2574,9 +2580,12 @@ export interface SeenRun {
  * `wholeSuiteOnly`, it runs the whole suite (`wholeSuite`). False otherwise — never flag on your own rule.
  */
 export declare function wantsQueued(queue: Pick<WorkQueue, 'run' | 'wants'>, run: SeenRun): boolean;
-/** The document's folder for an epic, relative to the project (`root` with the epic in it). */
-export declare function documentRoot(document: Pick<DocumentProposals, 'root'>, epic: string): string;
-/** The folder every epic's document is under, relative to the project: `root` up to the first `{epic}`, without the trailing `/`. */
+/**
+ * The document's folder for an epic, relative to the project (`root` with the epic in it). 2.135.0: and with the
+ * space's folder for `{space}` (`spaceFolder`): the space given, or the epic's own top-level space when none is.
+ */
+export declare function documentRoot(document: Pick<DocumentProposals, 'root'>, epic: string, space?: SpaceLike | null): string;
+/** The folder every epic's document is under, relative to the project: `root` up to the first `{epic}` (2.135.0: or `{space}`), without the trailing `/`. */
 export declare function documentsFolder(document: Pick<DocumentProposals, 'root'>): string;
 /**
  * `sessions.placeOf`'s params, from a module's server about one project: the place an agent session is

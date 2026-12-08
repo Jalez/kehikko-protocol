@@ -86,6 +86,43 @@ share it — because a rule somebody cannot explain is a rule they delete. It
 ignores the whole `.kehikot/`, not one module's folder, so adding a module
 never means editing somebody's ignore file again.
 
+### The tree (2.135.0)
+
+`.kehikot/` mirrors the project's tree of spaces. Root, the project itself, is just a space, and every space's folder holds exactly two folders: `modules/`, one folder per module with what that module keeps for THAT space, and `spaces/`, one folder per sub-space, named by its id, the same shape at every depth.
+
+```
+.kehikot/
+  project.json                  the project's id (stays, a file)
+  modules/
+    host/                       the host's own: Root's space.json, its project files, moves.json
+    notes/notes.json            Root's files of a module: what it keeps for the whole project
+  spaces/
+    billing/                    a space's folder, named by its id, never renamed
+      modules/
+        host/space.json         its name, the order of its sub-spaces, its marks
+        flows/flow.json         what a module keeps for this space
+      spaces/
+        sign-in/…               the same shape, at every depth
+```
+
+**The rule.** A module writes a space's data only in that space's `modules/<m>/` (`moduleDir(p, id, context.space)`), and the whole project's in Root's (`moduleDir(p, id, null)`). It never keeps a file keyed by epic, part or space id. Data about the whole project — settings, things keyed by a ref, a change, a file, a run, a job — is Root's.
+
+**Moving and removing is the host's.** A move is one folder rename, read back, logged in `modules/host/moves.json` (`MOVES_FILE`, `kehikotMovesSchema`, `readMoves`), so what a module filed for a space goes with it and git sees a rename. A rename edits the space's `space.json`; its folder keeps its id. A deleted space is a mark in its `space.json`; deleting it for good removes its folder, which is "drop what you filed" for every module at once.
+
+**A module never makes a space's folder.** `ensureModuleDir(p, id, space)` (in `/serve`) makes only `modules/<m>` in a space the host made, and throws `SpaceFolderMissing` when the space is not there — it moved or was removed — so a module writing with a stale path reads the tree again (`spaces.tree`) instead of bringing back a ghost of the space. A module reads the tree from `spaces.tree`, never from the folders: a deleted mark or a torn order is the host's to read. A space's whole material is its subtree, Root's being the whole project, read through the protocol's subtree core — the same walk at every depth, never re-made per module; the host's reads of what is on disk all go through `spaceFoldersUnder`. Root is a space like any other: no rule here has an exception for it.
+
+**The switch.** The host moves a project's own files into the tree once (staging, read back, then writing Root's `modules/host/space.json` last) and says so in `context.storage: 'tree'` (`storageOf`). Until then — an older host, or a project not moved — `context.storage` is absent and a module keeps its flat `.kehikot/<m>/` exactly as before: the two-argument `moduleDir(p, id)` and `moduleFile(p, id, name)` still mean it, for that and for reading old data. Nothing moves on its own.
+
+**A module moves its own data, once.** `adoptRootFolder(p, id)` copies the whole flat folder to Root's `modules/<m>/`; `copyIntoTree(p, id, entries)` splits it by space, each piece where the module says (`spaceOfHeld(holds, epic, part)` gives where an epic's or a part's data belongs now, from `spaces.tree`'s `holds`). Both copy into a staging name, read every file back by hash, rename into place, and write Root's `modules/<m>/moved.json` (`MOVED_FILE`) LAST: that file is the module's switch and its record of what went where. The old folder is never touched; the person removes it. The module bumps its manifest's `dataVersion`, so its older release is refused on a project it moved.
+
+**Stored paths follow.** Anything that stores a path into `.kehikot/` — a note's anchor, a citation, a file a checklist opens — passes it through `relocateKehikotPath(path, readMoves(p), readMoved(p, owner))`: a module's own move first, then every folder move since.
+
+**Holdings and plans.** A space's `modules/<m>/parts.json` says what that module holds for that space (`{ version, documents, refs }`, `writeSpaceHoldings`), and its `steps.json` is that module's plan for it (`writeSpacePlan`). The host reads them beside the old flat files (`readSpaceHoldings`, `readSpacePlans`). Runs are the whole project's: `writeRuns(p, id, runs, { space: null })`, and `readRuns` reads Root's beside the flat ones.
+
+**Documents.** A `document.proposals` folder may say `{space}` (`SERVICE_SPACE`): `documentRoot(document, epic, space)` fills it with the space's folder (`spaceFolder`), e.g. `{space}/modules/paper`. `{epic}` still works for older hosts.
+
+**Reserved names.** No module folder may be called `modules` or `spaces` (`moduleFolder` refuses them), as `host` and `project.json` were already.
+
 ### The project's id: `project.json` (2.1.0)
 
 A project used to be known only by its absolute path, so renaming or moving

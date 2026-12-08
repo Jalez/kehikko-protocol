@@ -4,6 +4,8 @@ import { LIMITS } from './limits.js'
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js'
 import { plainWords } from './plain.js'
 import { PLAN_ID } from './plan.js'
+import { KEHIKOT_DIR, spaceFolder } from './project.js'
+import type { SpaceLike } from './spaces.js'
 import { CONVERSATION_MATCHES, conversationPlaceSchema, type ConversationMatch, type ConversationPlace } from './inbox.js'
 
 /**
@@ -172,13 +174,19 @@ export const servicePath = z
 /** Where the epic goes in a folder template (`document.proposals`'s `root`). */
 export const SERVICE_EPIC = '{epic}'
 
-/** A folder relative to the project, with `{epic}` in it: no leading `/`, no `..`. */
+/**
+ * 2.135.0. Where the space's folder goes in a folder template: `.kehikot/spaces/<a>/…` (`spaceFolder`), so a
+ * document kept in the tree says `{space}/modules/paper`. A template may name `{epic}`, `{space}` or both.
+ */
+export const SERVICE_SPACE = '{space}'
+
+/** A folder relative to the project, with `{epic}` or `{space}` in it: no leading `/`, no `..`. */
 const folderTemplate = z
   .string()
   .min(1)
   .max(LIMITS.SERVICE_LINE)
   .refine((path) => !path.startsWith('/') && !/^[A-Za-z]:/.test(path) && !path.replace(/\\/g, '/').split('/').includes('..'), { message: 'a folder relative to the project' })
-  .refine((path) => path.includes(SERVICE_EPIC), { message: 'the folder says where the epic goes: {epic}' })
+  .refine((path) => path.includes(SERVICE_EPIC) || path.includes(SERVICE_SPACE), { message: 'the folder says where the epic or the space goes: {epic} or {space}' })
 
 /**
  * `document.proposals` (2.83.0): a module that keeps a document per epic — its source files under one
@@ -1243,14 +1251,22 @@ export function wantsQueued(queue: Pick<WorkQueue, 'run' | 'wants'>, run: SeenRu
 
 /* ---------------------------------------------------------------- document.proposals, read */
 
-/** The document's folder for an epic, relative to the project (`root` with the epic in it). */
-export function documentRoot(document: Pick<DocumentProposals, 'root'>, epic: string): string {
-  return document.root.split(SERVICE_EPIC).join(epic).replace(/\/+$/, '')
+/**
+ * The document's folder for an epic, relative to the project (`root` with the epic in it). 2.135.0: and with the
+ * space's folder for `{space}` (`spaceFolder`): the space given, or the epic's own top-level space when none is.
+ */
+export function documentRoot(document: Pick<DocumentProposals, 'root'>, epic: string, space?: SpaceLike | null): string {
+  /* 2.135.0: `{space}` is the space's folder; with no space given, the epic's top-level space (where it was made). */
+  const folder = document.root.includes(SERVICE_SPACE) ? spaceFolder(space === undefined ? [epic] : space) : ''
+  return document.root.split(SERVICE_EPIC).join(epic).split(SERVICE_SPACE).join(folder).replace(/\/+$/, '')
 }
 
-/** The folder every epic's document is under, relative to the project: `root` up to the first `{epic}`, without the trailing `/`. */
+/** The folder every epic's document is under, relative to the project: `root` up to the first `{epic}` (2.135.0: or `{space}`), without the trailing `/`. */
 export function documentsFolder(document: Pick<DocumentProposals, 'root'>): string {
-  return document.root.slice(0, document.root.indexOf(SERVICE_EPIC)).replace(/\/+$/, '')
+  const first = Math.min(...[document.root.indexOf(SERVICE_EPIC), document.root.indexOf(SERVICE_SPACE)].filter((one) => one >= 0))
+  const folder = document.root.slice(0, first).replace(/\/+$/, '')
+  /* 2.135.0: a template that starts with `{space}` keeps every space's document somewhere under `.kehikot`. */
+  return folder || KEHIKOT_DIR
 }
 
 /* ---------------------------------------------------------------- sessions.placeOf (2.85.0) */

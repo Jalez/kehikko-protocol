@@ -11,6 +11,20 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.135.0 — 2026-12-08
+
+Kind: feature
+
+`.kehikot/` mirrors the tree of spaces: every space's folder holds `modules/<module>/` and `spaces/<id>/`, Root being `.kehikot` itself. Additive: nothing moves until the host says so, and the flat layout keeps working. `PROTOCOL` is still 2. See [the tree](docs/project-data.md#the-tree-2134).
+
+- Paths: `TREE_MODULES`, `TREE_SPACES`, `spaceDir(p, space)`, `spaceDirUnder(kehikotFolder, space)`, `spaceFolder(space)`; `moduleDir(p, id, space)` and `moduleFile(p, id, name, space)` with a space (`null` is Root). The two-argument forms are deprecated and keep meaning the flat `.kehikot/<m>/`. `moduleFolder` refuses `modules` and `spaces`.
+- `context.storage` (`'tree'`, or absent) and `storageOf(context)`: a module uses the space forms only on `'tree'`. `STORAGE_TREE`, `STORAGE`.
+- `spaces.tree` answers `holds` (`spaceHoldSchema`): where each epic and part is held now. `spaceOfHeld(holds, epic, part)` says where a module's epic-keyed data belongs.
+- Documents: `{space}` in a `document.proposals` folder (`SERVICE_SPACE`); `documentRoot(document, epic, space)`.
+- Moves: `MOVES_FILE` (the host's `modules/host/moves.json`, `kehikotMovesSchema`, `readKehikotMoves`), `MOVED_FILE` (a module's `moved.json`, `movedFileSchema`, `readMovedFile`), and `relocateKehikotPath(path, moves, moved)` for anything that stored a path into `.kehikot/`. `treeModuleFolder`.
+- `/serve`: `ensureModuleDir` (makes only a module's folder in a space the host made; `SpaceFolderMissing` otherwise), the host's one walk of the tree's folders for every subtree read (`spaceFoldersUnder`; Root is a space like any other, its subtree the whole project), `readSpaceHoldings` / `writeSpaceHoldings`, `readSpacePlans` / `writeSpacePlan`, `readMoves`, `readMoved`, `adoptRootFolder`, `copyIntoTree`, `movedIntoTree`. `readRuns` reads Root's runs beside the flat ones; `writeRuns` takes `{ space: null }`.
+- `LIMITS.KEHIKOT_MOVES`, `KEHIKOT_PATH`, `MOVED_ENTRIES`, `SPACE_PATH`.
+
 ## 2.134.0 — 2026-12-08
 
 Kind: feature

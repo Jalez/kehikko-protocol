@@ -1,3 +1,4 @@
+import type { SpaceLike } from '../spaces.js';
 import { type PublishedRun, type RunResult } from '../runs.js';
 /**
  * Every run any module published for a project, each with `from`, the folder it came from, by folder
@@ -20,4 +21,6 @@ export interface RunsWritten {
  * outside the project. A file of that name that is not a readable JSON object is set aside as
  * `runs.json.unreadable`, never written through.
  */
-export declare function writeRuns(projectPath: string | null | undefined, moduleId: string, runs: readonly RunResult[]): RunsWritten | null;
+export declare function writeRuns(projectPath: string | null | undefined, moduleId: string, runs: readonly RunResult[], options?: {
+    space?: SpaceLike | null;
+}): RunsWritten | null;

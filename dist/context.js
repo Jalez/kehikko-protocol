@@ -12,6 +12,7 @@ import { filterChoiceSchema } from './filters.js';
 import { kehikkoSchema, ref } from './fragments.js';
 import { MODULE_SCOPES } from './scope.js';
 import { spaceSchema } from './spaces.js';
+import { STORAGE } from './tree.js';
 import { PAGE_BACKGROUNDS } from './page.js';
 import { instanceSchema } from './instance.js';
 /* ------------------------------------------------------------------------ *
@@ -237,6 +238,14 @@ export const contextSchema = z.object({
      * that read them; a module that knows spaces narrows with `spaceWithin(context.space, …)`.
      */
     space: spaceSchema.nullable().default(null),
+    /**
+     * 2.135.0. How the open project's `.kehikot/` is laid out: `'tree'` once it mirrors the tree of spaces
+     * (`TREE_MODULES` in `project.ts`), where a module keeps a space's data in `moduleDir(p, id, space)`
+     * and the whole project's in `moduleDir(p, id, null)`. Absent or null: the flat layout, one folder per
+     * module (`moduleDir(p, id)`), from an older host or a project that has not moved. Read it with
+     * `storageOf`. One that does not parse reads as absent.
+     */
+    storage: z.enum(STORAGE).nullable().optional().catch(undefined),
 });
 /**
  * 2.9.0. Whether a context is about one epic or the whole project, `epic` when it does not say (a
