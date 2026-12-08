@@ -1,7 +1,9 @@
 import { z } from 'zod'
 
+import { MODULE_ID } from './ids.js'
 import { LIMITS } from './limits.js'
-import { spaceIdsSchema, spaceNodeSchema, SPACE_ID } from './spaces.js'
+import { PLAN_ID } from './plan.js'
+import { spaceIdsSchema, SPACE_ID, type SpaceNode } from './spaces.js'
 import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js'
 
 /**
@@ -41,13 +43,53 @@ const spaceOrRoot = z.array(z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH)
 /** `spaces.tree`: the whole tree; nothing to ask. */
 export const spacesTreeParams = z.object({})
 
+/** A kehikko's key as the host keeps it: lenient, since it is only ever handed back to the host. */
+const kehikkoKey = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/)
+
 /**
- * The project's tree of spaces, top-level first, in order, at every depth (`spaceNodeSchema`; the root is the project
- * itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished with it).
+ * 2.134.0. The one kehikko a space uses (one space, one kehikko): its `key` and `name`, and `id`, the whole number
+ * read_canvas prints. `own`: the space has a kehikko of its own (made with it, or the person's swap); false when it uses
+ * the one of the nearest space above it that has one — up to the root — or, with none anywhere, the project's first.
+ */
+export const spaceKehikkoSchema = z.object({
+  key: kehikkoKey,
+  name: z.string().max(LIMITS.SUMMARY).catch(''),
+  id: z.number().int().positive().optional().catch(undefined),
+  own: z.boolean(),
+})
+export type SpaceKehikko = z.infer<typeof spaceKehikkoSchema>
+
+/** What a space's kehikko reads as when a host sends none, or one of another shape: null, never fatal. */
+const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).transform((one) => one ?? null)
+
+/** 2.134.0. A space of `spaces.tree`: a space of the tree (`spaceNodeSchema`) with the kehikko it uses. */
+export interface SpaceMapNode extends SpaceNode {
+  kehikko: SpaceKehikko | null
+  children: SpaceMapNode[]
+}
+
+/**
+ * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say.
+ */
+export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+  z.object({
+    id: z.string().regex(SPACE_ID),
+    name: z.string().max(LIMITS.TITLE).catch(''),
+    kehikko: kehikkoOrNull,
+    children: z.array(spaceMapNodeSchema).default([]),
+  }),
+)
+
+/**
+ * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
+ * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own.
  */
 export const spacesTreeResult = z.object({
-  tree: z.array(spaceNodeSchema).max(LIMITS.SPACES),
+  tree: z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
   finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
+  root: z.object({ kehikko: kehikkoOrNull }).default({ kehikko: null }),
 })
 export type SpacesTreeResult = z.infer<typeof spacesTreeResult>
 
@@ -116,10 +158,35 @@ export const spaceStateRowSchema = z.object({
 })
 export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>
 
-/** Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not said. */
+/**
+ * 2.134.0. One step of the plans of the top-level space `spaces.states` was asked about (`space`), whether or not it
+ * was started: `module` and `id` name it, `title` is the plan's, `after` the ids of the steps of the same plan it
+ * waits for. `space`: the space a start made for it, still in the tree; null when it has none yet — a step the map
+ * draws as a ghost, not started. `top`: the top-level space whose plan it is. `plan`: the plan's module, as the person
+ * reads it. `state` and `why` as `spaceStateOf` says them for the step (a ghost's too), with its turn and the plan's order.
+ */
+export const spaceStepRowSchema = z.object({
+  top: z.string().regex(SPACE_ID),
+  module: z.string().regex(MODULE_ID),
+  id: z.string().regex(PLAN_ID),
+  title: z.string().max(LIMITS.TITLE).catch(''),
+  after: z.array(z.string().regex(PLAN_ID)).max(LIMITS.PLAN_STEPS).default([]),
+  space: spaceIdsSchema.nullable().default(null),
+  plan: z.string().max(LIMITS.TITLE).nullable().default(null),
+  state: z.enum(SPACE_STATE_NAMES as [string, ...string[]]),
+  why: z.string().max(LIMITS.REASON).default(''),
+})
+export type SpaceStepRow = z.infer<typeof spaceStepRowSchema>
+
+/**
+ * Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not
+ * said. `steps` (2.134.0): the plans' steps of the top-level space asked about, in plan order, started or not
+ * (`spaceStepRowSchema`); `[]` when `space` was left out, the space has no plan, or the host is older.
+ */
 export const spacesStatesResult = z.object({
   states: z.array(spaceStateRowSchema).max(LIMITS.SPACES),
   root: z.object({ parent: z.enum(PARENT_MARKS).nullable().default(null) }).default({ parent: null }),
+  steps: z.array(spaceStepRowSchema).max(LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES).default([]),
 })
 export type SpacesStatesResult = z.infer<typeof spacesStatesResult>
 

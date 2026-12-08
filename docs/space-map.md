@@ -7,9 +7,9 @@ these methods, and never through the files.
 
 | method | capability | from | answers |
 |---|---|---|---|
-| `spaces.tree` | `spaces:read` | page, server (naming its project) | `spacesTreeResult`: the tree at every depth, and the finished spaces |
+| `spaces.tree` | `spaces:read` | page, server (naming its project) | `spacesTreeResult`: the tree at every depth, each space with its kehikko (2.134.0), and the finished spaces |
 | `spaces.links` | `spaces:read` | page, server (naming its project) | `spacesLinksResult`: every link with `by`, `session`, `why`, `stacked`; the plans' order (`source: 'plan'`); `off` when the file does not read |
-| `spaces.states` | `spaces:read` | page, server (naming its project) | `spacesStatesResult`: each space's `state` and `why` (`spaceStateOf`), `watched`, `parent`, `finished`; the root's `parent` |
+| `spaces.states` | `spaces:read` | page, server (naming its project) | `spacesStatesResult`: each space's `state` and `why` (`spaceStateOf`), `watched`, `parent`, `finished`; the root's `parent`; the plans' steps of the space asked about, started or not (2.134.0) |
 | `spaces.link` | `spaces:links` | page (the person's), server (an agent's, `token`) | `spacesLinkResult` |
 | `spaces.parent` | `spaces:links` | page only | `spacesParentResult` |
 
@@ -35,3 +35,25 @@ changed. Re-read on a different `contentStamp(content, { sources: [CONTENT_SPACE
 ## Opening a space
 
 Going to a space from a node is `view.goto` with `space` (2.89.0) and its `epic`; no method here.
+
+## Each space's kehikko (2.134.0)
+
+One space has one kehikko. Each node of `spaces.tree` says the one it uses (`kehikko`: `key`, `name`, `id` —
+the number read_canvas prints — and `own`), and `root.kehikko` the root space's. `own: false` means the space has
+none of its own and uses the one of the nearest space above it that has one (up to the root), or, with none
+anywhere, the project's first. Null from an older host. Swapping a space's kehikko stays the person's, in the
+host; a module only shows it.
+
+## The plans' steps, started or not (2.134.0)
+
+`spaces.states` with `space` also answers `steps`: every step of the plans of the top-level space `space` is in,
+in plan order (`spaceStepRowSchema`) — `module`, `id`, `title`, `after` (the ids of the steps of the same plan it
+waits for), `space` (the space a start made for it; null when it has none yet), `plan` (the plan's module as the
+person reads it), `state` and `why`. A step with no space is what a map draws as a ghost: planned, not started.
+`steps.list` gives the steps but not where each was started; this does, so a module needs no host-internal table.
+
+## A project by its name or id (2.134.0)
+
+A module's door that takes a `project` argument the way the host's own door does — folder, name or id — resolves
+it with `resolveDoorProject` (`/serve`), which asks the host's `GET /host/project-named` for anything that is not an
+absolute folder. See [serving](serving.md#a-project-by-its-name-or-id-21340).

@@ -792,6 +792,20 @@ follows moves, because what it keeps is tied to the FOLDER the host vouched for,
 
 Kept answers are per `fetch` and per origin list, so a test's fake host starts empty.
 
+#### A project by its name or id (2.134.0)
+
+The host's own door takes a project by its folder, its name or its id; since 2.134.0 a module's door can
+too. `hostProjectNamed(named)` is `GET /host/project-named?named=<it>` (`PROJECT_NAMED_PATH`), answered
+`{ ok: true, project: true, path, id, name }` or `{ ok: true, project: false, why }`
+(`projectNamedResult`). The host is strict — an id, a folder, or a name only one project has, case aside;
+never a prefix or a guess — and names one project at most, never the list. It fails closed like
+`hostProject`: no answer, an answer of another shape, or a "yes" without an absolute folder is no.
+
+`resolveDoorProject` asks it for anything that is not an absolute folder, and hands back the folder the
+host gave (`path`, with `name`): work on that, never on the argument. An absolute folder goes to
+`/host/is-project` as before. A host older than 2.134.0 has no such route, so a name is refused as it
+was (`DOOR_PROJECT_SAYS.notProject`).
+
 ### `src/serve/origins.ts`
 
 #### About `src/serve/origins.ts`

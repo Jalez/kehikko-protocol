@@ -225,6 +225,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.134.0 | 2026-12-08 | Additive. What a Map module needs: each node of `spaces.tree` carries its kehikko (own or from above) and `root.kehikko`; `spaces.states` answers the plans' `steps`, started or not (a ghost has no `space`); `hostProjectNamed` (`GET /host/project-named`) and `resolveDoorProject` take a project by its name or id. See [the spaces' map](docs/space-map.md). |
 | 2.133.0 | 2026-12-08 | Additive. Module instances belong to the space, not the kehikko: `context.instance` (`key`, `space`, `module`), `kept` and `state.set` (`instance`) per instance, `ConversationPlace.kehikko` deprecated for filing; `instanceKey`, `readInstanceKey`, `instanceKeyOf`, `placeSpaceIds`, `placeInstanceKey`, `sameSpacePlace`, `INSTANCE_KEY`. See [instances](docs/instances.md). |
 | 2.132.0 | 2026-12-08 | Additive. The spaces' map for a module: `spaces.tree`, `spaces.links`, `spaces.states` (`spaces:read`), `spaces.link` (the person's from a page on their press, an agent's from a server for its conversation's token) and `spaces.parent` (`spaces:links`), `CONTENT_SPACES`. See [the spaces' map](docs/space-map.md). |
 | 2.131.0 | 2026-12-08 | Additive, no method. The root space is called Root, not the project's name: `parentLine` says it (notes 18). See [parent spaces](docs/parents.md). |

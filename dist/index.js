@@ -100,7 +100,9 @@ CHECKOUTS_KEEPER, checkoutsKeeperSchema, } from './services.js';
 /* The worktrees Kehikot made, and the one module that removes them (2.127.0). See `checkouts.ts`. */
 export { FULL_COMMIT_SHA, CHECKOUTS_MAX, CHECKOUT_DEFAULTS, CHECKOUT_REMOVE_WHYS, CHECKOUT_REMOVE_OUTCOMES, checkoutsListParams, checkoutsListResult, madeCheckoutSchema, checkoutRemoveParams, checkoutRemoveResult, checkoutSizesParams, checkoutSizesResult, checkoutSizeSchema, mergedCheckout, } from './checkouts.js';
 /* The spaces' map, read and edited by a module (2.132.0). See `space-map.ts`. */
-export { CONTENT_SPACES, PARENT_MARKS, SPACE_LINK_ACTS, AGENT_LINK_ACTS, SPACE_EDIT_OUTCOMES, SPACE_EDIT_SAYS, SPACE_PRESSED_METHODS, spacesTreeParams, spacesTreeResult, spacesLinksParams, spacesLinksResult, spaceEdgeSchema, spacesStatesParams, spacesStatesResult, spaceStateRowSchema, spacesLinkParams, spacesLinkResult, spacesParentParams, spacesParentResult, spaceLinkCallRefusal, spaceLinkOwnerRefusal, } from './space-map.js';
+export { CONTENT_SPACES, PARENT_MARKS, SPACE_LINK_ACTS, AGENT_LINK_ACTS, SPACE_EDIT_OUTCOMES, SPACE_EDIT_SAYS, SPACE_PRESSED_METHODS, spacesTreeParams, spacesTreeResult, spacesLinksParams, spacesLinksResult, spaceEdgeSchema, spacesStatesParams, spacesStatesResult, spaceStateRowSchema, spacesLinkParams, spacesLinkResult, spacesParentParams, spacesParentResult, spaceLinkCallRefusal, spaceLinkOwnerRefusal, 
+/* 2.134.0: each space's kehikko, and the plans' steps started or not. */
+spaceKehikkoSchema, spaceMapNodeSchema, spaceStepRowSchema, } from './space-map.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */

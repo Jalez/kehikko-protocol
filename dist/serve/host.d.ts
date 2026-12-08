@@ -107,14 +107,64 @@ export declare function hostProject(folder: string, options?: HostHasProjectOpti
  */
 export declare function hostHasProject(folder: string, options?: HostHasProjectOptions): Promise<boolean>;
 /**
+ * The host's route for one project named by its id, its folder or its exact name: `GET /host/project-named?named=<it>`
+ * (2.134.0), answered to programs on this machine like `/host/is-project`. Strict: an id, a folder, or a name only one
+ * project has, case aside — never a prefix or a guess. One project at most is named, never the list.
+ */
+export declare const PROJECT_NAMED_PATH = "/host/project-named";
+/** What the host answers: `project: true` with the project's folder (`path`), `id` and `name`; or `project: false` and why, in words. */
+export declare const projectNamedResult: z.ZodObject<{
+    ok: z.ZodLiteral<true>;
+    project: z.ZodBoolean;
+    path: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
+    id: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    name: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    why: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    project: boolean;
+    ok: true;
+    path?: string | undefined;
+    id?: string | undefined;
+    name?: string | undefined;
+    why?: string | undefined;
+}, {
+    project: boolean;
+    ok: true;
+    path?: unknown;
+    id?: unknown;
+    name?: unknown;
+    why?: unknown;
+}>;
+export type ProjectNamedResult = z.infer<typeof projectNamedResult>;
+/** The URLs `hostProjectNamed` asks, in order. Pure; exported for tests. */
+export declare function hostProjectNamedUrls(named: string, env?: Record<string, string | undefined>): string[];
+/** What the host said of a project named by its name or id: its folder, id and name, or why not. */
+export type HostProjectNamed = {
+    project: true;
+    path: string;
+    id?: string;
+    name?: string;
+} | {
+    project: false;
+    why?: string;
+};
+/**
+ * The project the host holds by `named` — its id, folder or exact name (2.134.0). Asks the host that started this module
+ * (`askedHosts`) until one says `project: true` with a folder. Fails closed: no answer, an answer of another shape, or an
+ * older host that has no such route is `project: false` (with the host's words when it said some). Never throws.
+ */
+export declare function hostProjectNamed(named: string, options?: HostHasProjectOptions): Promise<HostProjectNamed>;
+/**
  * The project a door call is about, as the host has it (2.3.0). `path` is the folder to work on — use
  * it, never the argument; `movedFrom` is set when the argument was a former path the door followed,
- * and the door then adds `DOOR_PROJECT_SAYS.followed(movedFrom, path)` to its answer.
+ * and the door then adds `DOOR_PROJECT_SAYS.followed(movedFrom, path)` to its answer. `name` (2.134.0):
+ * the project's name, when the host said it (a project named by its name or id).
  */
 export type DoorProject = {
     ok: true;
     path: string;
     id?: string;
+    name?: string;
     movedFrom?: string;
 } | {
     ok: false;
@@ -128,6 +178,10 @@ export type DoorProject = {
  * project had, follows `movedTo` ONCE — the new path must answer `project: true` with the same id —
  * and otherwise refuses in `DOOR_PROJECT_SAYS`'s words. Never throws. Server-side only, like
  * `hostProject`.
+ *
+ * Since 2.134.0 a project may also be named by its id or its exact name, as the host's own door takes
+ * it: anything that is not an absolute folder is asked of the host by name (`hostProjectNamed`), and the
+ * answer's folder is the one to work on. A host older than 2.134.0 answers no such name: refused as before.
  */
 export declare function resolveDoorProject(input: Record<string, unknown> | string, options?: HostHasProjectOptions): Promise<DoorProject>;
 /**
