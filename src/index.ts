@@ -1020,9 +1020,11 @@ export {
   STEP_REF_STATES,
   stepRunSchema,
   stepRefSchema,
+  stepDecisionSchema,
   stepStatusSchema,
   stepsStatusResult,
   turnOf,
+  decisionAgent,
   stepsStatusOf,
   stepIsDone,
   gateOpen,
@@ -1033,6 +1035,7 @@ export {
   type StepRefState,
   type StepRun,
   type StepRef,
+  type StepDecision,
   type StepStatus,
   type StepsStatusResult,
   type TurnInput,
@@ -2054,7 +2057,7 @@ export {
   type SpaceNode,
   type SpaceLike,
 } from './spaces.js'
-/* 2.140.0: a place may name Root (`space: []`). */
+/* 2.141.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js'
 export { placeSpaceDefaults } from './door.js'
 

@@ -197,8 +197,9 @@ describe('a whole epic', () => {
       step('reffed', { gates: [{ id: 'up', title: 'Upstream', kind: 'ref', ref: 'o/r#9', waitsOn: [], done: false }] }),
     ]
     const turns = (refs: Record<string, StepRefState>) => stepsStatusOf(steps, fixtureFacts({ steps, refs })).map((one) => one.turn)
-    expect(turns({})).toEqual(['idle', 'blocked', 'blocked', 'blocked'])
-    expect(turns({ 'o/r#9': 'closed' })).toEqual(['idle', 'blocked', 'blocked', 'idle'])
+    /* `legal` is a decision: the person's since 2.140.0 (test/v2-140.test.ts), on the step and those under it. */
+    expect(turns({})).toEqual(['idle', 'you', 'you', 'blocked'])
+    expect(turns({ 'o/r#9': 'closed' })).toEqual(['idle', 'you', 'you', 'idle'])
     const decided = steps.map((one) => (one.id === 'top' ? { ...one, gates: [{ ...one.gates[0]!, done: true }] } : one))
     expect(stepsStatusOf(decided, fixtureFacts({ steps: decided })).map((one) => one.turn)).toEqual(['idle', 'idle', 'idle', 'blocked'])
   })

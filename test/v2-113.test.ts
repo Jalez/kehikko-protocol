@@ -69,7 +69,7 @@ describe("a row of Earlier's place and icon", () => {
     expect(read.where).toBe(row.where)
   })
   test('what does not parse is dropped on its own and the row kept', () => {
-    /* 2.140.0: `[]` is Root, kept. */
+    /* 2.141.0: `[]` is Root, kept. */
     expect(inboxLogRowSchema.parse({ ...row, place: { space: [], kehikko: 'Wide' } }).place).toEqual({ space: [], kehikko: 'Wide' })
     expect(inboxLogRowSchema.parse({ ...row, place: { space: 'Auth', kehikko: 'Wide' } }).place).toEqual({ kehikko: 'Wide' })
     for (const place of ['Auth', 3, null, []]) expect(inboxLogRowSchema.parse({ ...row, place }).place).toBeUndefined()

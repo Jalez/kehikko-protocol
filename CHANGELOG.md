@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.140.0 — 2026-12-08
+## 2.141.0 — 2026-12-08
 
 Kind: feature
 
@@ -19,7 +19,17 @@ A place may name Root, the project itself (Jalez/kehikko#561). Root is a space l
 
 - `placeSchema` (an activity item's and a notification line's place): `space: []` is Root, spelled as every other space reference spells it (`spaceRefSchema`, now in `spaces.ts` and still exported from `subtree.ts`). A place of Root names no epic and no parts. `placeIsRoot(place)` says it. A place naming no space at all says nothing of where it is; a host does not guess one.
 - `inboxPlaceSchema.space` may be `[]` (Root; a page says `ROOT_SPACE_NAME`), `spaceRefPathSchema`. Absent: the item names no space.
-- `activitySetResult.roots`: `true` from a host that takes a place of Root. A host before 2.140.0 refuses a whole list for one `space: []`, so the protocol's client leaves that space out (the item keeps the rest of its place) until the host says `roots`, then sends the list again, once.
+- `activitySetResult.roots`: `true` from a host that takes a place of Root. A host before 2.141.0 refuses a whole list for one `space: []`, so the protocol's client leaves that space out (the item keeps the rest of its place) until the host says `roots`, then sends the list again, once.
+
+## 2.140.0 — 2026-12-08
+
+Kind: feature
+
+An open decision is somebody's move, never only a wait. **Additive**; `PROTOCOL` is still 2.
+
+- `turnOf`: a new rule 5, after the conversations and before `blocked`: an open decision gate (`kind: 'decision'`, in `TurnInput.decisions`) is `you`, "A decision waits for you: <title>.", unless its owner names an agent — one of the step's conversations (its session), their agent module (its id or name) or a module id — which makes it `agent`, "<agent> has a decision to make: <title>." (`decisionAgent`). An owner in words (a person, a role) is the person's. Before, it was `blocked`.
+- `stepsStatusOf` collects the open decision gates holding each step (its own and those of the steps it is under), and `StepStatus.decision` (`stepDecisionSchema`: `gate`, `title`, `owner`) says which one decided the turn, under the gate's id, so a reader draws one decision once however many steps it holds. Absent from an older host; a bad one costs only itself.
+- `spaceTurnOf` takes `decisions` too: the same rule at every depth. `TurnInput.runs` may carry the agent's `module` and the `session`.
 
 ## 2.139.0 — 2026-12-08
 

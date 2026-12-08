@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { type SpaceLike } from './spaces.js';
 import { type SpaceRef } from './subtree.js';
-import { type StepTurn, type TurnInput } from './step-status.js';
+import { turnOf, type TurnInput } from './step-status.js';
 /**
  * 2.138.0. ONE LOOP AT EVERY DEPTH. A step is a child space: a parent space starts work in its children, each in its
  * own worktree, and whose turn a child has is read from that child's own facts. There is no step key apart from
@@ -136,10 +136,7 @@ export interface SpaceTurnInput extends Omit<TurnInput, 'marked' | 'aside'> {
     own?: Pick<SpaceOwn, 'marked' | 'aside'> | null;
 }
 /** Whose turn a space is, from its own facts and what is live: THE rule (`turnOf`), the same at every depth. Pure. */
-export declare function spaceTurnOf(input: SpaceTurnInput): {
-    turn: StepTurn;
-    why: string;
-};
+export declare function spaceTurnOf(input: SpaceTurnInput): ReturnType<typeof turnOf>;
 /** What a start, a stop or a record names: a space (`[]` is Root), or, older, a step of a plan. */
 export type SpaceOrStep = {
     space: SpaceRef;

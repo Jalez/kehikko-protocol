@@ -42,7 +42,7 @@ export declare const spaceIdsSchema: z.ZodArray<z.ZodString, "many">;
 /** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
 export declare const spaceRefSchema: z.ZodArray<z.ZodString, "many">;
 export type SpaceRef = z.infer<typeof spaceRefSchema>;
-/** 2.140.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
+/** 2.141.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
 export declare const spaceRefPathSchema: z.ZodArray<z.ZodObject<{
     id: z.ZodString;
     name: z.ZodCatch<z.ZodString>;

@@ -1,87 +1,101 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import { MESSAGE, PROTOCOL, activityItemsSchema, activitySetResult, inboxPlaceSchema, placeIsRoot } from '../src/index.js'
-import { connect, type MessageSource } from '../src/client/index.js'
+import {
+  PROTOCOL,
+  STEP_TURNS,
+  decisionAgent,
+  spaceTurnOf,
+  stepsStatusOf,
+  stepsStatusResult,
+  turnOf,
+  type PlanGate,
+  type StatusStep,
+  type StepRun,
+  type StepRunState,
+  type TurnInput,
+} from '../src/index.js'
+import { fixtureFacts } from '../src/testing/index.js'
 
-/** 2.140.0: a place may name Root (`space: []`), the project itself, as every other space reference does. */
+/**
+ * 2.140.0: an open decision gate is somebody's move, never only a wait. It is the person's turn, unless its owner
+ * names an agent — one of the step's conversations, their agent module, or a module id — which makes it that
+ * agent's. The same rule for every step, every space and every project.
+ */
 
-const item = (id: string, more: Record<string, unknown> = {}) => ({ id, state: 'attention', label: id, ...more })
+const REPO = join(import.meta.dir, '..')
+const AT = '2026-12-08T10:00:00.000Z'
+const run = (state: StepRunState, extra: Partial<StepRun> = {}): StepRun => ({ agent: { module: 'kehikot.vibe', name: 'Vibe' }, session: 'conv-7', state, at: AT, ...extra })
+const input = (over: Partial<TurnInput> = {}): TurnInput => ({ refs: [], runs: [], holds: [], ...over })
+const step = (id: string, over: Partial<StatusStep> = {}): StatusStep => ({ module: 'kehikot.plans', id, title: `Step ${id}`, refs: [], after: [], gates: [], ...over })
+const gate = (id: string, over: Partial<PlanGate> = {}): PlanGate => ({ id, title: `Gate ${id}`, kind: 'decision', waitsOn: [], done: false, ...over })
+const legal = { gate: 'legal', title: 'Legal sign-off' }
 
-describe('a place of Root', () => {
-  test('`space: []` is Root: no epic, no parts; a kehikko may be named', () => {
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [] } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], kehikko: 'wide' } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], epic: 'auth' } })]).success).toBe(false)
-    expect(activityItemsSchema.safeParse([item('a', { place: { space: [], parts: ['p'] } })]).success).toBe(false)
-    /* Every other depth as before: the space's first id is the epic. */
-    expect(activityItemsSchema.safeParse([item('a', { place: { epic: 'auth', space: ['auth', 'login', 'errors'] } })]).success).toBe(true)
-    expect(activityItemsSchema.safeParse([item('a', { place: { epic: 'other', space: ['auth'] } })]).success).toBe(false)
+describe('the version', () => {
+  test('is in the changelog, and PROTOCOL is still 2', () => {
+    expect(PROTOCOL).toBe(2)
+    expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.140.0')
   })
-
-  test('placeIsRoot says it; a place naming no space is not Root', () => {
-    expect(placeIsRoot({ space: [] })).toBe(true)
-    expect(placeIsRoot({ space: ['auth'] })).toBe(false)
-    expect(placeIsRoot({})).toBe(false)
-    expect(placeIsRoot(undefined)).toBe(false)
-  })
-
-  test('an Inbox item’s place may say Root by an empty path', () => {
-    expect(inboxPlaceSchema.parse({ space: [] }).space).toEqual([])
-    expect(inboxPlaceSchema.parse({}).space).toBeUndefined()
-  })
-
-  test('a host says it takes one; saying nothing is not saying yes', () => {
-    expect(activitySetResult.parse({ outcome: 'taken', taken: 1, roots: true }).roots).toBe(true)
-    expect(activitySetResult.parse({ outcome: 'taken', taken: 1 }).roots).toBeUndefined()
+  test('the turns say a decision is somebody’s', () => {
+    expect(STEP_TURNS.you).toContain('decision')
+    expect(STEP_TURNS.agent).toContain('decision')
   })
 })
 
-describe('the client helper, Root places', () => {
-  function rig() {
-    const listeners = new Set<(ev: MessageEvent) => void>()
-    const source: MessageSource = {
-      parent: {} as Window,
-      addEventListener: (_t, fn) => void listeners.add(fn),
-      removeEventListener: (_t, fn) => void listeners.delete(fn),
+describe('turnOf, an open decision', () => {
+  test('with no owner, it is the person’s, and says so', () => {
+    const said = turnOf(input({ holds: ['Legal sign-off'], decisions: [legal] }))
+    expect(said).toEqual({ turn: 'you', why: 'A decision waits for you: Legal sign-off.', decision: legal })
+  })
+  test('an owner in words (a person or a role) is the person’s', () => {
+    expect(turnOf(input({ holds: ['x'], decisions: [{ ...legal, owner: 'the legal team' }] })).turn).toBe('you')
+  })
+  test('an owner naming one of its conversations, their agent module or a module id is that agent’s', () => {
+    const runs = [run('asleep')]
+    for (const owner of ['conv-7', 'kehikot.vibe', 'vibe', ' VIBE ']) {
+      const said = turnOf(input({ runs, holds: ['x'], decisions: [{ ...legal, owner }] }))
+      expect([owner, said.turn, said.why]).toEqual([owner, 'agent', 'Vibe has a decision to make: Legal sign-off.'])
     }
-    const said: any[] = []
-    const host = { postMessage: (m: unknown) => void said.push(m) }
-    const deliver = (data: unknown) => listeners.forEach((fn) => fn({ data, origin: 'null', source: host } as unknown as MessageEvent))
-    const live = connect('kehikot.example', {}, { source })
-    live.listen()
-    const greet = () => deliver({ type: MESSAGE.HELLO, protocol: PROTOCOL, session: 's', context: { epic: null, project: null, projectPath: '/work/a', theme: 'light' } })
-    const sets = () => said.filter((m) => m.type === MESSAGE.REQUEST && m.method === 'activity.set')
-    const answer = (n: number, data: Record<string, unknown>) => deliver({ type: MESSAGE.RESPONSE, id: sets()[n].id, ok: true, data })
-    return { live, greet, sets, answer }
-  }
-  const flush = () => new Promise((done) => setTimeout(done, 0))
-
-  test('a host that has not said it takes Root is sent the item without that space (an older host would refuse the list)', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { space: [], kehikko: 'wide' } }), item('b', { place: { space: [] } }), item('c', { place: { epic: 'x', space: ['x'] } })] as any)
-    expect(r.sets()[0].params).toEqual({ items: [item('a', { place: { kehikko: 'wide' } }), item('b'), item('c', { place: { epic: 'x', space: ['x'] } })] })
-    r.answer(0, { outcome: 'taken', taken: 3 })
-    await flush()
-    expect(r.sets()).toHaveLength(1)
+    expect(turnOf(input({ holds: ['x'], decisions: [{ ...legal, owner: 'kehikot.codex' }] }))).toEqual({ turn: 'agent', why: 'kehikot.codex has a decision to make: Legal sign-off.', decision: { ...legal, owner: 'kehikot.codex' } })
   })
-
-  test('one that says so is sent the list again with Root, once; with projects in the same answer, still once', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { space: [] } })] as any)
-    r.answer(0, { outcome: 'taken', taken: 1, roots: true, projects: true })
-    await flush()
-    expect(r.sets()).toHaveLength(2)
-    expect(r.sets()[1].params).toEqual({ items: [item('a', { place: { space: [] } })] })
+  test('it comes after the conversations and before blocked and a finished turn', () => {
+    expect(turnOf(input({ runs: [run('working')], decisions: [legal] })).turn).toBe('agent')
+    expect(turnOf(input({ runs: [run('working')], decisions: [legal] })).decision).toBeUndefined()
+    expect(turnOf(input({ runs: [run('waits')], decisions: [legal] })).why).toContain('waits for your answer')
+    expect(turnOf(input({ runs: [run('finished')], holds: ['Step one'], decisions: [legal] })).decision).toEqual(legal)
+    expect(turnOf(input({ aside: { at: AT }, decisions: [legal] })).turn).toBe('aside')
+    expect(turnOf(input({ marked: { at: AT }, decisions: [legal] })).turn).toBe('done')
+    expect(turnOf(input({ holds: ['Step one'] })).turn).toBe('blocked')
   })
+  test('a space’s turn is the same rule', () => {
+    expect(spaceTurnOf({ refs: [], runs: [], holds: ['x'], decisions: [legal] }).turn).toBe('you')
+  })
+  test('decisionAgent: nothing named is nobody', () => {
+    expect(decisionAgent(undefined, [run('working')])).toBeNull()
+    expect(decisionAgent('  ', [run('working')])).toBeNull()
+    expect(decisionAgent('Jaakko', [])).toBeNull()
+  })
+})
 
-  test('a list with no Root place is not sent again for it', async () => {
-    const r = rig()
-    r.greet()
-    r.live.activity([item('a', { place: { epic: 'x' } })] as any)
-    r.answer(0, { outcome: 'taken', taken: 1, roots: true })
-    await flush()
-    expect(r.sets()).toHaveLength(1)
+describe('stepsStatusOf, decisions across the plan', () => {
+  test('an open decision gate decides the step and those under it, under its gate id; one decided or of another kind does not', () => {
+    const steps = [
+      step('top', { gates: [gate('legal', { title: 'Legal sign-off', owner: 'kehikot.codex' })] }),
+      step('child', { under: 'top' }),
+      step('work', { gates: [gate('w', { kind: 'work' })] }),
+      step('decided', { gates: [gate('d', { done: true })] }),
+    ]
+    const said = stepsStatusOf(steps, fixtureFacts({ steps }))
+    expect(said.map((one) => one.turn)).toEqual(['agent', 'agent', 'blocked', 'idle'])
+    expect(said[0]!.decision).toEqual({ gate: 'legal', title: 'Legal sign-off', owner: 'kehikot.codex' })
+    expect(said[1]!.decision?.gate).toBe('legal')
+    expect(said[2]!.decision).toBeUndefined()
+    expect(stepsStatusResult.parse({ steps: said }).steps[0]!.decision?.gate).toBe('legal')
+  })
+  test('an older reader’s answer without decision still parses; a bad one costs only the decision', () => {
+    const one = { module: 'kehikot.plans', id: 'a', turn: 'you', why: 'w', runs: [], refs: [] }
+    expect(stepsStatusResult.parse({ steps: [one] }).steps[0]!.decision).toBeUndefined()
+    expect(stepsStatusResult.parse({ steps: [{ ...one, decision: { gate: 'NOT AN ID' } }] }).steps).toHaveLength(1)
   })
 })
