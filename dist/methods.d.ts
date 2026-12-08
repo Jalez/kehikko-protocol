@@ -1413,6 +1413,7 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
+            session?: string | undefined;
             question?: {
                 text: string;
                 to: {
@@ -1422,7 +1423,6 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
-            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1441,8 +1441,8 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
-            question?: unknown;
             session?: unknown;
+            question?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1461,6 +1461,7 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
+            session?: string | undefined;
             question?: {
                 text: string;
                 to: {
@@ -1470,7 +1471,6 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
-            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1489,8 +1489,8 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
-            question?: unknown;
             session?: unknown;
+            question?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1509,6 +1509,7 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
+            session?: string | undefined;
             question?: {
                 text: string;
                 to: {
@@ -1518,7 +1519,6 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
-            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1537,8 +1537,8 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
-            question?: unknown;
             session?: unknown;
+            question?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1559,6 +1559,7 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
+            session?: string | undefined;
             question?: {
                 text: string;
                 to: {
@@ -1568,7 +1569,6 @@ export declare const methodParams: {
                 choices?: string[] | undefined;
                 replyTo?: number | undefined;
             } | undefined;
-            session?: string | undefined;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;
@@ -1589,8 +1589,8 @@ export declare const methodParams: {
             label: string;
             projectId?: string | undefined;
             refs?: string[] | undefined;
-            question?: unknown;
             session?: unknown;
+            question?: unknown;
             project?: string | undefined;
             place?: {
                 space?: string[] | undefined;

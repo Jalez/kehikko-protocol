@@ -277,6 +277,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
+    session?: string | undefined;
     question?: {
         text: string;
         to: {
@@ -286,7 +287,6 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
-    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -305,8 +305,8 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
-    question?: unknown;
     session?: unknown;
+    question?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -325,6 +325,7 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
+    session?: string | undefined;
     question?: {
         text: string;
         to: {
@@ -334,7 +335,6 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
-    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -353,8 +353,8 @@ export declare const activityItemSchema: z.ZodEffects<z.ZodObject<{
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
-    question?: unknown;
     session?: unknown;
+    question?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -485,6 +485,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
+    session?: string | undefined;
     question?: {
         text: string;
         to: {
@@ -494,7 +495,6 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
-    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -513,8 +513,8 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
-    question?: unknown;
     session?: unknown;
+    question?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -533,6 +533,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
+    session?: string | undefined;
     question?: {
         text: string;
         to: {
@@ -542,7 +543,6 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
-    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -561,8 +561,8 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
-    question?: unknown;
     session?: unknown;
+    question?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -581,6 +581,7 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
+    session?: string | undefined;
     question?: {
         text: string;
         to: {
@@ -590,7 +591,6 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
         choices?: string[] | undefined;
         replyTo?: number | undefined;
     } | undefined;
-    session?: string | undefined;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;
@@ -609,8 +609,8 @@ export declare const activityItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z
     label: string;
     projectId?: string | undefined;
     refs?: string[] | undefined;
-    question?: unknown;
     session?: unknown;
+    question?: unknown;
     project?: string | undefined;
     place?: {
         space?: string[] | undefined;

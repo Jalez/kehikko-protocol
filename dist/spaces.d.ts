@@ -119,6 +119,25 @@ export declare function spaceIdsOf(space: SpaceLike | null | undefined): string[
  */
 export declare function spaceWithin(selected: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean;
 /**
+ * 2.128.0. Whether `candidate` is strictly BELOW `parent`: in its subtree and not the space itself. What a space's
+ * conversation may reach as their parent (start in, link, watch): its sub-spaces at any depth, never itself, a
+ * sibling, its own parent or another branch. Nothing selected (the whole project) is nobody's parent: false. Picked
+ * children are not read; a parent's subtree is all of it. Pure; ids only.
+ */
+export declare function spaceBelow(parent: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean;
+/** 2.128.0. A space's family in its tree: the path of its parent space (null at the top level), and its direct sub-spaces, in order. */
+export interface SpaceFamily {
+    parent: SpaceStep[] | null;
+    children: SpaceStep[];
+}
+/**
+ * 2.128.0. The parent and the direct sub-spaces of the space at `ids`, read from the tree, at any depth: what every
+ * space's conversation is told of its place. A top-level space has no parent (`parent: null`); a space with no
+ * sub-spaces has `children: []`. Null when the tree has no such space (a missing id, a plan step that has no space
+ * yet) or `ids` is empty (the whole project is nobody's child). Pure; ids only.
+ */
+export declare function familyOf(tree: readonly SpaceNode[], ids: readonly string[]): SpaceFamily | null;
+/**
  * The epic and parts an older module is told for a space (the compatibility mapping): `epic` is the
  * top-level space; `parts` are the picked children when the space is top-level with several picked,
  * the space itself at depth 2, and for anything deeper its depth-2 ancestor. No space is no epic. Pure.

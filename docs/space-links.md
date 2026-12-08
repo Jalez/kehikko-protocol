@@ -94,7 +94,7 @@ after it.
 ## What agents are told
 
 Notes 13 (`mapLine`) tell every running session, once, of the host's map tools — `read_map`, `link_spaces`,
-`link_kehikot`, `propose_orchestration` — where the door lists them, what blocks and shares mean, that siblings share
+`link_kehikot` (and, before notes 15, `propose_orchestration`) — where the door lists them, what blocks and shares mean, that siblings share
 without a link, and that a plan's order is changed in the plan. A project can turn "Map and flows" off; the tools then
 say so and change nothing.
 

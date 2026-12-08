@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.128.0 — 2026-12-08
+
+Kind: feature
+
+The parent space runs its sub-spaces: there is no chosen orchestrator. A space's conversation reports to its parent space's conversation and asks it about the work; a parent works its sub-spaces through with the person; top-level spaces work with the person directly. Nothing a conversation is told calls it an orchestrator. No method; `PROTOCOL` is still 2. See [parent spaces](docs/parents.md), which replaces docs/orchestrator.md.
+
+- `familyOf(tree, ids)`: a space's parent (its path, `null` at the top level) and its direct sub-spaces, at any depth; null for a space the tree does not have. `spaceBelow(parent, candidate)`: strictly below, the subtree a parent reaches. `SpaceFamily`.
+- `parentLine(host)` and `PARENT_TOOL_NAMES` (`start_in_space`, `watch`, `read_orchestration`): what every conversation is told of the tree and of a parent's tools over its own sub-spaces only, and what work a parent started never does. `startNotes` says it in place of `orchestratorLine`; `NOTES_VERSION` 15, so running sessions hear it once. `mapLine` and `MAP_TOOL_NAMES` no longer name `propose_orchestration`.
+- `child-finished`, `child-waits`, `child-report` (`CHILD_KINDS`, class `own`): they concern a parent when the event's space is one of its direct sub-spaces (`OrchestratorBusiness.children`, optional); a grandchild reports to its own parent; an echo is still silent. `OrchestrationEvent.session` and `DigestFact.session`, an id.
+- `parentDigest`, `subSpacesMarker`, `SUB_SPACES_HEAD` (`Sub-spaces · wake`), `PARENT_DIGEST_LAST`: `orchestratorDigest`'s rule — structured facts only, at most 12 lines — under words that name no orchestrator.
+- Kept, deprecated: `orchestratorLine`, `ORCHESTRATOR_TOOL_NAMES`, `SESSION_ROLES`/`ORCHESTRATOR_ROLE` (a current host says no `you.role`, so `deliveryFor`'s role case is only an older host's) and `orchestratorDigest`.
+
 ## 2.127.0 — 2026-12-05
 
 Kind: feature

@@ -335,7 +335,8 @@ way of resuming (`resume` in the options): absent, an asleep session waits for i
 **The project's orchestrator** (2.122.0): when `messages.read` says `you.role: 'orchestrator'`, an asleep session is
 resumed within 2 minutes of its last resume (`ORCHESTRATION.RESUME_EVERY_MS`), and its resumes are not counted in
 `RESUME_MOST`. Nothing else changes: never into a question for the person or text they have not sent. See
-[the project orchestrator](orchestrator.md).
+[parent spaces](parents.md). 2.128.0: a current host says no role (there is no chosen orchestrator any more), so
+this case is only an older host's.
 
 **Which programs queue typing during a turn** (checked from their sources, 2026-11): Claude Code queues
 it as the next prompt; Codex's Enter steers it into the running turn (Tab queues); OpenCode's Enter
