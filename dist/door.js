@@ -9,6 +9,7 @@ import { placedGuardsSchema } from './guards.js';
 import { noticeBoardSchema, sessionFactsSchema } from './notices.js';
 import { doorSpace, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js';
 import { epicPartsOf, spaceFromEpicParts } from './compat.js';
+import { spaceRefSchema } from './subtree.js';
 import { PLAN_ID } from './plan.js';
 /**
  * What a module's MCP door agrees with every other module's: how its tools spell the two context
@@ -148,6 +149,18 @@ export const doorPlaceSchema = z.object({
         .nullable()
         .optional()
         .catch(undefined),
+    /**
+     * 2.138.0. The space the HOST started this conversation in (`agent.tasks.start { space }`, or the space a step's start
+     * made), at any depth, `[]` being Root — never what an agent or a call names. What a door tool that acts on its
+     * caller's own space acts on (`caller-space`), and the only thing that lists such a tool. Absent or null: the
+     * conversation was not started by the host in a space, or the host is older.
+     */
+    startedIn: spaceRefSchema.nullable().optional().catch(undefined),
+    /**
+     * 2.138.0. How this conversation's changes land, the person's setting for the project (`AGENT_CHANGES`): `land` (at
+     * once, each with a Take back) or `ask` (a door proposes instead). Absent: `land`, or an older host.
+     */
+    changes: z.enum(['land', 'ask']).optional().catch(undefined),
 });
 /** The host's answer at `/host/place`: the place, or `null` for a token it does not hold. */
 export const placeResult = z.object({

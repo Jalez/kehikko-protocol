@@ -243,6 +243,18 @@ export declare const doorPlaceSchema: z.ZodObject<{
         module: string;
         epic?: string | null | undefined;
     }>>>>;
+    /**
+     * 2.138.0. The space the HOST started this conversation in (`agent.tasks.start { space }`, or the space a step's start
+     * made), at any depth, `[]` being Root — never what an agent or a call names. What a door tool that acts on its
+     * caller's own space acts on (`caller-space`), and the only thing that lists such a tool. Absent or null: the
+     * conversation was not started by the host in a space, or the host is older.
+     */
+    startedIn: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+    /**
+     * 2.138.0. How this conversation's changes land, the person's setting for the project (`AGENT_CHANGES`): `land` (at
+     * once, each with a Take back) or `ask` (a door proposes instead). Absent: `land`, or an older host.
+     */
+    changes: z.ZodCatch<z.ZodOptional<z.ZodEnum<["land", "ask"]>>>;
 }, "strip", z.ZodTypeAny, {
     epic: string | null;
     parts: string[];
@@ -284,6 +296,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
             name: string;
         }[] | null | undefined;
     } | null | undefined;
+    startedIn?: string[] | null | undefined;
+    changes?: "land" | "ask" | undefined;
 }, {
     epic: string | null;
     parts: string[];
@@ -301,6 +315,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
     conversation?: unknown;
     projectName?: unknown;
     looking?: unknown;
+    startedIn?: unknown;
+    changes?: unknown;
 }>;
 export type DoorPlace = z.infer<typeof doorPlaceSchema>;
 /** The host's answer at `/host/place`: the place, or `null` for a token it does not hold. */
@@ -430,6 +446,18 @@ export declare const placeResult: z.ZodObject<{
             module: string;
             epic?: string | null | undefined;
         }>>>>;
+        /**
+         * 2.138.0. The space the HOST started this conversation in (`agent.tasks.start { space }`, or the space a step's start
+         * made), at any depth, `[]` being Root — never what an agent or a call names. What a door tool that acts on its
+         * caller's own space acts on (`caller-space`), and the only thing that lists such a tool. Absent or null: the
+         * conversation was not started by the host in a space, or the host is older.
+         */
+        startedIn: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+        /**
+         * 2.138.0. How this conversation's changes land, the person's setting for the project (`AGENT_CHANGES`): `land` (at
+         * once, each with a Take back) or `ask` (a door proposes instead). Absent: `land`, or an older host.
+         */
+        changes: z.ZodCatch<z.ZodOptional<z.ZodEnum<["land", "ask"]>>>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
@@ -471,6 +499,8 @@ export declare const placeResult: z.ZodObject<{
                 name: string;
             }[] | null | undefined;
         } | null | undefined;
+        startedIn?: string[] | null | undefined;
+        changes?: "land" | "ask" | undefined;
     }, {
         epic: string | null;
         parts: string[];
@@ -488,6 +518,8 @@ export declare const placeResult: z.ZodObject<{
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;
+        startedIn?: unknown;
+        changes?: unknown;
     }>>;
     /** With no place for a token the host knows: why (its module has no record, or did not answer). */
     why: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -533,6 +565,8 @@ export declare const placeResult: z.ZodObject<{
                 name: string;
             }[] | null | undefined;
         } | null | undefined;
+        startedIn?: string[] | null | undefined;
+        changes?: "land" | "ask" | undefined;
     } | null;
     ok: true;
     why?: string | undefined;
@@ -554,6 +588,8 @@ export declare const placeResult: z.ZodObject<{
         conversation?: unknown;
         projectName?: unknown;
         looking?: unknown;
+        startedIn?: unknown;
+        changes?: unknown;
     } | null;
     ok: true;
     why?: unknown;
@@ -713,9 +749,9 @@ export declare const placeDoorsSchema: z.ZodObject<{
         says?: unknown;
         summary?: unknown;
         version?: unknown;
+        changes?: unknown;
         door?: unknown;
         skills?: unknown;
-        changes?: unknown;
     }>, "many">>>;
     /**
      * The modules installed on this computer that are NOT on the session's kehikko and say something

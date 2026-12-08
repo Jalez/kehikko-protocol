@@ -3,6 +3,7 @@ import { type Plan, type PlanInput } from '../plan.js';
 import { type SpaceLike } from '../spaces.js';
 import { type KehikotMove, type MovedEntry } from '../tree.js';
 import { type Nested, type SubtreeNode } from '../subtree.js';
+import { type SpaceOwn, type SpaceOwnInput } from '../space-loop.js';
 import type { SpaceNode } from '../spaces.js';
 /** Why a module could not have its folder in a space: the space is not there (moved, removed) or the project has not moved. */
 export declare class SpaceFolderMissing extends Error {
@@ -65,6 +66,8 @@ export interface SpacePlan {
     /** The module the file says wrote it, when that module's folder is this folder; else null. */
     module: string | null;
     plan: Plan;
+    /** 2.138.0. What the space holds of its own in this module's file (`spaceOwnSchema`): Done when, the done mark, set aside, kind. Null: none. */
+    own: SpaceOwn | null;
 }
 /**
  * Every module's plan for every space of a subtree (`from`, Root's by default, Root included), in the tree layout (`<space>/modules/<m>/steps.json`,
@@ -77,6 +80,16 @@ export declare function readSpacePlans(projectPath: string | null | undefined, f
  * project; throws `SpaceFolderMissing` when the space has no folder.
  */
 export declare function writeSpacePlan(projectPath: string | null | undefined, moduleId: string, space: SpaceLike, plan: PlanInput | null): {
+    file: string;
+    changed: boolean;
+} | null;
+/**
+ * 2.138.0. Publish what ONE space holds of its own in ONE module's file (`spaceOwnSchema`: Done when, the person's done
+ * mark, set aside, kind), beside that module's plan for the space, which is kept as it was; `null` takes it out. The
+ * same at every depth, Root included. Held to `spaceOwnSchema` and refused whole with the issue. Atomic. Null when
+ * there is no project; throws `SpaceFolderMissing` when the space has no folder.
+ */
+export declare function writeSpaceOwn(projectPath: string | null | undefined, moduleId: string, space: SpaceLike, own: SpaceOwnInput | null): {
     file: string;
     changed: boolean;
 } | null;

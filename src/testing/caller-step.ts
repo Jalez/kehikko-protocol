@@ -10,7 +10,7 @@ import {
   recordAddParams,
   recordAddResult,
   recordAfter,
-  recordKey,
+  recordKeyOf,
   recordReadParams,
   recordReadResult,
   recordRowOf,
@@ -18,6 +18,7 @@ import {
   type RecordRow,
 } from '../step-record.js'
 import { HOST_ENV } from '../serve/host-door.js'
+import { inSubtree, sameSpace } from '../subtree.js'
 
 /**
  * 2.124.0. What a door that lists tools acting on the caller's own step is held to (`expectCallerStepConformance`),
@@ -36,7 +37,7 @@ export interface FakeCallerStepHost {
   tokens: { step: string; none: string; unknown: string }
   /** The project its places are in. */
   project: string
-  /** Every row it added, per step (`recordKey`), oldest first. */
+  /** Every row it added, per space (`recordKeyOf`; a step's rows are its space's), oldest first. */
   records: Map<string, RecordRow[]>
   /** Every server question it was asked, in order. */
   asked: { module: string; method: string; params: Record<string, unknown> }[]
@@ -61,6 +62,11 @@ async function bodyOf(request: IncomingMessage): Promise<Record<string, unknown>
  * carries `CONFORMANCE_STEP`), and `record.add` / `record.read` as a host does — a row with a token only for that
  * token's own step — keeping the record in memory.
  */
+/** 2.138.0. The space a conformance step's start made: its epic, then its id. */
+const spaceOfStep = (step: { epic: string; id: string }): string[] => [step.epic, step.id]
+/** The spaces this test host knows: the two steps' own. */
+const KNOWN: readonly string[][] = [spaceOfStep(CONFORMANCE_STEP), spaceOfStep(CONFORMANCE_OTHER_STEP)]
+
 export async function fakeCallerStepHost(options: { project?: string; now?: () => Date } = {}): Promise<FakeCallerStepHost> {
   const project = options.project ?? '/tmp/kehikot-conformance-project'
   const now = options.now ?? (() => new Date())
@@ -80,6 +86,8 @@ export async function fakeCallerStepHost(options: { project?: string; now?: () =
       parts: [],
       kehikko: null,
       step: said === tokens.step ? CONFORMANCE_STEP : null,
+      /* 2.138.0: a step is a child space; the step's start was made in its own. */
+      startedIn: said === tokens.step ? spaceOfStep(CONFORMANCE_STEP) : null,
     }
   }
   const send = (response: ServerResponse, status: number, body: unknown) => {
@@ -106,13 +114,18 @@ export async function fakeCallerStepHost(options: { project?: string; now?: () =
       if (method === 'record.add') {
         const read = recordAddParams.safeParse(params)
         if (!read.success) return send(response, 200, refuse(`That is not a row: ${read.error.issues[0]?.message ?? 'unknown'}.`))
-        const { step, token: carried, ...entry } = read.data
+        const { step, space, token: carried, ...entry } = read.data
         const place = carried ? placeOf(carried) : null
-        if (carried && !sameStep(place?.step, step)) {
+        /* 2.138.0: one record per space; a step's record is its space's. */
+        const target = space ?? (step ? (sameStep(step, CONFORMANCE_STEP) || sameStep(step, CONFORMANCE_OTHER_STEP) ? spaceOfStep(step) : null) : null)
+        if (step && carried && !sameStep(place?.step, step)) {
           return send(response, 200, { ok: true, data: { outcome: 'declined', id: null, why: 'That token does not name this step, so nothing was added.' } })
         }
-        if (!sameStep(step, CONFORMANCE_STEP) && !sameStep(step, CONFORMANCE_OTHER_STEP)) return send(response, 200, { ok: true, data: { outcome: 'unknown', id: null, why: 'No plan here publishes that step.' } })
-        const key = recordKey(step)
+        if (space && carried && !(Array.isArray(place?.startedIn) && inSubtree(place.startedIn, space))) {
+          return send(response, 200, { ok: true, data: { outcome: 'declined', id: null, why: 'That token’s conversation was not started in this space or one above it, so nothing was added.' } })
+        }
+        if (!target || !KNOWN.some((one) => sameSpace(one, target))) return send(response, 200, { ok: true, data: { outcome: 'unknown', id: null, why: 'No such space or step here.' } })
+        const key = recordKeyOf({ space: target })
         const had = records.get(key) ?? []
         const row = recordRowOf(entry, { id: `r${++rows}`, at: nextRecordAt(had.at(-1)?.at, now()), module, session: place?.conversation ?? null })
         records.set(key, [...had, row])
@@ -120,8 +133,9 @@ export async function fakeCallerStepHost(options: { project?: string; now?: () =
       }
       if (method === 'record.read') {
         const read = recordReadParams.safeParse(params)
-        if (!read.success) return send(response, 200, refuse('Name the step: { step: { module, epic, id }, since? }.'))
-        return send(response, 200, { ok: true, data: recordAfter(records.get(recordKey(read.data.step)) ?? [], read.data.since) })
+        if (!read.success) return send(response, 200, refuse('Name the space: { space: [ids], since? } (or, older, { step: { module, epic, id } }).'))
+        const target = read.data.space ?? (read.data.step ? spaceOfStep(read.data.step) : [])
+        return send(response, 200, { ok: true, data: recordAfter(records.get(recordKeyOf({ space: target })) ?? [], read.data.since) })
       }
       return send(response, 200, refuse(`${method} is not answered by this test host.`))
     }
@@ -264,7 +278,9 @@ export async function callerStepConformance(options: CallerStepConformanceOption
         const adds = host.asked.slice(from).filter((one) => one.method === 'record.add')
         const elsewhere = adds.filter((one) => {
           const read = recordAddParams.safeParse(one.params)
-          return !read.success || !sameStep(read.data.step, CONFORMANCE_STEP) || read.data.token !== host.tokens.step
+          /* 2.138.0: on the caller's step, or on the space its start was made in: the same record. */
+          const mine = read.success && (read.data.space ? sameSpace(read.data.space, spaceOfStep(CONFORMANCE_STEP)) : sameStep(read.data.step, CONFORMANCE_STEP))
+          return !read.success || !mine || read.data.token !== host.tokens.step
         })
         check(elsewhere.length === 0, `${name} records only on its caller's step, with the token`, `${elsewhere.length} record.add asked for another step, or without the caller's token.`)
         if (done.structured !== undefined) {

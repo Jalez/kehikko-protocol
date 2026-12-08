@@ -1,4 +1,4 @@
-import { callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange } from '../caller-step.js'
+import { callerSpaceOf, callerStepOf, changeEntry, toolsForCaller, type CallerSpace, type CallerStep, type StepChange } from '../caller-step.js'
 import type { RecordEntry } from '../step-record.js'
 import { askHost, type AskedHost, type AskHostOptions } from './ask.js'
 import { hostPlace, placeTokenOf, type HostHasProjectOptions } from './host.js'
@@ -71,5 +71,38 @@ export async function recordChange(
   options: Omit<AskHostOptions, 'project'>,
 ): Promise<string | null> {
   const added = await recordOnStep(mine, changeEntry(change), options)
+  return added.ok && added.data.outcome === 'added' ? added.data.id : null
+}
+
+/* ---------------------------------------------------------------- the caller's own space (2.138.0) */
+
+/**
+ * 2.138.0. What a caller-space call acts on (`callerSpaceOf`): the space the host started the caller in, or a refusal in
+ * words. Asks the host for the token's place every time, as `resolveCallerStep` does.
+ */
+export async function resolveCallerSpace(
+  query: URLSearchParams | string | { url?: string } | null | undefined,
+  args: Record<string, unknown> | null | undefined,
+  options: HostHasProjectOptions = {},
+): Promise<CallerSpace> {
+  return callerSpaceOf(await placeOfCall(query, args, options), args)
+}
+
+/** 2.138.0. Add a row to the caller's space's record (`record.add { space }`), with the caller's token. Never throws. */
+export async function recordOnSpace(
+  mine: Extract<CallerSpace, { ok: true }>,
+  entry: RecordEntry,
+  options: Omit<AskHostOptions, 'project'>,
+): Promise<AskedHost<'record.add'>> {
+  return askHost('record.add', { space: mine.space, ...(mine.token ? { token: mine.token } : {}), ...entry }, { ...options, project: mine.project })
+}
+
+/** 2.138.0. `recordOnSpace` for a change: its `changed` row with the Take back. The row's id, or null when the host did not add it. */
+export async function recordSpaceChange(
+  mine: Extract<CallerSpace, { ok: true }>,
+  change: Pick<StepChange, 'what' | 'takeBack' | 'by'>,
+  options: Omit<AskHostOptions, 'project'>,
+): Promise<string | null> {
+  const added = await recordOnSpace(mine, changeEntry(change), options)
   return added.ok && added.data.outcome === 'added' ? added.data.id : null
 }

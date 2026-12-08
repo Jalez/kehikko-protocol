@@ -310,6 +310,10 @@ export type SpacesLinksResult = z.infer<typeof spacesLinksResult>;
  * `spaces.states`: the state of every space of the project. `space`: the space being looked at; the host works out the
  * steps' turns of the top-level space it is in (the turns are the costly part), and every other space's state from its
  * conversations and links alone. Absent: the root, where no step's turn is needed.
+ *
+ * 2.138.0: at any depth, `[]` being Root. The host works out the `turn` of each CHILD of the space asked about (a
+ * step is a child space) from the child's own facts (`spaceOwnSchema`, kept by its planners) and what is live
+ * (`spaceTurnOf`), and lists the loose steps of that space's own plans (`steps`, with `parent`). Absent: Root.
  */
 export declare const spacesStatesParams: z.ZodObject<{
     space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
@@ -325,6 +329,8 @@ export type ParentMark = (typeof PARENT_MARKS)[number];
  * One space's state as `spaceStateOf` says it, with why in words; `watched`: how many open watches of its parent's
  * conversation name it; `parent`: for a space that is a parent of sub-spaces, whether it runs them, null when it is no
  * parent (or the host does not say); `finished`: the person finished it.
+ * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
+ * `spaces.states` was asked about, null for every other space and from an older host.
  */
 export declare const spaceStateRowSchema: z.ZodObject<{
     space: z.ZodArray<z.ZodString, "many">;
@@ -333,20 +339,26 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     watched: z.ZodDefault<z.ZodNumber>;
     parent: z.ZodDefault<z.ZodNullable<z.ZodEnum<["on", "off", "stopped"]>>>;
     finished: z.ZodDefault<z.ZodBoolean>;
+    turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
+    turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     space: string[];
     why: string;
     state: string;
     finished: boolean;
+    turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     watched: number;
     parent: "off" | "stopped" | "on" | null;
+    turnWhy: string;
 }, {
     space: string[];
     state: string;
     why?: string | undefined;
     finished?: boolean | undefined;
+    turn?: unknown;
     watched?: number | undefined;
     parent?: "off" | "stopped" | "on" | null | undefined;
+    turnWhy?: unknown;
 }>;
 export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>;
 /**
@@ -357,7 +369,10 @@ export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>;
  * reads it. `state` and `why` as `spaceStateOf` says them for the step (a ghost's too), with its turn and the plan's order.
  */
 export declare const spaceStepRowSchema: z.ZodObject<{
-    top: z.ZodString;
+    /** The top-level space of `parent`; 2.138.0: its older spelling, `''` for a step of Root's plans. */
+    top: z.ZodUnion<[z.ZodString, z.ZodLiteral<"">]>;
+    /** 2.138.0. The space whose plan the step is in, at any depth (`[]` is Root): the space `spaces.states` was asked about. */
+    parent: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     module: z.ZodString;
     id: z.ZodString;
     title: z.ZodCatch<z.ZodString>;
@@ -376,6 +391,7 @@ export declare const spaceStepRowSchema: z.ZodObject<{
     plan: string | null;
     state: string;
     top: string;
+    parent?: string[] | undefined;
 }, {
     id: string;
     module: string;
@@ -386,12 +402,14 @@ export declare const spaceStepRowSchema: z.ZodObject<{
     title?: unknown;
     after?: string[] | undefined;
     plan?: string | null | undefined;
+    parent?: unknown;
 }>;
 export type SpaceStepRow = z.infer<typeof spaceStepRowSchema>;
 /**
  * Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not
  * said. `steps` (2.134.0): the plans' steps of the top-level space asked about, in plan order, started or not
  * (`spaceStepRowSchema`); `[]` when `space` was left out, the space has no plan, or the host is older.
+ * 2.138.0: the loose steps of the plans of the space asked about, at any depth (`parent`).
  */
 export declare const spacesStatesResult: z.ZodObject<{
     states: z.ZodArray<z.ZodObject<{
@@ -401,20 +419,26 @@ export declare const spacesStatesResult: z.ZodObject<{
         watched: z.ZodDefault<z.ZodNumber>;
         parent: z.ZodDefault<z.ZodNullable<z.ZodEnum<["on", "off", "stopped"]>>>;
         finished: z.ZodDefault<z.ZodBoolean>;
+        turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
+        turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         space: string[];
         why: string;
         state: string;
         finished: boolean;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
         parent: "off" | "stopped" | "on" | null;
+        turnWhy: string;
     }, {
         space: string[];
         state: string;
         why?: string | undefined;
         finished?: boolean | undefined;
+        turn?: unknown;
         watched?: number | undefined;
         parent?: "off" | "stopped" | "on" | null | undefined;
+        turnWhy?: unknown;
     }>, "many">;
     root: z.ZodDefault<z.ZodObject<{
         parent: z.ZodDefault<z.ZodNullable<z.ZodEnum<["on", "off", "stopped"]>>>;
@@ -424,7 +448,10 @@ export declare const spacesStatesResult: z.ZodObject<{
         parent?: "off" | "stopped" | "on" | null | undefined;
     }>>;
     steps: z.ZodDefault<z.ZodArray<z.ZodObject<{
-        top: z.ZodString;
+        /** The top-level space of `parent`; 2.138.0: its older spelling, `''` for a step of Root's plans. */
+        top: z.ZodUnion<[z.ZodString, z.ZodLiteral<"">]>;
+        /** 2.138.0. The space whose plan the step is in, at any depth (`[]` is Root): the space `spaces.states` was asked about. */
+        parent: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
         module: z.ZodString;
         id: z.ZodString;
         title: z.ZodCatch<z.ZodString>;
@@ -443,6 +470,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         plan: string | null;
         state: string;
         top: string;
+        parent?: string[] | undefined;
     }, {
         id: string;
         module: string;
@@ -453,6 +481,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         title?: unknown;
         after?: string[] | undefined;
         plan?: string | null | undefined;
+        parent?: unknown;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     steps: {
@@ -465,6 +494,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         plan: string | null;
         state: string;
         top: string;
+        parent?: string[] | undefined;
     }[];
     root: {
         parent: "off" | "stopped" | "on" | null;
@@ -474,8 +504,10 @@ export declare const spacesStatesResult: z.ZodObject<{
         why: string;
         state: string;
         finished: boolean;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
         parent: "off" | "stopped" | "on" | null;
+        turnWhy: string;
     }[];
 }, {
     states: {
@@ -483,8 +515,10 @@ export declare const spacesStatesResult: z.ZodObject<{
         state: string;
         why?: string | undefined;
         finished?: boolean | undefined;
+        turn?: unknown;
         watched?: number | undefined;
         parent?: "off" | "stopped" | "on" | null | undefined;
+        turnWhy?: unknown;
     }[];
     steps?: {
         id: string;
@@ -496,6 +530,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         title?: unknown;
         after?: string[] | undefined;
         plan?: string | null | undefined;
+        parent?: unknown;
     }[] | undefined;
     root?: {
         parent?: "off" | "stopped" | "on" | null | undefined;

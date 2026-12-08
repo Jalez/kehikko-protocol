@@ -14,7 +14,7 @@ export declare const AGENT_TASK_CALL_BRIEF_MAX = 8000;
  * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
  * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
  */
-export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
     brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
     title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
     step: z.ZodOptional<z.ZodObject<Omit<{
@@ -28,6 +28,12 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         id: string;
         epic: string;
     }>>;
+    /**
+     * 2.138.0. The space the work is in, at any depth (`[]` is Root): the caller's own place or a space under it. The
+     * host starts it in that space's worktree, held to the same guard every start is held to. `step` is its older
+     * spelling; a body names one of the two.
+     */
+    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
     prepare: z.ZodOptional<z.ZodLiteral<true>>;
     /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
@@ -44,6 +50,7 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -56,6 +63,7 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -68,6 +76,7 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }>, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -80,6 +89,7 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -92,6 +102,7 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }>, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -104,6 +115,59 @@ export declare const agentTaskCallBody: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }, {
     title: string;
     brief: string;
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    brief: string;
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+    } | undefined;
+}, {
+    title: string;
+    brief: string;
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic?: string | null | undefined;
+    } | undefined;
+}>, {
+    title: string;
+    brief: string;
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+    } | undefined;
+    prepare?: true | undefined;
+    draft?: {
+        id: string;
+        epic: string | null;
+    } | undefined;
+}, {
+    title: string;
+    brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -152,6 +216,8 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
     }>>;
     /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
     forDraft: z.ZodOptional<z.ZodString>;
+    /** 2.138.0. Or by the space it was started in (the latest start there this module made). `forStep` is its older spelling. */
+    forSpace: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     session?: string | undefined;
     forStep?: {
@@ -159,6 +225,7 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
         epic: string;
     } | undefined;
     forDraft?: string | undefined;
+    forSpace?: string[] | undefined;
 }, {
     session?: string | undefined;
     forStep?: {
@@ -166,6 +233,7 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
         epic: string;
     } | undefined;
     forDraft?: string | undefined;
+    forSpace?: string[] | undefined;
 }>, {
     session?: string | undefined;
     forStep?: {
@@ -173,6 +241,7 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
         epic: string;
     } | undefined;
     forDraft?: string | undefined;
+    forSpace?: string[] | undefined;
 }, {
     session?: string | undefined;
     forStep?: {
@@ -180,6 +249,7 @@ export declare const agentTaskStopCallBody: z.ZodEffects<z.ZodObject<{
         epic: string;
     } | undefined;
     forDraft?: string | undefined;
+    forSpace?: string[] | undefined;
 }>;
 export type AgentTaskStopCallBody = z.infer<typeof agentTaskStopCallBody>;
 /** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
@@ -272,7 +342,7 @@ export declare const SERVICE_OPS: {
             readonly says: "Starts a new conversation with an agent, fed this brief.";
             readonly confirm: "person";
             readonly hostSays: readonly ["asker", "provider", "project", "place", "folder", "branch", "checkout"];
-            readonly body: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+            readonly body: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
                 brief: z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>;
                 title: z.ZodEffects<z.ZodPipeline<z.ZodEffects<z.ZodString, string, string>, z.ZodString>, string, string>;
                 step: z.ZodOptional<z.ZodObject<Omit<{
@@ -286,6 +356,12 @@ export declare const SERVICE_OPS: {
                     id: string;
                     epic: string;
                 }>>;
+                /**
+                 * 2.138.0. The space the work is in, at any depth (`[]` is Root): the caller's own place or a space under it. The
+                 * host starts it in that space's worktree, held to the same guard every start is held to. `step` is its older
+                 * spelling; a body names one of the two.
+                 */
+                space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
                 /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
                 prepare: z.ZodOptional<z.ZodLiteral<true>>;
                 /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
@@ -302,6 +378,7 @@ export declare const SERVICE_OPS: {
             }, "strip", z.ZodTypeAny, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -314,6 +391,7 @@ export declare const SERVICE_OPS: {
             }, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -326,6 +404,7 @@ export declare const SERVICE_OPS: {
             }>, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -338,6 +417,7 @@ export declare const SERVICE_OPS: {
             }, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -350,6 +430,7 @@ export declare const SERVICE_OPS: {
             }>, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -362,6 +443,59 @@ export declare const SERVICE_OPS: {
             }, {
                 title: string;
                 brief: string;
+                space?: string[] | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                brief: string;
+                space?: string[] | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                } | undefined;
+            }, {
+                title: string;
+                brief: string;
+                space?: string[] | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic?: string | null | undefined;
+                } | undefined;
+            }>, {
+                title: string;
+                brief: string;
+                space?: string[] | undefined;
+                step?: {
+                    id: string;
+                    epic: string;
+                } | undefined;
+                prepare?: true | undefined;
+                draft?: {
+                    id: string;
+                    epic: string | null;
+                } | undefined;
+            }, {
+                title: string;
+                brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -415,6 +549,7 @@ export declare const SERVICE_OPS: {
                     epic: string;
                     module: string;
                 }>>>;
+                space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
                 folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
                 branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
                 prepare: z.ZodOptional<z.ZodLiteral<true>>;
@@ -441,6 +576,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -468,6 +604,7 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                space?: unknown;
                 step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
@@ -488,6 +625,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -515,6 +653,7 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                space?: unknown;
                 step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
@@ -535,6 +674,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -562,6 +702,7 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                space?: unknown;
                 step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
@@ -582,6 +723,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                space?: string[] | undefined;
                 step?: {
                     id: string;
                     epic: string;
@@ -609,6 +751,7 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                space?: unknown;
                 step?: unknown;
                 branch?: string | undefined;
                 folder?: string | undefined;
@@ -655,6 +798,8 @@ export declare const SERVICE_OPS: {
                 }>>;
                 /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
                 forDraft: z.ZodOptional<z.ZodString>;
+                /** 2.138.0. Or by the space it was started in (the latest start there this module made). `forStep` is its older spelling. */
+                forSpace: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
             }, "strip", z.ZodTypeAny, {
                 session?: string | undefined;
                 forStep?: {
@@ -662,6 +807,7 @@ export declare const SERVICE_OPS: {
                     epic: string;
                 } | undefined;
                 forDraft?: string | undefined;
+                forSpace?: string[] | undefined;
             }, {
                 session?: string | undefined;
                 forStep?: {
@@ -669,6 +815,7 @@ export declare const SERVICE_OPS: {
                     epic: string;
                 } | undefined;
                 forDraft?: string | undefined;
+                forSpace?: string[] | undefined;
             }>, {
                 session?: string | undefined;
                 forStep?: {
@@ -676,6 +823,7 @@ export declare const SERVICE_OPS: {
                     epic: string;
                 } | undefined;
                 forDraft?: string | undefined;
+                forSpace?: string[] | undefined;
             }, {
                 session?: string | undefined;
                 forStep?: {
@@ -683,6 +831,7 @@ export declare const SERVICE_OPS: {
                     epic: string;
                 } | undefined;
                 forDraft?: string | undefined;
+                forSpace?: string[] | undefined;
             }>;
             readonly request: z.ZodObject<{
                 project: z.ZodString;
@@ -913,6 +1062,8 @@ export interface StartedRecord {
     } | null;
     /** 2.126.0. The id of the draft it was started for, when it was. */
     draft?: string | null;
+    /** 2.138.0. The space it was started in, when the host knows (`[]` is Root). */
+    space?: readonly string[] | null;
 }
 /**
  * 2.125.0. WHICH conversation a module's `agent.tasks.stop` is for, and whether it may: only one this module

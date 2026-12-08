@@ -19,7 +19,7 @@ export interface FakeCallerStepHost {
     };
     /** The project its places are in. */
     project: string;
-    /** Every row it added, per step (`recordKey`), oldest first. */
+    /** Every row it added, per space (`recordKeyOf`; a step's rows are its space's), oldest first. */
     records: Map<string, RecordRow[]>;
     /** Every server question it was asked, in order. */
     asked: {
@@ -29,11 +29,6 @@ export interface FakeCallerStepHost {
     }[];
     close(): Promise<void>;
 }
-/**
- * A host of the test's own on 127.0.0.1: answers `GET /host/place` for its three tokens (the place of `step`
- * carries `CONFORMANCE_STEP`), and `record.add` / `record.read` as a host does — a row with a token only for that
- * token's own step — keeping the record in memory.
- */
 export declare function fakeCallerStepHost(options?: {
     project?: string;
     now?: () => Date;

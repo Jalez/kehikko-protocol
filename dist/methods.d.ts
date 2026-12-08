@@ -392,12 +392,22 @@ export declare const methodParams: {
     }, {
         epic: string;
     }>;
-    readonly 'steps.list': z.ZodObject<{
-        epic: z.ZodString;
+    /** 2.138.0: the plans of a space at any depth (`space`, `[]` is Root); `epic` is the older spelling of `space: [epic]` (`stepsSpaceParams`). */
+    readonly 'steps.list': z.ZodEffects<z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        epic: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        epic: string;
+        space?: string[] | undefined;
+        epic?: string | undefined;
     }, {
-        epic: string;
+        space?: string[] | undefined;
+        epic?: string | undefined;
+    }>, {
+        space?: string[] | undefined;
+        epic?: string | undefined;
+    }, {
+        space?: string[] | undefined;
+        epic?: string | undefined;
     }>;
     /**
      * The old door to tracker state: the epic's refs in four bags. A host answers it as a view over
@@ -3318,21 +3328,33 @@ export declare const methodParams: {
     /**
      * 2.119.0. From a page or a server (`SERVER_METHODS`, naming its project): whose turn each step of the epic is;
      * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
+     * 2.138.0: the loose steps of a space's plans at any depth (`space`); `epic` is its older spelling (`stepsSpaceParams`).
+     * Whose turn a started step has is its space's, in `spaces.states`.
      */
-    readonly 'steps.status': z.ZodObject<{
-        epic: z.ZodString;
+    readonly 'steps.status': z.ZodEffects<z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        epic: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        epic: string;
+        space?: string[] | undefined;
+        epic?: string | undefined;
     }, {
-        epic: string;
+        space?: string[] | undefined;
+        epic?: string | undefined;
+    }>, {
+        space?: string[] | undefined;
+        epic?: string | undefined;
+    }, {
+        space?: string[] | undefined;
+        epic?: string | undefined;
     }>;
     /**
      * 2.124.0. From a page or a server (`SERVER_METHODS`, naming its project): add a row to a step's record. The
      * host stamps `id`, `at` and `by.module`; with `token`, `by.session` too, and only for the token's own step.
      * Answered with `recordAddResult`.
      */
-    readonly 'record.add': z.ZodIntersection<z.ZodObject<{
-        step: z.ZodObject<{
+    readonly 'record.add': z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        step: z.ZodOptional<z.ZodObject<{
             module: z.ZodString;
             epic: z.ZodString;
             id: z.ZodString;
@@ -3344,21 +3366,39 @@ export declare const methodParams: {
             id: string;
             epic: string;
             module: string;
-        }>;
+        }>>;
         token: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        step: {
+        space?: string[] | undefined;
+        step?: {
             id: string;
             epic: string;
             module: string;
-        };
+        } | undefined;
         token?: string | undefined;
     }, {
-        step: {
+        space?: string[] | undefined;
+        step?: {
             id: string;
             epic: string;
             module: string;
-        };
+        } | undefined;
+        token?: string | undefined;
+    }>, {
+        space?: string[] | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | undefined;
+        token?: string | undefined;
+    }, {
+        space?: string[] | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | undefined;
         token?: string | undefined;
     }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
         kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
@@ -3436,8 +3476,9 @@ export declare const methodParams: {
         } | undefined;
     }>>;
     /** 2.124.0. From a page or a server (naming its project): a step's record, after `since`; answered with `recordReadResult`. */
-    readonly 'record.read': z.ZodObject<{
-        step: z.ZodObject<{
+    readonly 'record.read': z.ZodEffects<z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        step: z.ZodOptional<z.ZodObject<{
             module: z.ZodString;
             epic: z.ZodString;
             id: z.ZodString;
@@ -3449,21 +3490,39 @@ export declare const methodParams: {
             id: string;
             epic: string;
             module: string;
-        }>;
+        }>>;
         since: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        step: {
+        space?: string[] | undefined;
+        step?: {
             id: string;
             epic: string;
             module: string;
-        };
+        } | undefined;
         since?: string | undefined;
     }, {
-        step: {
+        space?: string[] | undefined;
+        step?: {
             id: string;
             epic: string;
             module: string;
-        };
+        } | undefined;
+        since?: string | undefined;
+    }>, {
+        space?: string[] | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | undefined;
+        since?: string | undefined;
+    }, {
+        space?: string[] | undefined;
+        step?: {
+            id: string;
+            epic: string;
+            module: string;
+        } | undefined;
         since?: string | undefined;
     }>;
     /** 2.127.0. From a server naming its project: the worktrees the host made for its spaces; answered with `checkoutsListResult`. */

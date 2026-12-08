@@ -1,4 +1,4 @@
-import { callerStepOf, changeEntry, toolsForCaller } from '../caller-step.js';
+import { callerSpaceOf, callerStepOf, changeEntry, toolsForCaller } from '../caller-step.js';
 import { askHost } from './ask.js';
 import { hostPlace, placeTokenOf } from './host.js';
 import { callToken } from './messages.js';
@@ -48,5 +48,22 @@ export async function recordOnStep(mine, entry, options) {
 /** `recordOnStep` for a change: its `changed` row with the Take back (`changeEntry`). The row's id, or null when the host did not add it. */
 export async function recordChange(mine, change, options) {
     const added = await recordOnStep(mine, changeEntry(change), options);
+    return added.ok && added.data.outcome === 'added' ? added.data.id : null;
+}
+/* ---------------------------------------------------------------- the caller's own space (2.138.0) */
+/**
+ * 2.138.0. What a caller-space call acts on (`callerSpaceOf`): the space the host started the caller in, or a refusal in
+ * words. Asks the host for the token's place every time, as `resolveCallerStep` does.
+ */
+export async function resolveCallerSpace(query, args, options = {}) {
+    return callerSpaceOf(await placeOfCall(query, args, options), args);
+}
+/** 2.138.0. Add a row to the caller's space's record (`record.add { space }`), with the caller's token. Never throws. */
+export async function recordOnSpace(mine, entry, options) {
+    return askHost('record.add', { space: mine.space, ...(mine.token ? { token: mine.token } : {}), ...entry }, { ...options, project: mine.project });
+}
+/** 2.138.0. `recordOnSpace` for a change: its `changed` row with the Take back. The row's id, or null when the host did not add it. */
+export async function recordSpaceChange(mine, change, options) {
+    const added = await recordOnSpace(mine, changeEntry(change), options);
     return added.ok && added.data.outcome === 'added' ? added.data.id : null;
 }

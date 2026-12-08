@@ -25,8 +25,11 @@ export interface FakeStepsStatusHost {
         answers: readonly string[] | null;
         request(method: string, params: unknown): Promise<unknown>;
     };
-    /** Move what the host reads: the next ask answers from it, and `content` carries a new `CONTENT_STEP_STATUS` change. */
-    set(epic: string, fixture: Partial<StepsStatusFixture>): void;
+    /**
+     * Move what the host reads: the next ask answers from it, and `content` carries a new `CONTENT_STEP_STATUS` change.
+     * 2.138.0: `space` is a space's ids (`[]` is Root) or, older, an epic's slug (`[epic]`).
+     */
+    set(space: string | readonly string[], fixture: Partial<StepsStatusFixture>): void;
     /** What the context would carry: the last change per epic. */
     content: ContentChange[];
     /** How many times it worked a status out. */
@@ -35,8 +38,10 @@ export interface FakeStepsStatusHost {
 export interface FakeStepsStatusHostOptions {
     /** `older`: a host before 2.119.0, which says and answers no such method. Default `app`. */
     kind?: 'app' | 'older';
-    /** Each epic's facts. */
+    /** Each epic's facts: the older spelling of `spaces` with `[epic]`. */
     epics?: Record<string, StepsStatusFixture>;
+    /** 2.138.0. Each space's facts, by its key (`spaceKeyOf`: ids joined by `/`, `''` for Root). */
+    spaces?: Record<string, StepsStatusFixture>;
     /** Which modules were granted `steps:read`. Default: every one. */
     grants?: (module: string) => boolean;
     /** The clock, for `content`. */
@@ -45,9 +50,9 @@ export interface FakeStepsStatusHostOptions {
 /** A host that answers `steps.status` with the pure parts a real one uses (`stepsStatusOf`), and stores none of it. */
 export declare function fakeStepsStatusHost(options?: FakeStepsStatusHostOptions): FakeStepsStatusHost;
 export interface StepsStatusConformanceOptions {
-    /** Asks the host under test for one epic's status; resolves with what it answered. */
+    /** Asks the host under test for one space's (older: one epic's) status; resolves with what it answered. */
     ask(epic: string): Promise<unknown>;
-    /** The epic asked about. */
+    /** The space asked about, by its key (`spaceKeyOf`), or an epic's slug. */
     epic: string;
     /** The facts the host was given (its plans, its record of starts, its tracker reading, what agent modules said). */
     fixture: StepsStatusFixture;
