@@ -2077,6 +2077,27 @@ export declare const helloSchema: z.ZodObject<{
             name: string;
             key?: string | undefined;
         }>>>;
+        instance: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodObject<{
+            key: z.ZodString;
+            space: z.ZodArray<z.ZodString, "many">;
+            module: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            space: string[];
+            key: string;
+            module: string;
+        }, {
+            space: string[];
+            key: string;
+            module: string;
+        }>, {
+            space: string[];
+            key: string;
+            module: string;
+        }, {
+            space: string[];
+            key: string;
+            module: string;
+        }>>>;
         filters: z.ZodDefault<z.ZodEffects<z.ZodRecord<z.ZodEffects<z.ZodString, string, string>, z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>]>>, Record<string, string | string[]>, Record<string, string | string[]>>>;
         kept: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         containers: z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -2470,6 +2491,11 @@ export declare const helloSchema: z.ZodObject<{
             source: string;
         }[];
         scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+        instance?: {
+            space: string[];
+            key: string;
+            module: string;
+        } | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2515,6 +2541,7 @@ export declare const helloSchema: z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
+        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -2751,6 +2778,11 @@ export declare const helloSchema: z.ZodObject<{
             source: string;
         }[];
         scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+        instance?: {
+            space: string[];
+            key: string;
+            module: string;
+        } | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2809,6 +2841,7 @@ export declare const helloSchema: z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
+        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -3113,6 +3146,27 @@ export declare const contextMessageSchema: z.ZodObject<{
         id: number;
         name: string;
         key?: string | undefined;
+    }>>>;
+    instance: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        key: z.ZodString;
+        space: z.ZodArray<z.ZodString, "many">;
+        module: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
+    }>, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
     }>>>;
     filters: z.ZodDefault<z.ZodEffects<z.ZodRecord<z.ZodEffects<z.ZodString, string, string>, z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>]>>, Record<string, string | string[]>, Record<string, string | string[]>>>;
     kept: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -3512,6 +3566,11 @@ export declare const contextMessageSchema: z.ZodObject<{
         source: string;
     }[];
     scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+    instance?: {
+        space: string[];
+        key: string;
+        module: string;
+    } | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -3559,6 +3618,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
+    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
@@ -4688,6 +4748,27 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             name: string;
             key?: string | undefined;
         }>>>;
+        instance: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodObject<{
+            key: z.ZodString;
+            space: z.ZodArray<z.ZodString, "many">;
+            module: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            space: string[];
+            key: string;
+            module: string;
+        }, {
+            space: string[];
+            key: string;
+            module: string;
+        }>, {
+            space: string[];
+            key: string;
+            module: string;
+        }, {
+            space: string[];
+            key: string;
+            module: string;
+        }>>>;
         filters: z.ZodDefault<z.ZodEffects<z.ZodRecord<z.ZodEffects<z.ZodString, string, string>, z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>]>>, Record<string, string | string[]>, Record<string, string | string[]>>>;
         kept: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         containers: z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -5081,6 +5162,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             source: string;
         }[];
         scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+        instance?: {
+            space: string[];
+            key: string;
+            module: string;
+        } | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5126,6 +5212,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
+        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -5362,6 +5449,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             source: string;
         }[];
         scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+        instance?: {
+            space: string[];
+            key: string;
+            module: string;
+        } | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5420,6 +5512,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
+        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -5718,6 +5811,27 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         id: number;
         name: string;
         key?: string | undefined;
+    }>>>;
+    instance: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodObject<{
+        key: z.ZodString;
+        space: z.ZodArray<z.ZodString, "many">;
+        module: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
+    }>, {
+        space: string[];
+        key: string;
+        module: string;
+    }, {
+        space: string[];
+        key: string;
+        module: string;
     }>>>;
     filters: z.ZodDefault<z.ZodEffects<z.ZodRecord<z.ZodEffects<z.ZodString, string, string>, z.ZodUnion<[z.ZodString, z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>]>>, Record<string, string | string[]>, Record<string, string | string[]>>>;
     kept: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -6117,6 +6231,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         source: string;
     }[];
     scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
+    instance?: {
+        space: string[];
+        key: string;
+        module: string;
+    } | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -6164,6 +6283,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
+    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;

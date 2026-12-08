@@ -140,6 +140,8 @@ inboxAsksSchema, INBOX_GO_TO_LABEL, INBOX_ANSWERED_THERE, INBOX_ITEMS_MAX, inbox
 /* 2.89.0: spaces, one nested concept in place of epic → parts. See docs/spaces.md. */
 export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, spaceWithin, spaceBelow, familyOf, rootFamily, spaceUnder, epicPartsOf, spaceFromEpicParts, spaceAgrees, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, } from './spaces.js';
 export { placeSpaceDefaults } from './door.js';
+/* 2.133.0: module instances belong to the space, not the kehikko. */
+export { INSTANCE_KEY, instanceSchema, instanceKey, readInstanceKey, instanceKeyOf, placeSpaceIds, placeInstanceKey, sameSpacePlace, } from './instance.js';
 /* 2.91.0: the choice an `agent.setup` provider holds. */
 export { AGENT_SETUP_KEYS, AGENT_SETUP_CARRIED_PATH, agentSetupSettings, agentSetupChoice, agentSetupValues, } from './agent-setup.js';
 export { FILE_DRAG_TYPE, FILE_DRAG_PROJECT_KEY, FILE_DRAG_KINDS, fileDrag, fileDragSchema, fileDragUrl, fileDragFromUrl, fileDragAbsolute, projectPathSchema, } from './file-drag.js';

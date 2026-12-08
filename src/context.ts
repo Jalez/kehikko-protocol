@@ -13,6 +13,7 @@ import { kehikkoSchema, ref } from './fragments.js'
 import { MODULE_SCOPES } from './scope.js'
 import { spaceSchema } from './spaces.js'
 import { PAGE_BACKGROUNDS } from './page.js'
+import { instanceSchema } from './instance.js'
 
 /* ------------------------------------------------------------------------ *
  * Dispositions: why a reference closed, in a person's words
@@ -177,10 +178,20 @@ export const contextSchema = z.object({
   prompt: z.string().max(LIMITS.PROMPT).nullable().default(null),
   /**
    * Which kehikko (canvas) this context is about. Null when the host has no canvases; compare with
-   * an event's `kehikko` to tell near from far. Anything written down per kehikko is written under
-   * its `key`, not its `id`: see `kehikkoSchema`.
+   * an event's `kehikko` to tell near from far. A kehikko is an arrangement: since 2.133.0 nothing a
+   * module holds for its container is filed by it — that is the space's instance (`instance`). Where a
+   * module still keeps something about the arrangement itself, it writes it under the `key`, not the
+   * `id`: see `kehikkoSchema`.
    */
   kehikko: kehikkoSchema.nullable().default(null),
+  /**
+   * 2.133.0. The instance this context is for: this module in the space the person stands in (`instance.ts`).
+   * Everything a module holds for its container — a conversation, a terminal, a view, a draft — is filed
+   * under `instance.key`, so a space that swaps its kehikko shows the same state. Absent from a host before
+   * 2.133.0, which keeps one view per kehikko; read it with `instanceKeyOf`, which falls back to the key
+   * made from `space`. Optional, not defaulted; one that does not parse reads as absent.
+   */
+  instance: instanceSchema.optional().catch(undefined),
   /**
    * Which of the filters this module offered are currently chosen for it, per container. `{}` when
    * nothing is narrowed. For an id it does not recognise a module uses its own default for that
@@ -192,6 +203,9 @@ export const contextSchema = z.object({
    * and opaque, or `null` when nothing is kept for it. A container is one module on one kehikko, so
    * the same module on two kehikot keeps two views, and its one page is told the other one's when the
    * person moves between them. Each frame is told its own, like `filters`; no other module sees it.
+   *
+   * 2.133.0. From a host that sends `instance`, this is the INSTANCE's string: this module in this space,
+   * whatever kehikko shows it. A kehikko swap hands the page the same string; another space, another one.
    *
    * Absent (not null) from a host before 2.51.0, which keeps one string per MODULE and hands it over
    * only in the greeting (`hello.state`). The client reads this field when it is present and the

@@ -2034,6 +2034,19 @@ export {
 } from './spaces.js'
 export { placeSpaceDefaults } from './door.js'
 
+/* 2.133.0: module instances belong to the space, not the kehikko. */
+export {
+  INSTANCE_KEY,
+  instanceSchema,
+  instanceKey,
+  readInstanceKey,
+  instanceKeyOf,
+  placeSpaceIds,
+  placeInstanceKey,
+  sameSpacePlace,
+  type Instance,
+} from './instance.js'
+
 /* 2.91.0: the choice an `agent.setup` provider holds. */
 export {
   AGENT_SETUP_KEYS,

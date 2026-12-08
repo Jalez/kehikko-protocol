@@ -1152,7 +1152,11 @@ export declare const conversationsBringResult: z.ZodObject<{
     resumed?: boolean | undefined;
 }>;
 export type ConversationsBringResult = z.infer<typeof conversationsBringResult>;
-/** Whether two places are the same place (parts in any order); null is no place. */
+/**
+ * Whether two places are the same place (parts in any order, and the same kehikko); null is no place.
+ * 2.133.0: what a conversation is filed under is its space — `sameSpacePlace` (`instance.ts`) — and this,
+ * which also compares the deprecated `kehikko`, stays for what it always answered.
+ */
 export declare function sameConversationPlace(a: ConversationPlace | null | undefined, b: ConversationPlace | null | undefined): boolean;
 /**
  * 2.116.0. Who asked for a call the host relays (`services.call`, `service-calls.ts`): the module, and the

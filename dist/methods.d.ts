@@ -1023,12 +1023,21 @@ export declare const methodParams: {
          * per module.
          */
         kehikko: z.ZodOptional<z.ZodNumber>;
+        /**
+         * 2.133.0. Which INSTANCE the string is for: the `context.instance.key` this page was last told. A host
+         * that keeps state per instance files it there, and reads `kehikko` only when this is absent (a client
+         * before 2.133.0), as the instance of the space that kehikko is shown for. `kehikko` is deprecated for
+         * filing and still sent beside it for a host before 2.133.0, which strips this.
+         */
+        instance: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         state: string;
         kehikko?: number | undefined;
+        instance?: string | undefined;
     }, {
         state: string;
         kehikko?: number | undefined;
+        instance?: string | undefined;
     }>;
     readonly 'stage.report': z.ZodObject<{
         ref: z.ZodString;

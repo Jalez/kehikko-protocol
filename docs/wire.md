@@ -1287,6 +1287,10 @@ it is there and falls back to `id` when it is not — and keeps the two apart
 in what it writes, because a key can be all digits. The table of what lasts
 how long is in [ids.md](ids.md#which-ids-are-stable-and-which-are-only-good-for-now).
 
+Since 2.133.0 a kehikko is only an arrangement: what a module holds for its container is filed under
+`context.instance.key` (this module in this space), not under the kehikko's `key`, so a space that swaps
+its kehikko keeps every module's state. See [instances.md](instances.md).
+
 The host is not asked to invent anything to send it: the key already exists
 for every kehikko, and one that somehow does not match `KEHIKKO_KEY` is left
 out rather than sent, because a context refused over a label for storage

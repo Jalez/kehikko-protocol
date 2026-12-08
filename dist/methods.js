@@ -3,6 +3,7 @@ import { LIMITS } from './limits.js';
 import { EPIC_SLUG, MODULE_ID, PROJECT_ID } from './ids.js';
 import { gotoRef, placeKehikko, placeParts, ref, stepNumber } from './fragments.js';
 import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic } from './spaces.js';
+import { INSTANCE_KEY } from './instance.js';
 import { activityItemsSchema } from './activity.js';
 import { settingKeySchema } from './settings.js';
 /**
@@ -582,6 +583,13 @@ export const methodParams = {
          * per module.
          */
         kehikko: z.number().int().optional(),
+        /**
+         * 2.133.0. Which INSTANCE the string is for: the `context.instance.key` this page was last told. A host
+         * that keeps state per instance files it there, and reads `kehikko` only when this is absent (a client
+         * before 2.133.0), as the instance of the space that kehikko is shown for. `kehikko` is deprecated for
+         * filing and still sent beside it for a host before 2.133.0, which strips this.
+         */
+        instance: z.string().max(LIMITS.SPACE_DEPTH * (LIMITS.EPIC_SLUG + 1) + 64).regex(INSTANCE_KEY).optional(),
     }),
     'stage.report': z.object({
         ref,

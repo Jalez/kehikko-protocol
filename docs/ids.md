@@ -96,6 +96,12 @@ project's own `.kehikot/project.json`; key by it, and fall back to the path whil
 (`projectKey` does both, and says which it used). See
 [project-data.md](project-data.md#the-projects-id-projectjson-210).
 
+**An instance's key is what to file a module's container state by (2.133.0).** What a module holds
+for its container — a conversation, a view, a draft — belongs to the space, not the kehikko: key it by
+`context.instance.key` (`<space path>:<module>`, `instanceKeyOf` falls back to the space when a host
+does not send it). It is as stable as the space's id, which a move keeps; a kehikko swap keeps it too.
+Keep it inside the project, or beside `context.projectId` at machine level. See [instances.md](instances.md).
+
 ## Notes by symbol
 
 ### `src/ids.ts`
