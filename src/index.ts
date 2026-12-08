@@ -1173,6 +1173,9 @@ export {
   type SpaceStateInput,
 } from './space-links.js'
 
+/* A space's sub-spaces as an ordered chain to done: order, unconnected, next up (2.145.0). See `space-chain.ts`. */
+export { chainEdges, chainOf, nextUpLine, unconnectedLine, type SpaceChain, type Unconnected } from './space-chain.js'
+
 /* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
 export { threadsOf, type Thread, type ThreadSide, type ThreadMessage } from './threads.js'
 

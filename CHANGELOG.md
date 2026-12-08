@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.145.0 — 2026-12-09
+
+Kind: feature
+
+A space's sub-spaces as an ordered chain to done (Jalez/kehikko#579): sub-space-driven work favours a linear path. **Additive**, no method; `PROTOCOL` is still 2. See [a space's chain](docs/space-links.md#a-spaces-chain-2145).
+
+- `chainEdges(links, plans)`: the ONE "after" relation, blocks links and plans' order as one list (what `linkRefusal` already reads).
+- `chainOf(tree, edges, space, isDone)` (`SpaceChain`, `Unconnected`): a space's sub-spaces in chain order (an edge deeper in the subtree lifted to the two children it runs across), which are linked to no sibling and where each would fit, `next` (the first not done whose predecessors are all done) and `done` (every last link done). The same at Root and at every depth.
+- `nextUpLine(tree, chain)` and `unconnectedLine(tree, chain)`: the words a host's my_place and Inbox, and a module drawing the spaces, say of it; the second suggests, never forces.
+
 ## 2.144.0 — 2026-12-09
 
 Kind: feature
