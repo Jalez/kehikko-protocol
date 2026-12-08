@@ -83,7 +83,7 @@ describe('the version', () => {
   test('is in the CHANGELOG, PROTOCOL is still 2, and running sessions are told the orchestrator once', () => {
     expect(PROTOCOL).toBe(2)
     expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.122.0')
-    expect(NOTES_VERSION).toBe(14)
+    expect(NOTES_VERSION).toBeGreaterThanOrEqual(14)
   })
 
   test('adds no method: the greeting says what it said, and answersMore is unchanged', () => {
@@ -424,9 +424,10 @@ describe('agent.tasks stop', () => {
 })
 
 describe('notes 14', () => {
-  test('a start names the orchestrator’s tools, what wakes it, and what it never does', () => {
+  test('the orchestrator’s line names its tools, what wakes it, and what it never does', () => {
+    /* 2.128.0 (notes 15): a start says parentLine instead; the old line is still exported, and still says what it said. */
     const text = startNotes({ self: { module: 'kehikot.claude', name: 'Claude', door: 'kehikko-claude' }, place: { project: '/p', epic: 'auth', parts: [], kehikko: null }, modules: [], absent: [], hostDoor: 'kehikko' })
-    expect(text).toContain(orchestratorLine('kehikko'))
+    expect(text).not.toContain(orchestratorLine('kehikko'))
     for (const name of ORCHESTRATOR_TOOL_NAMES) expect(orchestratorLine('kehikko')).toContain(name)
     const line = orchestratorLine('kehikko')
     expect(line).toContain('any other conversation asks it in a message')

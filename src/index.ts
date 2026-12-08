@@ -663,6 +663,7 @@ export {
   mapLine,
   MAP_TOOL_NAMES,
   orchestratorLine,
+  parentLine,
   startNotes,
   changeNotes,
   sessionNotes,
@@ -1149,7 +1150,7 @@ export {
 /* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
 export { threadsOf, type Thread, type ThreadSide, type ThreadMessage } from './threads.js'
 
-/* The project orchestrator: what wakes it (only what concerns it), its digest, its watches and its limits (2.122.0). See `orchestrator.ts`. */
+/* The project orchestrator: what wakes it (only what concerns it), its digest, its watches and its limits (2.122.0). 2.128.0: a space's parent runs it over its own sub-spaces. See `orchestrator.ts`. */
 export {
   SESSION_ROLES,
   ORCHESTRATOR_ROLE,
@@ -1157,6 +1158,10 @@ export {
   ORCHESTRATOR_SETTINGS,
   orchestrationMarker,
   ORCHESTRATOR_TOOL_NAMES,
+  PARENT_TOOL_NAMES,
+  SUB_SPACES_HEAD,
+  subSpacesMarker,
+  CHILD_KINDS,
   ORCHESTRATION_EVENTS,
   ORCHESTRATION_EVENT_KINDS,
   orchestrationStepSchema,
@@ -1179,6 +1184,8 @@ export {
   digestName,
   DIGEST_LAST,
   orchestratorDigest,
+  PARENT_DIGEST_LAST,
+  parentDigest,
   type SessionRole,
   type OrchestrationEventKind,
   type OrchestrationEventClass,
@@ -1966,6 +1973,8 @@ export {
   spaceTreeSchema,
   spaceIdsOf,
   spaceWithin,
+  spaceBelow,
+  familyOf,
   epicPartsOf,
   spaceFromEpicParts,
   spaceAgrees,
@@ -1983,6 +1992,7 @@ export {
   type Space,
   type SpaceNode,
   type SpaceLike,
+  type SpaceFamily,
 } from './spaces.js'
 export { placeSpaceDefaults } from './door.js'
 

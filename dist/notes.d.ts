@@ -277,8 +277,10 @@ export interface NotesInput {
  * (`finishLine`), so a running session that was told to answer from the Inbox hears the new rule once.
  * 13 (2.121.0): the Spaces Map's tools on the host's door and what a shares link means (`mapLine`).
  * 14 (2.122.0): the project orchestrator — the tools only it calls, what wakes it, what it may and never does (`orchestratorLine`).
+ * 15 (2.128.0): there is no chosen orchestrator; a space's conversation works through its parent space's, and a parent runs
+ * its sub-spaces (`parentLine` in place of `orchestratorLine`); `mapLine` no longer names `propose_orchestration`.
  */
-export declare const NOTES_VERSION = 14;
+export declare const NOTES_VERSION = 15;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -352,8 +354,8 @@ export declare const KEHIKKO_SKILLS_HEAD = "Skills of this kehikko, written by t
 export declare function researchLine(self: NotesSelf): string;
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export declare function finishLine(self: NotesSelf): string;
-/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. */
-export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_kehikot", "propose_orchestration"];
+/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`, which a current host does not have. */
+export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_kehikot"];
 /**
  * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
  * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling
@@ -362,6 +364,17 @@ export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_
  */
 export declare function mapLine(host: string): string;
 /**
+ * 2.128.0. The line every agent session is told about the tree of spaces: a space's conversation works through its
+ * parent space's conversation, a parent runs its sub-spaces with the person, top-level spaces work with the person
+ * directly; the host's tools a parent calls over its own sub-spaces only (`PARENT_TOOL_NAMES`, where the door lists
+ * them), the marker its news comes under (`SUB_SPACES_HEAD`), and what work a parent started never does. Static: who
+ * this conversation's parent and sub-spaces are is the host's `my_place`, so no module builds anything for it. It
+ * calls nobody an orchestrator.
+ */
+export declare function parentLine(host: string): string;
+/**
+ * @deprecated 2.128.0: `parentLine`. There is no chosen orchestrator; no current notes say this line.
+ *
  * 2.122.0. The line every agent session is told about the project orchestrator: who it is, the host's tools only it
  * calls (`ORCHESTRATOR_TOOL_NAMES`, where the door lists them; anyone else asks it in a message), what wakes it
  * (only what concerns it, under `ORCHESTRATION_HEAD`), what it may do and what it never does whatever the setting.
