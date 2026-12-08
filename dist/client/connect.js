@@ -2,6 +2,7 @@ import { pageBuild } from './build.js';
 import { HOLD_COVER_MS, MESSAGE, PROTOCOL, clampHeight, } from '../constants.js';
 import { LIMITS } from '../limits.js';
 import { activityItemsSchema } from '../activity.js';
+import { placeIsRoot } from '../fragments.js';
 import { readAnswers } from '../answers.js';
 import { footerItemsSchema, footerPressRefusal, headerItemsSchema, hostMessageSchema, looksLikeWireMessage, pressRefusal, LANDINGS, } from '../wire.js';
 import { FILE_DRAG_TYPE, fileDragSchema } from '../file-drag.js';
@@ -144,6 +145,8 @@ export function connect(id, events = {}, options = {}) {
     /* 1.8.0. Whether this host said it files each item under its `project` (`activitySetResult.projects`),
        and the project it has open — until it has said so, only that project's items are sent, untagged. */
     let byProject = false;
+    /* 2.140.0. Whether this host said it takes a place of Root (`activitySetResult.roots`): until it has, such a space is left out. */
+    let roots = false;
     let projectNow = null;
     let projectIdNow = null;
     /* 2.49.0. Presses, told to a host whose greeting asked; `null` while nothing is listened to. */
@@ -474,6 +477,7 @@ export function connect(id, events = {}, options = {}) {
             answered = readAnswers(message);
             activityTaken = null;
             byProject = false;
+            roots = false;
             projectNow = projectOf(message.context);
             projectIdNow = projectIdOf(message.context);
             sendActivity();
@@ -680,31 +684,51 @@ export function connect(id, events = {}, options = {}) {
             return;
         if (answered !== null && !answered.includes('activity.set'))
             return;
-        const items = byProject ? activityNow : forOpenProject(activityNow, projectNow, projectIdNow);
+        const listed = byProject ? activityNow : forOpenProject(activityNow, projectNow, projectIdNow);
+        const items = roots ? listed : withoutRoot(listed);
         const key = JSON.stringify(items);
         if (key === activityTaken)
             return;
         activityTaken = key;
         const spans = activityNow.some((item) => item.project !== undefined);
+        const rooted = activityNow.some((item) => placeIsRoot(item.place));
         connection
             .request('activity.set', { items })
             .then((answer) => {
             const said = answer;
             if (said?.outcome === 'declined' && activityTaken === key)
                 activityTaken = null;
+            if (said?.outcome !== 'taken')
+                return;
+            let again = false;
             /* The host files by project: what it was sent was the open project's share, and the whole list goes now. */
-            if (said?.outcome === 'taken' && said.projects === true && !byProject) {
+            if (said.projects === true && !byProject) {
                 byProject = true;
-                if (spans) {
-                    activityTaken = null;
-                    sendActivity();
-                }
+                again ||= spans;
+            }
+            /* 2.140.0. The host takes a place of Root: the list goes again with it. */
+            if (said.roots === true && !roots) {
+                roots = true;
+                again ||= rooted;
+            }
+            if (again) {
+                activityTaken = null;
+                sendActivity();
             }
         })
             .catch(() => {
             /* Not taken: try again with the next list, even an identical one. */
             if (activityTaken === key)
                 activityTaken = null;
+        });
+    }
+    /** The items with a place of Root left as the project, for a host that has not said it takes one (2.140.0). */
+    function withoutRoot(items) {
+        return items.map((item) => {
+            if (!placeIsRoot(item.place))
+                return item;
+            const { space: _space, ...place } = item.place;
+            return Object.keys(place).length ? { ...item, place } : (({ place: _place, ...rest }) => rest)(item);
         });
     }
     /**

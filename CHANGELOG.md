@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.140.0 — 2026-12-08
+
+Kind: feature
+
+A place may name Root, the project itself (Jalez/kehikko#561). Root is a space like any other, so an item about the whole project is not the same as one that says nothing of where it is. **Additive**; `PROTOCOL` is still 2.
+
+- `placeSchema` (an activity item's and a notification line's place): `space: []` is Root, spelled as every other space reference spells it (`spaceRefSchema`, now in `spaces.ts` and still exported from `subtree.ts`). A place of Root names no epic and no parts. `placeIsRoot(place)` says it. A place naming no space at all says nothing of where it is; a host does not guess one.
+- `inboxPlaceSchema.space` may be `[]` (Root; a page says `ROOT_SPACE_NAME`), `spaceRefPathSchema`. Absent: the item names no space.
+- `activitySetResult.roots`: `true` from a host that takes a place of Root. A host before 2.140.0 refuses a whole list for one `space: []`, so the protocol's client leaves that space out (the item keeps the rest of its place) until the host says `roots`, then sends the list again, once.
+
 ## 2.139.0 — 2026-12-08
 
 Kind: feature

@@ -2048,11 +2048,14 @@ export {
   spaceOf,
   nodeAt,
   placeSpace,
+  spaceRefPathSchema,
   type SpaceStep,
   type Space,
   type SpaceNode,
   type SpaceLike,
 } from './spaces.js'
+/* 2.140.0: a place may name Root (`space: []`). */
+export { placeIsRoot } from './fragments.js'
 export { placeSpaceDefaults } from './door.js'
 
 /* 2.137.0: a space's subtree, the one rule at every depth; Root is a node like any other. See docs/subtree.md. */

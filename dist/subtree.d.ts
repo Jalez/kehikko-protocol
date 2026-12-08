@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { type SpaceLike, type SpaceNode, type SpaceStep } from './spaces.js';
 import type { DoorPlace } from './door.js';
 /**
@@ -21,9 +20,8 @@ import type { DoorPlace } from './door.js';
  */
 /** What a person calls the root space: the project itself. The one spelling; every module and the host say it. */
 export declare const ROOT_SPACE_NAME = "Root";
-/** A space named by its ids, root first, with `[]` for Root: what a door, a method or a stored record carries. */
-export declare const spaceRefSchema: z.ZodArray<z.ZodString, "many">;
-export type SpaceRef = z.infer<typeof spaceRefSchema>;
+/** A space named by its ids, root first, with `[]` for Root (`spaces.ts`, where a place takes it too). */
+export { spaceRefSchema, type SpaceRef } from './spaces.js';
 /** One node of a rooted tree: a space with its whole path. Root is `{ id: '', name: 'Root', ids: [], path: [], depth: 0 }`. */
 export interface SubtreeNode {
     /** The space's own id; `''` for Root. */

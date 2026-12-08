@@ -989,6 +989,11 @@ export const activitySetResult = z.object({
    * and every item is filed under the project open now.
    */
   projects: z.boolean().optional(),
+  /**
+   * 2.140.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
+   * (a host before 2.140.0 refuses the whole list for one), and the protocol's client leaves such a space out.
+   */
+  roots: z.boolean().optional(),
 })
 export type ActivitySetResult = z.infer<typeof activitySetResult>
 

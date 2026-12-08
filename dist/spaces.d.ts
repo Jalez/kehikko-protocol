@@ -39,6 +39,20 @@ export declare const spacePathSchema: z.ZodArray<z.ZodObject<{
 }>, "many">;
 /** A path by ids alone, root first: what a place, a jump or a door argument carries. */
 export declare const spaceIdsSchema: z.ZodArray<z.ZodString, "many">;
+/** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
+export declare const spaceRefSchema: z.ZodArray<z.ZodString, "many">;
+export type SpaceRef = z.infer<typeof spaceRefSchema>;
+/** 2.140.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
+export declare const spaceRefPathSchema: z.ZodArray<z.ZodObject<{
+    id: z.ZodString;
+    name: z.ZodCatch<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    name: string;
+}, {
+    id: string;
+    name?: unknown;
+}>, "many">;
 /**
  * Where the person stands, as `context.space` and a place carry it: the picked space (`id`, the last
  * step of `path`) and its path from the top. `picked` is the ids of the space's CHILDREN the person
