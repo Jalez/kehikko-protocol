@@ -8,6 +8,7 @@ import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, TREE_MODULES, TREE_
 import { SPACE_ID, spaceIdsOf } from '../spaces.js';
 import { readKehikotMoves, readMovedFile } from '../tree.js';
 import { nest, nodeOf } from '../subtree.js';
+import { spaceOwnIn, spaceOwnSchema } from '../space-loop.js';
 /**
  * 2.136.0. `.kehikot/` mirrors the tree of spaces (`TREE_MODULES` in `project.ts`): the I/O. A module
  * makes only its own `modules/<m>/` folder in a space the host has made (`ensureModuleDir`); it never
@@ -211,7 +212,9 @@ export function readSpacePlans(projectPath, from = []) {
     for (const space of spaceFoldersUnder(base, from)) {
         for (const folder of moduleFoldersIn(space.dir)) {
             const raw = readSmall(root, `${space.dir}/${TREE_MODULES}/${folder}/${PLAN_FILE}.json`, LIMITS.HOLDINGS_BYTES);
-            const plan = raw ? planIn(raw.plan) : null;
+            /* 2.138.0: a file may hold only the space's own facts (`own`), and then says no loose steps. */
+            const own = raw ? spaceOwnIn(raw.own) : null;
+            const plan = raw ? (planIn(raw.plan) ?? (own ? { phases: [], steps: [] } : null)) : null;
             if (!raw || !plan)
                 continue;
             let module = null;
@@ -222,7 +225,7 @@ export function readSpacePlans(projectPath, from = []) {
             catch {
                 /* Not a module id: the file names no module. */
             }
-            out.push({ ids: space.ids, folder, module, plan });
+            out.push({ ids: space.ids, folder, module, plan, own });
         }
     }
     return out;
@@ -238,6 +241,15 @@ export function writeSpacePlan(projectPath, moduleId, space, plan) {
         return null;
     const file = `${dir}/${PLAN_FILE}.json`;
     if (plan === null) {
+        const own = ownBefore(file);
+        if (own) {
+            /* 2.138.0: the space's own facts stay; only the plan goes. */
+            const next = `${JSON.stringify({ version: PLAN_VERSION, module: moduleId, own }, null, 2)}\n`;
+            if (before(file) === next)
+                return { file, changed: false };
+            writeAtomic(file, next);
+            return { file, changed: true };
+        }
         const had = before(file) !== null;
         if (had)
             rmSync(file, { force: true });
@@ -248,10 +260,64 @@ export function writeSpacePlan(projectPath, moduleId, space, plan) {
         const issue = parsed.error.issues[0];
         throw new Error(`The plan for ${spaceIdsOf(space).join('/')} does not fit the protocol's shape: ${issue?.path.join('.') || 'plan'} — ${issue?.message ?? 'malformed'}.`);
     }
-    const text = `${JSON.stringify({ version: PLAN_VERSION, module: moduleId, plan: planIn(parsed.data) }, null, 2)}\n`;
+    const own = ownBefore(file);
+    const text = `${JSON.stringify({ version: PLAN_VERSION, module: moduleId, plan: planIn(parsed.data), ...(own ? { own } : {}) }, null, 2)}\n`;
     if (before(file) === text)
         return { file, changed: false };
     writeAtomic(file, text);
+    return { file, changed: true };
+}
+/** What a space's plan file held of its own, as written (`own`), or null. */
+function ownBefore(file) {
+    const text = before(file);
+    if (text === null)
+        return null;
+    try {
+        return spaceOwnIn(JSON.parse(text).own);
+    }
+    catch {
+        return null;
+    }
+}
+/**
+ * 2.138.0. Publish what ONE space holds of its own in ONE module's file (`spaceOwnSchema`: Done when, the person's done
+ * mark, set aside, kind), beside that module's plan for the space, which is kept as it was; `null` takes it out. The
+ * same at every depth, Root included. Held to `spaceOwnSchema` and refused whole with the issue. Atomic. Null when
+ * there is no project; throws `SpaceFolderMissing` when the space has no folder.
+ */
+export function writeSpaceOwn(projectPath, moduleId, space, own) {
+    const dir = ensureModuleDir(projectPath, moduleId, space);
+    if (dir === null)
+        return null;
+    const file = `${dir}/${PLAN_FILE}.json`;
+    let said = null;
+    if (own !== null) {
+        const parsed = spaceOwnSchema.safeParse(own);
+        if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            throw new Error(`What ${spaceIdsOf(space).join('/') || 'Root'} holds of its own does not fit the protocol's shape: ${issue?.path.join('.') || 'own'} — ${issue?.message ?? 'malformed'}.`);
+        }
+        said = parsed.data;
+    }
+    const text = before(file);
+    let had = {};
+    try {
+        if (text !== null)
+            had = JSON.parse(text);
+    }
+    catch {
+        had = {};
+    }
+    const plan = planIn(had.plan);
+    if (said === null && plan === null) {
+        if (text !== null)
+            rmSync(file, { force: true });
+        return { file, changed: text !== null };
+    }
+    const next = `${JSON.stringify({ version: PLAN_VERSION, module: moduleId, ...(plan ? { plan } : {}), ...(said ? { own: said } : {}) }, null, 2)}\n`;
+    if (text === next)
+        return { file, changed: false };
+    writeAtomic(file, next);
     return { file, changed: true };
 }
 /** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */

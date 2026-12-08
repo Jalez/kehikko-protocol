@@ -28,7 +28,7 @@ export { HOLDINGS_FILE, HOLDING_KINDS } from '../holdings.js';
 /* Run results any module publishes (2.27.0): read every publisher's, write one's own. */
 export { readRuns, writeRuns } from './runs.js';
 /* 2.136.0: `.kehikot/` mirrors the tree of spaces. See `tree.ts`. */
-export { adoptRootFolder, copyIntoTree, ensureModuleDir, movedIntoTree, readMoved, readMoves, readSpaceHoldings, readSpacePlans, spaceFoldersUnder, readSubtree, writeSpaceHoldings, writeSpacePlan, SpaceFolderMissing, } from './tree.js';
+export { adoptRootFolder, copyIntoTree, ensureModuleDir, movedIntoTree, readMoved, readMoves, readSpaceHoldings, readSpacePlans, spaceFoldersUnder, readSubtree, writeSpaceHoldings, writeSpacePlan, writeSpaceOwn, SpaceFolderMissing, } from './tree.js';
 export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded, runResultSchema, runsIn, latestRuns } from '../runs.js';
 /* The shared plumbing of a module's server: its page, its ticket, its doors. */
 export { errorsScript, fillPage, pageDocument, themeScript, FRAMED_DEFAULT_THEME } from './page.js';
@@ -49,8 +49,8 @@ export { SERVER_ASK_PATH, SERVER_PASS_PATH, SERVER_METHODS } from '../server-ask
 /* The message tools every module that runs agent sessions puts on its MCP door (2.41.0): a thin adapter over `askHost`. */
 export { answerMessageTool, forgetMessageHosts, hostKeepsMessages, hostOnMessages, messageToolsFor, messageWaker, messageDelivery, DELIVERY_KEEP_MS, ASLEEP_EVERY_MS, DELIVERY_SAFETY_MS, WAKE_EVERY_MS, WAKE_SETTLE_MS, placeTeller, tellDigest, TELL_EVERY_MS, callToken, } from './messages.js';
 /* 2.124.0. Door tools that act on the caller's own step: listed only to a caller with one, resolved by its token, recorded on it. See `caller-step.ts`. */
-export { callerTools, recordChange, recordOnStep, resolveCallerStep } from './caller-step.js';
-export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller } from '../caller-step.js';
+export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpace, recordSpaceChange, resolveCallerSpace } from './caller-step.js';
+export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf } from '../caller-step.js';
 /* 2.96.0. One key for a conversation however it started, and the delivery knock. See `adopt.ts`. */
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, } from '../agent-messages.js';

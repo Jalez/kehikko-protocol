@@ -1,5 +1,5 @@
 import { CONTENT_STEP_STATUS, type ContentChange } from '../content.js'
-import { EPIC_SLUG } from '../ids.js'
+import { spaceKeyOf, spaceOfAsk, stepsSpaceParams } from '../space-loop.js'
 import { stepsStatusOf, stepsStatusResult, stepIsDone, type StatusStep, type StepRefState, type StepRun, type StepsStatusFacts, type StepsStatusResult } from '../step-status.js'
 
 /**
@@ -35,8 +35,11 @@ export interface FakeStepsStatusHost {
   answers: readonly string[] | null
   /** A connection of one module's page or server to this host. A call older hosts refuse is refused as they do. */
   connection(module: string): { answers: readonly string[] | null; request(method: string, params: unknown): Promise<unknown> }
-  /** Move what the host reads: the next ask answers from it, and `content` carries a new `CONTENT_STEP_STATUS` change. */
-  set(epic: string, fixture: Partial<StepsStatusFixture>): void
+  /**
+   * Move what the host reads: the next ask answers from it, and `content` carries a new `CONTENT_STEP_STATUS` change.
+   * 2.138.0: `space` is a space's ids (`[]` is Root) or, older, an epic's slug (`[epic]`).
+   */
+  set(space: string | readonly string[], fixture: Partial<StepsStatusFixture>): void
   /** What the context would carry: the last change per epic. */
   content: ContentChange[]
   /** How many times it worked a status out. */
@@ -46,8 +49,10 @@ export interface FakeStepsStatusHost {
 export interface FakeStepsStatusHostOptions {
   /** `older`: a host before 2.119.0, which says and answers no such method. Default `app`. */
   kind?: 'app' | 'older'
-  /** Each epic's facts. */
+  /** Each epic's facts: the older spelling of `spaces` with `[epic]`. */
   epics?: Record<string, StepsStatusFixture>
+  /** 2.138.0. Each space's facts, by its key (`spaceKeyOf`: ids joined by `/`, `''` for Root). */
+  spaces?: Record<string, StepsStatusFixture>
   /** Which modules were granted `steps:read`. Default: every one. */
   grants?: (module: string) => boolean
   /** The clock, for `content`. */
@@ -58,7 +63,8 @@ const refusal = (reason: string, why: string) => Object.assign(new Error(why), {
 
 /** A host that answers `steps.status` with the pure parts a real one uses (`stepsStatusOf`), and stores none of it. */
 export function fakeStepsStatusHost(options: FakeStepsStatusHostOptions = {}): FakeStepsStatusHost {
-  const epics = new Map(Object.entries(options.epics ?? {}))
+  /* 2.138.0: one map, by space key; an epic is the top-level space `[epic]`. */
+  const epics = new Map([...Object.entries(options.epics ?? {}), ...Object.entries(options.spaces ?? {})])
   const now = options.now ?? (() => new Date())
   const answers = options.kind === 'older' ? ['steps.list'] : ['steps.list', 'steps.status']
   const host: FakeStepsStatusHost = {
@@ -70,16 +76,19 @@ export function fakeStepsStatusHost(options: FakeStepsStatusHostOptions = {}): F
       request: async (method, params) => {
         if (method !== 'steps.status' || options.kind === 'older') throw refusal('unknown-method', 'This Kehikot has no such method.')
         if (!(options.grants?.(module) ?? true)) throw refusal('not-granted', 'Its manifest does not declare steps:read.')
-        const epic = (params as { epic?: unknown } | null)?.epic
-        if (typeof epic !== 'string' || !EPIC_SLUG.test(epic)) throw refusal('bad-params', 'Name the epic, as its slug.')
-        const fixture = epics.get(epic)
+        const asked = stepsSpaceParams.safeParse(params ?? {})
+        if (!asked.success) throw refusal('bad-params', 'Name the space (or, older, the epic).')
+        const fixture = epics.get(spaceKeyOf(spaceOfAsk(asked.data)))
         host.asked += 1
         return { steps: fixture ? stepsStatusOf(fixture.steps, fixtureFacts(fixture)) : [] }
       },
     }),
-    set: (epic, fixture) => {
-      const had = epics.get(epic) ?? { steps: [] }
-      epics.set(epic, { ...had, ...fixture })
+    set: (space, fixture) => {
+      const key = typeof space === 'string' ? space : spaceKeyOf(space)
+      /* Content changes are keyed by the top-level space (`epic`); Root's is null, which counts for any. */
+      const epic = key.split('/')[0] || null
+      const had = epics.get(key) ?? { steps: [] }
+      epics.set(key, { ...had, ...fixture })
       const at = now().toISOString()
       host.content = [...host.content.filter((one) => !(one.source === CONTENT_STEP_STATUS && one.epic === epic)), { source: CONTENT_STEP_STATUS, epic, at }]
     },
@@ -88,9 +97,9 @@ export function fakeStepsStatusHost(options: FakeStepsStatusHostOptions = {}): F
 }
 
 export interface StepsStatusConformanceOptions {
-  /** Asks the host under test for one epic's status; resolves with what it answered. */
+  /** Asks the host under test for one space's (older: one epic's) status; resolves with what it answered. */
   ask(epic: string): Promise<unknown>
-  /** The epic asked about. */
+  /** The space asked about, by its key (`spaceKeyOf`), or an epic's slug. */
   epic: string
   /** The facts the host was given (its plans, its record of starts, its tracker reading, what agent modules said). */
   fixture: StepsStatusFixture

@@ -3,7 +3,11 @@ import { MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { plainWords } from './plain.js';
 import { taskStepSchema } from './services.js';
+import { spaceRefSchema } from './subtree.js';
 /**
+ * 2.138.0: the record is one per SPACE (`record.add/read { space }`), at any depth, Root included; `step` is the older
+ * spelling, which a host files under the step's space.
+ *
  * 2.124.0. A step's RECORD: one timeline you read top to bottom, kept by the HOST, one per step, as it keeps
  * the Inbox — what you said, what the agent did, what it changed through a door (with Take back), notes, the
  * issues and changes linked to it, and when it was started, set aside or closed. Any module adds a row
@@ -91,17 +95,27 @@ export const recordEntrySchema = z
 })
     .refine((entry) => entry.kind !== 'link' || entry.ref !== undefined, { message: 'a link row names its ref', path: ['ref'] })
     .refine((entry) => entry.takeBack === undefined || entry.kind === 'changed', { message: 'only a changed row is taken back', path: ['takeBack'] });
+/** 2.138.0. A record call names the space (or, older, the step): exactly one. */
+const namesOne = (asked) => (asked.space === undefined) !== (asked.step === undefined);
+const NAMES_ONE = 'name the space whose record it is (or, older, the step): exactly one';
 /**
- * `record.add`'s params: the step, and the row. `token` (optional): the place token of the conversation the row
+ * `record.add`'s params: the space (2.138.0; or, older, the step), and the row. `token` (optional): the place token of the conversation the row
  * comes from. With it, the host stamps `by.session` from the token's record and adds the row only when the token
  * names THIS step (`declined` otherwise): what a door tool that acts on its caller's own step passes
- * (`caller-step.ts`). A server names its project; a page's is the one it is framed in.
+ * (`caller-step.ts`). 2.138.0: with `space`, only when the token's conversation was started in that space or one
+ * above it — a parent's acts in its children are rows on the children's records (`caller-space`). A server names its project; a page's is the one it is framed in.
  */
 export const recordAddParams = z
-    .object({ step: taskStepSchema, token: z.string().regex(PLACE_TOKEN).optional() })
+    .object({
+    /** 2.138.0. The space whose record it is, at any depth (`[]` is Root). `step` is its older spelling. */
+    space: spaceRefSchema.optional(),
+    step: taskStepSchema.optional(),
+    token: z.string().regex(PLACE_TOKEN).optional(),
+})
+    .refine(namesOne, { message: NAMES_ONE, path: ['space'] })
     .and(recordEntrySchema);
 /**
- * `record.add`'s answer. `added` with the row's `id`; `unknown`: the project has no such step (no plan publishes
+ * `record.add`'s answer. `added` with the row's `id`; `unknown`: the project has no such space (2.138.0) or step (no plan publishes
  * it); `declined`: the host would not add it — a token that does not name this step, or that this module did not
  * issue — and `why` says so in words.
  */
@@ -112,7 +126,9 @@ export const recordAddResult = z.object({
     why: z.string().max(LIMITS.REASON).default(''),
 });
 /** `record.read`'s params: the step, and `since` — only the rows added after that instant (a row's `at`). */
-export const recordReadParams = z.object({ step: taskStepSchema, since: instant.optional() });
+export const recordReadParams = z
+    .object({ space: spaceRefSchema.optional(), step: taskStepSchema.optional(), since: instant.optional() })
+    .refine(namesOne, { message: NAMES_ONE, path: ['space'] });
 /**
  * `record.read`'s answer: the rows, oldest first, at most `LIMITS.RECORD_READ`; `more` when there are later
  * ones (read again with `since` the last row's `at`). Read one row at a time: a row a reader cannot read (a kind
@@ -130,8 +146,16 @@ export const recordReadResult = z
 /* ------------------------------------------------------------------------ *
  * What a host does with them, pure
  * ------------------------------------------------------------------------ */
-/** The key a host files one step's record under, within a project: `module epic id`. */
+/** The key a host files one step's record under, within a project: `module epic id`. 2.138.0: a step's record is its space's (`recordKeyOf`). */
 export const recordKey = (step) => `${step.module} ${step.epic} ${step.id}`;
+/**
+ * 2.138.0. The key a host files one record under, within a project: a space's is `space <ids joined by />` (Root's is
+ * `space `), the same at every depth; an older step's, the step's own (`recordKey`), until the host knows the step's
+ * space and files it there. Pure.
+ */
+export function recordKeyOf(target) {
+    return 'space' in target ? `space ${target.space.join('/')}` : recordKey(target.step);
+}
 /** Whether two steps are the same step. */
 export const sameStep = (a, b) => !!a && !!b && a.module === b.module && a.epic === b.epic && a.id === b.id;
 /**

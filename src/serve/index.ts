@@ -159,6 +159,7 @@ export {
   type FoundSpace,
   writeSpaceHoldings,
   writeSpacePlan,
+  writeSpaceOwn,
   SpaceFolderMissing,
   type SpaceHoldings,
   type SpacePlan,
@@ -256,8 +257,8 @@ export {
   callToken,
 } from './messages.js'
 /* 2.124.0. Door tools that act on the caller's own step: listed only to a caller with one, resolved by its token, recorded on it. See `caller-step.ts`. */
-export { callerTools, recordChange, recordOnStep, resolveCallerStep } from './caller-step.js'
-export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange } from '../caller-step.js'
+export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpace, recordSpaceChange, resolveCallerSpace } from './caller-step.js'
+export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf, type CallerSpace } from '../caller-step.js'
 /* 2.96.0. One key for a conversation however it started, and the delivery knock. See `adopt.ts`. */
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js'
 export {

@@ -4,6 +4,7 @@ import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js';
 import { plainWords } from './plain.js';
 import { PLAN_ID } from './plan.js';
 import { KEHIKOT_DIR, spaceFolder } from './project.js';
+import { spaceRefSchema } from './subtree.js';
 import { CONVERSATION_MATCHES, conversationPlaceSchema } from './inbox.js';
 /**
  * 2.81.0. SERVICES: one module provides a service, others consume it, and neither names the other.
@@ -629,8 +630,13 @@ export const agentTaskStartParams = z
     title: oneLine(LIMITS.TITLE),
     /** 2.116.0. The module the host relays this for; absent when the host asks of its own accord, or is older. */
     asker: serviceAskerSchema.optional().catch(undefined),
-    /** 2.117.0. The step it is for; absent when it is for none, or the host is older. */
+    /** 2.117.0. The step it is for; absent when it is for none, or the host is older. 2.138.0: the older spelling of `space`, still sent beside it. */
     step: taskStepSchema.optional().catch(undefined),
+    /**
+     * 2.138.0. The space the work is in (`[]` is Root), as the HOST decided it: the space a start named, or the space a
+     * step's start made. Data to record and to show; `folder` is that space's worktree. Absent from an older host.
+     */
+    space: spaceRefSchema.optional().catch(undefined),
     folder: taskFolderSchema.optional(),
     branch: taskBranchSchema.optional(),
     /** 2.126.0. A conversation that only reads: it may read the project, and never writes a file, runs a command that changes anything, or calls a tool that changes anything. */
@@ -830,6 +836,13 @@ export const stepsBriefResult = z.object({
 });
 /* ---------------------------------------------------------------- the registry */
 /**
+ * 2.138.0. `changes.takeBack`: a module that adds `changed` rows with a `takeBack { op }` (`record.add`) takes one back
+ * when the person presses Take back. `takeBack`: a route on its origin. The HOST posts `takeBackParams` (`{ project,
+ * space, op, row }`), as the person, vouched as its own, and only for a row this module added; the module answers
+ * `takeBackResult` (`space-loop.ts`), refusing in words when something now depends on the change.
+ */
+export const takeBackServiceSchema = z.object({ takeBack: servicePath });
+/**
  * Every service this protocol gives a descriptor's shape to, with what it means. Grows by an entry.
  * Names a module may say but this package does not know are carried as they came (`servicesSchema`).
  */
@@ -890,6 +903,10 @@ export const SERVICES = {
         says: 'Says what an agent asked to do one step of its plan is told, built from the plan alone; asked only by the host.',
         schema: stepsBriefSchema,
     },
+    'changes.takeBack': {
+        says: 'Takes back a change an agent made through its door, when the person presses Take back on the space’s record; asked only by the host.',
+        schema: takeBackServiceSchema,
+    },
     'checkouts.keeper': {
         says: 'Keeps the worktrees on this computer: says what each takes, and is the one that removes a worktree Kehikot made, when it is safe.',
         schema: checkoutsKeeperSchema,
@@ -924,6 +941,8 @@ export const AGENT_SETUP = 'agent.setup';
 export const AGENT_DELIVERY = 'agent.delivery';
 /** 2.123.0. The plan's own brief of one step, for the host. */
 export const STEPS_BRIEF = 'steps.brief';
+/** 2.138.0. Takes back an agent's change on the person's press (Jalez/kehikko-protocol#181). */
+export const CHANGES_TAKE_BACK = 'changes.takeBack';
 /** 2.127.0. The one module that removes worktrees Kehikot made, and says their sizes. */
 export const CHECKOUTS_KEEPER = 'checkouts.keeper';
 /**

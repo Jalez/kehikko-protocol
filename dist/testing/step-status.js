@@ -1,5 +1,5 @@
 import { CONTENT_STEP_STATUS } from '../content.js';
-import { EPIC_SLUG } from '../ids.js';
+import { spaceKeyOf, spaceOfAsk, stepsSpaceParams } from '../space-loop.js';
 import { stepsStatusOf, stepsStatusResult, stepIsDone } from '../step-status.js';
 /** The facts of a fixture, as `stepsStatusOf` asks for them. */
 export function fixtureFacts(fixture) {
@@ -14,7 +14,8 @@ export function fixtureFacts(fixture) {
 const refusal = (reason, why) => Object.assign(new Error(why), { reason });
 /** A host that answers `steps.status` with the pure parts a real one uses (`stepsStatusOf`), and stores none of it. */
 export function fakeStepsStatusHost(options = {}) {
-    const epics = new Map(Object.entries(options.epics ?? {}));
+    /* 2.138.0: one map, by space key; an epic is the top-level space `[epic]`. */
+    const epics = new Map([...Object.entries(options.epics ?? {}), ...Object.entries(options.spaces ?? {})]);
     const now = options.now ?? (() => new Date());
     const answers = options.kind === 'older' ? ['steps.list'] : ['steps.list', 'steps.status'];
     const host = {
@@ -28,17 +29,20 @@ export function fakeStepsStatusHost(options = {}) {
                     throw refusal('unknown-method', 'This Kehikot has no such method.');
                 if (!(options.grants?.(module) ?? true))
                     throw refusal('not-granted', 'Its manifest does not declare steps:read.');
-                const epic = params?.epic;
-                if (typeof epic !== 'string' || !EPIC_SLUG.test(epic))
-                    throw refusal('bad-params', 'Name the epic, as its slug.');
-                const fixture = epics.get(epic);
+                const asked = stepsSpaceParams.safeParse(params ?? {});
+                if (!asked.success)
+                    throw refusal('bad-params', 'Name the space (or, older, the epic).');
+                const fixture = epics.get(spaceKeyOf(spaceOfAsk(asked.data)));
                 host.asked += 1;
                 return { steps: fixture ? stepsStatusOf(fixture.steps, fixtureFacts(fixture)) : [] };
             },
         }),
-        set: (epic, fixture) => {
-            const had = epics.get(epic) ?? { steps: [] };
-            epics.set(epic, { ...had, ...fixture });
+        set: (space, fixture) => {
+            const key = typeof space === 'string' ? space : spaceKeyOf(space);
+            /* Content changes are keyed by the top-level space (`epic`); Root's is null, which counts for any. */
+            const epic = key.split('/')[0] || null;
+            const had = epics.get(key) ?? { steps: [] };
+            epics.set(key, { ...had, ...fixture });
             const at = now().toISOString();
             host.content = [...host.content.filter((one) => !(one.source === CONTENT_STEP_STATUS && one.epic === epic)), { source: CONTENT_STEP_STATUS, epic, at }];
         },

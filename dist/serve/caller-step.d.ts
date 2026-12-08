@@ -1,4 +1,4 @@
-import { type CallerStep, type StepChange } from '../caller-step.js';
+import { type CallerSpace, type CallerStep, type StepChange } from '../caller-step.js';
 import type { RecordEntry } from '../step-record.js';
 import { type AskedHost, type AskHostOptions } from './ask.js';
 import { type HostHasProjectOptions } from './host.js';
@@ -33,5 +33,20 @@ export declare function recordOnStep(mine: Extract<CallerStep, {
 }>, entry: RecordEntry, options: Omit<AskHostOptions, 'project'>): Promise<AskedHost<'record.add'>>;
 /** `recordOnStep` for a change: its `changed` row with the Take back (`changeEntry`). The row's id, or null when the host did not add it. */
 export declare function recordChange(mine: Extract<CallerStep, {
+    ok: true;
+}>, change: Pick<StepChange, 'what' | 'takeBack' | 'by'>, options: Omit<AskHostOptions, 'project'>): Promise<string | null>;
+/**
+ * 2.138.0. What a caller-space call acts on (`callerSpaceOf`): the space the host started the caller in, or a refusal in
+ * words. Asks the host for the token's place every time, as `resolveCallerStep` does.
+ */
+export declare function resolveCallerSpace(query: URLSearchParams | string | {
+    url?: string;
+} | null | undefined, args: Record<string, unknown> | null | undefined, options?: HostHasProjectOptions): Promise<CallerSpace>;
+/** 2.138.0. Add a row to the caller's space's record (`record.add { space }`), with the caller's token. Never throws. */
+export declare function recordOnSpace(mine: Extract<CallerSpace, {
+    ok: true;
+}>, entry: RecordEntry, options: Omit<AskHostOptions, 'project'>): Promise<AskedHost<'record.add'>>;
+/** 2.138.0. `recordOnSpace` for a change: its `changed` row with the Take back. The row's id, or null when the host did not add it. */
+export declare function recordSpaceChange(mine: Extract<CallerSpace, {
     ok: true;
 }>, change: Pick<StepChange, 'what' | 'takeBack' | 'by'>, options: Omit<AskHostOptions, 'project'>): Promise<string | null>;
