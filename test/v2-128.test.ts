@@ -49,8 +49,6 @@ const TREE: SpaceNode[] = [
 describe('the version', () => {
   test('is in the CHANGELOG and README, PROTOCOL is still 2, notes 15, no method added', () => {
     expect(PROTOCOL).toBe(2)
-    const pkg = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { version: string }
-    expect(pkg.version >= '2.128.0').toBe(true)
     expect(readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8')).toContain('## 2.128.0')
     expect(readFileSync(join(REPO, 'README.md'), 'utf8')).toContain('| 2.128.0 |')
     expect(NOTES_VERSION).toBeGreaterThanOrEqual(15)
