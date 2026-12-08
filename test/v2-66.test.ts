@@ -82,8 +82,14 @@ describe('the door lists the tools for its token', () => {
     expect(unreachable?.isError).toBe(true)
     down = false
     answer = () => ({ ok: false, reason: 'failed', refused: 'project', error: 'That token is not one this host holds.' })
+    /* 2.139.0: what a call says of itself is refused, never sent on (`forwarderRefuses`). */
+    const before = asked.length
     const forged = await answerMessageTool('send_message', { body: 'hi', token: 'someone-elses-token', from: { session: 'x' } }, { ...options, token: TOKEN })
-    expect(forged).toEqual({ text: 'Not sent: That token is not one this host holds.', isError: true })
+    expect(forged?.isError).toBe(true)
+    expect(forged?.text).toContain('does not take "token", "from"')
+    expect(asked.length).toBe(before)
+    const refused = await answerMessageTool('send_message', { body: 'hi' }, { ...options, token: TOKEN })
+    expect(refused).toEqual({ text: 'Not sent: That token is not one this host holds.', isError: true })
     expect(asked.at(-1)).toEqual({ token: TOKEN, body: 'hi' })
   })
 })

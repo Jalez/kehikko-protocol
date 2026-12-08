@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { absentModuleSchema, hostChangesSchema, sessionModuleSchema } from './notes.js';
-import { NOTES_MESSAGES_MOST, agentMessageSchema } from './agent-messages.js';
+import { NOTES_MESSAGES_MOST, agentMessageSchema, agentSessionRefSchema } from './agent-messages.js';
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID, PROJECT_ID, own } from './ids.js';
 import { skillNameSchema } from './skills.js';
 import { kehikkoSkillsSchema } from './kehikko-skills.js';
@@ -113,6 +113,13 @@ export const doorPlaceSchema = z.object({
     token: z.string().regex(PLACE_TOKEN),
     /** The conversation the record is about (Claude Code's session id), when the record names one. */
     conversation: z.string().min(1).max(128).optional().catch(undefined),
+    /**
+     * 2.139.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
+     * there, worked out by the host (the conversation, or a digest of the token when the record names none).
+     * What a module shows for "which session asked" so it can be passed on as it is (`sessionAddressText`).
+     * Absent from an older host, and for a connection that is no module's session.
+     */
+    address: agentSessionRefSchema.optional().catch(undefined),
     projectId: z.string().regex(PROJECT_ID),
     project: z.string().min(1).max(4096),
     projectName: z.string().max(LIMITS.SUMMARY).optional().catch(undefined),

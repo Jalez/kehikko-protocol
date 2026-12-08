@@ -123,6 +123,22 @@ export declare const doorPlaceSchema: z.ZodObject<{
     token: z.ZodString;
     /** The conversation the record is about (Claude Code's session id), when the record names one. */
     conversation: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /**
+     * 2.139.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
+     * there, worked out by the host (the conversation, or a digest of the token when the record names none).
+     * What a module shows for "which session asked" so it can be passed on as it is (`sessionAddressText`).
+     * Absent from an older host, and for a connection that is no module's session.
+     */
+    address: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        session: string;
+    }, {
+        module: string;
+        session: string;
+    }>>>;
     projectId: z.ZodString;
     project: z.ZodString;
     projectName: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -281,6 +297,10 @@ export declare const doorPlaceSchema: z.ZodObject<{
         module: string;
     } | null | undefined;
     conversation?: string | undefined;
+    address?: {
+        module: string;
+        session: string;
+    } | undefined;
     projectName?: string | undefined;
     looking?: {
         epic: string | null;
@@ -313,6 +333,7 @@ export declare const doorPlaceSchema: z.ZodObject<{
     prepare?: unknown;
     draft?: unknown;
     conversation?: unknown;
+    address?: unknown;
     projectName?: unknown;
     looking?: unknown;
     startedIn?: unknown;
@@ -326,6 +347,22 @@ export declare const placeResult: z.ZodObject<{
         token: z.ZodString;
         /** The conversation the record is about (Claude Code's session id), when the record names one. */
         conversation: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /**
+         * 2.139.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
+         * there, worked out by the host (the conversation, or a digest of the token when the record names none).
+         * What a module shows for "which session asked" so it can be passed on as it is (`sessionAddressText`).
+         * Absent from an older host, and for a connection that is no module's session.
+         */
+        address: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            module: string;
+            session: string;
+        }, {
+            module: string;
+            session: string;
+        }>>>;
         projectId: z.ZodString;
         project: z.ZodString;
         projectName: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -484,6 +521,10 @@ export declare const placeResult: z.ZodObject<{
             module: string;
         } | null | undefined;
         conversation?: string | undefined;
+        address?: {
+            module: string;
+            session: string;
+        } | undefined;
         projectName?: string | undefined;
         looking?: {
             epic: string | null;
@@ -516,6 +557,7 @@ export declare const placeResult: z.ZodObject<{
         prepare?: unknown;
         draft?: unknown;
         conversation?: unknown;
+        address?: unknown;
         projectName?: unknown;
         looking?: unknown;
         startedIn?: unknown;
@@ -550,6 +592,10 @@ export declare const placeResult: z.ZodObject<{
             module: string;
         } | null | undefined;
         conversation?: string | undefined;
+        address?: {
+            module: string;
+            session: string;
+        } | undefined;
         projectName?: string | undefined;
         looking?: {
             epic: string | null;
@@ -586,6 +632,7 @@ export declare const placeResult: z.ZodObject<{
         prepare?: unknown;
         draft?: unknown;
         conversation?: unknown;
+        address?: unknown;
         projectName?: unknown;
         looking?: unknown;
         startedIn?: unknown;

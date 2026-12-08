@@ -230,6 +230,7 @@ export { SERVER_ASK_PATH, SERVER_PASS_PATH, SERVER_METHODS, type ServerMethod } 
 /* The message tools every module that runs agent sessions puts on its MCP door (2.41.0): a thin adapter over `askHost`. */
 export {
   answerMessageTool,
+  forwarderRefuses,
   forgetMessageHosts,
   hostKeepsMessages,
   hostOnMessages,
