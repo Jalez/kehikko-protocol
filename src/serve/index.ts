@@ -150,6 +150,7 @@ export {
   copyIntoTree,
   ensureModuleDir,
   movedIntoTree,
+  projectOnTree,
   readMoved,
   readMoves,
   readSpaceHoldings,

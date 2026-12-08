@@ -5,7 +5,7 @@ import { isAbsolute } from 'node:path'
 import { HOLDINGS_FILE, HOLDINGS_VERSION, partHoldings, type PartHoldings } from '../holdings.js'
 import { LIMITS } from '../limits.js'
 import { PLAN_FILE, PLAN_VERSION, planIn, planSchema, type Plan, type PlanInput } from '../plan.js'
-import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js'
+import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, SPACE_RECORD_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js'
 import { SPACE_ID, spaceIdsOf, type SpaceLike } from '../spaces.js'
 import { readKehikotMoves, readMovedFile, type KehikotMove, type MovedEntry } from '../tree.js'
 import { nest, nodeOf, type Nested, type SubtreeNode } from '../subtree.js'
@@ -331,6 +331,20 @@ export function writeSpaceOwn(projectPath: string | null | undefined, moduleId: 
   if (text === next) return { file, changed: false }
   writeAtomic(file, next)
   return { file, changed: true }
+}
+
+/**
+ * 2.140.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
+ */
+export function projectOnTree(projectPath: string | null | undefined): boolean {
+  const base = kehikotDir(projectPath)
+  if (base === null) return false
+  try {
+    return statSync(`${base}/${TREE_MODULES}/${HOST_FOLDER}/${SPACE_RECORD_FILE}.json`).isFile()
+  } catch {
+    return false
+  }
 }
 
 /** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */

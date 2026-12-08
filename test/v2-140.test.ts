@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { moduleFile, spaceDir } from '../src/index.js'
-import { copyIntoTree, readMoved } from '../src/serve/index.js'
+import { copyIntoTree, projectOnTree, readMoved } from '../src/serve/index.js'
 
 /** 2.140.0: a piece moved into the tree may be written, so one old file is split by space. */
 
@@ -48,5 +48,15 @@ describe('copyIntoTree with written pieces', () => {
     ])
     expect(done.outcome).toBe('refused')
     expect(existsSync(moduleFile(p, 'kehikot.example', 'notes', ['auth'])!)).toBe(false)
+  })
+})
+
+describe('projectOnTree', () => {
+  test("is the host's switch: Root's modules/host/space.json", () => {
+    const p = moved([])
+    expect(projectOnTree(p)).toBe(false)
+    writeFileSync(join(p, '.kehikot', 'modules', 'host', 'space.json'), '{}')
+    expect(projectOnTree(p)).toBe(true)
+    expect(projectOnTree(null)).toBe(false)
   })
 })
