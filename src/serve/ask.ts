@@ -19,6 +19,7 @@ import type { StepsListResult } from '../plan.js'
 import type { StepsStatusResult } from '../step-status.js'
 import type { RecordAddResult, RecordReadResult } from '../step-record.js'
 import type { CheckoutsListResult } from '../checkouts.js'
+import type { SpacesLinkResult, SpacesLinksResult, SpacesStatesResult, SpacesTreeResult } from '../space-map.js'
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js'
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js'
 import type { ServicesCallResult } from '../service-calls.js'
@@ -93,6 +94,14 @@ export interface ServerAnswers {
   'record.read': RecordReadResult
   /** 2.127.0. The worktrees the host made for the project's spaces. */
   'checkouts.list': CheckoutsListResult
+  /** 2.132.0. The project's tree of spaces, and the finished ones. */
+  'spaces.tree': SpacesTreeResult
+  /** 2.132.0. The edges between the project's spaces. */
+  'spaces.links': SpacesLinksResult
+  /** 2.132.0. Every space's state. */
+  'spaces.states': SpacesStatesResult
+  /** 2.132.0. An agent's edit of the links, for the conversation `token` names. */
+  'spaces.link': SpacesLinkResult
   /** 2.21.0. The epic's parts, with what the modules hold. */
   'parts.get': PartsGetResult
   /** 2.21.0. The project's dispositions. */

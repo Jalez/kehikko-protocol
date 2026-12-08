@@ -1430,6 +1430,42 @@ export {
   type MergedFacts,
 } from './checkouts.js'
 
+/* The spaces' map, read and edited by a module (2.132.0). See `space-map.ts`. */
+export {
+  CONTENT_SPACES,
+  PARENT_MARKS,
+  SPACE_LINK_ACTS,
+  AGENT_LINK_ACTS,
+  SPACE_EDIT_OUTCOMES,
+  SPACE_EDIT_SAYS,
+  SPACE_PRESSED_METHODS,
+  spacesTreeParams,
+  spacesTreeResult,
+  spacesLinksParams,
+  spacesLinksResult,
+  spaceEdgeSchema,
+  spacesStatesParams,
+  spacesStatesResult,
+  spaceStateRowSchema,
+  spacesLinkParams,
+  spacesLinkResult,
+  spacesParentParams,
+  spacesParentResult,
+  spaceLinkCallRefusal,
+  spaceLinkOwnerRefusal,
+  type ParentMark,
+  type SpaceLinkAct,
+  type SpaceEditOutcome,
+  type SpaceEditFrom,
+  type SpacesTreeResult,
+  type SpacesLinksResult,
+  type SpaceEdge,
+  type SpacesStatesResult,
+  type SpaceStateRow,
+  type SpacesLinkResult,
+  type SpacesParentResult,
+} from './space-map.js'
+
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js'
 

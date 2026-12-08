@@ -17,6 +17,7 @@ import { stepsListResult } from './plan.js'
 import { stepsStatusResult } from './step-status.js'
 import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } from './step-record.js'
 import { checkoutsListParams, checkoutsListResult } from './checkouts.js'
+import { spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -232,6 +233,18 @@ export const CAPABILITIES = {
    * worktrees (`checkouts.keeper`), so it removes only what Kehikot made. Reads; never removes.
    */
   'checkouts:read': "See which worktrees Kehikot made for your project's spaces — their folders, branches and whether their changes are merged — so only those are ever cleaned up.",
+  /**
+   * 2.132.0. Read the project's tree of spaces at any depth, the links between them with whose each is, and the state
+   * each space is in (`spaces.tree`, `spaces.links`, `spaces.states`, `space-map.ts`). Reads; changes nothing.
+   */
+  'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, and the state each space is in.",
+  /**
+   * 2.132.0. Edit the links between spaces (`spaces.link`): from the module's page on the person's press, as theirs;
+   * from its server for an agent's conversation that asks, signed as that agent's, held to the host's rules and pace,
+   * and never removing a link the person made. And the person's switch of whether a parent space runs its sub-spaces
+   * (`spaces.parent`), on their press only.
+   */
+  'spaces:links': 'Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and switch whether a parent space runs its sub-spaces when you press to.',
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -373,6 +386,16 @@ export const METHODS = {
   'record.read': 'steps:read',
   /** The worktrees the host made for a project's spaces (2.127.0, `checkouts.ts`). */
   'checkouts.list': 'checkouts:read',
+  /** The project's tree of spaces at every depth, and the finished ones (2.132.0, `space-map.ts`). */
+  'spaces.tree': 'spaces:read',
+  /** The links between spaces, with whose each is, and the plans' order between spaces (2.132.0). */
+  'spaces.links': 'spaces:read',
+  /** Every space's state, why, watches and parent mark (2.132.0). */
+  'spaces.states': 'spaces:read',
+  /** One edit of the links: the person's from a page on their press, an agent's from a server for its conversation (2.132.0). */
+  'spaces.link': 'spaces:links',
+  /** The person's switch of whether a parent space runs its sub-spaces, from a page on their press (2.132.0). */
+  'spaces.parent': 'spaces:links',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -814,6 +837,19 @@ export const methodParams = {
   'record.read': recordReadParams,
   /** 2.127.0. From a server naming its project: the worktrees the host made for its spaces; answered with `checkoutsListResult`. */
   'checkouts.list': checkoutsListParams,
+  /** 2.132.0. From a page or a server naming its project: the tree of spaces; answered with `spacesTreeResult`. */
+  'spaces.tree': spacesTreeParams,
+  /** 2.132.0. From a page or a server naming its project: the edges between spaces; answered with `spacesLinksResult`. */
+  'spaces.links': spacesLinksParams,
+  /** 2.132.0. From a page or a server naming its project: every space's state; answered with `spacesStatesResult`. */
+  'spaces.states': spacesStatesParams,
+  /**
+   * 2.132.0. From a page on the person's fresh press (theirs, no `token`), or a server for the conversation its `token`
+   * names (an agent's; the project is the token's): one edit of the links (`spaceLinkCallRefusal`); answered with `spacesLinkResult`.
+   */
+  'spaces.link': spacesLinkParams,
+  /** 2.132.0. From a page only, on the person's fresh press: a parent space's running of its sub-spaces; answered with `spacesParentResult`. */
+  'spaces.parent': spacesParentParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1102,6 +1138,12 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'record.read': recordReadResult,
   /** 2.127.0: the worktrees the host made (`checkouts.ts`). */
   'checkouts.list': checkoutsListResult,
+  /** 2.132.0: the spaces' map (`space-map.ts`). */
+  'spaces.tree': spacesTreeResult,
+  'spaces.links': spacesLinksResult,
+  'spaces.states': spacesStatesResult,
+  'spaces.link': spacesLinkResult,
+  'spaces.parent': spacesParentResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */

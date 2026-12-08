@@ -82,6 +82,12 @@ export const ANSWERS_MORE_METHODS = [
     'record.read',
     /* 2.127.0 */
     'checkouts.list',
+    /* 2.132.0 */
+    'spaces.tree',
+    'spaces.links',
+    'spaces.states',
+    'spaces.link',
+    'spaces.parent',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

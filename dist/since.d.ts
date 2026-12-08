@@ -77,6 +77,11 @@ export declare const METHOD_SINCE: {
     readonly 'record.add': "2.124.0";
     readonly 'record.read': "2.124.0";
     readonly 'checkouts.list': "2.127.0";
+    readonly 'spaces.tree': "2.132.0";
+    readonly 'spaces.links': "2.132.0";
+    readonly 'spaces.states': "2.132.0";
+    readonly 'spaces.link': "2.132.0";
+    readonly 'spaces.parent': "2.132.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export declare const CAPABILITY_SINCE: {
@@ -117,6 +122,8 @@ export declare const CAPABILITY_SINCE: {
     readonly 'app:restart': "2.110.0";
     readonly 'steps:record': "2.124.0";
     readonly 'checkouts:read': "2.127.0";
+    readonly 'spaces:read': "2.132.0";
+    readonly 'spaces:links': "2.132.0";
 };
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
 export declare const SERVER_METHOD_SINCE: {
@@ -147,6 +154,10 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'record.add': "2.124.0";
     readonly 'record.read': "2.124.0";
     readonly 'checkouts.list': "2.127.0";
+    readonly 'spaces.tree': "2.132.0";
+    readonly 'spaces.links': "2.132.0";
+    readonly 'spaces.states': "2.132.0";
+    readonly 'spaces.link': "2.132.0";
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -438,6 +449,11 @@ export declare const SINCE: {
         readonly 'record.add': "2.124.0";
         readonly 'record.read': "2.124.0";
         readonly 'checkouts.list': "2.127.0";
+        readonly 'spaces.tree': "2.132.0";
+        readonly 'spaces.links': "2.132.0";
+        readonly 'spaces.states': "2.132.0";
+        readonly 'spaces.link': "2.132.0";
+        readonly 'spaces.parent': "2.132.0";
     };
     readonly capabilities: {
         readonly 'epics:read': "0.25.0";
@@ -477,6 +493,8 @@ export declare const SINCE: {
         readonly 'app:restart': "2.110.0";
         readonly 'steps:record': "2.124.0";
         readonly 'checkouts:read': "2.127.0";
+        readonly 'spaces:read': "2.132.0";
+        readonly 'spaces:links': "2.132.0";
     };
     readonly serverMethods: {
         readonly 'tracker.get': "2.19.0";
@@ -506,6 +524,10 @@ export declare const SINCE: {
         readonly 'record.add': "2.124.0";
         readonly 'record.read': "2.124.0";
         readonly 'checkouts.list': "2.127.0";
+        readonly 'spaces.tree': "2.132.0";
+        readonly 'spaces.links': "2.132.0";
+        readonly 'spaces.states': "2.132.0";
+        readonly 'spaces.link': "2.132.0";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "1.1.0";
@@ -647,6 +669,8 @@ export declare const PIECE_SAID: {
         readonly 'app:restart': "letting Kehikot restart when it may";
         readonly 'steps:record': "rows in a step's record";
         readonly 'checkouts:read': "which worktrees Kehikot made for your spaces";
+        readonly 'spaces:read': "your spaces, their links and states";
+        readonly 'spaces:links': "editing the links between your spaces";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "door subjects";
