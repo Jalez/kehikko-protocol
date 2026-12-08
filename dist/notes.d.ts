@@ -279,8 +279,10 @@ export interface NotesInput {
  * 14 (2.122.0): the project orchestrator — the tools only it calls, what wakes it, what it may and never does (`orchestratorLine`).
  * 15 (2.128.0): there is no chosen orchestrator; a space's conversation works through its parent space's, and a parent runs
  * its sub-spaces (`parentLine` in place of `orchestratorLine`); `mapLine` no longer names `propose_orchestration`.
+ * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
+ * parent of the top-level spaces (`parentLine`), so no space is parentless.
  */
-export declare const NOTES_VERSION = 15;
+export declare const NOTES_VERSION = 16;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;

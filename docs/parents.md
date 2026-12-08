@@ -2,7 +2,9 @@
 
 2.128.0. A project holds a tree of spaces, and the tree is how its conversations work together: a space's
 conversation reports to the conversation of its **parent space** and asks it about the work, and a parent works its
-**sub-spaces** through with the person. Top-level spaces have no parent and work with the person directly. Nothing is
+**sub-spaces** through with the person. The project itself is the **root space** (2.129.0), named as the project: a
+conversation placed at the project with no space is in it, and is the parent of the top-level spaces. A parent with no
+live conversation leaves its sub-spaces to work with the person directly. Nothing is
 chosen and nothing is called an orchestrator: running sub-spaces is a relation in the tree, not a kind of space.
 
 Before 2.128.0 one conversation per project, in a space the person chose, held these powers over the whole project
@@ -21,6 +23,10 @@ the watcher, the door's tools, the log, the per-space switch and the Stop are th
 - `spaceBelow(parent, candidate)` is the subtree a parent reaches: strictly below it, at any depth. Never the space
   itself, a sibling, its own parent or another branch. The whole project is nobody's parent.
 
+- `rootFamily(tree)` (2.129.0) is the root's family: no parent, the top-level spaces as its sub-spaces. The root is no
+  entry of the tree; it cannot be removed, moved or renamed on its own. `spaceUnder(parent, candidate)` is
+  `spaceBelow` with the root (an empty path) reaching every space.
+
 A host tells every space's conversation its family in its place (`my_place`, the start brief, `read_map`): "your
 parent space is Auth", "your sub-spaces are Login, Session".
 
@@ -29,8 +35,9 @@ parent space is Auth", "your sub-spaces are Login, Session".
 Notes 15 (`parentLine`, in place of 2.122.0's `orchestratorLine`), said once to every running session:
 
 - spaces form a tree; a space's conversation reports to its parent's when it is done or blocked and asks it about the
-  work; a parent works its sub-spaces through with the person, who still decides what only they decide; top-level
-  spaces work with the person directly; `my_place` names this conversation's parent and sub-spaces;
+  work; a parent works its sub-spaces through with the person, who still decides what only they decide; the project
+  is the root space and its conversation the top-level spaces' parent (notes 16); a parent with no live conversation
+  leaves its sub-spaces to the person; `my_place` names this conversation's parent and sub-spaces;
 - the host's tools a conversation calls as a parent, over its own sub-spaces only, where the door lists them
   (`PARENT_TOOL_NAMES`): `start_in_space`, `watch`, `read_orchestration`;
 - its news comes headed `Sub-spaces · wake #N` (`SUB_SPACES_HEAD`, said without the bracket, which only Kehikot's own

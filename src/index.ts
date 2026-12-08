@@ -1975,6 +1975,8 @@ export {
   spaceWithin,
   spaceBelow,
   familyOf,
+  rootFamily,
+  spaceUnder,
   epicPartsOf,
   spaceFromEpicParts,
   spaceAgrees,

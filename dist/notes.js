@@ -137,8 +137,10 @@ export const absentModuleSchema = z.object({
  * 14 (2.122.0): the project orchestrator — the tools only it calls, what wakes it, what it may and never does (`orchestratorLine`).
  * 15 (2.128.0): there is no chosen orchestrator; a space's conversation works through its parent space's, and a parent runs
  * its sub-spaces (`parentLine` in place of `orchestratorLine`); `mapLine` no longer names `propose_orchestration`.
+ * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
+ * parent of the top-level spaces (`parentLine`), so no space is parentless.
  */
-export const NOTES_VERSION = 15;
+export const NOTES_VERSION = 16;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -302,7 +304,8 @@ export function mapLine(host) {
 export function parentLine(host) {
     const [start, watch, read] = PARENT_TOOL_NAMES;
     return ('Spaces form a tree. A space’s conversation reports to the conversation of its parent space when it is done or blocked, and asks it about the work; '
-        + 'a parent works its sub-spaces through with the person, who still decides what only they decide. Top-level spaces have no parent and work with the person directly. '
+        + 'a parent works its sub-spaces through with the person, who still decides what only they decide. The project itself is the root space, named as the project: '
+        + 'a conversation placed at the project with no space is in it, and is the parent of the top-level spaces. When a parent has no live conversation, its sub-spaces work with the person directly. '
         + `my_place on the ${host} MCP server names this conversation’s parent space and sub-spaces, and how to reach them. `
         + `Where that server lists these tools, a conversation in a space with sub-spaces may, over its own sub-spaces only (never a sibling, its own parent or another branch), call ${start} (start work in a sub-space, in its own worktree, within the limits the person set), `
         + `${watch} (be told once when one sub-space or step is done, unblocked, needs someone, merged or reports; 24 hours by default, 7 days at most) `
