@@ -421,6 +421,12 @@ export function adoptRootFolder(projectPath: string | null | undefined, moduleId
 export interface TreeCopy {
   from: string
   to: { space: SpaceLike | null; path: string }
+  /**
+   * 2.140.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
+   * epic's data and is split by space (each space's part of `notes.json` as its own file). `from` still names the old
+   * file it came from, for `moved.json`; one `from` may go to many spaces. Read back byte for byte like a copy.
+   */
+  text?: string
 }
 
 const safeRel = (rel: string): boolean => rel === '' || rel.split('/').every((one) => one !== '' && one !== '.' && one !== '..' && !one.includes('\\'))
@@ -451,7 +457,7 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
 
   /* Every piece checked and placed before anything is copied. */
   const old = `${base}/${folder}`
-  const plan: { from: string; to: string; relFrom: string; relTo: string }[] = []
+  const plan: { from: string; to: string; relFrom: string; relTo: string; text?: string }[] = []
   for (const entry of entries) {
     if (!safeRel(entry.from) || !safeRel(entry.to.path)) return refused(`"${entry.from}" → "${entry.to.path}" is not a path inside the module's folder.`)
     const ids = spaceIdsOf(entry.to.space)
@@ -467,7 +473,8 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
     const to = entry.to.path ? `${dir}/${entry.to.path}` : dir
     if (lstatSync(to, { throwIfNoEntry: false }) && !(isDir(to) && readdirSync(to).length === 0)) return refused(`${to.slice(root.length + 1)} already holds something, so ${folder} was not moved.`)
     if (!within(root, from) || !within(root, to)) return refused(`${from} or ${to} is outside the project.`)
-    plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1) })
+    if (entry.text !== undefined && (!entry.to.path || plan.some((one) => one.to === to))) return refused(`"${entry.to.path}" in ${ids.length ? ids.join('/') : 'Root'} is not one file of its own, so ${folder} was not moved.`)
+    plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1), ...(entry.text !== undefined ? { text: entry.text } : {}) })
   }
   if (!plan.length && !isDir(old)) return { outcome: 'nothing', why: '', files: 0 }
 
@@ -478,9 +485,12 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
       const staging = `${one.to}.staging-${process.pid}`
       rmSync(staging, { recursive: true, force: true })
       mkdirSync(`${one.to}/..`, { recursive: true })
-      copyInto(one.from, staging)
-      /* Read back: the same files with the same bytes. */
-      const want = isDir(one.from) ? filesUnder(one.from) : new Map([['', createHash('sha1').update(readFileSync(one.from)).digest('hex')]])
+      if (one.text !== undefined) writeFileSync(staging, one.text)
+      else copyInto(one.from, staging)
+      /* Read back: the same files with the same bytes (a written piece: the text it was given). */
+      const want = one.text !== undefined
+        ? new Map([['', createHash('sha1').update(one.text).digest('hex')]])
+        : isDir(one.from) ? filesUnder(one.from) : new Map([['', createHash('sha1').update(readFileSync(one.from)).digest('hex')]])
       const got = isDir(staging) ? filesUnder(staging) : new Map([['', createHash('sha1').update(readFileSync(staging)).digest('hex')]])
       if (want.size !== got.size || [...want].some(([name, hash]) => got.get(name) !== hash)) {
         throw new Error(`${one.relFrom} did not read back as copied`)

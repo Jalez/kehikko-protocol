@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.140.0 — 2026-12-08
+
+Kind: feature
+
+A module whose one old file holds every epic's data can split it by space when it moves into the tree. `PROTOCOL` is still 2. See [the tree](docs/project-data.md#the-tree-2136).
+
+- `/serve`: `copyIntoTree`'s pieces take `text`, written in place of copying `from` (which still names the old file, for `moved.json`; one `from` may go to many spaces). Read back byte for byte; two written pieces for one file are refused before anything is written.
+
 ## 2.139.0 — 2026-12-08
 
 Kind: feature
