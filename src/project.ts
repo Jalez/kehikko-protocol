@@ -82,6 +82,8 @@ export const MOVED_FILE = 'moved'
  * (`kehikotMovesSchema`). Written only by the host; anybody may read it to follow a stored path.
  */
 export const MOVES_FILE = 'moves'
+/** 2.141.0. The host's record of a space, `space.json` in its `modules/host/`; Root's is the project's switch to the tree (`projectOnTree`). */
+export const SPACE_RECORD_FILE = 'space'
 
 /**
  * What a module may call a file inside its own folder: lowercase, digits and dashes, no dot and no

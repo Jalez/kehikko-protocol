@@ -63,6 +63,7 @@ export {
   STORAGE_TREE,
   MOVED_FILE,
   MOVES_FILE,
+  SPACE_RECORD_FILE,
   spaceDir,
   spaceDirUnder,
   spaceFolder,
