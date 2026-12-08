@@ -347,6 +347,24 @@ export function projectOnTree(projectPath: string | null | undefined): boolean {
   }
 }
 
+/**
+ * 2.143.0. Where a project-wide module keeps its files in a project, as one call: `space` to pass to `moduleDir` /
+ * `moduleFile` and the folder it names. Once the host has moved the project to the tree (`projectOnTree`) that is
+ * Root's `modules/<m>/`, `space: []` — Root, a space like any other — and the module's old flat folder is moved in
+ * first, once and whole (`adoptRootFolder`; idempotent, so every call may ask). Before that (an older host, a project
+ * not moved) it is the flat `.kehikot/<m>/`, `space: undefined`, exactly as before. A move the protocol refuses is
+ * `{ refused }` with its sentence, and the module reads and writes nothing. Null when there is no project. Throws only
+ * for a module id that is not one (a constant in the module).
+ */
+export function rootModuleSpace(projectPath: string | null | undefined, moduleId: string): { space: [] | undefined; dir: string } | { refused: string } | null {
+  const flat = moduleDir(projectPath, moduleId)
+  if (flat === null) return null
+  if (!projectOnTree(projectPath)) return { space: undefined, dir: flat }
+  const adopted = adoptRootFolder(projectPath, moduleId)
+  if (adopted.outcome === 'refused') return { refused: adopted.why }
+  return { space: [], dir: moduleDir(projectPath, moduleId, [])! }
+}
+
 /** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */
 export function readMoves(projectPath: string | null | undefined): KehikotMove[] {
   const root = rootOf(projectPath)

@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.143.0 — 2026-12-09
+
+Kind: feature
+
+A project-wide module's Root folder in one call, and runs read once. **Additive**; `PROTOCOL` is still 2. See [the tree](docs/project-data.md#the-tree-2136).
+
+- `/serve`: `rootModuleSpace(p, id)` — `projectOnTree`, `adoptRootFolder` and `moduleDir(p, id, [])` as one call, so every module whose files are the whole project's (Root's) uses the same glue: `{ space, dir }` (`space: []` on the tree, `undefined` — the flat folder — before), `{ refused }` with the move's sentence, or null for no project.
+- `readRuns` no longer reads a module's kept flat `runs.json` once the module has moved (Root's `modules/<m>/moved.json`): its runs were told twice, the old copy beside Root's.
+
 ## 2.142.0 — 2026-12-09
 
 Kind: feature
