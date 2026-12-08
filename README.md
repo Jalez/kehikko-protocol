@@ -225,6 +225,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.131.0 | 2026-12-08 | Additive, no method. The root space is called Root, not the project's name: `parentLine` says it (notes 18). See [parent spaces](docs/parents.md). |
 | 2.130.0 | 2026-12-08 | Additive, no method. A space has one kehikko and the Spaces Map is the only map: `mapLine` and `MAP_TOOL_NAMES` drop `link_kehikot` (notes 17); `kehikko-flows.ts` is deprecated, still exported. See [links between spaces](docs/space-links.md). |
 | 2.129.0 | 2026-12-08 | Additive, no method. The project is the root space: a conversation placed at the project with no space is the parent of the top-level spaces. `rootFamily`, `spaceUnder`; `parentLine` says it (notes 16). See [parent spaces](docs/parents.md). |
 | 2.128.0 | 2026-12-08 | Additive, no method. The parent space runs its sub-spaces; there is no chosen orchestrator: `familyOf`, `spaceBelow`, `parentLine` and `PARENT_TOOL_NAMES` (notes 15, in place of `orchestratorLine`; `mapLine` drops `propose_orchestration`), `child-finished`/`child-waits`/`child-report` concerning a parent about its direct sub-spaces (`OrchestratorBusiness.children`), `parentDigest` under `Sub-spaces · wake`. See [parent spaces](docs/parents.md). |

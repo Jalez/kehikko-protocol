@@ -282,8 +282,9 @@ export interface NotesInput {
  * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
  * parent of the top-level spaces (`parentLine`), so no space is parentless.
  * 17 (2.130.0): a space has one kehikko and the Spaces Map is the only map: `mapLine` no longer names `link_kehikot`.
+ * 18 (2.131.0): the root space is called Root, not the project's name (`parentLine`).
  */
-export declare const NOTES_VERSION = 17;
+export declare const NOTES_VERSION = 18;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;

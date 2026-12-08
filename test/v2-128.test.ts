@@ -127,7 +127,7 @@ describe('notes 15', () => {
     expect(parentLine('kehikko')).toBe(
       'Spaces form a tree. A space’s conversation reports to the conversation of its parent space when it is done or blocked, and asks it about the work; '
         /* 2.129.0 (notes 16): the root space, the project, is the top-level spaces' parent. */
-        + 'a parent works its sub-spaces through with the person, who still decides what only they decide. The project itself is the root space, named as the project: '
+        + 'a parent works its sub-spaces through with the person, who still decides what only they decide. The project itself is the root space, called Root: '
         + 'a conversation placed at the project with no space is in it, and is the parent of the top-level spaces. When a parent has no live conversation, its sub-spaces work with the person directly. '
         + 'my_place on the kehikko MCP server names this conversation’s parent space and sub-spaces, and how to reach them. '
         + 'Where that server lists these tools, a conversation in a space with sub-spaces may, over its own sub-spaces only (never a sibling, its own parent or another branch), call start_in_space (start work in a sub-space, in its own worktree, within the limits the person set), '

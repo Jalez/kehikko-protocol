@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.131.0 — 2026-12-08
+
+Kind: feature
+
+The root space is called Root, not the project's name. Wording only; no method, and `PROTOCOL` is still 2.
+
+- `parentLine` says the project itself is the root space, called Root. `NOTES_VERSION` 18, so running sessions hear it once. `rootFamily`'s comment says the same; the shapes do not change.
+
 ## 2.130.0 — 2026-12-08
 
 Kind: feature
