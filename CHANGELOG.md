@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.129.0 — 2026-12-08
+
+Kind: feature
+
+The project is the root space. A conversation placed at the project with no space is in it, and is the parent of the top-level spaces, so no space is parentless; with no live root conversation, top-level spaces work with the person directly, as any child of a parent with none. The root is the project itself, named as it, and no entry of the tree. No method; `PROTOCOL` is still 2.
+
+- `rootFamily(tree)`: the root's family (no parent; the top-level spaces). `spaceUnder(parent, candidate)`: `spaceBelow` with the root reaching every space. `familyOf`'s `parent: null` for a top-level space now reads as "the root".
+- `parentLine` says the root; `NOTES_VERSION` 16, so running sessions hear it once.
+
 ## 2.128.0 — 2026-12-08
 
 Kind: feature
