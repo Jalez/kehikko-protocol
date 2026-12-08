@@ -41,7 +41,7 @@ export declare const messagePlaceSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<
     kehikko: z.ZodOptional<z.ZodString>;
     /**
      * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-     * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+     * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
      */
     space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
@@ -100,7 +100,7 @@ export declare const messageToSchema: z.ZodEffects<z.ZodObject<{
         kehikko: z.ZodOptional<z.ZodString>;
         /**
          * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-         * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+         * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
          */
         space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
@@ -295,7 +295,7 @@ export declare const agentMessageSchema: z.ZodObject<{
             kehikko: z.ZodOptional<z.ZodString>;
             /**
              * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-             * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+             * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
              */
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
@@ -516,7 +516,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
             kehikko: z.ZodOptional<z.ZodString>;
             /**
              * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-             * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+             * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
              */
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
@@ -731,7 +731,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko: z.ZodOptional<z.ZodString>;
             /**
              * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-             * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+             * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
              */
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
@@ -943,7 +943,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko: z.ZodOptional<z.ZodString>;
             /**
              * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-             * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+             * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
              */
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
@@ -1214,7 +1214,7 @@ export declare const messageTellParams: z.ZodObject<{
             kehikko: z.ZodOptional<z.ZodString>;
             /**
              * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-             * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+             * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
              */
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
@@ -1380,7 +1380,7 @@ export declare const messageMineResult: z.ZodObject<{
                 kehikko: z.ZodOptional<z.ZodString>;
                 /**
                  * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-                 * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+                 * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
                  */
                 space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
             }, "strip", z.ZodTypeAny, {
@@ -1773,7 +1773,7 @@ export declare const messageReadResult: z.ZodObject<{
                 kehikko: z.ZodOptional<z.ZodString>;
                 /**
                  * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-                 * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+                 * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
                  */
                 space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
             }, "strip", z.ZodTypeAny, {

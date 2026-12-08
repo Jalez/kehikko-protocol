@@ -68,9 +68,9 @@ describe('tracker.get with parts', () => {
     expect(get.parse({ epic: 'one' }).parts).toBeUndefined()
   })
 
-  test('is refused without one', () => {
-    expect(get.safeParse({ refs: ['gh#1'], parts: true }).success).toBe(false)
-    expect(get.safeParse({ project: true, parts: true }).success).toBe(false)
+  test('2.137.0: is no longer read, so it no longer needs an epic (a scope is a whole subtree)', () => {
+    expect(get.safeParse({ refs: ['gh#1'], parts: true }).success).toBe(true)
+    expect(get.safeParse({ project: true, parts: true }).success).toBe(true)
     expect(get.safeParse({ refs: ['gh#1'], parts: false }).success).toBe(true)
   })
 })

@@ -52,7 +52,7 @@ export declare const runResultSchema: z.ZodObject<{
     epic: string | null;
     refs: string[];
     kind: "push" | "other" | "review" | "verify";
-    state: "running" | "failed" | "cancelled" | "passed" | "queued";
+    state: "failed" | "cancelled" | "passed" | "running" | "queued";
     label: string;
     queuedAt: number;
     startedAt: number | null;
@@ -60,7 +60,7 @@ export declare const runResultSchema: z.ZodObject<{
     exit: number | null;
 }, {
     id: string;
-    state: "running" | "failed" | "cancelled" | "passed" | "queued";
+    state: "failed" | "cancelled" | "passed" | "running" | "queued";
     label: string;
     queuedAt: number;
     epic?: unknown;

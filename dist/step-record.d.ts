@@ -78,7 +78,7 @@ export declare const recordRowSchema: z.ZodObject<{
         person?: unknown;
         session?: unknown;
     }>;
-    kind: z.ZodEnum<["link" | "note" | "state" | "changed" | "said" | "did", ...("link" | "note" | "state" | "changed" | "said" | "did")[]]>;
+    kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
     text: z.ZodEffects<z.ZodString, string, string>;
     more: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
     ref: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
@@ -97,7 +97,7 @@ export declare const recordRowSchema: z.ZodObject<{
         person?: true | undefined;
         session?: string | undefined;
     };
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     more?: string | undefined;
@@ -112,7 +112,7 @@ export declare const recordRowSchema: z.ZodObject<{
         person?: unknown;
         session?: unknown;
     };
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: unknown;
     more?: unknown;
@@ -125,7 +125,7 @@ export type RecordRow = z.infer<typeof recordRowSchema>;
  * a `takeBack`.
  */
 export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
-    kind: z.ZodEnum<["link" | "note" | "state" | "changed" | "said" | "did", ...("link" | "note" | "state" | "changed" | "said" | "did")[]]>;
+    kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
     text: z.ZodEffects<z.ZodString, string, string>;
     more: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     ref: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
@@ -141,7 +141,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
     /** The words are the person's. */
     person: z.ZodOptional<z.ZodLiteral<true>>;
 }, "strip", z.ZodTypeAny, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -151,7 +151,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -161,7 +161,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         op: string;
     } | undefined;
 }>, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -171,7 +171,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -181,7 +181,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         op: string;
     } | undefined;
 }>, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -191,7 +191,7 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -238,7 +238,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
     };
     token?: string | undefined;
 }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
-    kind: z.ZodEnum<["link" | "note" | "state" | "changed" | "said" | "did", ...("link" | "note" | "state" | "changed" | "said" | "did")[]]>;
+    kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
     text: z.ZodEffects<z.ZodString, string, string>;
     more: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     ref: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
@@ -254,7 +254,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
     /** The words are the person's. */
     person: z.ZodOptional<z.ZodLiteral<true>>;
 }, "strip", z.ZodTypeAny, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -264,7 +264,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -274,7 +274,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         op: string;
     } | undefined;
 }>, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -284,7 +284,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -294,7 +294,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         op: string;
     } | undefined;
 }>, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -304,7 +304,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         op: string;
     } | undefined;
 }, {
-    kind: "link" | "note" | "state" | "changed" | "said" | "did";
+    kind: "link" | "note" | "state" | "said" | "changed" | "did";
     text: string;
     ref?: string | undefined;
     person?: true | undefined;
@@ -382,7 +382,7 @@ export declare const recordReadResult: z.ZodObject<{
             person?: true | undefined;
             session?: string | undefined;
         };
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         more?: string | undefined;
@@ -400,7 +400,7 @@ export declare const recordReadResult: z.ZodObject<{
             person?: true | undefined;
             session?: string | undefined;
         };
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         more?: string | undefined;
@@ -418,7 +418,7 @@ export declare const recordReadResult: z.ZodObject<{
             person?: true | undefined;
             session?: string | undefined;
         };
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         more?: string | undefined;

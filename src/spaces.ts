@@ -12,7 +12,8 @@ import { EPIC_SLUG, slugFrom } from './ids.js'
  *
  * A host goes on filling `context.epic` and `context.parts` for modules that read them, by the one
  * mapping `epicPartsOf` below. A module that knows spaces reads `context.space` and narrows by the
- * subtree with `spaceWithin`. See docs/spaces.md.
+ * subtree with `inSubtree` (`subtree.ts`, 2.137.0: one rule at every depth, Root a node like any other). See
+ * docs/spaces.md and docs/subtree.md.
  */
 
 /** A space's id: the class of characters of an epic's slug and a part's id, which are spaces' ids. */
@@ -99,114 +100,9 @@ export function spaceIdsOf(space: SpaceLike | null | undefined): string[] {
   return (steps as readonly (string | { id: string })[]).map((step) => (typeof step === 'string' ? step : step.id))
 }
 
-const pickedOf = (space: SpaceLike | null | undefined): readonly string[] =>
+/** The children picked in a space (`Space.picked`); `[]` for a path. Pure. */
+export const pickedOf = (space: SpaceLike | null | undefined): readonly string[] =>
   space && !Array.isArray(space) ? ((space as { picked?: readonly string[] }).picked ?? []) : []
-
-/**
- * THE RULE for "in this space or below": whether `candidate` is the `selected` space or a space under
- * it. With children picked in `selected`, only those children and what is under them are in. Nothing
- * selected (`null`, an empty path) is the whole project, so everything is in. A candidate with no path
- * is in only then. Pure; compares ids, never names.
- */
-export function spaceWithin(selected: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean {
-  const above = spaceIdsOf(selected)
-  if (above.length === 0) return true
-  const below = spaceIdsOf(candidate)
-  if (below.length < above.length) return false
-  for (let at = 0; at < above.length; at += 1) if (above[at] !== below[at]) return false
-  const picked = pickedOf(selected)
-  if (picked.length === 0) return true
-  const child = below[above.length]
-  return child !== undefined && picked.includes(child)
-}
-
-/**
- * 2.128.0. Whether `candidate` is strictly BELOW `parent`: in its subtree and not the space itself. What a space's
- * conversation may reach as their parent (start in, link, watch): its sub-spaces at any depth, never itself, a
- * sibling, its own parent or another branch. Nothing selected (the whole project) is nobody's parent: false. Picked
- * children are not read; a parent's subtree is all of it. Pure; ids only.
- */
-export function spaceBelow(parent: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean {
-  const above = spaceIdsOf(parent)
-  if (above.length === 0) return false
-  const below = spaceIdsOf(candidate)
-  return below.length > above.length && above.every((id, at) => below[at] === id)
-}
-
-/** 2.128.0. A space's family in its tree: the path of its parent space (null at the top level), and its direct sub-spaces, in order. */
-export interface SpaceFamily {
-  parent: SpaceStep[] | null
-  children: SpaceStep[]
-}
-
-/**
- * 2.128.0. The parent and the direct sub-spaces of the space at `ids`, read from the tree, at any depth: what every
- * space's conversation is told of its place. A top-level space's parent is the ROOT space, the project itself (2.129.0),
- * which is no node of the tree: `parent: null` (`rootFamily` is the root's own family); a space with no
- * sub-spaces has `children: []`. Null when the tree has no such space (a missing id, a plan step that has no space
- * yet) or `ids` is empty (the whole project is nobody's child). Pure; ids only.
- */
-export function familyOf(tree: readonly SpaceNode[], ids: readonly string[]): SpaceFamily | null {
-  if (ids.length === 0) return null
-  const path = spaceAt(tree, ids)
-  const node = nodeAt(tree, ids)
-  if (!path || !node) return null
-  return {
-    parent: path.length > 1 ? path.slice(0, -1) : null,
-    children: node.children.map((child) => ({ id: child.id, name: child.name })),
-  }
-}
-
-/**
- * 2.129.0. The ROOT space's family: the project itself, called Root, holding every space. It has no parent,
- * and its sub-spaces are the top-level spaces. A conversation placed at the project with no space is in it, and is
- * their parent. The root is no entry of the tree: it cannot be removed, moved or renamed on its own. Pure.
- */
-export function rootFamily(tree: readonly SpaceNode[]): SpaceFamily {
-  return { parent: null, children: tree.map((node) => ({ id: node.id, name: node.name })) }
-}
-
-/**
- * 2.129.0. Whether `candidate` is in the subtree a parent reaches, the root included: for the root (an empty path, the
- * project), every space; else `spaceBelow`. Pure; ids only.
- */
-export function spaceUnder(parent: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean {
-  return spaceIdsOf(parent).length === 0 ? spaceIdsOf(candidate).length > 0 : spaceBelow(parent, candidate)
-}
-
-/**
- * The epic and parts an older module is told for a space (the compatibility mapping): `epic` is the
- * top-level space; `parts` are the picked children when the space is top-level with several picked,
- * the space itself at depth 2, and for anything deeper its depth-2 ancestor. No space is no epic. Pure.
- */
-export function epicPartsOf(space: SpaceLike | null | undefined): { epic: string | null; parts: string[] } {
-  const ids = spaceIdsOf(space)
-  const epic = ids[0] ?? null
-  if (epic === null) return { epic: null, parts: [] }
-  if (ids.length === 1) return { epic, parts: [...pickedOf(space)] }
-  return { epic, parts: [ids[1]!] }
-}
-
-/**
- * A space from what an older place says, the mapping read backwards: an epic alone is its top-level
- * space; one part is that child; several parts are the epic with those children picked. Pure; ids only.
- */
-export function spaceFromEpicParts(epic: string | null | undefined, parts: readonly string[] = []): { ids: string[]; picked: string[] } | null {
-  if (typeof epic !== 'string' || !SPACE_ID.test(epic)) return null
-  const ids = parts.filter((part) => SPACE_ID.test(part))
-  if (ids.length === 1) return { ids: [epic, ids[0]!], picked: [] }
-  return { ids: [epic], picked: ids }
-}
-
-/**
- * Whether an older place (epic and parts) and a space name the same thing: the space read through
- * `epicPartsOf` gives the same epic and the same parts. Lets a host keep a space it remembers when an
- * older module hands back the epic and parts it was told. Pure.
- */
-export function spaceAgrees(space: SpaceLike | null | undefined, epic: string | null | undefined, parts: readonly string[] = []): boolean {
-  const said = epicPartsOf(space)
-  return said.epic === (epic ?? null) && [...said.parts].sort().join('+') === [...parts].sort().join('+')
-}
 
 /** A space's path in words, root first: `Auth › Sign-in › Errors`. A step without a name is said by its id. */
 export function spaceSaid(path: readonly { id: string; name?: string }[]): string {
@@ -368,12 +264,6 @@ export function nodeAt(tree: readonly SpaceNode[], ids: readonly string[]): Spac
  * it, still goes to (or reaches) that epic.
  */
 export const placeSpace = spaceIdsSchema
-
-/** The refinement every place with a `space` shares: the space's first id is the place's epic. */
-export const spaceGoesWithEpic = (place: { epic?: string | null; space?: readonly string[] }): boolean =>
-  place.space === undefined || place.space[0] === place.epic
-
-export const SPACE_WITH_EPIC = 'a place with a space names its epic: the space’s first id'
 
 /** A place's step as the words about it take it: an id, or an id with a name. */
 type StepLike = string | { id: string; name?: string }

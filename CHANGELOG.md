@@ -11,6 +11,21 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.137.0 — 2026-12-08
+
+Kind: feature
+
+A space's subtree: one rule at every depth, with Root a node like any other. A space shows what is specific to it and its whole subtree, nested like the tree; Root shows everything. Every module and the host use these helpers instead of their own tree walking. No method; `PROTOCOL` is still 2. See [a space's subtree](docs/subtree.md).
+
+- `subtree.ts`: `rooted(tree)` (Root is `{ id: '', name: 'Root', ids: [], path: [], depth: 0 }`), `nodeOf`, `relDepth`, `walk`, `flatten`, `nest` (`Nested<T>`, empty spaces kept), `rollUp` (the one roll-up), `unionOf`, `inSubtree` (replaces `spaceWithin`, now its deprecated alias), `sameSpace`, `strictlyBelow` (replaces `spaceBelow`; `spaceUnder` is its deprecated alias), `ROOT_SPACE_NAME`, `spaceRefSchema` (`[]` is Root). `rooted` and `flatten` are built on 2.135.0's `mapSpaces`/`eachSpace`, the one walk.
+- On disk: `spaceOfKehikotPath(path)`, `moduleDir` read backwards (`{ ids, module, rest }`); `/serve`'s `readSubtree(project, moduleId, tree, view, read)`, what a module holds for a subtree, nested in the tree's order.
+- `familyOf(tree, [])` is Root's family (was null; `rootFamily` is its deprecated alias), and a top-level space's parent is Root, `[]` (was `null`). Root is the direct parent of the top-level spaces only.
+- The door's space: `spaceArgument` (the one advertised `space` property), `doorSpaceOf(args, tree, place)` (space, then the older `epic` with `part`/`parts`, then the conversation's place, then Root), `SPACE_ALIASES`; `DOOR_ARGUMENTS.space`.
+- `tracker.get` and `tracker.refresh` take `space` (`[]` is the whole project): the refs of that space and every space under it. `epic` and `project` are its older spellings (`trackerScopeOf`); `parts` is no longer read and no longer needs `epic`. A host before 2.135.0 refuses `space`; ask it with `epic` or `project`.
+- `epicPartsOf`, `spaceFromEpicParts`, `spaceAgrees` live in `compat.ts`, the one mapping to the older words; `placeSpaceIds` uses it instead of its own copy.
+- `mapLine` says the spaces' tree and links (the host draws no map of its own) and that a space includes everything under it. `NOTES_VERSION` 19.
+- Removed, with no user in the host or any module: `kehikko-flows.ts` (deprecated in 2.130.0) and `LIMITS.FLOW_*`, `spaceBelow`, `orchestratorLine`, `ORCHESTRATOR_TOOL_NAMES`, `orchestratorDigest`, `orchestrationMarker`, `ORCHESTRATION_HEAD`, `DIGEST_LAST` (deprecated in 2.128.0).
+
 ## 2.136.0 — 2026-12-08
 
 Kind: feature

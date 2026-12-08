@@ -368,6 +368,21 @@ export declare const METHOD_NAMES: Method[];
  */
 export declare const REPORTED_STAGES: readonly ["working", "in-review", "blocked"];
 export type ReportedStage = (typeof REPORTED_STAGES)[number];
+/**
+ * 2.137.0. What a `tracker.get` or `tracker.refresh` is about, read once: these `refs`, or a space's whole subtree
+ * (`space`; `[]` is Root, the whole project). `epic` is `space: [epic]` and `project: true` is `space: []`; `parts`
+ * is not read, since a space always includes everything under it. Pure.
+ */
+export declare function trackerScopeOf(params: {
+    refs?: readonly string[];
+    space?: readonly string[];
+    epic?: string;
+    project?: true;
+}): {
+    refs: string[];
+} | {
+    space: string[];
+};
 export declare const methodParams: {
     readonly 'epics.list': z.ZodObject<{}, "strip", z.ZodTypeAny, {}, {}>;
     readonly 'epic.get': z.ZodObject<{
@@ -1091,24 +1106,25 @@ export declare const methodParams: {
      * What the trackers last said, from the host's shared reading; answered at once with
      * `trackerReadingResult` (see `tracker.ts`), where a ref not read yet comes back in `missing`.
      * `detail: 'detail'` costs a call per ref at the tracker, so it is only accepted with `refs`.
-     * `parts: true` (2.19.0), with `epic`: the refs the epic's parts hold as well as the refs the epic
-     * names — the list `context.parts` carries — in one answer. A host before 2.19.0 strips it and
-     * answers the epic's own refs, so a module that needs the parts' refs from an older host still asks
-     * for the ones the answer did not cover.
+     * `parts` (2.19.0) is no longer read (2.137.0): a scope is a space's whole subtree at any depth, so `epic`
+     * already covers its parts and everything under them. Still accepted, so an older module's call parses.
      */
-    readonly 'tracker.get': z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    readonly 'tracker.get': z.ZodEffects<z.ZodEffects<z.ZodObject<{
         detail: z.ZodDefault<z.ZodEnum<["summary", "detail"]>>;
         parts: z.ZodOptional<z.ZodBoolean>;
         refs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         epic: z.ZodOptional<z.ZodString>;
         project: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
         detail: "detail" | "summary";
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
@@ -1116,11 +1132,13 @@ export declare const methodParams: {
         detail?: "detail" | "summary" | undefined;
     }>, {
         detail: "detail" | "summary";
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
@@ -1128,23 +1146,13 @@ export declare const methodParams: {
         detail?: "detail" | "summary" | undefined;
     }>, {
         detail: "detail" | "summary";
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }, {
-        epic?: string | undefined;
-        parts?: boolean | undefined;
-        refs?: string[] | undefined;
-        project?: true | undefined;
-        detail?: "detail" | "summary" | undefined;
-    }>, {
-        detail: "detail" | "summary";
-        epic?: string | undefined;
-        parts?: boolean | undefined;
-        refs?: string[] | undefined;
-        project?: true | undefined;
-    }, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         parts?: boolean | undefined;
         refs?: string[] | undefined;
@@ -1152,27 +1160,32 @@ export declare const methodParams: {
         detail?: "detail" | "summary" | undefined;
     }>;
     /**
-     * Read the trackers again, for these refs or this epic or the whole project, and answer when the read lands.
+     * Read the trackers again, for these refs or this space's subtree (Root: the whole project), and answer when the read lands.
      * Every module on the canvas is told through `context.tracker`. See `trackerRefreshResult`. A host joins a
      * refresh to one already running rather than starting a second.
      */
     readonly 'tracker.refresh': z.ZodEffects<z.ZodObject<{
         refs: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         epic: z.ZodOptional<z.ZodString>;
         project: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }>, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
     }, {
+        space?: string[] | undefined;
         epic?: string | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
@@ -3012,8 +3025,8 @@ export declare const methodParams: {
             } | undefined;
         } | undefined;
         project?: number | undefined;
-        permanent?: boolean | undefined;
         rev?: number | undefined;
+        permanent?: boolean | undefined;
         minutes?: number | undefined;
     }>, {
         text: string;
@@ -3056,8 +3069,8 @@ export declare const methodParams: {
             } | undefined;
         } | undefined;
         project?: number | undefined;
-        permanent?: boolean | undefined;
         rev?: number | undefined;
+        permanent?: boolean | undefined;
         minutes?: number | undefined;
     }>, {
         text: string;
@@ -3100,8 +3113,8 @@ export declare const methodParams: {
             } | undefined;
         } | undefined;
         project?: number | undefined;
-        permanent?: boolean | undefined;
         rev?: number | undefined;
+        permanent?: boolean | undefined;
         minutes?: number | undefined;
     }>;
     /** 2.114.0. From a page only, on the person's press: answered with `inboxNoticeReplyResult`. */
@@ -3348,7 +3361,7 @@ export declare const methodParams: {
         };
         token?: string | undefined;
     }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
-        kind: z.ZodEnum<["link" | "note" | "state" | "changed" | "said" | "did", ...("link" | "note" | "state" | "changed" | "said" | "did")[]]>;
+        kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
         text: z.ZodEffects<z.ZodString, string, string>;
         more: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         ref: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
@@ -3362,7 +3375,7 @@ export declare const methodParams: {
         session: z.ZodOptional<z.ZodString>;
         person: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3372,7 +3385,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3382,7 +3395,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }>, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3392,7 +3405,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3402,7 +3415,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }>, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3412,7 +3425,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "changed" | "said" | "did";
+        kind: "link" | "note" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;

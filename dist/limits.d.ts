@@ -539,14 +539,6 @@ export declare const LIMITS: {
     readonly SPACE_BLOCKS_INTO: 32;
     /** 2.121.0. How long the `why` an agent gives for a link may be, in characters. */
     readonly SPACE_LINK_WHY: 120;
-    /** 2.121.0. How many kehikot one place of `kehikko-flows.json` lists (`kehikko-flows.ts`). */
-    readonly FLOW_KEHIKOT: 16;
-    /** 2.121.0. How many hand-ons one place of `kehikko-flows.json` holds. */
-    readonly FLOW_HANDS: 64;
-    /** 2.121.0. How long the label of one hand-on may be: one line, in characters. */
-    readonly FLOW_LABEL: 40;
-    /** 2.121.0. How many places `kehikko-flows.json` holds: a place is a space, or none (`''`). */
-    readonly FLOW_PLACES: 2001;
     /** 2.121.0. How many threads `threadsOf` gives back at most, the newest first. */
     readonly THREADS: 200;
     /** 2.108.0. How long a host lets a module's own clean-up (`uninstall.ts`) run before it stops it, in ms. */

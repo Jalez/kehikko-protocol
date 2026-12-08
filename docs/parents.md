@@ -17,22 +17,25 @@ the watcher, the door's tools, the log, the per-space switch and the Stop are th
 
 ## The family of a space
 
-- `familyOf(tree, ids)` is a space's parent (its path, `null` at the top level) and its direct sub-spaces, in order, at
-  any depth. Null for a space the tree does not have — a missing id, or a plan step that has no space yet, which a
-  host files under its top-level space — and for the whole project, which is nobody's child.
-- `spaceBelow(parent, candidate)` is the subtree a parent reaches: strictly below it, at any depth. Never the space
-  itself, a sibling, its own parent or another branch. The whole project is nobody's parent.
+2.137.0: Root is a space like any other (`subtree.ts`, [a space's subtree](subtree.md)), so none of these has a
+branch for it.
 
-- `rootFamily(tree)` (2.129.0) is the root's family: no parent, the top-level spaces as its sub-spaces. The root is no
-  entry of the tree; it cannot be removed, moved or renamed on its own. `spaceUnder(parent, candidate)` is
-  `spaceBelow` with the root (an empty path) reaching every space.
+- `familyOf(tree, ids)` is a space's parent (the space directly above it: `[]`, Root, for a top-level space) and its
+  direct sub-spaces, in order, at any depth. `familyOf(tree, [])` is Root's family: no parent (`null`), the top-level
+  spaces as its sub-spaces. Null for a space the tree does not have — a missing id, or a plan step that has no space
+  yet. Root is the DIRECT parent of the top-level spaces only; a deeper space's parent is the space above it.
+- `strictlyBelow(parent, candidate)` (was `spaceBelow`, removed in 2.137.0) is the subtree a parent reaches:
+  strictly below it, at any depth. Never the space itself, a sibling, its own parent or another branch. Every space
+  is below Root.
+- `rootFamily(tree)` and `spaceUnder(parent, candidate)` (2.129.0) are deprecated aliases of `familyOf(tree, [])`
+  and `strictlyBelow`. Root is no entry of the tree; it cannot be removed, moved or renamed on its own.
 
 A host tells every space's conversation its family in its place (`my_place`, the start brief, `read_map`): "your
 parent space is Auth", "your sub-spaces are Login, Session".
 
 ## What every conversation is told
 
-Notes 15 (`parentLine`, in place of 2.122.0's `orchestratorLine`), said once to every running session:
+Notes 15 (`parentLine`, in place of 2.122.0's `orchestratorLine`, removed in 2.137.0), said once to every running session:
 
 - spaces form a tree; a space's conversation reports to its parent's when it is done or blocked and asks it about the
   work; a parent works its sub-spaces through with the person, who still decides what only they decide; the project
@@ -97,8 +100,8 @@ It is built from structured facts only. `DigestFact` has no field for a message'
 the digest reads no field it does not name, so nothing another agent wrote can ride into the parent's prompt as its
 own. Names are the ones the person wrote (spaces, steps) or the host stamped (a sender's registered name), clamped to
 one line of 40 characters with no marker or quote characters (`digestName`); ids that are not ids are `?`. At most 12
-lines in all, the rest counted. `orchestratorDigest` is the same rule under 2.122.0's marker and last line, kept for
-an older host.
+lines in all, the rest counted. (2.122.0's `orchestratorDigest`, the same rule under another marker, was removed in
+2.137.0: no host used it.)
 
 ## Pace
 

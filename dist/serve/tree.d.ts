@@ -2,6 +2,8 @@ import { type PartHoldings } from '../holdings.js';
 import { type Plan, type PlanInput } from '../plan.js';
 import { type SpaceLike } from '../spaces.js';
 import { type KehikotMove, type MovedEntry } from '../tree.js';
+import { type Nested, type SubtreeNode } from '../subtree.js';
+import type { SpaceNode } from '../spaces.js';
 /** Why a module could not have its folder in a space: the space is not there (moved, removed) or the project has not moved. */
 export declare class SpaceFolderMissing extends Error {
     readonly code = "ESPACEGONE";
@@ -119,3 +121,12 @@ export interface TreeCopy {
 export declare function copyIntoTree(projectPath: string | null | undefined, moduleId: string, entries: readonly TreeCopy[]): TreeAdopted;
 /** Whether a module has moved its data into the tree in this project: its Root `moved.json` is there. */
 export declare function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean;
+/**
+ * 2.137.0. What a module holds for a space and every space under it, read from the tree, nested like the tree in its
+ * order (`spaces.tree`, not the folders' alphabetical one): the one read behind "a space shows its whole subtree; Root
+ * shows everything". `read(dir, node)` reads one space's `modules/<module>/` folder; it is not called for a space whose
+ * folder is missing, and one that throws is read as holding nothing. A space holding nothing stays a node (`own: null`).
+ * Null when the viewed space is not in the tree (it moved or was removed). Writing stays one space at a time
+ * (`ensureModuleDir`).
+ */
+export declare function readSubtree<T>(projectPath: string | null | undefined, moduleId: string, tree: readonly SpaceNode[], view: SpaceLike | null, read: (dir: string, node: SubtreeNode) => T | null): Nested<T> | null;

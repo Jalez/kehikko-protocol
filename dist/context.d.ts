@@ -1007,7 +1007,7 @@ export declare const contextSchema: z.ZodObject<{
      * 2.89.0. The space the person stands in (`spaces.ts`): its id, its path from the top-level space,
      * and the children picked out together, if any. Null when no space is open, on "All spaces", and
      * from a host before 2.89.0. `epic` and `parts` are still filled from it (`epicPartsOf`) for modules
-     * that read them; a module that knows spaces narrows with `spaceWithin(context.space, …)`.
+     * that read them; a module that knows spaces narrows with `inSubtree(context.space, …)`.
      */
     space: z.ZodDefault<z.ZodNullable<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
@@ -1164,12 +1164,12 @@ export declare const contextSchema: z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
-    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     instance?: {
         space: string[];
         key: string;
         module: string;
     } | undefined;
+    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -1207,6 +1207,7 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    instance?: unknown;
     scope?: unknown;
     address?: {
         url: string;
@@ -1216,7 +1217,6 @@ export declare const contextSchema: z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;

@@ -235,7 +235,7 @@ export const contextSchema = z.object({
      * 2.89.0. The space the person stands in (`spaces.ts`): its id, its path from the top-level space,
      * and the children picked out together, if any. Null when no space is open, on "All spaces", and
      * from a host before 2.89.0. `epic` and `parts` are still filled from it (`epicPartsOf`) for modules
-     * that read them; a module that knows spaces narrows with `spaceWithin(context.space, …)`.
+     * that read them; a module that knows spaces narrows with `inSubtree(context.space, …)`.
      */
     space: spaceSchema.nullable().default(null),
     /**

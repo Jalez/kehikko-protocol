@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { MAP_TOOL_NAMES, NOTES_VERSION, kehikkoFlowsFileSchema, mapLine, startNotes } from '../src/index.js'
+import { MAP_TOOL_NAMES, NOTES_VERSION, mapLine, startNotes } from '../src/index.js'
 
-/** 2.130.0: a space has one kehikko, and the Spaces Map is the only map. Additive: the flow shapes stay, deprecated. */
+/** 2.130.0: a space has one kehikko, and the Spaces Map is the only map. The flow shapes were removed in 2.137.0 (no user). */
 
 describe('2.130.0 one kehikko per space', () => {
   test('the map line names no tool for a place’s several kehikot', () => {
@@ -17,7 +17,4 @@ describe('2.130.0 one kehikko per space', () => {
     expect(text).not.toContain('link_kehikot')
   })
 
-  test('the deprecated flow shapes still read a file, so nothing that imports them breaks', () => {
-    expect(kehikkoFlowsFileSchema.safeParse({ version: 1, places: {} }).success).toBe(true)
-  })
 })

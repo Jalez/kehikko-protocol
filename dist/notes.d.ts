@@ -131,9 +131,9 @@ export declare const sessionModuleSchema: z.ZodObject<{
     says?: unknown;
     summary?: unknown;
     version?: unknown;
-    changes?: unknown;
     door?: unknown;
     skills?: unknown;
+    changes?: unknown;
 }>;
 export type SessionModule = z.infer<typeof sessionModuleSchema>;
 /** A module installed on this computer, not on the session's kehikko, with what it says there (`absent`, 2.36.0). */
@@ -283,8 +283,10 @@ export interface NotesInput {
  * parent of the top-level spaces (`parentLine`), so no space is parentless.
  * 17 (2.130.0): a space has one kehikko and the Spaces Map is the only map: `mapLine` no longer names `link_kehikot`.
  * 18 (2.131.0): the root space is called Root, not the project's name (`parentLine`).
+ * 19 (2.137.0): the host has no map of its own; `mapLine` says the spaces' tree and links, and that a space includes
+ * everything under it.
  */
-export declare const NOTES_VERSION = 18;
+export declare const NOTES_VERSION = 19;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -359,13 +361,14 @@ export declare function researchLine(self: NotesSelf): string;
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export declare function finishLine(self: NotesSelf): string;
 /**
- * 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`,
+ * 2.121.0. The host's tools for the spaces' tree and links, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`,
  * which a current host does not have. 2.130.0: without `link_kehikot`: a space has one kehikko, so there is no flow
  * between a place's kehikot to say; what one space hands another is a link between spaces.
  */
 export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces"];
 /**
- * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
+ * 2.121.0. The line every agent session is told about the spaces' tree and links, on the host's door (2.137.0: the
+ * host draws no map of its own; a Map module may), what each tool does,
  * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling
  * sub-spaces share without a link, and that a plan's order is changed in its plan. A tool the door does not list
  * is not to be called; with Map and flows off in a project the tools say so and change nothing.
@@ -380,15 +383,6 @@ export declare function mapLine(host: string): string;
  * calls nobody an orchestrator.
  */
 export declare function parentLine(host: string): string;
-/**
- * @deprecated 2.128.0: `parentLine`. There is no chosen orchestrator; no current notes say this line.
- *
- * 2.122.0. The line every agent session is told about the project orchestrator: who it is, the host's tools only it
- * calls (`ORCHESTRATOR_TOOL_NAMES`, where the door lists them; anyone else asks it in a message), what wakes it
- * (only what concerns it, under `ORCHESTRATION_HEAD`), what it may do and what it never does whatever the setting.
- * The same words teach the orchestrator its role and every other session where to turn.
- */
-export declare function orchestratorLine(host: string): string;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export declare function startNotes(input: NotesInput, moved?: boolean): string;
 /** What a session is told at a prompt when the modules on its kehikko changed; null when nothing it was told did. */
