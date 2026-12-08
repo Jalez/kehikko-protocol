@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { LIMITS } from '../limits.js';
-import { HOST_FOLDER, MODULE_FOLDER, PROJECT_FILE, TREE_MODULES, TREE_SPACES, kehikotDir, moduleDir, moduleFile, within } from '../project.js';
+import { HOST_FOLDER, MODULE_FOLDER, MOVED_FILE, PROJECT_FILE, TREE_MODULES, TREE_SPACES, kehikotDir, moduleDir, moduleFile, within } from '../project.js';
 import { RUNS_FILE, RUNS_VERSION, runResultSchema, runsIn } from '../runs.js';
 /**
  * The file `runs.ts` describes, opened: anybody reads every publisher's (`readRuns`), a module writes
@@ -39,9 +39,19 @@ export function readRuns(projectPath) {
             return [];
         }
     };
-    /* The flat folders, then (2.136.0) Root's in the tree: runs are the whole project's, so Root keeps them. */
+    /* The flat folders, then (2.136.0) Root's in the tree: runs are the whole project's, so Root keeps them.
+       2.143.0: a flat folder whose module has moved into the tree (Root's `modules/<m>/moved.json`) is the kept old
+       copy, never read again: its runs are Root's now, and reading both told every run twice. */
+    const moved = (folder) => {
+        try {
+            return lstatSync(`${dir}/${TREE_MODULES}/${folder}/${MOVED_FILE}.json`).isFile();
+        }
+        catch {
+            return false;
+        }
+    };
     const files = [
-        ...list(dir).map((folder) => ({ folder, file: `${dir}/${folder}/${RUNS_FILE}.json` })),
+        ...list(dir).filter((folder) => !moved(folder)).map((folder) => ({ folder, file: `${dir}/${folder}/${RUNS_FILE}.json` })),
         ...list(`${dir}/${TREE_MODULES}`).map((folder) => ({ folder, file: `${dir}/${TREE_MODULES}/${folder}/${RUNS_FILE}.json` })),
     ];
     const out = [];
