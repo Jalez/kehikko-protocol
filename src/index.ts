@@ -2012,6 +2012,8 @@ export {
   spacePathSchema,
   spaceIdsSchema,
   spaceSchema,
+  eachSpace,
+  mapSpaces,
   spaceNodeSchema,
   spaceTreeSchema,
   spaceIdsOf,

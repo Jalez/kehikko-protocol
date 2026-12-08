@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.135.0 — 2026-12-08
+
+Kind: feature
+
+One walk of a tree of spaces, so a host and a module walk it alike instead of each with a copy. `PROTOCOL` is still 2.
+
+- `eachSpace(tree, above?)`: every space of a tree, depth first, each with its path of ids. `mapSpaces(tree, make, above?)`: the tree made into another of the same shape, each space made with its path and its children already made. Any nodes with `id` and `children` (`SpaceNode`, `SpaceMapNode`, a map's own nodes).
+- `SpaceMapNode.kehikko` is optional in the type, so a tree can be written by hand; parsed, it is always there (null when not said).
+
 ## 2.134.0 — 2026-12-08
 
 Kind: feature

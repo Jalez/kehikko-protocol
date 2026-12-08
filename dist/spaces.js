@@ -289,6 +289,33 @@ export function spaceOf(tree, ids, picked = []) {
     }
     return { id: path[path.length - 1].id, path, picked: kept };
 }
+/**
+ * 2.135.0. Every space of a tree, depth first, each with its path of ids from the top: the one walk of a tree of spaces,
+ * the same at every depth, so a host and a module walk it alike rather than each with a copy. Works on any tree whose
+ * nodes have an `id` and `children` of their own kind (`SpaceNode`, `SpaceMapNode`, a map's nodes). Pure.
+ */
+export function eachSpace(tree, above = []) {
+    const out = [];
+    const walk = (nodes, at) => {
+        for (const node of nodes) {
+            const path = [...at, node.id];
+            out.push({ node, path });
+            walk(node.children, path);
+        }
+    };
+    walk(tree, above);
+    return out;
+}
+/**
+ * 2.135.0. A tree of spaces made into another tree of the same shape: `make` is called for each space with its path of
+ * ids and its children already made, top-level first, at every depth alike. Pure.
+ */
+export function mapSpaces(tree, make, above = []) {
+    return tree.map((node) => {
+        const path = [...above, node.id];
+        return make(node, path, mapSpaces(node.children, make, path));
+    });
+}
 /** The node of a tree at a path of ids, or null. Pure. */
 export function nodeAt(tree, ids) {
     let level = tree;

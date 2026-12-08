@@ -57,3 +57,9 @@ person reads it), `state` and `why`. A step with no space is what a map draws as
 A module's door that takes a `project` argument the way the host's own door does — folder, name or id — resolves
 it with `resolveDoorProject` (`/serve`), which asks the host's `GET /host/project-named` for anything that is not an
 absolute folder. See [serving](serving.md#a-project-by-its-name-or-id-21340).
+
+## Walking the tree (2.135.0)
+
+`eachSpace(tree)` lists every space depth first with its path of ids; `mapSpaces(tree, make)` makes the tree into
+another of the same shape. Both take any nodes with `id` and `children`. Walk a tree of spaces with these, never with a
+copy, so every rule is the same at every depth.
