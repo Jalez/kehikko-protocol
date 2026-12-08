@@ -143,7 +143,7 @@ describe('notes 15', () => {
   })
 
   test('the map line no longer offers a space’s own orchestrating', () => {
-    expect(MAP_TOOL_NAMES).toEqual(['read_map', 'link_spaces', 'link_kehikot'])
+    expect(MAP_TOOL_NAMES).toEqual(['read_map', 'link_spaces'])
     expect(mapLine('kehikko')).not.toContain('orchestrat')
   })
 })

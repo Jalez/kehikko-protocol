@@ -139,8 +139,9 @@ export const absentModuleSchema = z.object({
  * its sub-spaces (`parentLine` in place of `orchestratorLine`); `mapLine` no longer names `propose_orchestration`.
  * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
  * parent of the top-level spaces (`parentLine`), so no space is parentless.
+ * 17 (2.130.0): a space has one kehikko and the Spaces Map is the only map: `mapLine` no longer names `link_kehikot`.
  */
-export const NOTES_VERSION = 16;
+export const NOTES_VERSION = 17;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -278,8 +279,12 @@ export function finishLine(self) {
         + 'turn only saying you are waiting. If an action is refused (a permission check), ask the same way and say what '
         + 'granting it means. A turn that ends any other way shows the person “Stopped without finishing”.');
 }
-/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`, which a current host does not have. */
-export const MAP_TOOL_NAMES = ['read_map', 'link_spaces', 'link_kehikot'];
+/**
+ * 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`,
+ * which a current host does not have. 2.130.0: without `link_kehikot`: a space has one kehikko, so there is no flow
+ * between a place's kehikot to say; what one space hands another is a link between spaces.
+ */
+export const MAP_TOOL_NAMES = ['read_map', 'link_spaces'];
 /**
  * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
  * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling
@@ -288,8 +293,8 @@ export const MAP_TOOL_NAMES = ['read_map', 'link_spaces', 'link_kehikot'];
  */
 export function mapLine(host) {
     return (`The Spaces Map, on the ${host} MCP server where it lists these tools: read_map reads the project's spaces, the state `
-        + 'each is in and the links between them; link_spaces links two spaces as blocks or shares, or removes a link an agent made; '
-        + `link_kehikot says what one kehikko of a place hands on to another. ${BLOCKS_MEANS} ${SHARES_MEANS} Sibling `
+        + 'each is in, each one’s kehikko and the links between them; link_spaces links two spaces as blocks or shares, or removes a link an agent made. '
+        + `${BLOCKS_MEANS} ${SHARES_MEANS} Sibling `
         + 'sub-spaces share without a link. The order of the steps of one plan is that plan’s: change it with the plan’s module, '
         + 'never with link_spaces. When Map and flows are off in a project, these tools say so and change nothing.');
 }

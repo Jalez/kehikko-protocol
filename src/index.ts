@@ -1131,7 +1131,7 @@ export {
   type SpaceStateInput,
 } from './space-links.js'
 
-/* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
+/* How the kehikot of one place work together (2.121.0). Deprecated 2.130.0: a space has one kehikko. See `kehikko-flows.ts`. */
 export {
   FLOW_PLACE,
   flowPlaceKey,

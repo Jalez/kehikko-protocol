@@ -69,7 +69,7 @@ export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP
 export { CALLER_DRAFT, CALLER_DRAFT_NAMING, CALLER_DRAFT_REFUSALS, CALLER_DRAFT_SAYS, actsOnCallerDraft, callerDraftOf, preparingRefuses, } from './caller-draft.js';
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
 export { SPACE_LINK_KINDS, SHARES_MEANS, BLOCKS_MEANS, SPACE_LINK_MEANS, SIBLINGS_SHARE, SPACE_LINKS_VERSION, spaceLinkBySchema, spaceLinkSchema, spaceLinksFileSchema, emptySpaceLinks, normalLink, linkKey, pathsNest, loopOf, linkRefusal, sharesOf, blockersOf, SPACE_STATES, SPACE_STATE_NAMES, SPACE_STATE_WORDS, STATE_ICONS, spaceStateOf, summaryStateOf, } from './space-links.js';
-/* How the kehikot of one place work together (2.121.0). See `kehikko-flows.ts`. */
+/* How the kehikot of one place work together (2.121.0). Deprecated 2.130.0: a space has one kehikko. See `kehikko-flows.ts`. */
 export { FLOW_PLACE, flowPlaceKey, flowLabelSchema, kehikkoHandSchema, kehikkoFlowPlaceSchema, KEHIKKO_FLOWS_VERSION, kehikkoFlowsFileSchema, flowRefusal, } from './kehikko-flows.js';
 /* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
 export { threadsOf } from './threads.js';
