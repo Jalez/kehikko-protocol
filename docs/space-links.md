@@ -91,3 +91,19 @@ say so and change nothing.
 
 None is in 2.121.0: the Map reads the host's own page-only routes. A method for these (say `spaces.links`, for a module
 to read them) goes at the END of `METHODS` and into `ANSWERS_MORE_METHODS`, never into `hello.answers`.
+
+## A space's chain (2.145.0)
+
+Sub-space-driven work favours a linear path to done (Jalez/kehikko#579). `chainOf(tree, chainEdges(links, plans), space,
+isDone)` reads a space's sub-spaces as that chain, the same at Root (`[]`) and at every depth, from the ONE "after"
+relation: blocks links and plans' order together (`chainEdges`), never a second set. An edge deeper in the subtree counts
+between the two children it runs across. It answers:
+
+- `order`: the sub-spaces, each after everything it comes after; ties in tree order.
+- `unconnected`: those linked to no sibling, each with where it would fit (after the chain's last link, then after one
+  another). A suggestion, never forced: a piece that truly depends on none of the others may run beside them, said why.
+- `next`: the first not done whose predecessors are all done: what running the sub-spaces hands out next.
+- `done`: the space's own done by its chain: every last link done (null with no sub-spaces).
+
+`nextUpLine` ("Next up: Auth › Build (auth/build) …") and `unconnectedLine` are the words a host's my_place and Inbox,
+and the Map, say of it.
