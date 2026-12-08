@@ -5,7 +5,7 @@ import { LIMITS } from './limits.js'
 import { planAsideSchema, planDoneSchema, planMarkSchema, type PlanDone } from './plan.js'
 import { spaceIdsOf, type SpaceLike } from './spaces.js'
 import { spaceRefSchema, type SpaceRef } from './subtree.js'
-import { turnOf, type StepTurn, type TurnInput } from './step-status.js'
+import { turnOf, type TurnInput } from './step-status.js'
 
 /**
  * 2.138.0. ONE LOOP AT EVERY DEPTH. A step is a child space: a parent space starts work in its children, each in its
@@ -106,8 +106,8 @@ export interface SpaceTurnInput extends Omit<TurnInput, 'marked' | 'aside'> {
 }
 
 /** Whose turn a space is, from its own facts and what is live: THE rule (`turnOf`), the same at every depth. Pure. */
-export function spaceTurnOf(input: SpaceTurnInput): { turn: StepTurn; why: string } {
-  return turnOf({ marked: input.own?.marked ?? null, aside: input.own?.aside ?? null, refs: input.refs, runs: input.runs, holds: input.holds })
+export function spaceTurnOf(input: SpaceTurnInput): ReturnType<typeof turnOf> {
+  return turnOf({ marked: input.own?.marked ?? null, aside: input.own?.aside ?? null, refs: input.refs, runs: input.runs, holds: input.holds, ...(input.decisions ? { decisions: input.decisions } : {}) })
 }
 
 /* ---------------------------------------------------------------- starting work in a space */

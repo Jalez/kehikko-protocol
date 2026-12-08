@@ -95,7 +95,7 @@ export const spaceKeyOf = (space) => spaceIdsOf(space).join('/');
 export const spaceOfKey = (key) => (key === '' ? [] : key.split('/'));
 /** Whose turn a space is, from its own facts and what is live: THE rule (`turnOf`), the same at every depth. Pure. */
 export function spaceTurnOf(input) {
-    return turnOf({ marked: input.own?.marked ?? null, aside: input.own?.aside ?? null, refs: input.refs, runs: input.runs, holds: input.holds });
+    return turnOf({ marked: input.own?.marked ?? null, aside: input.own?.aside ?? null, refs: input.refs, runs: input.runs, holds: input.holds, ...(input.decisions ? { decisions: input.decisions } : {}) });
 }
 /**
  * Which a body names (`agent.tasks.start`, `record.add`, `record.read`): its `space`, else its older `step`; null

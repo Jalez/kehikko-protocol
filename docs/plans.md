@@ -100,9 +100,10 @@ The rule is `turnOf`, the first that holds:
 2. set aside → `aside`, unless a conversation is working on it;
 3. a conversation waits for the person (`waits`), or the newest start failed → `you`;
 4. a conversation works, or is starting → `agent`;
-5. a gate open, or a step it comes `after` not done (by rule 1) → `blocked`; a gate or an `after` holds the steps `under` it too, and a `ref` gate is through when its row is merged or closed;
-6. a conversation finished its turn → `you`;
-7. otherwise `idle`.
+5. a `decision` gate open (2.140.0) → `you`, unless its owner names an agent — one of the step's conversations, their agent module or a module id (`decisionAgent`) — which makes it `agent`; `decision` names the gate, so a reader draws one decision once;
+6. a gate open, or a step it comes `after` not done (by rule 1) → `blocked`; a gate or an `after` holds the steps `under` it too, and a `ref` gate is through when its row is merged or closed;
+7. a conversation finished its turn → `you`;
+8. otherwise `idle`.
 
 Ticking every *Done when* completes nothing. A conversation its agent module did not answer for (`unknown`) or whose program is not running (`asleep`) counts for nothing: facts that are missing never make a step done, and never anybody's turn. `stepsStatusOf(steps, facts)` is the whole epic, as a host answers; `runStateOf(outcome, facts)` a run's state from the host's record of the start and the live facts (`sessionFactsSchema`).
 
