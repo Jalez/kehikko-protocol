@@ -36,7 +36,9 @@ describe("an item's place and icon", () => {
   })
   test('what does not parse is dropped on its own and the item kept', () => {
     const deep = Array.from({ length: LIMITS.SPACE_DEPTH + 1 }, (_, i) => ({ id: `s${i}`, name: 'S' }))
-    for (const bad of [deep, [], 'Auth', [{ name: 'no id' }]]) {
+    /* 2.142.0: `[]` is Root, not a bad path. */
+    expect(inboxItemSchema.parse({ ...item, place: { space: [], kehikko: 'Wide' } }).place).toEqual({ space: [], kehikko: 'Wide' })
+    for (const bad of [deep, 'Auth', [{ name: 'no id' }]]) {
       expect(inboxItemSchema.parse({ ...item, place: { space: bad, kehikko: 'Wide' } }).place).toEqual({ kehikko: 'Wide' })
     }
     expect(inboxItemSchema.parse({ ...item, place: { space, kehikko: 'x'.repeat(81) } }).place).toEqual({ space })

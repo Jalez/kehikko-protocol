@@ -1395,12 +1395,22 @@ export declare const methodParams: {
             id: z.ZodString;
             state: z.ZodEnum<["working", "attention", "done"]>;
             label: z.ZodString;
-            place: z.ZodOptional<z.ZodEffects<z.ZodObject<{
+            place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodObject<{
                 epic: z.ZodOptional<z.ZodString>;
                 parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
                 kehikko: z.ZodOptional<z.ZodString>;
                 space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
             }, "strip", z.ZodTypeAny, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }, {
+                space?: string[] | undefined;
+                epic?: string | undefined;
+                parts?: string[] | undefined;
+                kehikko?: string | undefined;
+            }>, {
                 space?: string[] | undefined;
                 epic?: string | undefined;
                 parts?: string[] | undefined;
@@ -3754,16 +3764,23 @@ export declare const activitySetResult: z.ZodObject<{
      * and every item is filed under the project open now.
      */
     projects: z.ZodOptional<z.ZodBoolean>;
+    /**
+     * 2.142.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
+     * (a host before 2.142.0 refuses the whole list for one), and the protocol's client leaves such a space out.
+     */
+    roots: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     why: string;
     outcome: "declined" | "taken";
     taken: number;
     projects?: boolean | undefined;
+    roots?: boolean | undefined;
 }, {
     outcome: "declined" | "taken";
     why?: string | undefined;
     taken?: number | undefined;
     projects?: boolean | undefined;
+    roots?: boolean | undefined;
 }>;
 export type ActivitySetResult = z.infer<typeof activitySetResult>;
 /**

@@ -46,12 +46,17 @@ export declare const placeKehikko: z.ZodString;
 /**
  * A place, as a notification line and an activity item both carry it (1.4.0, 1.5.0): the epic, the
  * parts to pick out, the kehikko to be on. A press answers with `view.goto` carrying the same three.
+ *
+ * 2.142.0. `space: []` is Root, the project itself, as everywhere else a space is named (`spaceRefSchema`): a
+ * place of Root names no epic and no parts. A place naming no space at all says nothing of where it is, and a
+ * host does not guess one. A host before 2.142.0 refuses `space: []`; the protocol's client sends it only to a
+ * host that said it takes it (`activitySetResult.roots`), and leaves the space out for any other.
  */
-export declare const placeSchema: z.ZodEffects<z.ZodObject<{
+export declare const placeSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
     epic: z.ZodOptional<z.ZodString>;
     parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     kehikko: z.ZodOptional<z.ZodString>;
-    /** 2.89.0. The space, as a path of ids, with the `epic` it is in (its first id); see `spaces.ts`. */
+    /** 2.89.0. The space, as a path of ids, with the `epic` it is in (its first id); see `spaces.ts`. 2.142.0: `[]` is Root. */
     space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     space?: string[] | undefined;
@@ -73,7 +78,21 @@ export declare const placeSchema: z.ZodEffects<z.ZodObject<{
     epic?: string | undefined;
     parts?: string[] | undefined;
     kehikko?: string | undefined;
+}>, {
+    space?: string[] | undefined;
+    epic?: string | undefined;
+    parts?: string[] | undefined;
+    kehikko?: string | undefined;
+}, {
+    space?: string[] | undefined;
+    epic?: string | undefined;
+    parts?: string[] | undefined;
+    kehikko?: string | undefined;
 }>;
+/** 2.142.0. Whether a place names Root (`space: []`), the project itself. */
+export declare const placeIsRoot: (place: {
+    space?: readonly string[];
+} | null | undefined) => boolean;
 /** A span of bytes whose ends are each known or not. */
 interface Span {
     from: number | null;

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js';
 import { kehikkoSchema } from './fragments.js';
-import { placeSpace, spaceNodeSchema, spacePathSchema } from './spaces.js';
+import { placeSpace, spaceNodeSchema, spaceRefPathSchema } from './spaces.js';
 import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js';
 import { ACTIVITY_PRIORITIES, ACTIVITY_STATES } from './activity.js';
 import { NOTICE_LIMITS, aNotice, noticeAboutSchema, noticeTextSchema, noticeToSchema, overlapSchema } from './notices.js';
@@ -125,7 +125,8 @@ export const INBOX_ANSWERED_THERE = 'Questions are answered in their conversatio
  * Dropped, not fatal, each on its own, when it does not parse.
  */
 export const inboxPlaceSchema = z.object({
-    space: spacePathSchema.optional().catch(undefined),
+    /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
+    space: spaceRefPathSchema.optional().catch(undefined),
     kehikko: kehikkoSchema.shape.name.optional().catch(undefined),
 });
 /**

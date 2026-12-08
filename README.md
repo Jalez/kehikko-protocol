@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.142.0 | 2026-12-09 | Additive, no method. A place may name Root: `space: []`, as every other space reference does (`spaceRefSchema`), with no epic or parts; `placeIsRoot`. An Inbox item's place may say Root by an empty path. `activitySetResult.roots`: a host says it takes one; until then the client leaves that space out. |
 | 2.141.0 | 2026-12-08 | Additive, no method. `/serve`: `copyIntoTree`'s pieces may be written (`text`), so one old file is split by space when a module moves into the tree; `projectOnTree` reads the host's switch from disk. See [the tree](docs/project-data.md#the-tree-2136). |
 | 2.140.0 | 2026-12-08 | Additive, no method. An open decision gate is somebody's turn (`turnOf` rule 5): the person's (`you`), or an agent's (`agent`) when its owner names one of the step's conversations, their agent module or a module id (`decisionAgent`). `StepStatus.decision` names the gate (`stepDecisionSchema`), so a reader draws one decision once. `TurnInput.decisions`. |
 | 2.139.0 | 2026-12-08 | Additive, no method. `DoorPlace.address`: the session's address as `send_message` takes it, worked out by the host; `sessionAddressText` writes it for an agent to pass back. A module's forwarding `send_message`/`read_messages` refuse an argument they do not take (`forwarderRefuses`). |

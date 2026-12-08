@@ -936,6 +936,11 @@ export const activitySetResult = z.object({
      * and every item is filed under the project open now.
      */
     projects: z.boolean().optional(),
+    /**
+     * 2.142.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
+     * (a host before 2.142.0 refuses the whole list for one), and the protocol's client leaves such a space out.
+     */
+    roots: z.boolean().optional(),
 });
 /**
  * 2.13.0. What became of a `location.set`; all three are `ok: true`. `taken`: `context.location` is it now

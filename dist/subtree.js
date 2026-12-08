@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { LIMITS } from './limits.js';
 import { spaceFromEpicParts } from './compat.js';
 import { placeSpaceIds } from './instance.js';
@@ -24,8 +23,8 @@ import { KEHIKOT_DIR, TREE_MODULES, TREE_SPACES } from './project.js';
  */
 /** What a person calls the root space: the project itself. The one spelling; every module and the host say it. */
 export const ROOT_SPACE_NAME = 'Root';
-/** A space named by its ids, root first, with `[]` for Root: what a door, a method or a stored record carries. */
-export const spaceRefSchema = z.array(z.string().regex(SPACE_ID, 'a space id is lowercase letters, digits and dashes')).max(LIMITS.SPACE_DEPTH);
+/** A space named by its ids, root first, with `[]` for Root (`spaces.ts`, where a place takes it too). */
+export { spaceRefSchema } from './spaces.js';
 /** The project's tree under its Root node: the one node every helper here starts from. Built by the one walk (`mapSpaces`). Pure. */
 export function rooted(tree) {
     const names = new Map();
