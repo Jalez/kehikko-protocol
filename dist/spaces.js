@@ -134,7 +134,7 @@ export function familyOf(tree, ids) {
     };
 }
 /**
- * 2.129.0. The ROOT space's family: the project itself, named as the project, holding every space. It has no parent,
+ * 2.129.0. The ROOT space's family: the project itself, called Root, holding every space. It has no parent,
  * and its sub-spaces are the top-level spaces. A conversation placed at the project with no space is in it, and is
  * their parent. The root is no entry of the tree: it cannot be removed, moved or renamed on its own. Pure.
  */

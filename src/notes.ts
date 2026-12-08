@@ -256,8 +256,9 @@ export interface NotesInput {
  * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
  * parent of the top-level spaces (`parentLine`), so no space is parentless.
  * 17 (2.130.0): a space has one kehikko and the Spaces Map is the only map: `mapLine` no longer names `link_kehikot`.
+ * 18 (2.131.0): the root space is called Root, not the project's name (`parentLine`).
  */
-export const NOTES_VERSION = 17
+export const NOTES_VERSION = 18
 
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
@@ -488,7 +489,7 @@ export function parentLine(host: string): string {
   const [start, watch, read] = PARENT_TOOL_NAMES
   return (
     'Spaces form a tree. A space’s conversation reports to the conversation of its parent space when it is done or blocked, and asks it about the work; '
-    + 'a parent works its sub-spaces through with the person, who still decides what only they decide. The project itself is the root space, named as the project: '
+    + 'a parent works its sub-spaces through with the person, who still decides what only they decide. The project itself is the root space, called Root: '
     + 'a conversation placed at the project with no space is in it, and is the parent of the top-level spaces. When a parent has no live conversation, its sub-spaces work with the person directly. '
     + `my_place on the ${host} MCP server names this conversation’s parent space and sub-spaces, and how to reach them. `
     + `Where that server lists these tools, a conversation in a space with sub-spaces may, over its own sub-spaces only (never a sibling, its own parent or another branch), call ${start} (start work in a sub-space, in its own worktree, within the limits the person set), `

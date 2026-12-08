@@ -2,7 +2,7 @@
 
 2.128.0. A project holds a tree of spaces, and the tree is how its conversations work together: a space's
 conversation reports to the conversation of its **parent space** and asks it about the work, and a parent works its
-**sub-spaces** through with the person. The project itself is the **root space** (2.129.0), named as the project: a
+**sub-spaces** through with the person. The project itself is the **root space** (2.129.0), called Root: a
 conversation placed at the project with no space is in it, and is the parent of the top-level spaces. A parent with no
 live conversation leaves its sub-spaces to work with the person directly. Nothing is
 chosen and nothing is called an orchestrator: running sub-spaces is a relation in the tree, not a kind of space.
