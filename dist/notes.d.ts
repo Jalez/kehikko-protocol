@@ -131,9 +131,9 @@ export declare const sessionModuleSchema: z.ZodObject<{
     says?: unknown;
     summary?: unknown;
     version?: unknown;
+    changes?: unknown;
     door?: unknown;
     skills?: unknown;
-    changes?: unknown;
 }>;
 export type SessionModule = z.infer<typeof sessionModuleSchema>;
 /** A module installed on this computer, not on the session's kehikko, with what it says there (`absent`, 2.36.0). */
@@ -285,8 +285,10 @@ export interface NotesInput {
  * 18 (2.131.0): the root space is called Root, not the project's name (`parentLine`).
  * 19 (2.137.0): the host has no map of its own; `mapLine` says the spaces' tree and links, and that a space includes
  * everything under it.
+ * 20 (2.138.0): work through the tree (`spacesWorkLine`), at every depth, Root included — down, work that fits a
+ * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
  */
-export declare const NOTES_VERSION = 19;
+export declare const NOTES_VERSION = 20;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -383,6 +385,16 @@ export declare function mapLine(host: string): string;
  * calls nobody an orchestrator.
  */
 export declare function parentLine(host: string): string;
+/**
+ * 2.138.0. How a conversation works in the tree of spaces, said to every conversation and the same at every depth,
+ * Root included — both directions, equally plainly:
+ * - DOWN, it delegates: work that fits a sub-space goes to that sub-space's conversation, which then has the context
+ *   for just that task; substantial work that fits none gets a sub-space of its own; only small glue is done here.
+ * - UP, it reports: finished, blocked or needing a decision, it tells its parent space's conversation what was done,
+ *   what is left and what is needed. Only a conversation with no parent conversation (Root, or a space whose parent has
+ *   none live) works with the person directly.
+ */
+export declare function spacesWorkLine(host: string): string;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export declare function startNotes(input: NotesInput, moved?: boolean): string;
 /** What a session is told at a prompt when the modules on its kehikko changed; null when nothing it was told did. */

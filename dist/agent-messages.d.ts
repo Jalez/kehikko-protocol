@@ -31,7 +31,7 @@ export declare const agentSessionRefSchema: z.ZodObject<{
 }>;
 export type AgentSessionRef = z.infer<typeof agentSessionRefSchema>;
 /**
- * 2.138.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
+ * 2.139.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
  * `{"module":…,"session":…}` with the whole id. Every door that names a session writes it this way; a
  * short id beside it is for people, never an address.
  */

@@ -9,6 +9,7 @@ import { placedGuardsSchema } from './guards.js'
 import { noticeBoardSchema, sessionFactsSchema } from './notices.js'
 import { doorSpace, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js'
 import { epicPartsOf, spaceFromEpicParts } from './compat.js'
+import { spaceRefSchema } from './subtree.js'
 import { PLAN_ID } from './plan.js'
 
 /**
@@ -130,7 +131,7 @@ export const doorPlaceSchema = z.object({
   /** The conversation the record is about (Claude Code's session id), when the record names one. */
   conversation: z.string().min(1).max(128).optional().catch(undefined),
   /**
-   * 2.138.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
+   * 2.139.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
    * there, worked out by the host (the conversation, or a digest of the token when the record names none).
    * What a module shows for "which session asked" so it can be passed on as it is (`sessionAddressText`).
    * Absent from an older host, and for a connection that is no module's session.
@@ -172,6 +173,18 @@ export const doorPlaceSchema = z.object({
     .nullable()
     .optional()
     .catch(undefined),
+  /**
+   * 2.138.0. The space the HOST started this conversation in (`agent.tasks.start { space }`, or the space a step's start
+   * made), at any depth, `[]` being Root — never what an agent or a call names. What a door tool that acts on its
+   * caller's own space acts on (`caller-space`), and the only thing that lists such a tool. Absent or null: the
+   * conversation was not started by the host in a space, or the host is older.
+   */
+  startedIn: spaceRefSchema.nullable().optional().catch(undefined),
+  /**
+   * 2.138.0. How this conversation's changes land, the person's setting for the project (`AGENT_CHANGES`): `land` (at
+   * once, each with a Take back) or `ask` (a door proposes instead). Absent: `land`, or an older host.
+   */
+  changes: z.enum(['land', 'ask']).optional().catch(undefined),
 })
 export type DoorPlace = z.infer<typeof doorPlaceSchema>
 

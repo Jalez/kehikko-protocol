@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { type TaskStep } from './services.js';
 /**
+ * 2.138.0: the record is one per SPACE (`record.add/read { space }`), at any depth, Root included; `step` is the older
+ * spelling, which a host files under the step's space.
+ *
  * 2.124.0. A step's RECORD: one timeline you read top to bottom, kept by the HOST, one per step, as it keeps
  * the Inbox — what you said, what the agent did, what it changed through a door (with Take back), notes, the
  * issues and changes linked to it, and when it was started, set aside or closed. Any module adds a row
@@ -203,13 +206,16 @@ export declare const recordEntrySchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
 }>;
 export type RecordEntry = z.infer<typeof recordEntrySchema>;
 /**
- * `record.add`'s params: the step, and the row. `token` (optional): the place token of the conversation the row
+ * `record.add`'s params: the space (2.138.0; or, older, the step), and the row. `token` (optional): the place token of the conversation the row
  * comes from. With it, the host stamps `by.session` from the token's record and adds the row only when the token
  * names THIS step (`declined` otherwise): what a door tool that acts on its caller's own step passes
- * (`caller-step.ts`). A server names its project; a page's is the one it is framed in.
+ * (`caller-step.ts`). 2.138.0: with `space`, only when the token's conversation was started in that space or one
+ * above it — a parent's acts in its children are rows on the children's records (`caller-space`). A server names its project; a page's is the one it is framed in.
  */
-export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
-    step: z.ZodObject<{
+export declare const recordAddParams: z.ZodIntersection<z.ZodEffects<z.ZodObject<{
+    /** 2.138.0. The space whose record it is, at any depth (`[]` is Root). `step` is its older spelling. */
+    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    step: z.ZodOptional<z.ZodObject<{
         module: z.ZodString;
         epic: z.ZodString;
         id: z.ZodString;
@@ -221,21 +227,39 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
         id: string;
         epic: string;
         module: string;
-    }>;
+    }>>;
     token: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    step: {
+    space?: string[] | undefined;
+    step?: {
         id: string;
         epic: string;
         module: string;
-    };
+    } | undefined;
     token?: string | undefined;
 }, {
-    step: {
+    space?: string[] | undefined;
+    step?: {
         id: string;
         epic: string;
         module: string;
-    };
+    } | undefined;
+    token?: string | undefined;
+}>, {
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
+    token?: string | undefined;
+}, {
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
     token?: string | undefined;
 }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
     kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
@@ -316,7 +340,7 @@ export declare const recordAddParams: z.ZodIntersection<z.ZodObject<{
 }>>;
 export type RecordAddParams = z.infer<typeof recordAddParams>;
 /**
- * `record.add`'s answer. `added` with the row's `id`; `unknown`: the project has no such step (no plan publishes
+ * `record.add`'s answer. `added` with the row's `id`; `unknown`: the project has no such space (2.138.0) or step (no plan publishes
  * it); `declined`: the host would not add it — a token that does not name this step, or that this module did not
  * issue — and `why` says so in words.
  */
@@ -337,8 +361,9 @@ export declare const recordAddResult: z.ZodObject<{
 }>;
 export type RecordAddResult = z.infer<typeof recordAddResult>;
 /** `record.read`'s params: the step, and `since` — only the rows added after that instant (a row's `at`). */
-export declare const recordReadParams: z.ZodObject<{
-    step: z.ZodObject<{
+export declare const recordReadParams: z.ZodEffects<z.ZodObject<{
+    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    step: z.ZodOptional<z.ZodObject<{
         module: z.ZodString;
         epic: z.ZodString;
         id: z.ZodString;
@@ -350,21 +375,39 @@ export declare const recordReadParams: z.ZodObject<{
         id: string;
         epic: string;
         module: string;
-    }>;
+    }>>;
     since: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    step: {
+    space?: string[] | undefined;
+    step?: {
         id: string;
         epic: string;
         module: string;
-    };
+    } | undefined;
     since?: string | undefined;
 }, {
-    step: {
+    space?: string[] | undefined;
+    step?: {
         id: string;
         epic: string;
         module: string;
-    };
+    } | undefined;
+    since?: string | undefined;
+}>, {
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
+    since?: string | undefined;
+}, {
+    space?: string[] | undefined;
+    step?: {
+        id: string;
+        epic: string;
+        module: string;
+    } | undefined;
     since?: string | undefined;
 }>;
 export type RecordReadParams = z.infer<typeof recordReadParams>;
@@ -429,8 +472,18 @@ export declare const recordReadResult: z.ZodObject<{
     more: z.ZodDefault<z.ZodCatch<z.ZodBoolean>>;
 }, z.ZodTypeAny, "passthrough">>;
 export type RecordReadResult = z.infer<typeof recordReadResult>;
-/** The key a host files one step's record under, within a project: `module epic id`. */
+/** The key a host files one step's record under, within a project: `module epic id`. 2.138.0: a step's record is its space's (`recordKeyOf`). */
 export declare const recordKey: (step: TaskStep) => string;
+/**
+ * 2.138.0. The key a host files one record under, within a project: a space's is `space <ids joined by />` (Root's is
+ * `space `), the same at every depth; an older step's, the step's own (`recordKey`), until the host knows the step's
+ * space and files it there. Pure.
+ */
+export declare function recordKeyOf(target: {
+    space: readonly string[];
+} | {
+    step: TaskStep;
+}): string;
 /** Whether two steps are the same step. */
 export declare const sameStep: (a: TaskStep | null | undefined, b: TaskStep | null | undefined) => boolean;
 /**

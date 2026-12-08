@@ -63,7 +63,7 @@ export declare function messageToolsFor(_token: string | null, options: Omit<Mes
  */
 export declare function callToken(urlToken: string | null | undefined, args: Record<string, unknown> | null | undefined): string | null;
 /**
- * 2.138.0. What a module's forwarder answers a call with an argument it does not take (Jalez/kehikko#556): it
+ * 2.139.0. What a module's forwarder answers a call with an argument it does not take (Jalez/kehikko#556): it
  * did nothing, rather than act without it. `project` in particular is the kehikko door's: its send_message and
  * read_messages take it, and say who a message reached.
  */

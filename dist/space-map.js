@@ -3,6 +3,8 @@ import { MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { PLAN_ID } from './plan.js';
 import { spaceIdsSchema, SPACE_ID } from './spaces.js';
+import { STEP_TURN_NAMES } from './step-status.js';
+import { spaceRefSchema } from './subtree.js';
 import { spaceHoldsSchema } from './tree.js';
 import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js';
 /**
@@ -113,14 +115,20 @@ export const spacesLinksResult = z.object({
  * `spaces.states`: the state of every space of the project. `space`: the space being looked at; the host works out the
  * steps' turns of the top-level space it is in (the turns are the costly part), and every other space's state from its
  * conversations and links alone. Absent: the root, where no step's turn is needed.
+ *
+ * 2.138.0: at any depth, `[]` being Root. The host works out the `turn` of each CHILD of the space asked about (a
+ * step is a child space) from the child's own facts (`spaceOwnSchema`, kept by its planners) and what is live
+ * (`spaceTurnOf`), and lists the loose steps of that space's own plans (`steps`, with `parent`). Absent: Root.
  */
-export const spacesStatesParams = z.object({ space: spaceIdsSchema.optional() });
+export const spacesStatesParams = z.object({ space: spaceRefSchema.optional() });
 /** Whether a parent space runs its sub-spaces: it does (`on`), the person switched that off (`off`), or stopped it (`stopped`). */
 export const PARENT_MARKS = ['on', 'off', 'stopped'];
 /**
  * One space's state as `spaceStateOf` says it, with why in words; `watched`: how many open watches of its parent's
  * conversation name it; `parent`: for a space that is a parent of sub-spaces, whether it runs them, null when it is no
  * parent (or the host does not say); `finished`: the person finished it.
+ * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
+ * `spaces.states` was asked about, null for every other space and from an older host.
  */
 export const spaceStateRowSchema = z.object({
     space: spaceIdsSchema,
@@ -129,6 +137,8 @@ export const spaceStateRowSchema = z.object({
     watched: z.number().int().min(0).max(1_000_000).default(0),
     parent: z.enum(PARENT_MARKS).nullable().default(null),
     finished: z.boolean().default(false),
+    turn: z.enum(STEP_TURN_NAMES).nullable().catch(null).default(null),
+    turnWhy: z.string().max(LIMITS.REASON).catch('').default(''),
 });
 /**
  * 2.134.0. One step of the plans of the top-level space `spaces.states` was asked about (`space`), whether or not it
@@ -138,7 +148,10 @@ export const spaceStateRowSchema = z.object({
  * reads it. `state` and `why` as `spaceStateOf` says them for the step (a ghost's too), with its turn and the plan's order.
  */
 export const spaceStepRowSchema = z.object({
-    top: z.string().regex(SPACE_ID),
+    /** The top-level space of `parent`; 2.138.0: its older spelling, `''` for a step of Root's plans. */
+    top: z.string().regex(SPACE_ID).or(z.literal('')),
+    /** 2.138.0. The space whose plan the step is in, at any depth (`[]` is Root): the space `spaces.states` was asked about. */
+    parent: spaceRefSchema.optional().catch(undefined),
     module: z.string().regex(MODULE_ID),
     id: z.string().regex(PLAN_ID),
     title: z.string().max(LIMITS.TITLE).catch(''),
@@ -152,6 +165,7 @@ export const spaceStepRowSchema = z.object({
  * Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not
  * said. `steps` (2.134.0): the plans' steps of the top-level space asked about, in plan order, started or not
  * (`spaceStepRowSchema`); `[]` when `space` was left out, the space has no plan, or the host is older.
+ * 2.138.0: the loose steps of the plans of the space asked about, at any depth (`parent`).
  */
 export const spacesStatesResult = z.object({
     states: z.array(spaceStateRowSchema).max(LIMITS.SPACES),

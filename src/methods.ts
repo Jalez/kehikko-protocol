@@ -18,6 +18,7 @@ import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
 import { stepsStatusResult } from './step-status.js'
+import { stepsSpaceParams } from './space-loop.js'
 import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } from './step-record.js'
 import { checkoutsListParams, checkoutsListResult } from './checkouts.js'
 import { spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js'
@@ -457,7 +458,8 @@ export function trackerScopeOf(params: { refs?: readonly string[]; space?: reado
 export const methodParams = {
   'epics.list': z.object({}),
   'epic.get': z.object({ epic }),
-  'steps.list': z.object({ epic }),
+  /** 2.138.0: the plans of a space at any depth (`space`, `[]` is Root); `epic` is the older spelling of `space: [epic]` (`stepsSpaceParams`). */
+  'steps.list': stepsSpaceParams,
   /**
    * The old door to tracker state: the epic's refs in four bags. A host answers it as a view over
    * the same shared reading `tracker.get` serves. New code asks `tracker.get`.
@@ -845,8 +847,10 @@ export const methodParams = {
   /**
    * 2.119.0. From a page or a server (`SERVER_METHODS`, naming its project): whose turn each step of the epic is;
    * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
+   * 2.138.0: the loose steps of a space's plans at any depth (`space`); `epic` is its older spelling (`stepsSpaceParams`).
+   * Whose turn a started step has is its space's, in `spaces.states`.
    */
-  'steps.status': z.object({ epic }),
+  'steps.status': stepsSpaceParams,
   /**
    * 2.124.0. From a page or a server (`SERVER_METHODS`, naming its project): add a row to a step's record. The
    * host stamps `id`, `at` and `by.module`; with `token`, `by.session` too, and only for the token's own step.

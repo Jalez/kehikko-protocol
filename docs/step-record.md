@@ -108,6 +108,6 @@ the door:
 
 ## What is not here yet
 
-Pressing Take back (#181: `changes.made`, the host calling the module's `takeBack` op as the person, a refusal in
-words when something now depends on the change) is a later version. Until then a row's `takeBack` is data that a
-host keeps and shows.
+2.138.0: the record is one per space (`record.add/read { space }`), and pressing Take back is the host calling the
+module's `changes.takeBack` service as the person, refused in words when something now depends on the change. See
+[one loop at every depth](space-loop.md).

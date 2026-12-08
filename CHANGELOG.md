@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.138.0 — 2026-12-08
+## 2.139.0 — 2026-12-08
 
 Kind: feature
 
@@ -20,6 +20,21 @@ A session's address, one spelling everywhere (Jalez/kehikko#555, Jalez/kehikko-q
 - `DoorPlace.address` (`GET /host/place`): the session's address as `send_message` takes it, `{ module, session }` with the whole id, worked out by the host. A module that names who asked (a run, a lease) shows it as it is, so an agent can pass it on. Absent from an older host.
 - `sessionAddressText(ref)`: the address written as the JSON an agent passes back. A short id beside it is for people, never an address.
 - `/serve`'s `answerMessageTool`: a module's forwarding `send_message` and `read_messages` refuse an argument they do not take (`forwarderRefuses`) instead of dropping it, and point at the kehikko door's, which takes `project` (Jalez/kehikko#556). Nothing is sent or read.
+
+## 2.138.0 — 2026-12-08
+
+Kind: feature
+
+One loop at every depth: a step is a child space. A parent space starts work in its children, each in its own worktree; whose turn a child has is read from its own facts; the record is one per space. Built on 2.137.0's subtree. Additive (every older spelling is still read); `PROTOCOL` is still 2. See [one loop at every depth](docs/space-loop.md).
+
+- A space's own facts (`spaceOwnSchema`: `doneWhen`, `marked`, `aside`, `kind`; `spaceOwnIn`, `SPACE_KIND`), kept in that space's own `modules/<m>/steps.json` beside its plan. `/serve`: `writeSpaceOwn`; `writeSpacePlan` keeps them and `readSpacePlans` answers them (`SpacePlan.own`).
+- `steps.list` and `steps.status` take `space` at any depth, `[]` being Root (`stepsSpaceParams`, `spaceOfAsk`); `epic` is the older spelling. `spaceKeyOf` / `spaceOfKey`.
+- `spaces.states { space }` takes `[]`; each child of the space asked about carries `turn` and `turnWhy` (`spaceTurnOf`, the one rule over the child's own facts). A `steps` row names its `parent` space; `top` stays, `''` for Root's plans.
+- `agent.tasks.start` as a module calls it takes `space` (`step` is the older spelling; not both; not with `prepare`); the provider is sent `space` as the host decided it (`serviceRequest` drops the caller's). `agent.tasks.stop` takes `forSpace`; `StartedRecord.space`. `startSpaceOf`.
+- `record.add` and `record.read` take `space` (or, older, `step`; exactly one); `recordKeyOf`. A caller-space door tool (`acts: 'caller-space'`, `CALLER_SPACE`, `callerSpaceOf`, `CALLER_SPACE_SAYS`; `/serve`: `resolveCallerSpace`, `recordOnSpace`, `recordSpaceChange`) acts on the space the host started its caller in (`DoorPlace.startedIn`).
+- An agent's change (Jalez/kehikko-protocol#181): the ask-first setting (`AGENT_CHANGES`, `AGENT_CHANGES_SETTING`, `changeLands`, `DoorPlace.changes`) and Take back through the host as the person — the `changes.takeBack` service (`CHANGES_TAKE_BACK`, `takeBackServiceSchema`), `takeBackParams`, `takeBackResult`, `TAKE_BACK_SAYS`.
+- Work through the tree (notes 20, `NOTES_VERSION` 20; `spacesWorkLine`, in `startNotes`), told to every conversation at Root and at every depth: down, work fitting a sub-space goes to that sub-space's conversation (start it there, or tell the live one) rather than being done here or by its own subagents, a substantial piece no sub-space fits gets one (`edit_space`), small glue is done here; up, a conversation that finishes, is blocked or needs a decision tells its parent space's conversation what was done, what is left and what is needed, and only one with no parent conversation asks the person directly. The parent line says `start_in_space` starts in its own space's subtree, in that space's worktree.
+- Conformance: the `steps.status` stand-in answers by space (`spaces` option; `set` takes ids); the caller-step stand-in keeps one record per space, a step's rows on its space's, and gives its step caller `startedIn`.
 
 ## 2.137.0 — 2026-12-08
 

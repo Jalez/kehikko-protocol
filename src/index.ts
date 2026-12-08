@@ -694,6 +694,7 @@ export {
   mapLine,
   MAP_TOOL_NAMES,
   parentLine,
+  spacesWorkLine,
   startNotes,
   changeNotes,
   sessionNotes,
@@ -1054,6 +1055,7 @@ export {
   recordReadParams,
   recordReadResult,
   recordKey,
+  recordKeyOf,
   sameStep,
   nextRecordAt,
   recordRowOf,
@@ -1095,6 +1097,11 @@ export {
   CALLER_STEP_NAMING,
   CALLER_STEP_REFUSALS,
   CALLER_STEP_SAYS,
+  CALLER_SPACE,
+  CALLER_SPACE_NAMING,
+  CALLER_SPACE_SAYS,
+  callerSpaceOf,
+  type CallerSpace,
   actsOnCallerStep,
   toolsForCaller,
   onlyReads,
@@ -1410,6 +1417,9 @@ export {
   /* 2.127.0 */
   CHECKOUTS_KEEPER,
   checkoutsKeeperSchema,
+  CHANGES_TAKE_BACK,
+  takeBackServiceSchema,
+  type TakeBackService,
   type CheckoutsKeeper,
 } from './services.js'
 
@@ -2074,6 +2084,36 @@ export {
   type SpaceFamily,
   type DoorSpace,
 } from './subtree.js'
+
+/* 2.138.0: one loop at every depth — a step is a child space. See docs/space-loop.md. */
+export {
+  SPACE_KIND,
+  spaceOwnSchema,
+  spaceOwnIn,
+  stepsSpaceParams,
+  spaceOfAsk,
+  spaceKeyOf,
+  spaceOfKey,
+  spaceTurnOf,
+  startSpaceOf,
+  AGENT_CHANGES,
+  AGENT_CHANGES_NAMES,
+  AGENT_CHANGES_SETTING,
+  changeLands,
+  takeBackParams,
+  TAKE_BACK_OUTCOMES,
+  takeBackResult,
+  TAKE_BACK_SAYS,
+  type SpaceOwn,
+  type SpaceOwnInput,
+  type StepsSpaceParams,
+  type SpaceTurnInput,
+  type SpaceOrStep,
+  type AgentChanges,
+  type TakeBackParams,
+  type TakeBackOutcome,
+  type TakeBackResult,
+} from './space-loop.js'
 
 /* 2.137.0: the older place words (epic and parts), read and said only at the edges. */
 export { epicPartsOf, spaceFromEpicParts, spaceAgrees } from './compat.js'

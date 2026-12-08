@@ -118,14 +118,14 @@ export function callToken(urlToken: string | null | undefined, args: Record<stri
 
 const PLACE_TOKEN_SHAPE = /^[A-Za-z0-9_-]{22,64}$/
 
-/** The arguments a module's forwarder passes on, each tool's; any other is refused (2.138.0). */
+/** The arguments a module's forwarder passes on, each tool's; any other is refused (2.139.0). */
 const FORWARDED: Record<'send_message' | 'read_messages', readonly string[]> = {
   send_message: ['body', 'to', 'thread', 'kind', 'choices', 'replyTo', PLACE_TOKEN_ARG],
   read_messages: ['unread', 'since', 'thread', 'limit', PLACE_TOKEN_ARG],
 }
 
 /**
- * 2.138.0. What a module's forwarder answers a call with an argument it does not take (Jalez/kehikko#556): it
+ * 2.139.0. What a module's forwarder answers a call with an argument it does not take (Jalez/kehikko#556): it
  * did nothing, rather than act without it. `project` in particular is the kehikko door's: its send_message and
  * read_messages take it, and say who a message reached.
  */
@@ -165,7 +165,7 @@ export async function answerMessageTool(name: string, args: Record<string, unkno
   const token = callToken(urlToken, args)
   if (!token) return { text: notPlacedText(adopt ? [adopt] : []), isError: true }
   const given = args && typeof args === 'object' && !Array.isArray(args) ? args : {}
-  /* 2.138.0: an argument this forwarder does not take is refused, never dropped (Jalez/kehikko#556). */
+  /* 2.139.0: an argument this forwarder does not take is refused, never dropped (Jalez/kehikko#556). */
   const strange = Object.keys(given).filter((key) => !FORWARDED[name].includes(key))
   if (strange.length) return { text: forwarderRefuses(name, strange), isError: true }
   if (name === 'send_message') {

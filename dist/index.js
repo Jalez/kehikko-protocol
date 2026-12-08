@@ -40,7 +40,7 @@ export { HELP_LIMITS, helpSchema, helpSectionSchema, helpOf, hasHelp, } from './
 /* A module's own introduction, as slides a host shows in its introduction dialog (2.57.0). */
 export { INTRO_VIEW, INTRO_LIMITS, INTRO_TONES, INTRO_MOTIONS, introSchema, introSlideSchema, introArtSchema, introShapeSchema, introPaneSchema, introBoxSchema, introRowsSchema, introDotSchema, introLineSchema, introTextSchema, introPointerSchema, introOf, hasIntro, introSeconds, introFromFile, INTRO_FILE, INTRO_FILE_BYTES, } from './intro.js';
 /* What an agent session is told about the modules around it, one wording for every agent module (2.36.0). */
-export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, mapLine, MAP_TOOL_NAMES, parentLine, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
+export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf, oneLine, sessionModuleSchema, absentModuleSchema, placeWords, moduleLine, absentLine, researchLine, finishLine, mapLine, MAP_TOOL_NAMES, parentLine, spacesWorkLine, startNotes, changeNotes, sessionNotes, NOTES_VERSION, NOT_LOADED, UPDATED_HEAD, KEHIKKO_SKILLS_TOOL, KEHIKKO_SKILLS_HEAD, kehikkoSkillMark, subagentNotes, guardLine, GUARDS_HEAD, AGENT_CHANGES_MOST, agentChangeSchema, agentChangesSchema, hostChangesSchema, changesBetween, changedSince, CHANGED_SINCE_HEAD, CHANGED_TOOLS_LINE, } from './notes.js';
 /* What a release changed for agents, read from its notes' "For agents" section (2.62.0). See `agent-changes.ts`. */
 export { FOR_AGENTS, forAgentsOf, withoutForAgents, notesVersion, agentChangesFrom } from './agent-changes.js';
 /* How an agent session's turn ended, one rule for every agent module (2.55.0), and the reminder after a stall (2.56.0). See `turns.ts`. */
@@ -63,11 +63,11 @@ export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES
 /* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
 export { STEP_TURNS, STEP_TURN_NAMES, STEP_RUN_STATES, STEP_RUN_STATE_NAMES, STEP_REF_STATES, stepRunSchema, stepRefSchema, stepStatusSchema, stepsStatusResult, turnOf, stepsStatusOf, stepIsDone, gateOpen, refSettled, runStateOf, } from './step-status.js';
 /* A step's record, one timeline any module adds to and the host keeps (2.124.0). See `step-record.ts`. */
-export { RECORD_KINDS, RECORD_KIND_NAMES, RECORD_ID, RECORD_ADD_OUTCOMES, recordBySchema, takeBackSchema, recordRowSchema, recordEntrySchema, recordAddParams, recordAddResult, recordReadParams, recordReadResult, recordKey, sameStep, nextRecordAt, recordRowOf, recordAfter, recordKept, } from './step-record.js';
+export { RECORD_KINDS, RECORD_KIND_NAMES, RECORD_ID, RECORD_ADD_OUTCOMES, recordBySchema, takeBackSchema, recordRowSchema, recordEntrySchema, recordAddParams, recordAddResult, recordReadParams, recordReadResult, recordKey, recordKeyOf, sameStep, nextRecordAt, recordRowOf, recordAfter, recordKept, } from './step-record.js';
 /* Sections contributed beside a step's record, laid out by order and named by nobody (2.124.0). See `sections.ts`. */
 export { SECTION_PLACES, SECTION_STEP, SECTION_EPIC, SECTION_PROVIDER, SECTION_ID, stepSectionSchema, sectionsSchema, sectionsFor, sectionView, } from './sections.js';
 /* Door tools that act on the calling conversation's own step, by its token alone (2.124.0). See `caller-step.ts`. */
-export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP_REFUSALS, CALLER_STEP_SAYS, actsOnCallerStep, toolsForCaller, onlyReads, callerStepOf, stepChangeSchema, callerStepAnswerSchema, changeEntry, } from './caller-step.js';
+export { TOOL_ACTS, TOOL_ACT_NAMES, CALLER_STEP, CALLER_STEP_NAMING, CALLER_STEP_REFUSALS, CALLER_STEP_SAYS, CALLER_SPACE, CALLER_SPACE_NAMING, CALLER_SPACE_SAYS, callerSpaceOf, actsOnCallerStep, toolsForCaller, onlyReads, callerStepOf, stepChangeSchema, callerStepAnswerSchema, changeEntry, } from './caller-step.js';
 /* Preparing: a conversation that only reads fills a draft a module keeps (2.126.0). See `caller-draft.ts`. */
 export { CALLER_DRAFT, CALLER_DRAFT_NAMING, CALLER_DRAFT_REFUSALS, CALLER_DRAFT_SAYS, actsOnCallerDraft, callerDraftOf, preparingRefuses, } from './caller-draft.js';
 /* Links between spaces, a space's state on the Spaces Map, and what shares means (2.121.0). See `space-links.ts`. */
@@ -97,7 +97,7 @@ DRAFT_ID, PREPARE_SAYS, prepareRefused, taskDraftSchema, tasksPrepare,
 /* 2.123.0 */
 STEPS_BRIEF, STEPS_BRIEF_MAX, stepsBriefSchema, stepsBriefParams, stepsBriefResult, 
 /* 2.127.0 */
-CHECKOUTS_KEEPER, checkoutsKeeperSchema, } from './services.js';
+CHECKOUTS_KEEPER, checkoutsKeeperSchema, CHANGES_TAKE_BACK, takeBackServiceSchema, } from './services.js';
 /* The worktrees Kehikot made, and the one module that removes them (2.127.0). See `checkouts.ts`. */
 export { FULL_COMMIT_SHA, CHECKOUTS_MAX, CHECKOUT_DEFAULTS, CHECKOUT_REMOVE_WHYS, CHECKOUT_REMOVE_OUTCOMES, checkoutsListParams, checkoutsListResult, madeCheckoutSchema, checkoutRemoveParams, checkoutRemoveResult, checkoutSizesParams, checkoutSizesResult, checkoutSizeSchema, mergedCheckout, } from './checkouts.js';
 /* The spaces' map, read and edited by a module (2.132.0). See `space-map.ts`. */
@@ -145,6 +145,8 @@ export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema
 export { placeSpaceDefaults } from './door.js';
 /* 2.137.0: a space's subtree, the one rule at every depth; Root is a node like any other. See docs/subtree.md. */
 export { ROOT_SPACE_NAME, spaceRefSchema, rooted, nodeOf, relDepth, walk, flatten, rollUp, unionOf, nest, inSubtree, sameSpace, strictlyBelow, familyOf, rootFamily, spaceWithin, spaceUnder, spaceArgument, SPACE_ALIASES, doorSpaceOf, spaceOfKehikotPath, } from './subtree.js';
+/* 2.138.0: one loop at every depth — a step is a child space. See docs/space-loop.md. */
+export { SPACE_KIND, spaceOwnSchema, spaceOwnIn, stepsSpaceParams, spaceOfAsk, spaceKeyOf, spaceOfKey, spaceTurnOf, startSpaceOf, AGENT_CHANGES, AGENT_CHANGES_NAMES, AGENT_CHANGES_SETTING, changeLands, takeBackParams, TAKE_BACK_OUTCOMES, takeBackResult, TAKE_BACK_SAYS, } from './space-loop.js';
 /* 2.137.0: the older place words (epic and parts), read and said only at the edges. */
 export { epicPartsOf, spaceFromEpicParts, spaceAgrees } from './compat.js';
 /* 2.133.0: module instances belong to the space, not the kehikko. */

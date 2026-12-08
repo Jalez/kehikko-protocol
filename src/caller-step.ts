@@ -6,6 +6,7 @@ import { plainWords } from './plain.js'
 import { taskStepSchema, type TaskStep } from './services.js'
 import { RECORD_ID, sameStep, takeBackSchema, type RecordEntry } from './step-record.js'
 import type { DoorPlace } from './door.js'
+import { sameSpace } from './subtree.js'
 
 /**
  * 2.124.0. Door tools that act on the CALLING conversation's own step. A conversation started for a step
@@ -33,6 +34,8 @@ export const TOOL_ACTS = {
   'caller-step': 'The step the calling conversation was started for, named by its place token alone, never by the call.',
   /** 2.126.0 (`caller-draft.ts`). */
   'caller-draft': 'The draft the calling conversation was started to prepare, named by its place token alone, never by the call.',
+  /** 2.138.0. A step is a child space: the same rule, keyed by the space (`callerSpaceOf`). */
+  'caller-space': 'The space the calling conversation was started in, named by its place token alone, never by the call.',
 } as const
 export type ToolAct = keyof typeof TOOL_ACTS
 export const TOOL_ACT_NAMES = Object.keys(TOOL_ACTS) as ToolAct[]
@@ -50,10 +53,12 @@ export const actsOnCallerStep = (tool: { acts?: unknown } | null | undefined): b
  * 2.126.0: a caller-draft tool only when the place has a draft of THIS module's (`module`, the door's own id; without
  * it, any draft); and to a caller that only reads (`place.prepare`), only the tools that say `readOnlyHint: true`.
  */
-export function toolsForCaller<T extends { acts?: unknown; annotations?: unknown }>(tools: readonly T[], place: Pick<DoorPlace, 'step' | 'draft' | 'prepare'> | null | undefined, module?: string): T[] {
+export function toolsForCaller<T extends { acts?: unknown; annotations?: unknown }>(tools: readonly T[], place: Pick<DoorPlace, 'step' | 'draft' | 'prepare' | 'startedIn'> | null | undefined, module?: string): T[] {
   const served = !!place?.step
   const drafted = !!place?.draft && (module === undefined || place.draft.module === module)
-  return tools.filter((tool) => (served || !actsOnCallerStep(tool)) && (drafted || tool.acts !== 'caller-draft') && (!place?.prepare || onlyReads(tool)))
+  /* 2.138.0: a caller-space tool only when the host started the caller in a space. */
+  const placed = Array.isArray(place?.startedIn)
+  return tools.filter((tool) => (served || !actsOnCallerStep(tool)) && (drafted || tool.acts !== 'caller-draft') && (placed || tool.acts !== CALLER_SPACE) && (!place?.prepare || onlyReads(tool)))
 }
 
 /** 2.126.0. Whether a tool, as its door lists it, says it only reads: `annotations: { readOnlyHint: true }`, and nothing less. */
@@ -109,6 +114,50 @@ export function callerStepOf(place: DoorPlace | null | undefined, args: Record<s
   const askedEpic = Object.hasOwn(given, 'epic') ? given.epic : undefined
   if (named(askedEpic) && askedEpic !== step.epic) return { ok: false, refused: 'not-yours', why: CALLER_STEP_SAYS.notYours(step) }
   return { ok: true, step, project: place.project, conversation: place.conversation ?? null, token: place.token }
+}
+
+/* ------------------------------------------------------------------------ *
+ * The caller's own space (2.138.0)
+ * ------------------------------------------------------------------------ */
+
+/** 2.138.0. The mark of a tool that acts on the space its caller was started in: `{ name, …, acts: CALLER_SPACE }`. */
+export const CALLER_SPACE = 'caller-space' satisfies ToolAct
+
+/** 2.138.0. The arguments that would name a space. A caller-space tool takes none of them; a call naming another space is refused. */
+export const CALLER_SPACE_NAMING = ['space', 'step', 'epic'] as const
+
+/** 2.138.0. What a caller-space tool says when it does nothing: the same words for every module, at every depth. */
+export const CALLER_SPACE_SAYS = {
+  noPlace: 'This tool acts on the space this conversation was started in, and Kehikot does not know this conversation, so it has no space to act on. Nothing was done.',
+  noSpace: 'Kehikot did not start this conversation in a space, so there is no space of its own for this tool to act on. Nothing was done. Ask the person to start work in the space from its page, or its parent space’s conversation to start it there.',
+  notYours: (space: readonly string[]): string =>
+    `This tool acts only on the space this conversation was started in (${space.length ? space.join('/') : 'Root'}), never on a space named in the call. Nothing was done. Call it again without naming a space.`,
+} as const
+
+/** 2.138.0. The space a caller-space call acts on, or why it does nothing. */
+export type CallerSpace =
+  | { ok: true; space: string[]; project: string; conversation: string | null; token: string | null; changes: 'land' | 'ask' }
+  | { ok: false; refused: CallerStepRefusal; why: string }
+
+/**
+ * 2.138.0. THE RULE for a caller-space call: the space is the one the host's record of the start names
+ * (`DoorPlace.startedIn`), and nothing else — a `space` argument naming another space, or a `step`/`epic` argument,
+ * refuses the call in words. The same at every depth, Root included. Pure.
+ */
+export function callerSpaceOf(place: DoorPlace | null | undefined, args: Record<string, unknown> | null | undefined = {}): CallerSpace {
+  if (!place) return { ok: false, refused: 'no-place', why: CALLER_SPACE_SAYS.noPlace }
+  const space = place.startedIn
+  if (!Array.isArray(space)) return { ok: false, refused: 'no-step', why: CALLER_SPACE_SAYS.noSpace }
+  const given = args && typeof args === 'object' && !Array.isArray(args) ? args : {}
+  const asked = Object.hasOwn(given, 'space') ? given.space : undefined
+  if (named(asked)) {
+    const ids = typeof asked === 'string' ? asked.split('/').filter(Boolean) : Array.isArray(asked) ? asked : null
+    if (!ids || !sameSpace(ids as string[], space)) return { ok: false, refused: 'not-yours', why: CALLER_SPACE_SAYS.notYours(space) }
+  }
+  if (named(Object.hasOwn(given, 'step') ? given.step : undefined) || named(Object.hasOwn(given, 'epic') ? given.epic : undefined)) {
+    return { ok: false, refused: 'not-yours', why: CALLER_SPACE_SAYS.notYours(space) }
+  }
+  return { ok: true, space: [...space], project: place.project, conversation: place.conversation ?? null, token: place.token, changes: place.changes === 'ask' ? 'ask' : 'land' }
 }
 
 /* ------------------------------------------------------------------------ *

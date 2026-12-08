@@ -1378,7 +1378,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         module: string;
         session?: unknown;
     }>>>;
-    /** 2.117.0. The step it is for; absent when it is for none, or the host is older. */
+    /** 2.117.0. The step it is for; absent when it is for none, or the host is older. 2.138.0: the older spelling of `space`, still sent beside it. */
     step: z.ZodCatch<z.ZodOptional<z.ZodObject<{
         module: z.ZodString;
         epic: z.ZodString;
@@ -1392,6 +1392,11 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         epic: string;
         module: string;
     }>>>;
+    /**
+     * 2.138.0. The space the work is in (`[]` is Root), as the HOST decided it: the space a start named, or the space a
+     * step's start made. Data to record and to show; `folder` is that space's worktree. Absent from an older host.
+     */
+    space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     folder: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>>;
     branch: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
     /** 2.126.0. A conversation that only reads: it may read the project, and never writes a file, runs a command that changes anything, or calls a tool that changes anything. */
@@ -1420,6 +1425,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -1447,6 +1453,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    space?: unknown;
     step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
@@ -1467,6 +1474,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -1494,6 +1502,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    space?: unknown;
     step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
@@ -1514,6 +1523,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -1541,6 +1551,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    space?: unknown;
     step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
@@ -1561,6 +1572,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    space?: string[] | undefined;
     step?: {
         id: string;
         epic: string;
@@ -1588,6 +1600,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    space?: unknown;
     step?: unknown;
     branch?: string | undefined;
     folder?: string | undefined;
@@ -1886,6 +1899,20 @@ export declare const stepsBriefResult: z.ZodObject<{
     brief: string;
 }>;
 export type StepsBriefResult = z.infer<typeof stepsBriefResult>;
+/**
+ * 2.138.0. `changes.takeBack`: a module that adds `changed` rows with a `takeBack { op }` (`record.add`) takes one back
+ * when the person presses Take back. `takeBack`: a route on its origin. The HOST posts `takeBackParams` (`{ project,
+ * space, op, row }`), as the person, vouched as its own, and only for a row this module added; the module answers
+ * `takeBackResult` (`space-loop.ts`), refusing in words when something now depends on the change.
+ */
+export declare const takeBackServiceSchema: z.ZodObject<{
+    takeBack: z.ZodEffects<z.ZodString, string, string>;
+}, "strip", z.ZodTypeAny, {
+    takeBack: string;
+}, {
+    takeBack: string;
+}>;
+export type TakeBackService = z.infer<typeof takeBackServiceSchema>;
 /**
  * Every service this protocol gives a descriptor's shape to, with what it means. Grows by an entry.
  * Names a module may say but this package does not know are carried as they came (`servicesSchema`).
@@ -2401,6 +2428,16 @@ export declare const SERVICES: {
             brief: string;
         }>;
     };
+    readonly 'changes.takeBack': {
+        readonly says: "Takes back a change an agent made through its door, when the person presses Take back on the space’s record; asked only by the host.";
+        readonly schema: z.ZodObject<{
+            takeBack: z.ZodEffects<z.ZodString, string, string>;
+        }, "strip", z.ZodTypeAny, {
+            takeBack: string;
+        }, {
+            takeBack: string;
+        }>;
+    };
     readonly 'checkouts.keeper': {
         readonly says: "Keeps the worktrees on this computer: says what each takes, and is the one that removes a worktree Kehikot made, when it is safe.";
         readonly schema: z.ZodObject<{
@@ -2450,6 +2487,8 @@ export declare const AGENT_SETUP = "agent.setup";
 export declare const AGENT_DELIVERY = "agent.delivery";
 /** 2.123.0. The plan's own brief of one step, for the host. */
 export declare const STEPS_BRIEF = "steps.brief";
+/** 2.138.0. Takes back an agent's change on the person's press (Jalez/kehikko-protocol#181). */
+export declare const CHANGES_TAKE_BACK = "changes.takeBack";
 /** 2.127.0. The one module that removes worktrees Kehikot made, and says their sizes. */
 export declare const CHECKOUTS_KEEPER = "checkouts.keeper";
 /**

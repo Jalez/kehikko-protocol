@@ -63,7 +63,7 @@ export const agentSessionRefSchema = z.object({
     session: z.string().min(1).max(LIMITS.SHOW_ID),
 });
 /**
- * 2.138.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
+ * 2.139.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
  * `{"module":…,"session":…}` with the whole id. Every door that names a session writes it this way; a
  * short id beside it is for people, never an address.
  */
