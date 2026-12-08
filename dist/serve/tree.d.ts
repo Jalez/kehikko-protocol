@@ -1,0 +1,121 @@
+import { type PartHoldings } from '../holdings.js';
+import { type Plan, type PlanInput } from '../plan.js';
+import { type SpaceLike } from '../spaces.js';
+import { type KehikotMove, type MovedEntry } from '../tree.js';
+/** Why a module could not have its folder in a space: the space is not there (moved, removed) or the project has not moved. */
+export declare class SpaceFolderMissing extends Error {
+    readonly code = "ESPACEGONE";
+}
+/**
+ * Make (when missing) and answer ONE module's folder in ONE space: `<space>/modules/<m>`, Root's for
+ * `null` / `[]`. Only that folder (and `modules/` beside the space's `spaces/`) is ever made: when the
+ * space's own folder is not there — it moved or was removed, or the project's `.kehikot` has not moved
+ * to the tree — this throws `SpaceFolderMissing` with a sentence, and the module reads the tree again
+ * (`spaces.tree`) rather than making the folder. Null when there is no project. Throws when the folder
+ * resolves outside the project.
+ */
+export declare function ensureModuleDir(projectPath: string | null | undefined, moduleId: string, space: SpaceLike | null): string | null;
+/** One space's folder found on disk: its path of ids (`[]` for Root) and its folder. */
+export interface FoundSpace {
+    ids: string[];
+    dir: string;
+}
+/**
+ * THE walk of the tree's folders: the space at `from` (`[]`, Root, by default) and every space folder under it,
+ * depth first, by name — the one helper every subtree read is made of, at every depth, Root being a space like any
+ * other. Under a `.kehikot` folder or a copy of one. Bounded by `LIMITS.SPACES` and `LIMITS.SPACE_DEPTH`; links
+ * are not followed and a name that is no space id is skipped; `[]` when `from` has no folder. The HOST's read of what is
+ * on disk: a module reads the tree from `spaces.tree` and its own subtree through the protocol's subtree core
+ * (`readSubtree`), never from folders.
+ */
+export declare function spaceFoldersUnder(kehikotFolder: string, from?: SpaceLike | null): FoundSpace[];
+/** What one module holds for one space, as `readSpaceHoldings` found it. */
+export interface SpaceHoldings {
+    ids: string[];
+    folder: string;
+    holdings: PartHoldings;
+}
+/**
+ * What every module holds for every space of a subtree (`from`, Root's by default: the whole project, Root
+ * itself included), in the tree layout: each space's `modules/<m>/parts.json` says what THAT module holds for
+ * THAT space (`{ documents, refs }`). The host's reader; never throws,
+ * never writes; `[]` for no project or a project that has not moved. A file over
+ * `LIMITS.HOLDINGS_BYTES`, not a regular file, or resolving outside the project is skipped.
+ */
+export declare function readSpaceHoldings(projectPath: string | null | undefined, from?: SpaceLike | null): SpaceHoldings[];
+/**
+ * Publish what ONE module holds for ONE space, in the tree layout: the space's `modules/<m>/parts.json`
+ * becomes `{ version, documents, refs }`; nothing held removes what it said (the file says nothing
+ * held). Documents are project-relative paths. Atomic. Null when there is no project; throws
+ * `SpaceFolderMissing` when the space has no folder (`ensureModuleDir`).
+ */
+export declare function writeSpaceHoldings(projectPath: string | null | undefined, moduleId: string, space: SpaceLike, holdings: {
+    documents?: readonly string[];
+    refs?: readonly string[];
+}): {
+    file: string;
+    changed: boolean;
+} | null;
+/** One module's plan for one space, as `readSpacePlans` found it. */
+export interface SpacePlan {
+    ids: string[];
+    folder: string;
+    /** The module the file says wrote it, when that module's folder is this folder; else null. */
+    module: string | null;
+    plan: Plan;
+}
+/**
+ * Every module's plan for every space of a subtree (`from`, Root's by default, Root included), in the tree layout (`<space>/modules/<m>/steps.json`,
+ * `{ version, module, plan }`). The host's reader; never throws, never writes.
+ */
+export declare function readSpacePlans(projectPath: string | null | undefined, from?: SpaceLike | null): SpacePlan[];
+/**
+ * Publish ONE module's plan for ONE space, in the tree layout; `null` takes it out (the file is
+ * removed). Held to `planSchema` and refused whole with the issue. Atomic. Null when there is no
+ * project; throws `SpaceFolderMissing` when the space has no folder.
+ */
+export declare function writeSpacePlan(projectPath: string | null | undefined, moduleId: string, space: SpaceLike, plan: PlanInput | null): {
+    file: string;
+    changed: boolean;
+} | null;
+/** The host's moves log of a project (`MOVES_FILE` in Root's `modules/host/`), oldest first; `[]` when none. Never throws. */
+export declare function readMoves(projectPath: string | null | undefined): KehikotMove[];
+/** A module's `moved.json` in a project (Root's `modules/<m>/`), or `[]`: what it moved where. Never throws. */
+export declare function readMoved(projectPath: string | null | undefined, moduleId: string): MovedEntry[];
+/** What moving a module's old folder into the tree did. */
+export interface TreeAdopted {
+    /** `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder; `refused`: see `why`. */
+    outcome: 'moved' | 'already' | 'nothing' | 'refused';
+    why: string;
+    /** How many files were copied. */
+    files: number;
+}
+/**
+ * The whole of a project-wide module's old flat folder (`.kehikot/<m>/`) moved to Root's
+ * `.kehikot/modules/<m>/`: copied into a staging folder beside it, read back (every file, by hash),
+ * renamed into place, and switched by writing `modules/<m>/moved.json` LAST (`{ from: .kehikot/<m>,
+ * to: .kehikot/modules/<m> }`). The old folder is kept untouched. Idempotent: with `moved.json` there
+ * it does nothing. Refuses, with a sentence, when the project's `.kehikot` has not moved to the tree,
+ * or Root already has a folder for the module that holds something and no `moved.json`. Never throws.
+ */
+export declare function adoptRootFolder(projectPath: string | null | undefined, moduleId: string): TreeAdopted;
+/** One piece of a module's old folder and where in the tree it goes: `from` relative to `.kehikot/<m>/` (`''`: all of it), `to.path` relative to the space's `modules/<m>/`. */
+export interface TreeCopy {
+    from: string;
+    to: {
+        space: SpaceLike | null;
+        path: string;
+    };
+}
+/**
+ * A module's old flat folder moved into the tree, split as the module says (`entries`: each piece of
+ * `.kehikot/<m>/` and the space it belongs to; `spaceOfHeld` says where epic-keyed data goes): every
+ * piece copied into a staging name beside where it goes, read back by hash, renamed into place, and the
+ * move switched by writing Root's `modules/<m>/moved.json` LAST with every piece's `from` and `to`. The
+ * old folder is never touched. A space with no folder refuses the whole move before anything is copied
+ * (the module reads the tree again). A piece whose place already holds something refuses it too. Never
+ * throws; idempotent once `moved.json` is written.
+ */
+export declare function copyIntoTree(projectPath: string | null | undefined, moduleId: string, entries: readonly TreeCopy[]): TreeAdopted;
+/** Whether a module has moved its data into the tree in this project: its Root `moved.json` is there. */
+export declare function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean;

@@ -1959,6 +1959,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
 }, {
     outcome: "declined" | "no-such-item" | "ok";
     why?: string | undefined;
+    spaces?: unknown[] | undefined;
     item?: {
         host: string;
         ref: string;
@@ -1988,7 +1989,6 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         space?: string[] | undefined;
         parts?: string[] | undefined;
     } | null | undefined;
-    spaces?: unknown[] | undefined;
     conversations?: {
         title: string;
         module: string;

@@ -6,6 +6,7 @@
  * Design notes: docs/project-data.md.
  */
 import { z } from 'zod';
+import { type SpaceLike } from './spaces.js';
 /**
  * The folder in a project that holds the app's data, spelled once; this is the only place it is
  * spelled. `kehikot` (the app), not `kehikko` (one canvas inside it).
@@ -33,6 +34,42 @@ export declare const HOST_FOLDER = "host";
  */
 export declare const LEGACY_HOST_FOLDER = "kehikko";
 /**
+ * 2.136.0. `.kehikot/` mirrors the project's tree of spaces. Root — the project itself — is just a
+ * space, and every space's folder holds exactly two folders: `modules/`, one folder per module with
+ * what that module keeps for THIS space, and `spaces/`, one folder per sub-space, named by its id, in
+ * the same shape at every depth:
+ *
+ *     .kehikot/
+ *       project.json
+ *       modules/<module>/…          Root's: what a module keeps for the whole project
+ *       spaces/<id>/modules/<module>/…
+ *       spaces/<id>/spaces/<id>/…
+ *
+ * `TREE_MODULES` and `TREE_SPACES` are those two names, spelled once. No module folder may take
+ * either (`moduleFolder` refuses them). The host makes and moves space folders; a module never makes
+ * `spaces/<id>/` (`ensureModuleDir` in `/serve` refuses to). See docs/project-data.md, "The tree".
+ */
+export declare const TREE_MODULES = "modules";
+/** 2.136.0. The folder of a space's sub-spaces, beside its `modules/` (`TREE_MODULES`). */
+export declare const TREE_SPACES = "spaces";
+/**
+ * 2.136.0. What `context.storage` says once a project's `.kehikot/` mirrors the tree (`STORAGE`).
+ * A module writes with the space forms of `moduleDir` / `moduleFile` only when the host says so.
+ */
+export declare const STORAGE_TREE = "tree";
+/**
+ * 2.136.0. One file name with one meaning in every module folder: `moved.json`, a module's record of
+ * where it moved its data from (`{ from: <old .kehikot path>, to: <new one> }[]`), written LAST when
+ * it moves its own data into the tree, so it is also the module's switch. Read it with
+ * `relocateKehikotPath`.
+ */
+export declare const MOVED_FILE = "moved";
+/**
+ * 2.136.0. The host's log of space folders it moved, `.kehikot/modules/host/moves.json`
+ * (`kehikotMovesSchema`). Written only by the host; anybody may read it to follow a stored path.
+ */
+export declare const MOVES_FILE = "moves";
+/**
  * What a module may call a file inside its own folder: lowercase, digits and dashes, no dot and no
  * slash, so no accepted spelling can leave the folder. A file name is a constant in the module that
  * owns it, never a string that arrived over the wire.
@@ -58,16 +95,42 @@ export declare function moduleFolder(moduleId: string): string;
  */
 export declare function kehikotDir(projectPath: string | null | undefined): string | null;
 /**
- * One module's own folder inside it, or `null` when there is no project. The directory a module
- * creates, confines itself to, and is the only owner of. Throws when `moduleId` is not a legal id.
+ * 2.136.0. A space's folder in a project: `null` or `[]` (and a context with no space) is Root, which
+ * is `.kehikot` itself; otherwise `.kehikot/spaces/<a>/spaces/<b>/…`, one step per id of the space's
+ * path. `null` when there is no project. Throws for an id that is not a `SPACE_ID`, or a path deeper
+ * than `LIMITS.SPACE_DEPTH`: a path built from data is checked, not trusted. Pure; it does not say
+ * whether the folder is there (the host makes space folders, `ensureModuleDir` reads whether one is).
  */
-export declare function moduleDir(projectPath: string | null | undefined, moduleId: string): string | null;
+export declare function spaceDir(projectPath: string | null | undefined, space: SpaceLike | null | undefined): string | null;
+/**
+ * 2.136.0. A space's folder under a given `.kehikot` folder (or a copy of one, such as a staging folder): the one
+ * rule every path into the tree is made by, Root (`[]`) being that folder itself. Pure; ids are not checked here —
+ * `spaceDir` checks them.
+ */
+export declare function spaceDirUnder(kehikotFolder: string, space: SpaceLike | null | undefined): string;
+/**
+ * 2.136.0. The same, relative to the project: `.kehikot` for Root, `.kehikot/spaces/<a>/…` below it.
+ * What a document folder's `{space}` is filled with (`documentRoot`) and what a person is told.
+ */
+export declare function spaceFolder(space: SpaceLike | null | undefined): string;
+/**
+ * One module's own folder, or `null` when there is no project. The directory a module creates,
+ * confines itself to, and is the only owner of. Throws when `moduleId` is not a legal id.
+ *
+ * 2.136.0, with `space`: the module's folder IN THAT SPACE, `<spaceDir>/modules/<folder>`; `null`
+ * (or `[]`) is Root's, `.kehikot/modules/<folder>`. `moduleDir(p, id, context.space)` is the whole
+ * idiom. Without `space` (deprecated) it is the flat folder `.kehikot/<folder>` every module used
+ * before the tree: kept for reading old data and for moving it, so nothing moves on its own. Use the
+ * space form only when the host says `context.storage === 'tree'`.
+ */
+export declare function moduleDir(projectPath: string | null | undefined, moduleId: string, space?: SpaceLike | null): string | null;
 /**
  * One file this module keeps for this project (`<name>.json` in its folder), or `null` when there
  * is no project. Throws, rather than returning null, when `name` is not a `DATA_FILE` or `moduleId`
- * is not a legal id.
+ * is not a legal id. 2.136.0: with `space`, the file in that space's folder (`moduleDir`); without
+ * it (deprecated), in the flat folder.
  */
-export declare function moduleFile(projectPath: string | null | undefined, moduleId: string, name: string): string | null;
+export declare function moduleFile(projectPath: string | null | undefined, moduleId: string, name: string, space?: SpaceLike | null): string | null;
 /**
  * The host's own folder for a project (2.2.0), `<projectPath>/.kehikot/host`, or `null` when there is
  * no project (as `kehikotDir`). Where a host reads and writes what it keeps for a project; a module

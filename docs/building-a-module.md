@@ -95,6 +95,17 @@ registered module for this, and so does the template's
 `test/storage-boundary.test.ts`. Machine-level state needs a reason on the line:
 `// kehikot-storage: allow <reason>`.
 
+Since 2.136.0 `.kehikot/` mirrors the tree of spaces ([the tree](project-data.md#the-tree-2136)).
+When `context.storage` is `'tree'` (`storageOf(context)`), a module keeps a
+space's data only in that space's folder, `moduleDir(project, module,
+context.space)`, and the whole project's in Root's, `moduleDir(project, module,
+null)`. It never keeps one file keyed by epic, part or space id, never makes a
+space's folder (`ensureModuleDir` refuses when the space moved: read the tree
+again), and never reads `spaces/` itself: the tree comes from `spaces.tree`. It
+moves its old flat folder once, with `adoptRootFolder` or `copyIntoTree`
+(`spaceOfHeld` says where epic-keyed data belongs), bumps `dataVersion`, and keeps
+reading the flat folder while `context.storage` is absent.
+
 ### The manifest asks for what it uses
 
 Every method the page calls is answered only when its capability is in
