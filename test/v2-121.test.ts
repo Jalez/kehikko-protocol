@@ -16,9 +16,6 @@ import {
   SPACE_STATE_NAMES,
   SPACE_STATE_WORDS,
   STATE_ICONS,
-  flowPlaceKey,
-  flowRefusal,
-  kehikkoFlowsFileSchema,
   linkKey,
   linkRefusal,
   mapLine,
@@ -231,39 +228,6 @@ describe('spaceStateOf', () => {
       expect(SPACE_STATE_WORDS[state].length).toBeGreaterThan(0)
     }
     expect(STATE_ICONS).toEqual({ you: 'circle-help', done: 'check', working: 'activity', blocked: 'lock', ready: 'play', idle: 'pause' })
-  })
-})
-
-describe('kehikko flows', () => {
-  test('the file is read one place and one entry at a time', () => {
-    const read = kehikkoFlowsFileSchema.parse({
-      version: 1,
-      places: {
-        '': { kehikot: ['plan', 'plan', 'design'], hands: [] },
-        'auth/login': { kehikot: ['dev', 'Not A Key', 'review'], hands: [{ from: 'dev', to: 'review', label: 'pull requests', at: AT }, { from: 'dev', to: 'review', label: 'two\nlines', at: AT }] },
-        'Not/A Place': { kehikot: ['x1'], hands: [] },
-        auth: 'nope',
-      },
-    })
-    expect(Object.keys(read.places)).toEqual(['', 'auth/login'])
-    expect(read.places['']!.kehikot).toEqual(['plan', 'design'])
-    expect(read.places['auth/login']!.kehikot).toEqual(['dev', 'review'])
-    expect(read.places['auth/login']!.hands.map((one) => one.label)).toEqual(['pull requests'])
-    expect(kehikkoFlowsFileSchema.safeParse({ version: 2, places: {} }).success).toBe(false)
-    expect(flowPlaceKey(['auth', 'login'])).toBe('auth/login')
-    expect(flowPlaceKey(null)).toBe('')
-  })
-
-  test('flowRefusal says why in words', () => {
-    const known = ['plan', 'design', 'review']
-    const place = { kehikot: ['plan', 'design'], hands: [{ from: 'plan', to: 'design', label: 'what to design', at: AT }] }
-    expect(flowRefusal(place, known, { from: 'plan', to: 'x9', label: 'a' })).toBe("There is no kehikko 'x9' in this project.")
-    expect(flowRefusal(place, known, { from: 'plan', to: 'plan', label: 'a' })).toBe('A kehikko does not hand work to itself.')
-    expect(flowRefusal(place, known, { from: 'plan', to: 'design', label: 'what to design' })).toBe('Already so; nothing changed.')
-    expect(flowRefusal(place, known, { from: 'design', to: 'review', label: 'x'.repeat(LIMITS.FLOW_LABEL + 1) })).toContain('one line')
-    expect(flowRefusal(place, new Set(known), { from: 'design', to: 'review', label: 'designs to check' })).toBeNull()
-    const full = { kehikot: Array.from({ length: LIMITS.FLOW_KEHIKOT }, (_, n) => `k${n}`), hands: [] }
-    expect(flowRefusal(full, [...full.kehikot, 'plan'], { from: 'k0', to: 'plan', label: 'a' })).toBe(`A place lists at most ${LIMITS.FLOW_KEHIKOT} kehikot.`)
   })
 })
 

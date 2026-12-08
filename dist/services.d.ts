@@ -947,20 +947,20 @@ export declare const conversationCandidateSchema: z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
     folder: string;
-    running: boolean;
     lastActive: number;
     reason: string;
+    running: boolean;
 }, {
     session: string;
-    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
     title?: unknown;
     place?: unknown;
     folder?: unknown;
-    running?: unknown;
     lastActive?: unknown;
     reason?: unknown;
+    running?: unknown;
 }>;
 export type ConversationCandidate = z.infer<typeof conversationCandidateSchema>;
 export declare const conversationsFindResult: z.ZodObject<{
@@ -997,20 +997,20 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         folder: string;
-        running: boolean;
         lastActive: number;
         reason: string;
+        running: boolean;
     }, {
         session: string;
-        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         title?: unknown;
         place?: unknown;
         folder?: unknown;
-        running?: unknown;
         lastActive?: unknown;
         reason?: unknown;
+        running?: unknown;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     conversations: {
@@ -1022,22 +1022,22 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         folder: string;
-        running: boolean;
         lastActive: number;
         reason: string;
+        running: boolean;
     }[];
 }, {
     conversations: {
         session: string;
-        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
+        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
         title?: unknown;
         place?: unknown;
         folder?: unknown;
-        running?: unknown;
         lastActive?: unknown;
         reason?: unknown;
+        running?: unknown;
     }[];
 }>;
 export type ConversationsFindResult = z.infer<typeof conversationsFindResult>;

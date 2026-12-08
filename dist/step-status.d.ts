@@ -55,7 +55,7 @@ export declare const stepRunSchema: z.ZodObject<{
         name?: unknown;
     }>;
     session: z.ZodNullable<z.ZodString>;
-    state: z.ZodCatch<z.ZodEnum<["unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished", ...("unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished")[]]>>;
+    state: z.ZodCatch<z.ZodEnum<["unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished", ...("unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished")[]]>>;
     waits: z.ZodCatch<z.ZodOptional<z.ZodEnum<["permission", "answer", "decision"]>>>;
     at: z.ZodString;
     folder: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>>;
@@ -63,7 +63,7 @@ export declare const stepRunSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     session: string | null;
-    state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+    state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
     agent: {
         name: string;
         module: string;
@@ -90,7 +90,7 @@ export declare const stepRefSchema: z.ZodObject<{
     state: z.ZodCatch<z.ZodEnum<["open", "merged", "closed", "unknown"]>>;
 }, "strip", z.ZodTypeAny, {
     ref: string;
-    state: "unknown" | "merged" | "open" | "closed";
+    state: "unknown" | "merged" | "closed" | "open";
 }, {
     ref: string;
     state?: unknown;
@@ -109,7 +109,7 @@ export declare const stepStatusSchema: z.ZodObject<{
     runs: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         at: string;
         session: string | null;
-        state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+        state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
         agent: {
             name: string;
             module: string;
@@ -120,21 +120,21 @@ export declare const stepStatusSchema: z.ZodObject<{
     }[], unknown>;
     refs: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
         ref: string;
-        state: "unknown" | "merged" | "open" | "closed";
+        state: "unknown" | "merged" | "closed" | "open";
     }[], unknown>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     why: string;
     refs: {
         ref: string;
-        state: "unknown" | "merged" | "open" | "closed";
+        state: "unknown" | "merged" | "closed" | "open";
     }[];
     module: string;
     turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
     runs: {
         at: string;
         session: string | null;
-        state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+        state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
         agent: {
             name: string;
             module: string;
@@ -163,14 +163,14 @@ export declare const stepsStatusResult: z.ZodObject<{
         why: string;
         refs: {
             ref: string;
-            state: "unknown" | "merged" | "open" | "closed";
+            state: "unknown" | "merged" | "closed" | "open";
         }[];
         module: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
-            state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+            state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
             agent: {
                 name: string;
                 module: string;
@@ -186,14 +186,14 @@ export declare const stepsStatusResult: z.ZodObject<{
         why: string;
         refs: {
             ref: string;
-            state: "unknown" | "merged" | "open" | "closed";
+            state: "unknown" | "merged" | "closed" | "open";
         }[];
         module: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
-            state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+            state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
             agent: {
                 name: string;
                 module: string;
@@ -209,14 +209,14 @@ export declare const stepsStatusResult: z.ZodObject<{
         why: string;
         refs: {
             ref: string;
-            state: "unknown" | "merged" | "open" | "closed";
+            state: "unknown" | "merged" | "closed" | "open";
         }[];
         module: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
         runs: {
             at: string;
             session: string | null;
-            state: "unknown" | "asleep" | "working" | "waits" | "failed" | "starting" | "finished";
+            state: "unknown" | "asleep" | "working" | "failed" | "waits" | "starting" | "finished";
             agent: {
                 name: string;
                 module: string;

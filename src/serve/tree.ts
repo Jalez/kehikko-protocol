@@ -8,6 +8,8 @@ import { PLAN_FILE, PLAN_VERSION, planIn, planSchema, type Plan, type PlanInput 
 import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js'
 import { SPACE_ID, spaceIdsOf, type SpaceLike } from '../spaces.js'
 import { readKehikotMoves, readMovedFile, type KehikotMove, type MovedEntry } from '../tree.js'
+import { nest, nodeOf, type Nested, type SubtreeNode } from '../subtree.js'
+import type { SpaceNode } from '../spaces.js'
 
 /**
  * 2.136.0. `.kehikot/` mirrors the tree of spaces (`TREE_MODULES` in `project.ts`): the I/O. A module
@@ -442,4 +444,32 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
 export function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean {
   const dir = moduleDir(projectPath, moduleId, null)
   return dir !== null && before(`${dir}/${MOVED_FILE}.json`) !== null
+}
+
+/**
+ * 2.137.0. What a module holds for a space and every space under it, read from the tree, nested like the tree in its
+ * order (`spaces.tree`, not the folders' alphabetical one): the one read behind "a space shows its whole subtree; Root
+ * shows everything". `read(dir, node)` reads one space's `modules/<module>/` folder; it is not called for a space whose
+ * folder is missing, and one that throws is read as holding nothing. A space holding nothing stays a node (`own: null`).
+ * Null when the viewed space is not in the tree (it moved or was removed). Writing stays one space at a time
+ * (`ensureModuleDir`).
+ */
+export function readSubtree<T>(
+  projectPath: string | null | undefined,
+  moduleId: string,
+  tree: readonly SpaceNode[],
+  view: SpaceLike | null,
+  read: (dir: string, node: SubtreeNode) => T | null,
+): Nested<T> | null {
+  const node = nodeOf(tree, view)
+  if (!node) return null
+  return nest(node, (at) => {
+    const dir = moduleDir(projectPath, moduleId, at.ids)
+    if (!dir || !isDir(dir)) return null
+    try {
+      return read(dir, at)
+    } catch {
+      return null
+    }
+  })
 }

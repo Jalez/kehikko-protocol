@@ -2491,12 +2491,12 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         instance?: {
             space: string[];
             key: string;
             module: string;
         } | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2534,6 +2534,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        instance?: unknown;
         scope?: unknown;
         address?: {
             url: string;
@@ -2543,7 +2544,6 @@ export declare const helloSchema: z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -2780,12 +2780,12 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         instance?: {
             space: string[];
             key: string;
             module: string;
         } | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -2836,6 +2836,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        instance?: unknown;
         scope?: unknown;
         address?: {
             url: string;
@@ -2845,7 +2846,6 @@ export declare const helloSchema: z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -3571,12 +3571,12 @@ export declare const contextMessageSchema: z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
-    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     instance?: {
         space: string[];
         key: string;
         module: string;
     } | undefined;
+    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -3616,6 +3616,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    instance?: unknown;
     scope?: unknown;
     address?: {
         url: string;
@@ -3625,7 +3626,6 @@ export declare const contextMessageSchema: z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
@@ -4190,7 +4190,7 @@ export declare const inboxMessageSchema: z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.inbox";
-    kind: "changed" | "next";
+    kind: "next" | "changed";
     rev: number;
     protocol: number;
     next?: {
@@ -4200,7 +4200,7 @@ export declare const inboxMessageSchema: z.ZodObject<{
     } | null | undefined;
 }, {
     type: "kehikot.inbox";
-    kind: "changed" | "next";
+    kind: "next" | "changed";
     rev: number;
     protocol: number;
     next?: {
@@ -5170,12 +5170,12 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         instance?: {
             space: string[];
             key: string;
             module: string;
         } | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5213,6 +5213,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        instance?: unknown;
         scope?: unknown;
         address?: {
             url: string;
@@ -5222,7 +5223,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -5459,12 +5459,12 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
-        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         instance?: {
             space: string[];
             key: string;
             module: string;
         } | undefined;
+        scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
         appearance?: {
             background: "none" | "card";
         } | undefined;
@@ -5515,6 +5515,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        instance?: unknown;
         scope?: unknown;
         address?: {
             url: string;
@@ -5524,7 +5525,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             intent?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        instance?: unknown;
         pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
@@ -6244,12 +6244,12 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
-    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     instance?: {
         space: string[];
         key: string;
         module: string;
     } | undefined;
+    scope?: "epic" | "kehikko" | "part" | "project" | "machine" | undefined;
     appearance?: {
         background: "none" | "card";
     } | undefined;
@@ -6289,6 +6289,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    instance?: unknown;
     scope?: unknown;
     address?: {
         url: string;
@@ -6298,7 +6299,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         intent?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    instance?: unknown;
     pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
@@ -6652,7 +6652,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     }>>>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.inbox";
-    kind: "changed" | "next";
+    kind: "next" | "changed";
     rev: number;
     protocol: number;
     next?: {
@@ -6662,7 +6662,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     } | null | undefined;
 }, {
     type: "kehikot.inbox";
-    kind: "changed" | "next";
+    kind: "next" | "changed";
     rev: number;
     protocol: number;
     next?: {

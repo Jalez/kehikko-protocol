@@ -7,7 +7,8 @@ import { skillNameSchema } from './skills.js';
 import { kehikkoSkillsSchema } from './kehikko-skills.js';
 import { placedGuardsSchema } from './guards.js';
 import { noticeBoardSchema, sessionFactsSchema } from './notices.js';
-import { doorSpace, epicPartsOf, spaceFromEpicParts, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js';
+import { doorSpace, spaceIdsSchema, spacePathSchema, spaceWords } from './spaces.js';
+import { epicPartsOf, spaceFromEpicParts } from './compat.js';
 import { PLAN_ID } from './plan.js';
 /**
  * What a module's MCP door agrees with every other module's: how its tools spell the two context
@@ -17,16 +18,17 @@ import { PLAN_ID } from './plan.js';
  * `mcp.subjects`. Design notes: docs/asking.md.
  */
 /**
- * The two context arguments, in their one spelling. `project` is the ABSOLUTE DIRECTORY of the
- * project (what `context.projectPath` carries, not the name in `context.project`); `epic` is the
- * epic's slug (`context.epic`). A caller fills them from the context it stands in.
+ * The context arguments, in their one spelling. `project` is the ABSOLUTE DIRECTORY of the
+ * project (what `context.projectPath` carries, not the name in `context.project`); `space` (2.137.0)
+ * the space a call is about, at any depth (`spaceArgument`, read by `doorSpaceOf`); `epic` the older
+ * spelling of a top-level space, still read, never advertised. A caller fills them from the context it stands in.
  */
-export const DOOR_ARGUMENTS = { project: 'project', epic: 'epic' };
+export const DOOR_ARGUMENTS = { project: 'project', epic: 'epic', space: 'space' };
 /**
  * The spelling some doors used for the project before there was one. Read by `doorContext`, never
  * advertised in an `inputSchema`. Goes when the next breaking release does.
  */
-export const DOOR_ARGUMENTS_BEFORE = { project: ['projectPath'], epic: [] };
+export const DOOR_ARGUMENTS_BEFORE = { project: ['projectPath'], epic: [], space: [] };
 const said = (value) => (typeof value === 'string' && value.trim() ? value : null);
 /**
  * The context a tool call names: `project` and `epic` in the one spelling, or under a name the

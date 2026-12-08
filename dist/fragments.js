@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js';
 import { LIMITS } from './limits.js';
-import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic } from './spaces.js';
+import { placeSpace } from './spaces.js';
+import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js';
 /**
  * Schema fragments that more than one file spells, written once: a reference, a step number, the
  * kehikko something happened on. Nothing here is exported from the package.

@@ -18,10 +18,9 @@ import {
   concernsOf,
   familyOf,
   mapLine,
-  orchestratorDigest,
   parentDigest,
   parentLine,
-  spaceBelow,
+  strictlyBelow,
   startNotes,
   subSpacesMarker,
   type DigestFact,
@@ -31,7 +30,7 @@ import {
 } from '../src/index.js'
 
 /**
- * 2.128.0: the parent space runs its sub-spaces; there is no chosen orchestrator. `familyOf` and `spaceBelow` say a
+ * 2.128.0: the parent space runs its sub-spaces; there is no chosen orchestrator. `familyOf` and `strictlyBelow` (was `spaceBelow`) say a
  * space's parent, its sub-spaces and its subtree; `parentLine` (notes 15) tells every conversation the rule; the
  * `child-*` kinds concern a parent about its DIRECT sub-spaces only; `parentDigest` names no orchestrator. Additive.
  */
@@ -65,9 +64,9 @@ describe('the version', () => {
 })
 
 describe('familyOf', () => {
-  test('a top-level space has no parent, and its direct sub-spaces in order', () => {
-    expect(familyOf(TREE, ['auth'])).toEqual({ parent: null, children: [{ id: 'login', name: 'Login' }, { id: 'session', name: 'Session' }] })
-    expect(familyOf(TREE, ['billing'])).toEqual({ parent: null, children: [] })
+  test('a top-level space’s parent is Root, [] (2.137.0), and its direct sub-spaces in order', () => {
+    expect(familyOf(TREE, ['auth'])).toEqual({ parent: [], children: [{ id: 'login', name: 'Login' }, { id: 'session', name: 'Session' }] })
+    expect(familyOf(TREE, ['billing'])).toEqual({ parent: [], children: [] })
   })
 
   test('a sub-space names its parent by path, and only its own children, never its grandchildren', () => {
@@ -85,30 +84,32 @@ describe('familyOf', () => {
     expect(familyOf(TREE, ['deep', 'd2', 'd3', 'd4', 'd5'])?.children).toEqual([{ id: 'd6', name: 'D6' }])
   })
 
-  test('a missing id, a plan step with no space yet, and the whole project are null', () => {
+  test('a missing id and a plan step with no space yet are null; Root has its own family (2.137.0)', () => {
     expect(familyOf(TREE, ['auth', 'nope'])).toBeNull()
     expect(familyOf(TREE, ['nope'])).toBeNull()
     /* A step's ghost (a plan step under Auth with no space of its own) is not in the tree: the host files it under Auth. */
     expect(familyOf(TREE, ['auth', 'step-4'])).toBeNull()
-    expect(familyOf(TREE, [])).toBeNull()
+    expect(familyOf(TREE, [])).toEqual({ parent: null, children: TREE.map((node) => ({ id: node.id, name: node.name })) })
   })
 })
 
-describe('spaceBelow', () => {
+describe('strictlyBelow (2.137.0; was spaceBelow)', () => {
   test('strictly below: children and grandchildren, never itself, a sibling, its parent or another branch', () => {
-    expect(spaceBelow(['auth'], ['auth', 'login'])).toBe(true)
-    expect(spaceBelow(['auth'], ['auth', 'login', 'errors'])).toBe(true)
-    expect(spaceBelow(['auth'], ['auth'])).toBe(false)
-    expect(spaceBelow(['auth', 'login'], ['auth', 'session'])).toBe(false)
-    expect(spaceBelow(['auth', 'login'], ['auth'])).toBe(false)
-    expect(spaceBelow(['auth'], ['billing'])).toBe(false)
-    expect(spaceBelow(['auth'], ['authx', 'login'])).toBe(false)
+    expect(strictlyBelow(['auth'], ['auth', 'login'])).toBe(true)
+    expect(strictlyBelow(['auth'], ['auth', 'login', 'errors'])).toBe(true)
+    expect(strictlyBelow(['auth'], ['auth'])).toBe(false)
+    expect(strictlyBelow(['auth', 'login'], ['auth', 'session'])).toBe(false)
+    expect(strictlyBelow(['auth', 'login'], ['auth'])).toBe(false)
+    expect(strictlyBelow(['auth'], ['billing'])).toBe(false)
+    expect(strictlyBelow(['auth'], ['authx', 'login'])).toBe(false)
   })
 
-  test('the whole project is nobody’s parent; picked children narrow nothing', () => {
-    expect(spaceBelow([], ['auth'])).toBe(false)
-    expect(spaceBelow(null, ['auth'])).toBe(false)
-    expect(spaceBelow({ path: [{ id: 'auth' }], picked: ['login'] }, ['auth', 'session'])).toBe(true)
+  test('every space is below Root (2.137.0: no special case for Root); picked children narrow nothing', () => {
+    expect(strictlyBelow([], ['auth'])).toBe(true)
+    expect(strictlyBelow(null, ['auth'])).toBe(true)
+    expect(strictlyBelow([], ['deep', 'd2', 'd3', 'd4', 'd5', 'd6'])).toBe(true)
+    expect(strictlyBelow([], [])).toBe(false)
+    expect(strictlyBelow({ path: [{ id: 'auth' }], picked: ['login'] }, ['auth', 'session'])).toBe(true)
   })
 })
 
@@ -228,10 +229,4 @@ describe('parentDigest', () => {
     expect(text).toContain(' ? in your sub-space')
   })
 
-  test('the old digest is unchanged in its own words, and says the child facts too', () => {
-    const text = orchestratorDigest(input)
-    expect(text.startsWith('⟦Orchestration · wake #3⟧ 3 things in your business.')).toBe(true)
-    expect(text).toContain('in your sub-space Auth › Login finished its turn.')
-    expect(text.split('\n')).toHaveLength(5)
-  })
 })

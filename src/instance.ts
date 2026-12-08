@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { EPIC_SLUG, MODULE_ID } from './ids.js'
 import { LIMITS } from './limits.js'
 import { SPACE_ID, spaceIdsOf, type SpaceLike } from './spaces.js'
+import { spaceFromEpicParts } from './compat.js'
 
 /**
  * 2.133.0. Module instances belong to the SPACE, not the kehikko.
@@ -85,9 +86,7 @@ export function instanceKeyOf(
 export function placeSpaceIds(place: { epic?: string | null; parts?: readonly string[]; space?: readonly string[] } | null | undefined): string[] {
   if (!place) return []
   if (place.space && place.space.length > 0) return [...place.space]
-  if (!place.epic) return []
-  const parts = place.parts ?? []
-  return parts.length === 1 ? [place.epic, parts[0]!] : [place.epic]
+  return spaceFromEpicParts(place.epic, place.parts ?? [])?.ids ?? []
 }
 
 /** The instance key a conversation place is filed under, for one module. Pure. */

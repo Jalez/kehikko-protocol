@@ -7,13 +7,15 @@ import { z } from 'zod';
  * `mcp.subjects`. Design notes: docs/asking.md.
  */
 /**
- * The two context arguments, in their one spelling. `project` is the ABSOLUTE DIRECTORY of the
- * project (what `context.projectPath` carries, not the name in `context.project`); `epic` is the
- * epic's slug (`context.epic`). A caller fills them from the context it stands in.
+ * The context arguments, in their one spelling. `project` is the ABSOLUTE DIRECTORY of the
+ * project (what `context.projectPath` carries, not the name in `context.project`); `space` (2.137.0)
+ * the space a call is about, at any depth (`spaceArgument`, read by `doorSpaceOf`); `epic` the older
+ * spelling of a top-level space, still read, never advertised. A caller fills them from the context it stands in.
  */
 export declare const DOOR_ARGUMENTS: {
     readonly project: "project";
     readonly epic: "epic";
+    readonly space: "space";
 };
 export type DoorArgument = keyof typeof DOOR_ARGUMENTS;
 /**
@@ -711,9 +713,9 @@ export declare const placeDoorsSchema: z.ZodObject<{
         says?: unknown;
         summary?: unknown;
         version?: unknown;
-        changes?: unknown;
         door?: unknown;
         skills?: unknown;
+        changes?: unknown;
     }>, "many">>>;
     /**
      * The modules installed on this computer that are NOT on the session's kehikko and say something
@@ -1083,8 +1085,8 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 };
             };
-            permanent: boolean;
             rev: number;
+            permanent: boolean;
             wants?: "permanent" | undefined;
             stale?: true | undefined;
         }[], unknown>;
@@ -1092,7 +1094,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         ended: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
             id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
+            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
         }[], unknown>;
         overlaps: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
@@ -1149,15 +1151,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 };
             };
-            permanent: boolean;
             rev: number;
+            permanent: boolean;
             wants?: "permanent" | undefined;
             stale?: true | undefined;
-        }[];
-        ended: {
-            at: string;
-            id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
         }[];
         overlaps: {
             at: string;
@@ -1174,6 +1171,11 @@ export declare const placeDoorsSchema: z.ZodObject<{
             };
             kind: "space" | "ref" | "branch" | "folder";
         }[];
+        ended: {
+            at: string;
+            id: number;
+            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+        }[];
         met: {
             at: string;
             id: number;
@@ -1183,8 +1185,8 @@ export declare const placeDoorsSchema: z.ZodObject<{
         more?: unknown;
         rev?: unknown;
         notices?: unknown;
-        ended?: unknown;
         overlaps?: unknown;
+        ended?: unknown;
         met?: unknown;
     }>>>;
 }, "strip", z.ZodTypeAny, {
@@ -1253,6 +1255,12 @@ export declare const placeDoorsSchema: z.ZodObject<{
         once: boolean;
         answers: string | null;
     }[] | undefined;
+    everywhere?: {
+        name: string;
+        module: string;
+        version: string;
+        origin: string;
+    }[] | undefined;
     notices?: {
         more: number;
         rev: number;
@@ -1288,15 +1296,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 };
             };
-            permanent: boolean;
             rev: number;
+            permanent: boolean;
             wants?: "permanent" | undefined;
             stale?: true | undefined;
-        }[];
-        ended: {
-            at: string;
-            id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
         }[];
         overlaps: {
             at: string;
@@ -1313,18 +1316,17 @@ export declare const placeDoorsSchema: z.ZodObject<{
             };
             kind: "space" | "ref" | "branch" | "folder";
         }[];
+        ended: {
+            at: string;
+            id: number;
+            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+        }[];
         met: {
             at: string;
             id: number;
             by: "path" | "ref" | "branch";
         }[];
     } | undefined;
-    everywhere?: {
-        name: string;
-        module: string;
-        version: string;
-        origin: string;
-    }[] | undefined;
     absent?: {
         name: string;
         says: string;
@@ -1369,8 +1371,8 @@ export declare const placeDoorsSchema: z.ZodObject<{
     host?: unknown;
     modules?: unknown;
     messages?: unknown;
-    notices?: unknown;
     everywhere?: unknown;
+    notices?: unknown;
     absent?: unknown;
     messagesMore?: unknown;
     kehikkoSkills?: unknown;
@@ -1407,14 +1409,14 @@ export declare const recordedPlaceResult: z.ZodObject<{
                 changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
             }, "strip", z.ZodTypeAny, {
                 folder: string;
+                changed?: string[] | undefined;
                 branch?: string | undefined;
                 checkout?: "main" | "linked" | undefined;
-                changed?: string[] | undefined;
             }, {
                 folder: string;
+                changed?: unknown;
                 branch?: unknown;
                 checkout?: unknown;
-                changed?: unknown;
             }>, "many">>>;
             refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
             warned: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>>;
@@ -1422,9 +1424,9 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
+                changed?: string[] | undefined;
                 branch?: string | undefined;
                 checkout?: "main" | "linked" | undefined;
-                changed?: string[] | undefined;
             }[] | undefined;
             working?: boolean | undefined;
             running?: boolean | undefined;
@@ -1471,9 +1473,9 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
+                changed?: string[] | undefined;
                 branch?: string | undefined;
                 checkout?: "main" | "linked" | undefined;
-                changed?: string[] | undefined;
             }[] | undefined;
             working?: boolean | undefined;
             running?: boolean | undefined;
@@ -1511,9 +1513,9 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
+                changed?: string[] | undefined;
                 branch?: string | undefined;
                 checkout?: "main" | "linked" | undefined;
-                changed?: string[] | undefined;
             }[] | undefined;
             working?: boolean | undefined;
             running?: boolean | undefined;

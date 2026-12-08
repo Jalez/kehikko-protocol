@@ -67,7 +67,7 @@ export declare const trackerLinkSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     ref: string;
     relation: "closes" | "closed-by";
-    state?: "merged" | "open" | "closed" | undefined;
+    state?: "merged" | "closed" | "open" | undefined;
     draft?: boolean | undefined;
 }, {
     ref: string;
@@ -140,7 +140,7 @@ export declare const trackerCommentSchema: z.ZodObject<{
     url?: string | undefined;
     login?: string | undefined;
     editedAt?: string | undefined;
-    verdict?: "approved" | "changes" | "commented" | undefined;
+    verdict?: "changes" | "approved" | "commented" | undefined;
     bot?: boolean | undefined;
 }, {
     at: string;
@@ -153,7 +153,7 @@ export declare const trackerCommentSchema: z.ZodObject<{
     login?: string | undefined;
     editedAt?: string | undefined;
     bodyClipped?: boolean | undefined;
-    verdict?: "approved" | "changes" | "commented" | undefined;
+    verdict?: "changes" | "approved" | "commented" | undefined;
     bot?: unknown;
 }>;
 export type TrackerComment = z.infer<typeof trackerCommentSchema>;
@@ -172,13 +172,13 @@ export declare const trackerCheckSchema: z.ZodObject<{
     stage: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
     at?: string | undefined;
     url?: string | undefined;
     stage?: string | undefined;
 }, {
     name: string;
-    state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
     at?: unknown;
     url?: unknown;
     stage?: string | undefined;
@@ -301,7 +301,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
         url?: string | undefined;
         login?: string | undefined;
         editedAt?: string | undefined;
-        verdict?: "approved" | "changes" | "commented" | undefined;
+        verdict?: "changes" | "approved" | "commented" | undefined;
         bot?: boolean | undefined;
     }, {
         at: string;
@@ -314,7 +314,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
         login?: string | undefined;
         editedAt?: string | undefined;
         bodyClipped?: boolean | undefined;
-        verdict?: "approved" | "changes" | "commented" | undefined;
+        verdict?: "changes" | "approved" | "commented" | undefined;
         bot?: unknown;
     }>, "many">>>;
     /**
@@ -338,13 +338,13 @@ export declare const trackerDetailSchema: z.ZodObject<{
         stage: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         name: string;
-        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: string | undefined;
         url?: string | undefined;
         stage?: string | undefined;
     }, {
         name: string;
-        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: unknown;
         url?: unknown;
         stage?: string | undefined;
@@ -407,13 +407,13 @@ export declare const trackerDetailSchema: z.ZodObject<{
         url?: string | undefined;
         login?: string | undefined;
         editedAt?: string | undefined;
-        verdict?: "approved" | "changes" | "commented" | undefined;
+        verdict?: "changes" | "approved" | "commented" | undefined;
         bot?: boolean | undefined;
     }[] | undefined;
     commentCount?: number | undefined;
     checks?: {
         name: string;
-        state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+        state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
         at?: string | undefined;
         url?: string | undefined;
         stage?: string | undefined;
@@ -508,14 +508,14 @@ export declare const trackerReviewerSchema: z.ZodObject<{
      */
     openThreads: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
 }, "strip", z.ZodTypeAny, {
-    state: "approved" | "changes" | "commented" | "requested";
+    state: "changes" | "approved" | "commented" | "requested";
     login: string;
     name?: string | undefined;
     reviewedAt?: string | undefined;
     activeAt?: string | undefined;
     openThreads?: number | undefined;
 }, {
-    state: "approved" | "changes" | "commented" | "requested";
+    state: "changes" | "approved" | "commented" | "requested";
     login: string;
     name?: string | undefined;
     reviewedAt?: unknown;
@@ -588,7 +588,7 @@ export declare const trackerActivitySchema: z.ZodObject<{
     login: string;
     path?: string | undefined;
     line?: number | undefined;
-    verdict?: "approved" | "changes" | "commented" | undefined;
+    verdict?: "changes" | "approved" | "commented" | undefined;
     bot?: boolean | undefined;
     mine?: boolean | undefined;
     commits?: number | undefined;
@@ -731,7 +731,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         ref: string;
         relation: "closes" | "closed-by";
-        state?: "merged" | "open" | "closed" | undefined;
+        state?: "merged" | "closed" | "open" | undefined;
         draft?: boolean | undefined;
     }, {
         ref: string;
@@ -835,14 +835,14 @@ export declare const trackerRowSchema: z.ZodObject<{
          */
         openThreads: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
     }, "strip", z.ZodTypeAny, {
-        state: "approved" | "changes" | "commented" | "requested";
+        state: "changes" | "approved" | "commented" | "requested";
         login: string;
         name?: string | undefined;
         reviewedAt?: string | undefined;
         activeAt?: string | undefined;
         openThreads?: number | undefined;
     }, {
-        state: "approved" | "changes" | "commented" | "requested";
+        state: "changes" | "approved" | "commented" | "requested";
         login: string;
         name?: string | undefined;
         reviewedAt?: unknown;
@@ -940,7 +940,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         path?: string | undefined;
         line?: number | undefined;
-        verdict?: "approved" | "changes" | "commented" | undefined;
+        verdict?: "changes" | "approved" | "commented" | undefined;
         bot?: boolean | undefined;
         mine?: boolean | undefined;
         commits?: number | undefined;
@@ -1090,7 +1090,7 @@ export declare const trackerRowSchema: z.ZodObject<{
             url?: string | undefined;
             login?: string | undefined;
             editedAt?: string | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
         }, {
             at: string;
@@ -1103,7 +1103,7 @@ export declare const trackerRowSchema: z.ZodObject<{
             login?: string | undefined;
             editedAt?: string | undefined;
             bodyClipped?: boolean | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: unknown;
         }>, "many">>>;
         /**
@@ -1127,13 +1127,13 @@ export declare const trackerRowSchema: z.ZodObject<{
             stage: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
         }, {
             name: string;
-            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: unknown;
             url?: unknown;
             stage?: string | undefined;
@@ -1196,13 +1196,13 @@ export declare const trackerRowSchema: z.ZodObject<{
             url?: string | undefined;
             login?: string | undefined;
             editedAt?: string | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
         }[] | undefined;
         commentCount?: number | undefined;
         checks?: {
             name: string;
-            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
@@ -1243,7 +1243,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     title: string;
     kind: "issue" | "change";
     url: string;
-    state: "merged" | "open" | "closed";
+    state: "merged" | "closed" | "open";
     repo: string;
     readAt: string;
     tracker: "github" | "gitlab";
@@ -1252,7 +1252,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     links: {
         ref: string;
         relation: "closes" | "closed-by";
-        state?: "merged" | "open" | "closed" | undefined;
+        state?: "merged" | "closed" | "open" | undefined;
         draft?: boolean | undefined;
     }[];
     createdAt?: string | null | undefined;
@@ -1284,13 +1284,13 @@ export declare const trackerRowSchema: z.ZodObject<{
             url?: string | undefined;
             login?: string | undefined;
             editedAt?: string | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
         }[] | undefined;
         commentCount?: number | undefined;
         checks?: {
             name: string;
-            state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+            state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
             at?: string | undefined;
             url?: string | undefined;
             stage?: string | undefined;
@@ -1320,7 +1320,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     mergedAt?: string | null | undefined;
     contributes?: string[] | undefined;
     contributedBy?: string[] | undefined;
-    pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+    pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: string | undefined;
     pipelineAt?: string | undefined;
     columns?: {
@@ -1329,7 +1329,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         boardUrl?: string | undefined;
     }[] | undefined;
     reviewers?: {
-        state: "approved" | "changes" | "commented" | "requested";
+        state: "changes" | "approved" | "commented" | "requested";
         login: string;
         name?: string | undefined;
         reviewedAt?: string | undefined;
@@ -1356,7 +1356,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         path?: string | undefined;
         line?: number | undefined;
-        verdict?: "approved" | "changes" | "commented" | undefined;
+        verdict?: "changes" | "approved" | "commented" | undefined;
         bot?: boolean | undefined;
         mine?: boolean | undefined;
         commits?: number | undefined;
@@ -1377,7 +1377,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     title: string;
     kind: "issue" | "change";
     url: string;
-    state: "merged" | "open" | "closed";
+    state: "merged" | "closed" | "open";
     repo: string;
     readAt: string;
     tracker: "github" | "gitlab";
@@ -1425,7 +1425,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     }[] | undefined;
     contributes?: unknown;
     contributedBy?: unknown;
-    pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+    pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: unknown;
     pipelineAt?: unknown;
     columns?: {
@@ -1434,7 +1434,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         boardUrl?: string | undefined;
     }[] | undefined;
     reviewers?: {
-        state: "approved" | "changes" | "commented" | "requested";
+        state: "changes" | "approved" | "commented" | "requested";
         login: string;
         name?: string | undefined;
         reviewedAt?: unknown;
@@ -1641,7 +1641,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             ref: string;
             relation: "closes" | "closed-by";
-            state?: "merged" | "open" | "closed" | undefined;
+            state?: "merged" | "closed" | "open" | undefined;
             draft?: boolean | undefined;
         }, {
             ref: string;
@@ -1745,14 +1745,14 @@ export declare const trackerReadingResult: z.ZodObject<{
              */
             openThreads: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
         }, "strip", z.ZodTypeAny, {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
             openThreads?: number | undefined;
         }, {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
@@ -1850,7 +1850,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             path?: string | undefined;
             line?: number | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
             mine?: boolean | undefined;
             commits?: number | undefined;
@@ -2000,7 +2000,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 url?: string | undefined;
                 login?: string | undefined;
                 editedAt?: string | undefined;
-                verdict?: "approved" | "changes" | "commented" | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
                 bot?: boolean | undefined;
             }, {
                 at: string;
@@ -2013,7 +2013,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 login?: string | undefined;
                 editedAt?: string | undefined;
                 bodyClipped?: boolean | undefined;
-                verdict?: "approved" | "changes" | "commented" | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
                 bot?: unknown;
             }>, "many">>>;
             /**
@@ -2037,13 +2037,13 @@ export declare const trackerReadingResult: z.ZodObject<{
                 stage: z.ZodOptional<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
                 name: string;
-                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
             }, {
                 name: string;
-                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: unknown;
                 url?: unknown;
                 stage?: string | undefined;
@@ -2106,13 +2106,13 @@ export declare const trackerReadingResult: z.ZodObject<{
                 url?: string | undefined;
                 login?: string | undefined;
                 editedAt?: string | undefined;
-                verdict?: "approved" | "changes" | "commented" | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
                 bot?: boolean | undefined;
             }[] | undefined;
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2153,7 +2153,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         title: string;
         kind: "issue" | "change";
         url: string;
-        state: "merged" | "open" | "closed";
+        state: "merged" | "closed" | "open";
         repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
@@ -2162,7 +2162,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         links: {
             ref: string;
             relation: "closes" | "closed-by";
-            state?: "merged" | "open" | "closed" | undefined;
+            state?: "merged" | "closed" | "open" | undefined;
             draft?: boolean | undefined;
         }[];
         createdAt?: string | null | undefined;
@@ -2194,13 +2194,13 @@ export declare const trackerReadingResult: z.ZodObject<{
                 url?: string | undefined;
                 login?: string | undefined;
                 editedAt?: string | undefined;
-                verdict?: "approved" | "changes" | "commented" | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
                 bot?: boolean | undefined;
             }[] | undefined;
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2230,7 +2230,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
-        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
         columns?: {
@@ -2239,7 +2239,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             boardUrl?: string | undefined;
         }[] | undefined;
         reviewers?: {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
@@ -2266,7 +2266,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             path?: string | undefined;
             line?: number | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
             mine?: boolean | undefined;
             commits?: number | undefined;
@@ -2287,7 +2287,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         title: string;
         kind: "issue" | "change";
         url: string;
-        state: "merged" | "open" | "closed";
+        state: "merged" | "closed" | "open";
         repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
@@ -2335,7 +2335,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
-        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
         columns?: {
@@ -2344,7 +2344,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             boardUrl?: string | undefined;
         }[] | undefined;
         reviewers?: {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
@@ -2405,7 +2405,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         title: string;
         kind: "issue" | "change";
         url: string;
-        state: "merged" | "open" | "closed";
+        state: "merged" | "closed" | "open";
         repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
@@ -2414,7 +2414,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         links: {
             ref: string;
             relation: "closes" | "closed-by";
-            state?: "merged" | "open" | "closed" | undefined;
+            state?: "merged" | "closed" | "open" | undefined;
             draft?: boolean | undefined;
         }[];
         createdAt?: string | null | undefined;
@@ -2446,13 +2446,13 @@ export declare const trackerReadingResult: z.ZodObject<{
                 url?: string | undefined;
                 login?: string | undefined;
                 editedAt?: string | undefined;
-                verdict?: "approved" | "changes" | "commented" | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
                 bot?: boolean | undefined;
             }[] | undefined;
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -2482,7 +2482,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
-        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
         columns?: {
@@ -2491,7 +2491,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             boardUrl?: string | undefined;
         }[] | undefined;
         reviewers?: {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
@@ -2518,7 +2518,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             path?: string | undefined;
             line?: number | undefined;
-            verdict?: "approved" | "changes" | "commented" | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
             bot?: boolean | undefined;
             mine?: boolean | undefined;
             commits?: number | undefined;
@@ -2557,7 +2557,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         title: string;
         kind: "issue" | "change";
         url: string;
-        state: "merged" | "open" | "closed";
+        state: "merged" | "closed" | "open";
         repo: string;
         readAt: string;
         tracker: "github" | "gitlab";
@@ -2605,7 +2605,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
-        pipeline?: "running" | "failed" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
         columns?: {
@@ -2614,7 +2614,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             boardUrl?: string | undefined;
         }[] | undefined;
         reviewers?: {
-            state: "approved" | "changes" | "commented" | "requested";
+            state: "changes" | "approved" | "commented" | "requested";
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;

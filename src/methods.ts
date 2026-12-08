@@ -2,8 +2,10 @@ import { z } from 'zod'
 import { LIMITS } from './limits.js'
 import { EPIC_SLUG, MODULE_ID, PROJECT_ID } from './ids.js'
 import { gotoRef, placeKehikko, placeParts, ref, stepNumber } from './fragments.js'
-import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic } from './spaces.js'
+import { placeSpace } from './spaces.js'
+import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js'
 import { INSTANCE_KEY } from './instance.js'
+import { spaceRefSchema } from './subtree.js'
 import { activityItemsSchema } from './activity.js'
 import { settingKeySchema } from './settings.js'
 /**
@@ -418,12 +420,15 @@ export type ReportedStage = (typeof REPORTED_STAGES)[number]
 
 
 /**
- * Which refs a tracker call is about: exactly one of three. `refs`: these, by spelling, up to `TRACKER_ASK`;
- * asking makes the host read a ref it has not seen before. `epic`: every ref the epic names. `project: true`:
- * everything the host reads for the open project, including each listed source's recent issues and changes.
+ * Which refs a tracker call is about: exactly one of these. `refs`: these, by spelling, up to `TRACKER_ASK`;
+ * asking makes the host read a ref it has not seen before. `space` (2.137.0): every ref that space and every space
+ * under it holds, at any depth — `[]` is Root, the whole project, including each listed source's recent issues and
+ * changes. `epic` and `project: true` are the older spellings of `space: [epic]` and `space: []` (`trackerScopeOf`).
+ * A host before 2.137.0 strips `space` and refuses the call as naming no scope; ask it with `epic` or `project`.
  */
 const trackerScope = {
   refs: z.array(ref).min(1).max(LIMITS.TRACKER_ASK).optional(),
+  space: spaceRefSchema.optional(),
   epic: epic.optional(),
   project: z.literal(true).optional(),
 }
@@ -433,9 +438,21 @@ const partId = z.string().regex(PART_ID, 'a part id is lowercase letters, digits
 /** Where a part goes: right after this part, or first with `null`. Absent means last. */
 const after = partId.nullable().optional()
 
-const oneScope = (scope: { refs?: unknown; epic?: unknown; project?: unknown }) =>
-  [scope.refs, scope.epic, scope.project].filter((one) => one !== undefined).length === 1
-const ONE_SCOPE = 'name exactly one of refs, epic or project'
+const oneScope = (scope: { refs?: unknown; space?: unknown; epic?: unknown; project?: unknown }) =>
+  [scope.refs, scope.space, scope.epic, scope.project].filter((one) => one !== undefined).length === 1
+const ONE_SCOPE = 'name exactly one of refs, space, epic or project'
+
+/**
+ * 2.137.0. What a `tracker.get` or `tracker.refresh` is about, read once: these `refs`, or a space's whole subtree
+ * (`space`; `[]` is Root, the whole project). `epic` is `space: [epic]` and `project: true` is `space: []`; `parts`
+ * is not read, since a space always includes everything under it. Pure.
+ */
+export function trackerScopeOf(params: { refs?: readonly string[]; space?: readonly string[]; epic?: string; project?: true }): { refs: string[] } | { space: string[] } {
+  if (params.refs !== undefined) return { refs: [...params.refs] }
+  if (params.space !== undefined) return { space: [...params.space] }
+  if (params.epic !== undefined) return { space: [params.epic] }
+  return { space: [] }
+}
 
 export const methodParams = {
   'epics.list': z.object({}),
@@ -647,22 +664,17 @@ export const methodParams = {
    * What the trackers last said, from the host's shared reading; answered at once with
    * `trackerReadingResult` (see `tracker.ts`), where a ref not read yet comes back in `missing`.
    * `detail: 'detail'` costs a call per ref at the tracker, so it is only accepted with `refs`.
-   * `parts: true` (2.19.0), with `epic`: the refs the epic's parts hold as well as the refs the epic
-   * names — the list `context.parts` carries — in one answer. A host before 2.19.0 strips it and
-   * answers the epic's own refs, so a module that needs the parts' refs from an older host still asks
-   * for the ones the answer did not cover.
+   * `parts` (2.19.0) is no longer read (2.137.0): a scope is a space's whole subtree at any depth, so `epic`
+   * already covers its parts and everything under them. Still accepted, so an older module's call parses.
    */
   'tracker.get': z
     .object({ ...trackerScope, detail: z.enum(TRACKER_DETAILS).default('summary'), parts: z.boolean().optional() })
     .refine(oneScope, { message: ONE_SCOPE })
     .refine((p) => p.detail === 'summary' || p.refs !== undefined, {
       message: 'detail is read a ref at a time, so ask for it by refs',
-    })
-    .refine((p) => p.parts !== true || p.epic !== undefined, {
-      message: "parts are an epic's, so ask for them with epic",
     }),
   /**
-   * Read the trackers again, for these refs or this epic or the whole project, and answer when the read lands.
+   * Read the trackers again, for these refs or this space's subtree (Root: the whole project), and answer when the read lands.
    * Every module on the canvas is told through `context.tracker`. See `trackerRefreshResult`. A host joins a
    * refresh to one already running rather than starting a second.
    */

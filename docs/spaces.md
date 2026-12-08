@@ -40,12 +40,13 @@ the depth-2 ancestor holds, which is wider than the space but never wrong.
 Narrow by the **subtree**: what belongs to the picked space or to any space under it.
 
 ```ts
-import { spaceWithin } from 'kehikot-module-protocol'
+import { inSubtree } from 'kehikot-module-protocol'
 
-const shown = items.filter((item) => spaceWithin(context.space, item.space))
+const shown = items.filter((item) => inSubtree(context.space, item.space))
 ```
 
-`spaceWithin(selected, candidate)` compares ids along the path: the candidate is in when the selected
+2.137.0: this is one helper of [a space's subtree](subtree.md), which also walks, nests and rolls a subtree up, with
+Root a node like any other. `inSubtree(selected, candidate)` (`spaceWithin` before, kept as an alias) compares ids along the path: the candidate is in when the selected
 path is a prefix of its path, and, with children picked, when it is at or under one of them. A null
 selection is the whole project. Compare paths, never a bare id: ids that came from parts of two epics
 can repeat (`auth/login` and `billing/login`); a space a host makes is given an id unique in the whole

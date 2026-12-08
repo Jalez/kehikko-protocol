@@ -3,7 +3,9 @@ import { clipText, flat, fromPlaceWords, messageToWords, agentMessageSchema, age
 import { ref } from './fragments.js';
 import { editedFiles, pathMatches, pathPatternOk, plainPath } from './guards.js';
 import { LIMITS } from './limits.js';
-import { placeSpace, spaceFromEpicParts, spaceWithin } from './spaces.js';
+import { placeSpace } from './spaces.js';
+import { spaceFromEpicParts } from './compat.js';
+import { inSubtree } from './subtree.js';
 /**
  * 2.114.0. A project's NOTICE BOARD: what agent sessions, modules and the person say is true there NOW —
  * "I am rewriting server/auth, done by evening", "main is frozen for the release". A message
@@ -351,7 +353,7 @@ export const noticeBoardSchema = z.object({
 });
 /**
  * THE RULE for who a notice is said to: not its own session; every session in the project, or the ones at
- * the place — its kehikko, and its space or one under it (`spaceWithin`; from the older `epic` and
+ * the place — its kehikko, and its space or one under it (`inSubtree`; from the older `epic` and
  * `parts`: at any of those parts, or at the whole epic, as for a message). Pure.
  */
 export function noticeIsFor(notice, reader) {
@@ -363,7 +365,7 @@ export function noticeIsFor(notice, reader) {
     if (place.kehikko !== undefined && place.kehikko !== reader.place.kehikko)
         return false;
     if (place.space)
-        return spaceWithin(place.space, reader.place.space?.length ? reader.place.space : (spaceFromEpicParts(reader.place.epic, reader.place.parts)?.ids ?? null));
+        return inSubtree(place.space, reader.place.space?.length ? reader.place.space : (spaceFromEpicParts(reader.place.epic, reader.place.parts)?.ids ?? null));
     if (place.epic !== undefined && place.epic !== reader.place.epic)
         return false;
     return !(place.parts?.length && reader.place.parts.length && !reader.place.parts.some((part) => place.parts.includes(part)));

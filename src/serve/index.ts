@@ -155,6 +155,7 @@ export {
   readSpaceHoldings,
   readSpacePlans,
   spaceFoldersUnder,
+  readSubtree,
   type FoundSpace,
   writeSpaceHoldings,
   writeSpacePlan,

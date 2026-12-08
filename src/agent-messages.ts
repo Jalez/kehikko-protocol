@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js'
-import { SPACE_WITH_EPIC, placeSpace, spaceGoesWithEpic, spaceWords } from './spaces.js'
+import { placeSpace, spaceWords } from './spaces.js'
+import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js'
 import { LIMITS } from './limits.js'
 import { ORCHESTRATION, SESSION_ROLES, type SessionRole } from './orchestrator.js'
 
@@ -88,7 +89,7 @@ export const messagePlaceSchema = z
     kehikko: z.string().regex(KEHIKKO_KEY).optional(),
     /**
      * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
-     * (`spaceWithin`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+     * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
      */
     space: placeSpace.optional(),
   })

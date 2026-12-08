@@ -181,6 +181,7 @@ export {
   METHODS,
   METHOD_NAMES,
   methodParams,
+  trackerScopeOf,
   methodResults,
   resultSchemaFor,
   navigationResult,
@@ -692,7 +693,6 @@ export {
   finishLine,
   mapLine,
   MAP_TOOL_NAMES,
-  orchestratorLine,
   parentLine,
   startNotes,
   changeNotes,
@@ -1161,22 +1161,6 @@ export {
   type SpaceStateInput,
 } from './space-links.js'
 
-/* How the kehikot of one place work together (2.121.0). Deprecated 2.130.0: a space has one kehikko. See `kehikko-flows.ts`. */
-export {
-  FLOW_PLACE,
-  flowPlaceKey,
-  flowLabelSchema,
-  kehikkoHandSchema,
-  kehikkoFlowPlaceSchema,
-  KEHIKKO_FLOWS_VERSION,
-  kehikkoFlowsFileSchema,
-  flowRefusal,
-  type KehikkoHand,
-  type KehikkoFlowPlace,
-  type KehikkoFlowsFile,
-  type HandAsk,
-} from './kehikko-flows.js'
-
 /* Threads between conversations, derived from their messages (2.121.0). See `threads.ts`. */
 export { threadsOf, type Thread, type ThreadSide, type ThreadMessage } from './threads.js'
 
@@ -1186,8 +1170,6 @@ export {
   ORCHESTRATOR_ROLE,
   ORCHESTRATION,
   ORCHESTRATOR_SETTINGS,
-  orchestrationMarker,
-  ORCHESTRATOR_TOOL_NAMES,
   PARENT_TOOL_NAMES,
   SUB_SPACES_HEAD,
   subSpacesMarker,
@@ -1197,7 +1179,6 @@ export {
   orchestrationStepSchema,
   RUN_WAITS,
   ORCHESTRATOR_ACTS,
-  ORCHESTRATION_HEAD,
   WATCH_FIRES,
   WATCH_WHEN_NAMES,
   WATCH_ID,
@@ -1212,8 +1193,6 @@ export {
   wakePace,
   heartbeatAfterMs,
   digestName,
-  DIGEST_LAST,
-  orchestratorDigest,
   PARENT_DIGEST_LAST,
   parentDigest,
   type SessionRole,
@@ -2048,14 +2027,6 @@ export {
   spaceNodeSchema,
   spaceTreeSchema,
   spaceIdsOf,
-  spaceWithin,
-  spaceBelow,
-  familyOf,
-  rootFamily,
-  spaceUnder,
-  epicPartsOf,
-  spaceFromEpicParts,
-  spaceAgrees,
   spaceSaid,
   spaceWords,
   spaceIdFor,
@@ -2070,9 +2041,41 @@ export {
   type Space,
   type SpaceNode,
   type SpaceLike,
-  type SpaceFamily,
 } from './spaces.js'
 export { placeSpaceDefaults } from './door.js'
+
+/* 2.137.0: a space's subtree, the one rule at every depth; Root is a node like any other. See docs/subtree.md. */
+export {
+  ROOT_SPACE_NAME,
+  spaceRefSchema,
+  rooted,
+  nodeOf,
+  relDepth,
+  walk,
+  flatten,
+  rollUp,
+  unionOf,
+  nest,
+  inSubtree,
+  sameSpace,
+  strictlyBelow,
+  familyOf,
+  rootFamily,
+  spaceWithin,
+  spaceUnder,
+  spaceArgument,
+  SPACE_ALIASES,
+  doorSpaceOf,
+  spaceOfKehikotPath,
+  type SpaceRef,
+  type SubtreeNode,
+  type Nested,
+  type SpaceFamily,
+  type DoorSpace,
+} from './subtree.js'
+
+/* 2.137.0: the older place words (epic and parts), read and said only at the edges. */
+export { epicPartsOf, spaceFromEpicParts, spaceAgrees } from './compat.js'
 
 /* 2.133.0: module instances belong to the space, not the kehikko. */
 export {

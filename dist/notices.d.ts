@@ -1287,8 +1287,8 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
             space?: string[] | null | undefined;
         };
     };
-    permanent: boolean;
     rev: number;
+    permanent: boolean;
     wants?: "permanent" | undefined;
     stale?: true | undefined;
 }, {
@@ -1318,8 +1318,8 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
         person?: unknown;
     };
     about?: unknown;
-    permanent?: boolean | undefined;
     rev?: number | undefined;
+    permanent?: boolean | undefined;
     wants?: unknown;
     stale?: unknown;
 }>, {
@@ -1354,8 +1354,8 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
             space?: string[] | null | undefined;
         };
     };
-    permanent: boolean;
     rev: number;
+    permanent: boolean;
     wants?: "permanent" | undefined;
     stale?: true | undefined;
 }, {
@@ -1385,8 +1385,8 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
         person?: unknown;
     };
     about?: unknown;
-    permanent?: boolean | undefined;
     rev?: number | undefined;
+    permanent?: boolean | undefined;
     wants?: unknown;
     stale?: unknown;
 }>;
@@ -1399,7 +1399,7 @@ export declare const endedNoticeSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
+    why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
 }, {
     at: string;
     id: number;
@@ -1495,14 +1495,14 @@ export declare const workFactsSchema: z.ZodObject<{
     changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
 }, "strip", z.ZodTypeAny, {
     folder: string;
+    changed?: string[] | undefined;
     branch?: string | undefined;
     checkout?: "main" | "linked" | undefined;
-    changed?: string[] | undefined;
 }, {
     folder: string;
+    changed?: unknown;
     branch?: unknown;
     checkout?: unknown;
-    changed?: unknown;
 }>;
 export type WorkFacts = z.infer<typeof workFactsSchema>;
 /**
@@ -1534,14 +1534,14 @@ export declare const sessionFactsSchema: z.ZodObject<{
         changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
         folder: string;
+        changed?: string[] | undefined;
         branch?: string | undefined;
         checkout?: "main" | "linked" | undefined;
-        changed?: string[] | undefined;
     }, {
         folder: string;
+        changed?: unknown;
         branch?: unknown;
         checkout?: unknown;
-        changed?: unknown;
     }>, "many">>>;
     refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
     warned: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>>;
@@ -1549,9 +1549,9 @@ export declare const sessionFactsSchema: z.ZodObject<{
     refs?: string[] | undefined;
     work?: {
         folder: string;
+        changed?: string[] | undefined;
         branch?: string | undefined;
         checkout?: "main" | "linked" | undefined;
-        changed?: string[] | undefined;
     }[] | undefined;
     working?: boolean | undefined;
     running?: boolean | undefined;
@@ -1656,8 +1656,8 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             };
         };
-        permanent: boolean;
         rev: number;
+        permanent: boolean;
         wants?: "permanent" | undefined;
         stale?: true | undefined;
     }[], unknown>;
@@ -1665,7 +1665,7 @@ export declare const noticeBoardSchema: z.ZodObject<{
     ended: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
         id: number;
-        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
+        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
     }[], unknown>;
     overlaps: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
@@ -1722,15 +1722,10 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             };
         };
-        permanent: boolean;
         rev: number;
+        permanent: boolean;
         wants?: "permanent" | undefined;
         stale?: true | undefined;
-    }[];
-    ended: {
-        at: string;
-        id: number;
-        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "expired" | "off";
     }[];
     overlaps: {
         at: string;
@@ -1747,6 +1742,11 @@ export declare const noticeBoardSchema: z.ZodObject<{
         };
         kind: "space" | "ref" | "branch" | "folder";
     }[];
+    ended: {
+        at: string;
+        id: number;
+        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+    }[];
     met: {
         at: string;
         id: number;
@@ -1756,8 +1756,8 @@ export declare const noticeBoardSchema: z.ZodObject<{
     more?: unknown;
     rev?: unknown;
     notices?: unknown;
-    ended?: unknown;
     overlaps?: unknown;
+    ended?: unknown;
     met?: unknown;
 }>;
 export type NoticeBoard = z.infer<typeof noticeBoardSchema>;
@@ -1774,7 +1774,7 @@ export interface NoticeReader {
 }
 /**
  * THE RULE for who a notice is said to: not its own session; every session in the project, or the ones at
- * the place — its kehikko, and its space or one under it (`spaceWithin`; from the older `epic` and
+ * the place — its kehikko, and its space or one under it (`inSubtree`; from the older `epic` and
  * `parts`: at any of those parts, or at the whole epic, as for a message). Pure.
  */
 export declare function noticeIsFor(notice: Pick<Notice, 'to' | 'from'>, reader: NoticeReader): boolean;
