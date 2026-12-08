@@ -84,6 +84,7 @@ export const METHOD_SINCE = {
     'spaces.states': '2.132.0',
     'spaces.link': '2.132.0',
     'spaces.parent': '2.132.0',
+    'spaces.create': '2.144.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export const CAPABILITY_SINCE = {

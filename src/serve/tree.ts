@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { isAbsolute } from 'node:path'
+import { dirname, isAbsolute } from 'node:path'
 
 import { HOLDINGS_FILE, HOLDINGS_VERSION, partHoldings, type PartHoldings } from '../holdings.js'
 import { LIMITS } from '../limits.js'
 import { PLAN_FILE, PLAN_VERSION, planIn, planSchema, type Plan, type PlanInput } from '../plan.js'
 import { KEHIKOT_DIR, MODULE_FOLDER, MOVED_FILE, MOVES_FILE, SPACE_RECORD_FILE, TREE_MODULES, TREE_SPACES, HOST_FOLDER, kehikotDir, moduleDir, moduleFolder, spaceDir, spaceDirUnder, within } from '../project.js'
 import { SPACE_ID, spaceIdsOf, type SpaceLike } from '../spaces.js'
-import { readKehikotMoves, readMovedFile, type KehikotMove, type MovedEntry } from '../tree.js'
+import { movedFileSchema, readKehikotMoves, readMovedFile, relocateKehikotPath, type KehikotMove, type MovedEntry } from '../tree.js'
 import { nest, nodeOf, type Nested, type SubtreeNode } from '../subtree.js'
 import { spaceOwnIn, spaceOwnSchema, type SpaceOwn, type SpaceOwnInput } from '../space-loop.js'
 import type { SpaceNode } from '../spaces.js'
@@ -79,20 +79,31 @@ export interface FoundSpace {
 }
 
 /**
- * THE walk of the tree's folders: the space at `from` (`[]`, Root, by default) and every space folder under it,
- * depth first, by name — the one helper every subtree read is made of, at every depth, Root being a space like any
- * other. Under a `.kehikot` folder or a copy of one. Bounded by `LIMITS.SPACES` and `LIMITS.SPACE_DEPTH`; links
- * are not followed and a name that is no space id is skipped; `[]` when `from` has no folder. The HOST's read of what is
- * on disk: a module reads the tree from `spaces.tree` and its own subtree through the protocol's subtree core
- * (`readSubtree`), never from folders.
+ * 2.144.0. A name under a space's `spaces/` that the walk did not take as a space, and why: `name` — not a space id
+ * (`SPACE_ID`); `not-folder` — a file or a link, not a folder; `deep` — a folder below `LIMITS.SPACE_DEPTH`; `many` — past
+ * `LIMITS.SPACES` spaces. `above` is the path of ids of the space whose `spaces/` holds it, `dir` its path. A name
+ * starting with `.` (`.DS_Store`, a move's staging folder) is the system's or a move's, and is not reported.
  */
-export function spaceFoldersUnder(kehikotFolder: string, from: SpaceLike | null = []): FoundSpace[] {
+export interface BadSpaceFolder {
+  above: string[]
+  name: string
+  dir: string
+  why: 'name' | 'not-folder' | 'deep' | 'many'
+}
+
+/**
+ * 2.144.0. THE walk of the tree's folders, whole: every space folder at and under `from` (`spaceFoldersUnder`'s
+ * answer) and every name under a `spaces/` it did not take (`BadSpaceFolder`), so a check of a project's `.kehikot`
+ * reports what the walk skips instead of walking the folders a second way. Same bounds and order; links are never
+ * followed. Read-only.
+ */
+export function walkSpaceFolders(kehikotFolder: string, from: SpaceLike | null = []): { spaces: FoundSpace[]; bad: BadSpaceFolder[] } {
   const start = spaceIdsOf(from)
   const top = spaceDirUnder(kehikotFolder, start)
-  if (!isDir(top)) return []
+  const bad: BadSpaceFolder[] = []
+  if (!isDir(top)) return { spaces: [], bad }
   const out: FoundSpace[] = [{ ids: start, dir: top }]
   const walk = (dir: string, above: string[]): void => {
-    if (above.length >= LIMITS.SPACE_DEPTH) return
     let names: string[]
     try {
       names = readdirSync(`${dir}/${TREE_SPACES}`).sort()
@@ -100,16 +111,40 @@ export function spaceFoldersUnder(kehikotFolder: string, from: SpaceLike | null 
       return
     }
     for (const name of names) {
-      if (out.length > LIMITS.SPACES || !SPACE_ID.test(name)) continue
+      if (name.startsWith('.')) continue
       const at = `${dir}/${TREE_SPACES}/${name}`
-      if (!isDir(at)) continue
+      const why: BadSpaceFolder['why'] | null = !SPACE_ID.test(name)
+        ? 'name'
+        : !isDir(at)
+          ? 'not-folder'
+          : above.length >= LIMITS.SPACE_DEPTH
+            ? 'deep'
+            : out.length > LIMITS.SPACES
+              ? 'many'
+              : null
+      if (why) {
+        bad.push({ above: [...above], name, dir: at, why })
+        continue
+      }
       const ids = [...above, name]
       out.push({ ids, dir: at })
       walk(at, ids)
     }
   }
   walk(top, start)
-  return out
+  return { spaces: out, bad }
+}
+
+/**
+ * THE walk of the tree's folders: the space at `from` (`[]`, Root, by default) and every space folder under it,
+ * depth first, by name — the one helper every subtree read is made of, at every depth, Root being a space like any
+ * other. Under a `.kehikot` folder or a copy of one. Bounded by `LIMITS.SPACES` and `LIMITS.SPACE_DEPTH`; links
+ * are not followed and a name that is no space id is skipped (2.144.0: `walkSpaceFolders` is the same walk and says
+ * what it skipped); `[]` when `from` has no folder. The HOST's read of what is on disk: a module reads the tree from
+ * `spaces.tree` and its own subtree through the protocol's subtree core (`readSubtree`), never from folders.
+ */
+export function spaceFoldersUnder(kehikotFolder: string, from: SpaceLike | null = []): FoundSpace[] {
+  return walkSpaceFolders(kehikotFolder, from).spaces
 }
 
 /** A small JSON object file under the project, or null: no link out, a regular file, at most `bytes`. */
@@ -566,6 +601,72 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
 export function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean {
   const dir = moduleDir(projectPath, moduleId, null)
   return dir !== null && before(`${dir}/${MOVED_FILE}.json`) !== null
+}
+
+/**
+ * 2.144.0. One file a module LEFT in its old flat folder when it moved into the tree, moved after: `rel` (relative to
+ * `.kehikot/<m>/`) copied to `to` (a path in a space's `modules/<m>/`), read back byte for byte, and noted in the
+ * module's `moved.json` — the same record the whole move wrote, so it happens once and `relocateKehikotPath` follows
+ * it. The flat file is never touched. `waiting`: the module has not moved (no `moved.json`), and the file stays where
+ * the module still reads it — it moves with the module's own move, or after it; `already`: `moved.json` covers it
+ * (moved with its folder, or before); `nothing`: there is no such file (nothing is written); `moved`; `refused` with a sentence: the place it
+ * goes holds something already, the space has no folder, or `moved.json` cannot be read. Never throws.
+ */
+export function moveLeftIntoTree(
+  projectPath: string | null | undefined,
+  moduleId: string,
+  rel: string,
+  to: { space: SpaceLike | null; path: string },
+): { outcome: 'moved' | 'already' | 'nothing' | 'waiting' | 'refused'; why: string } {
+  const refused = (why: string) => ({ outcome: 'refused' as const, why })
+  const root = rootOf(projectPath)
+  if (root === null || !rel || !to.path || !safeRel(rel) || !safeRel(to.path)) return refused('There is no project, or that is not a path inside the module’s folder.')
+  let folder: string
+  let rootDir: string
+  let dir: string
+  try {
+    folder = moduleFolder(moduleId)
+    rootDir = moduleDir(root, moduleId, [])!
+    dir = moduleDir(root, moduleId, to.space)!
+  } catch (error) {
+    return refused((error as Error).message)
+  }
+  const switchFile = `${rootDir}/${MOVED_FILE}.json`
+  const text = before(switchFile)
+  if (text === null) return { outcome: 'waiting', why: '' }
+  let had: { version: 1; at: string; moved: MovedEntry[] }
+  try {
+    had = movedFileSchema.parse(JSON.parse(text))
+  } catch {
+    return refused(`${switchFile.slice(root.length + 1)} cannot be read, so nothing more was moved.`)
+  }
+  const relFrom = `${KEHIKOT_DIR}/${folder}/${rel}`
+  if (relocateKehikotPath(relFrom, [], had.moved) !== relFrom) return { outcome: 'already', why: '' }
+  const from = `${root}/${relFrom}`
+  const target = `${dir}/${to.path}`
+  const relTo = target.slice(root.length + 1)
+  const note = (): void => writeAtomic(switchFile, `${JSON.stringify({ ...had, moved: [...had.moved, { from: relFrom, to: relTo }] }, null, 2)}\n`)
+  const found = lstatSync(from, { throwIfNoEntry: false })
+  try {
+    if (!found?.isFile()) return { outcome: 'nothing', why: '' }
+    if (!isDir(spaceDir(root, to.space)!)) return refused(`The space ${spaceIdsOf(to.space).join('/') || 'Root'} has no folder in ${KEHIKOT_DIR}/: read the tree again.`)
+    if (lstatSync(target, { throwIfNoEntry: false })) return refused(`${relTo} is there already, and so is ${relFrom}: put one of them away, and the other is read.`)
+    if (!within(root, from) || !within(root, target)) return refused(`${relFrom} or ${relTo} is outside the project.`)
+    if (had.moved.length >= LIMITS.MOVED_ENTRIES) return refused(`${switchFile.slice(root.length + 1)} is full.`)
+    const bytes = readFileSync(from)
+    const staging = `${target}.staging-${process.pid}`
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(staging, bytes)
+    if (!readFileSync(staging).equals(bytes)) {
+      rmSync(staging, { force: true })
+      return refused(`${relFrom} did not read back as copied; it is where it was.`)
+    }
+    renameSync(staging, target)
+    note()
+  } catch (error) {
+    return refused(`${relFrom} was not moved into the tree: ${(error as Error).message}. It is where it was.`)
+  }
+  return { outcome: 'moved', why: '' }
 }
 
 /**

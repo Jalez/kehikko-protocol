@@ -104,8 +104,10 @@ export declare const CAPABILITIES: {
      * Ask the host to edit the open project's list of an epic's parts: add one, rename one, move one,
      * remove one. See `parts.set`. A write into the epic, read back by every module in `context.parts`.
      * The host is the list's only writer and decides; a module offers the edit on a person's press.
+     * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
+     * every depth, under the one capability.
      */
-    readonly 'parts:set': "Ask the host to add, rename, move or remove a part of an epic. The host decides, and every module is told.";
+    readonly 'parts:set': "Ask the host to add a space at any depth, or add, rename, move or remove a part of an epic. The host decides, and every module is told.";
     /**
      * Say what this module's things are doing NOW: working, needing the person, finished. A write into
      * the host's marks, read back by nobody else as data; the host draws it. See `activity.set` and
@@ -359,6 +361,8 @@ export declare const METHODS: {
     readonly 'spaces.link': "spaces:links";
     /** The person's switch of whether a parent space runs its sub-spaces, from a page on their press (2.132.0). */
     readonly 'spaces.parent': "spaces:links";
+    /** A new space at any depth, from a page on the person's press (2.144.0): the tree's edit, as `parts.set` one level down. */
+    readonly 'spaces.create': "parts:set";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3604,6 +3608,20 @@ export declare const methodParams: {
     }, {
         space: string[];
         runs: boolean;
+    }>;
+    /** 2.144.0. From a page, on the person's press: a new space in `space` (`[]`: Root), at any depth; answered with `spacesCreateResult`. */
+    readonly 'spaces.create': z.ZodObject<{
+        space: z.ZodArray<z.ZodString, "many">;
+        name: z.ZodString;
+        after: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        space: string[];
+        after?: string | null | undefined;
+    }, {
+        name: string;
+        space: string[];
+        after?: string | null | undefined;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */

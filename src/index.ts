@@ -1372,6 +1372,8 @@ export {
   type ChecklistListsJson,
   sessionsPlaceOfParams,
   sessionsPlaceOfResult,
+  /* 2.144.0: the space a session is filed under, at any depth. */
+  placeOfSpace,
   type SessionsPlaceOfResult,
   /* 2.86.0 */
   workWantSchema,
@@ -1476,6 +1478,9 @@ export {
   spacesLinkResult,
   spacesParentParams,
   spacesParentResult,
+  /* 2.144.0: a new space at any depth. */
+  spacesCreateParams,
+  spacesCreateResult,
   spaceLinkCallRefusal,
   spaceLinkOwnerRefusal,
   type ParentMark,
@@ -1489,6 +1494,7 @@ export {
   type SpaceStateRow,
   type SpacesLinkResult,
   type SpacesParentResult,
+  type SpacesCreateResult,
   /* 2.134.0: each space's kehikko, and the plans' steps started or not. */
   spaceKehikkoSchema,
   spaceMapNodeSchema,
@@ -2042,6 +2048,8 @@ export {
   spaceNodeSchema,
   spaceTreeSchema,
   spaceIdsOf,
+  /* 2.144.0: the children picked in a space. */
+  pickedOf,
   spaceSaid,
   spaceWords,
   spaceIdFor,

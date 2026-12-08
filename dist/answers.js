@@ -88,6 +88,8 @@ export const ANSWERS_MORE_METHODS = [
     'spaces.states',
     'spaces.link',
     'spaces.parent',
+    /* 2.144.0 */
+    'spaces.create',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

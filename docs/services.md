@@ -183,7 +183,9 @@ Not a service but a host method, under **`sessions:place`**, from a module's ser
 (`SERVER_PROJECT_METHODS`): `sessions.placeOf { session }` answers `{ place: { epic, parts, kehikko } |
 null }` for the agent session with that id, from the records the host already reads for its door (the
 modules that issued place tokens in the project, at `RECORDED_PLACE_PATH`). A module whose work is
-started from a session uses it instead of reading the agent module's own folder.
+started from a session uses it instead of reading the agent module's own folder. 2.144.0: the place also
+says `space`, the whole path of ids at any depth (`[]`: Root); `placeOfSpace(place)` reads it, falling back
+to the epic and parts from an older host.
 
 ## Adding a service
 

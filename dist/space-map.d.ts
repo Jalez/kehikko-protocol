@@ -687,3 +687,58 @@ export declare const spacesParentResult: z.ZodEffects<z.ZodObject<{
 export type SpacesParentResult = z.infer<typeof spacesParentResult>;
 /** The methods of the spaces' map that only a page asks, and only on the person's fresh press. */
 export declare const SPACE_PRESSED_METHODS: readonly ["spaces.parent"];
+/**
+ * 2.144.0. `spaces.create`: a new space, called `name`, made IN the space `space` — `[]` is Root, so a top-level space
+ * — at any depth, by the one rule `edit_space`'s create follows. `after`: the sibling it goes right after, `null` for
+ * first, absent for last. The HOST makes the new space's id (`spaceIdFor`) and its folder, and is the tree's only
+ * writer; a module asks, from its page, on the person's press. Under `parts:set`, the capability for edits of the tree
+ * (`parts.set` is the same edit one level down, kept for older modules).
+ */
+export declare const spacesCreateParams: z.ZodObject<{
+    space: z.ZodArray<z.ZodString, "many">;
+    name: z.ZodString;
+    after: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    space: string[];
+    after?: string | null | undefined;
+}, {
+    name: string;
+    space: string[];
+    after?: string | null | undefined;
+}>;
+/**
+ * What came of a `spaces.create`. `changed`: the space is made and `space` is its whole path of ids (the parent's,
+ * then the new id). `declined`: the host will not (no such space to make it in, the tree is full or too deep, an
+ * `after` that is no sibling, not now), and `why` says so; `space` is null.
+ */
+export declare const spacesCreateResult: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    outcome: z.ZodEnum<["changed", "declined"]>;
+    space: z.ZodDefault<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    space: string[] | null;
+    why: string;
+    outcome: "declined" | "changed";
+}, {
+    outcome: "declined" | "changed";
+    space?: string[] | null | undefined;
+    why?: string | undefined;
+}>, {
+    space: string[] | null;
+    why: string;
+    outcome: "declined" | "changed";
+}, {
+    outcome: "declined" | "changed";
+    space?: string[] | null | undefined;
+    why?: string | undefined;
+}>, {
+    space: string[] | null;
+    why: string;
+    outcome: "declined" | "changed";
+}, {
+    outcome: "declined" | "changed";
+    space?: string[] | null | undefined;
+    why?: string | undefined;
+}>;
+export type SpacesCreateResult = z.infer<typeof spacesCreateResult>;

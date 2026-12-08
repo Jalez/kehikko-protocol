@@ -2639,19 +2639,27 @@ export declare const sessionsPlaceOfParams: z.ZodObject<{
 }, {
     session: string;
 }>;
-/** The place: the epic, the parts and the kehikko key, as the record says it now; `null` when no record names that session. */
+/**
+ * The place: the epic, the parts and the kehikko key, as the record says it now; `null` when no record names that session.
+ * 2.144.0: `space`, the space it is filed under as its whole path of ids at any depth, `[]` for Root — what a
+ * conversation below a part, or at Root, is placed by, which epic and parts cannot say. Absent from an older host: read
+ * the place with `placeOfSpace`, which falls back to the epic and parts.
+ */
 export declare const sessionsPlaceOfResult: z.ZodObject<{
     place: z.ZodNullable<z.ZodObject<{
         epic: z.ZodNullable<z.ZodString>;
         parts: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
         kehikko: z.ZodNullable<z.ZodString>;
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
         epic: string | null;
         parts: string[];
         kehikko: string | null;
+        space?: string[] | undefined;
     }, {
         epic: string | null;
         kehikko: string | null;
+        space?: string[] | undefined;
         parts?: string[] | undefined;
     }>>;
 }, "strip", z.ZodTypeAny, {
@@ -2659,12 +2667,21 @@ export declare const sessionsPlaceOfResult: z.ZodObject<{
         epic: string | null;
         parts: string[];
         kehikko: string | null;
+        space?: string[] | undefined;
     } | null;
 }, {
     place: {
         epic: string | null;
         kehikko: string | null;
+        space?: string[] | undefined;
         parts?: string[] | undefined;
     } | null;
 }>;
 export type SessionsPlaceOfResult = z.infer<typeof sessionsPlaceOfResult>;
+/**
+ * 2.144.0. The space a `sessions.placeOf` place is filed under, as a path of ids (`[]`: Root): its `space` when the host
+ * said one, else the older epic and parts read through the one compatibility mapping (`spaceFromEpicParts`) — an epic
+ * with several parts is the epic. Null when there is no place, or an older host's place names no epic (it cannot say
+ * whether that is Root). Pure.
+ */
+export declare function placeOfSpace(place: SessionsPlaceOfResult['place'] | null | undefined): string[] | null;

@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.144.0 — 2026-12-09
+
+Kind: feature
+
+The gaps module builders met on the tree, closed by the one rule at every depth. **Additive**; `PROTOCOL` is still 2.
+
+- `spaces.create { space, name, after? }` under `parts:set` (the tree's edit at every depth; `parts.set` is the same edit one level down): from a page on the person's press, a new space in `space` — `[]` makes a top-level one, any path a sub-space at any depth. Answered with `spacesCreateResult` (`changed` with the new space's whole path, or `declined` with why). In `ANSWERS_MORE_METHODS`. See [the spaces' map](docs/space-map.md).
+- `sessions.placeOf`: the place says `space`, the session's whole path of ids at any depth, `[]` for Root (absent from an older host). `placeOfSpace(place)` reads it, falling back to the epic and parts (`spaceFromEpicParts`).
+- `/proposals/store`: `fileKeeper(ID, { space })` (`FileKeeperOptions`; a space, `[]` for Root, or a function of the project) keeps the book in that space's module folder once the host has moved the project to the tree; before, the flat folder as ever. The book follows the module's own move; a book the move left in the flat folder is moved in once. `bookPath(p, id, name, space?)`.
+- `/serve`: `moveLeftIntoTree(p, id, rel, to)` — one file a module left in its flat folder, copied into the tree after the module moved, read back and noted in its `moved.json` (so once, and `relocateKehikotPath` follows it); the flat file is kept.
+- `/serve`: `walkSpaceFolders(kehikot, from?)` — the walk `spaceFoldersUnder` is made of, answering also every name under a `spaces/` it skipped (`BadSpaceFolder`: `name`, `not-folder`, `deep`, `many`), so a check of the folders uses the same walk.
+- `pickedOf` is exported from the root.
+
 ## 2.143.0 — 2026-12-09
 
 Kind: feature

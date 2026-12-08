@@ -321,3 +321,33 @@ export type SpacesParentResult = z.infer<typeof spacesParentResult>
 
 /** The methods of the spaces' map that only a page asks, and only on the person's fresh press. */
 export const SPACE_PRESSED_METHODS = ['spaces.parent'] as const
+
+/* ---------------------------------------------------------------- spaces.create (2.144.0) */
+
+/**
+ * 2.144.0. `spaces.create`: a new space, called `name`, made IN the space `space` — `[]` is Root, so a top-level space
+ * — at any depth, by the one rule `edit_space`'s create follows. `after`: the sibling it goes right after, `null` for
+ * first, absent for last. The HOST makes the new space's id (`spaceIdFor`) and its folder, and is the tree's only
+ * writer; a module asks, from its page, on the person's press. Under `parts:set`, the capability for edits of the tree
+ * (`parts.set` is the same edit one level down, kept for older modules).
+ */
+export const spacesCreateParams = z.object({
+  space: spaceOrRoot,
+  name: z.string().trim().min(1).max(LIMITS.TITLE),
+  after: z.string().regex(SPACE_ID).nullable().optional(),
+})
+
+/**
+ * What came of a `spaces.create`. `changed`: the space is made and `space` is its whole path of ids (the parent's,
+ * then the new id). `declined`: the host will not (no such space to make it in, the tree is full or too deep, an
+ * `after` that is no sibling, not now), and `why` says so; `space` is null.
+ */
+export const spacesCreateResult = z
+  .object({
+    outcome: z.enum(['changed', 'declined']),
+    space: spaceIdsSchema.nullable().default(null),
+    why: z.string().max(LIMITS.REASON).default(''),
+  })
+  .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] })
+  .refine((r) => r.outcome !== 'changed' || r.space !== null, { message: 'a made space says its path', path: ['space'] })
+export type SpacesCreateResult = z.infer<typeof spacesCreateResult>

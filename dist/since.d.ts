@@ -82,6 +82,7 @@ export declare const METHOD_SINCE: {
     readonly 'spaces.states': "2.132.0";
     readonly 'spaces.link': "2.132.0";
     readonly 'spaces.parent': "2.132.0";
+    readonly 'spaces.create': "2.144.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export declare const CAPABILITY_SINCE: {
@@ -454,6 +455,7 @@ export declare const SINCE: {
         readonly 'spaces.states': "2.132.0";
         readonly 'spaces.link': "2.132.0";
         readonly 'spaces.parent': "2.132.0";
+        readonly 'spaces.create': "2.144.0";
     };
     readonly capabilities: {
         readonly 'epics:read': "0.25.0";
