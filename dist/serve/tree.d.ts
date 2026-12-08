@@ -94,7 +94,7 @@ export declare function writeSpaceOwn(projectPath: string | null | undefined, mo
     changed: boolean;
 } | null;
 /**
- * 2.140.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * 2.141.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
  * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
  */
 export declare function projectOnTree(projectPath: string | null | undefined): boolean;
@@ -105,7 +105,7 @@ export declare function readMoved(projectPath: string | null | undefined, module
 /** What moving a module's old folder into the tree did. */
 export interface TreeAdopted {
     /**
-     * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.140.0: in a
+     * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.141.0: in a
      * project the host moved, `moved.json` is written all the same, with nothing in it); `refused`: see `why`.
      */
     outcome: 'moved' | 'already' | 'nothing' | 'refused';
@@ -130,7 +130,7 @@ export interface TreeCopy {
         path: string;
     };
     /**
-     * 2.140.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
+     * 2.141.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
      * epic's data and is split by space (each space's part of `notes.json` as its own file). `from` still names the old
      * file it came from, for `moved.json`; one `from` may go to many spaces. Read back byte for byte like a copy.
      */

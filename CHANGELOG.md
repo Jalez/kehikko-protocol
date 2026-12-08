@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.140.0 — 2026-12-08
+## 2.141.0 — 2026-12-08
 
 Kind: feature
 
@@ -20,6 +20,17 @@ A module whose one old file holds every epic's data can split it by space when i
 - `/serve`: `copyIntoTree`'s pieces take `text`, written in place of copying `from` (which still names the old file, for `moved.json`; one `from` may go to many spaces). Read back byte for byte; two written pieces for one file are refused before anything is written.
 - `/serve`: `copyIntoTree` and `adoptRootFolder` with nothing to move, in a project the host moved, still write the module's `moved.json` (with nothing in it), so the module reads and writes the tree from then on instead of a flat folder that never existed.
 - `/serve`: `projectOnTree(p)`, the host's switch read from disk (Root's `modules/host/space.json`, `SPACE_RECORD_FILE`): what `context.storage` says, for a module's server with no page context, such as its MCP door.
+- `/serve`: `copyIntoTree` and `adoptRootFolder` work from the project as it resolves, so a project named through a link (macOS's `/var`, a linked projects folder) is no longer refused as outside itself.
+
+## 2.140.0 — 2026-12-08
+
+Kind: feature
+
+An open decision is somebody's move, never only a wait. **Additive**; `PROTOCOL` is still 2.
+
+- `turnOf`: a new rule 5, after the conversations and before `blocked`: an open decision gate (`kind: 'decision'`, in `TurnInput.decisions`) is `you`, "A decision waits for you: <title>.", unless its owner names an agent — one of the step's conversations (its session), their agent module (its id or name) or a module id — which makes it `agent`, "<agent> has a decision to make: <title>." (`decisionAgent`). An owner in words (a person, a role) is the person's. Before, it was `blocked`.
+- `stepsStatusOf` collects the open decision gates holding each step (its own and those of the steps it is under), and `StepStatus.decision` (`stepDecisionSchema`: `gate`, `title`, `owner`) says which one decided the turn, under the gate's id, so a reader draws one decision once however many steps it holds. Absent from an older host; a bad one costs only itself.
+- `spaceTurnOf` takes `decisions` too: the same rule at every depth. `TurnInput.runs` may carry the agent's `module` and the `session`.
 
 ## 2.139.0 — 2026-12-08
 

@@ -321,7 +321,7 @@ export function writeSpaceOwn(projectPath, moduleId, space, own) {
     return { file, changed: true };
 }
 /**
- * 2.140.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * 2.141.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
  * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
  */
 export function projectOnTree(projectPath) {
@@ -434,8 +434,13 @@ export function copyIntoTree(projectPath, moduleId, entries) {
         return refused(error.message);
     }
     const root = rootOf(projectPath);
+    if (root === null)
+        return refused('There is no project.');
+    /* 2.141.0: every path from the project as it resolves, so a project named through a link (macOS's /var, a linked
+       projects folder) is compared with the folders it really holds instead of refused as outside itself. */
+    projectPath = root;
     const base = kehikotDir(projectPath);
-    if (root === null || base === null)
+    if (base === null)
         return refused('There is no project.');
     const rootDir = moduleDir(projectPath, moduleId, []);
     const switchFile = `${rootDir}/${MOVED_FILE}.json`;
@@ -470,7 +475,7 @@ export function copyIntoTree(projectPath, moduleId, entries) {
         plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1), ...(entry.text !== undefined ? { text: entry.text } : {}) });
     }
     if (!plan.length && !isDir(old)) {
-        /* 2.140.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
+        /* 2.141.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
         if (projectOnTree(projectPath)) {
             try {
                 mkdirSync(rootDir, { recursive: true });

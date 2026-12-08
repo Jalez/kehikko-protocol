@@ -334,7 +334,7 @@ export function writeSpaceOwn(projectPath: string | null | undefined, moduleId: 
 }
 
 /**
- * 2.140.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
+ * 2.141.0. Whether the host has moved this project's `.kehikot` to the tree: Root's `modules/host/space.json` is there.
  * The same switch `context.storage` says, for a module's server that has no page's context (its MCP door). Never throws.
  */
 export function projectOnTree(projectPath: string | null | undefined): boolean {
@@ -400,7 +400,7 @@ function copyInto(from: string, to: string): void {
 /** What moving a module's old folder into the tree did. */
 export interface TreeAdopted {
   /**
-   * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.140.0: in a
+   * `moved`: copied, read back and switched; `already`: `moved.json` was there; `nothing`: no old folder (2.141.0: in a
    * project the host moved, `moved.json` is written all the same, with nothing in it); `refused`: see `why`.
    */
   outcome: 'moved' | 'already' | 'nothing' | 'refused'
@@ -439,7 +439,7 @@ export interface TreeCopy {
   from: string
   to: { space: SpaceLike | null; path: string }
   /**
-   * 2.140.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
+   * 2.141.0. The piece's content, written instead of copying `from`: for a module whose one old file holds every
    * epic's data and is split by space (each space's part of `notes.json` as its own file). `from` still names the old
    * file it came from, for `moved.json`; one `from` may go to many spaces. Read back byte for byte like a copy.
    */
@@ -466,8 +466,12 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
     return refused((error as Error).message)
   }
   const root = rootOf(projectPath)
+  if (root === null) return refused('There is no project.')
+  /* 2.141.0: every path from the project as it resolves, so a project named through a link (macOS's /var, a linked
+     projects folder) is compared with the folders it really holds instead of refused as outside itself. */
+  projectPath = root
   const base = kehikotDir(projectPath)
-  if (root === null || base === null) return refused('There is no project.')
+  if (base === null) return refused('There is no project.')
   const rootDir = moduleDir(projectPath, moduleId, [])!
   const switchFile = `${rootDir}/${MOVED_FILE}.json`
   if (before(switchFile) !== null) return { outcome: 'already', why: '', files: 0 }
@@ -494,7 +498,7 @@ export function copyIntoTree(projectPath: string | null | undefined, moduleId: s
     plan.push({ from, to, relFrom: from.slice(root.length + 1), relTo: to.slice(root.length + 1), ...(entry.text !== undefined ? { text: entry.text } : {}) })
   }
   if (!plan.length && !isDir(old)) {
-    /* 2.140.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
+    /* 2.141.0: nothing to move in a project the host moved is still this module's switch, so it reads the tree from now on. */
     if (projectOnTree(projectPath)) {
       try {
         mkdirSync(rootDir, { recursive: true })

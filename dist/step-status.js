@@ -13,8 +13,8 @@ import { PLAN_ID } from './plan.js';
  */
 /** Whose turn a step is, each with what it means. */
 export const STEP_TURNS = {
-    you: 'The person’s move: a conversation waits for them, failed to start, or finished its turn.',
-    agent: 'A conversation is working on it, or starting to.',
+    you: 'The person’s move: a conversation waits for them, failed to start, or finished its turn; or a decision holding it is theirs.',
+    agent: 'A conversation is working on it, or starting to; or a decision holding it is an agent’s, by its owner.',
     blocked: 'A gate is open, or a step it comes after is not done.',
     done: 'The person marked it done, or every ref that delivers it is merged or closed.',
     idle: 'Nobody is on it, and nothing holds it.',
@@ -71,6 +71,15 @@ export const stepRefSchema = z.object({
     state: z.enum(STEP_REF_STATES).catch('unknown'),
 });
 /**
+ * 2.140.0. An open decision gate (`kind: 'decision'`) that decides a step's turn: the gate's `id` (the same gate on
+ * every step it holds, so a reader draws one decision once), its title, and its owner in the plan's words.
+ */
+export const stepDecisionSchema = z.object({
+    gate: planId,
+    title: z.string().min(1).max(LIMITS.TITLE),
+    owner: z.string().min(1).max(LIMITS.PLAN_OWNER).optional().catch(undefined),
+});
+/**
  * One step's status: whose `turn`, `why` in words (one or two sentences a person reads), the `runs` started for
  * it (the newest first, at most `LIMITS.STEP_RUNS`), and its delivering `refs` as the tracker reading has them.
  * Keyed as `steps.list` keys a step: `(module, id)`.
@@ -82,6 +91,8 @@ export const stepStatusSchema = z.object({
     why: z.string().max(LIMITS.REASON).catch(''),
     runs: each(stepRunSchema, LIMITS.STEP_RUNS),
     refs: each(stepRefSchema, LIMITS.PLAN_STEP_REFS),
+    /** 2.140.0. The open decision its turn is, when a decision decided it. Absent from an older host. */
+    decision: stepDecisionSchema.optional().catch(undefined),
 });
 /**
  * `steps.status`'s answer: a status for every step `steps.list` answers for the epic, in its order. Read one
@@ -113,6 +124,21 @@ const WAITS_FOR = {
     answer: 'waits for your answer',
     decision: 'ended its turn with a decision for you',
 };
+/**
+ * 2.140.0. The agent a decision's owner names, by the name to say, or null: the owner is one of the step's
+ * conversations (its session id) or their agent module (its id or its name), or a module id (`a.b`). Anything
+ * else — no owner, or a person or a role in words — is the person's. Compared without case. Pure.
+ */
+export function decisionAgent(owner, runs) {
+    const said = owner?.trim().toLowerCase();
+    if (!said)
+        return null;
+    const same = (word) => typeof word === 'string' && word.trim().toLowerCase() === said;
+    const run = runs.find((one) => same(one.session) || same(one.agent?.module) || same(one.agent?.name));
+    if (run)
+        return run.agent?.name?.trim() || owner.trim();
+    return said.includes('.') && MODULE_ID.test(said) ? owner.trim() : null;
+}
 const clip = (line) => (line.length > LIMITS.REASON ? `${line.slice(0, LIMITS.REASON - 1)}…` : line);
 /**
  * THE RULE: whose turn one step is, and why in words. The first that holds:
@@ -121,9 +147,10 @@ const clip = (line) => (line.length > LIMITS.REASON ? `${line.slice(0, LIMITS.RE
  * 2. it is set aside → `aside`, unless a conversation is working on it;
  * 3. a conversation waits for the person, or the newest start failed → `you`;
  * 4. a conversation is working, or starting → `agent`;
- * 5. a gate is open, or a step it comes after is not done → `blocked`;
- * 6. a conversation finished its turn → `you`;
- * 7. otherwise → `idle`.
+ * 5. a decision gate is open → `agent` when its owner names an agent (`decisionAgent`), else `you`, with `decision`;
+ * 6. a gate is open, or a step it comes after is not done → `blocked`;
+ * 7. a conversation finished its turn → `you`;
+ * 8. otherwise → `idle`.
  *
  * Ticking every *Done when* completes nothing: it is not read here. A conversation that is `asleep` or
  * `unknown` counts for nothing, so facts that are missing never make a step done, nor anybody's turn. Pure.
@@ -146,6 +173,13 @@ export function turnOf(input) {
     const busy = working[0] ?? input.runs.find((run) => run.state === 'starting');
     if (busy)
         return { turn: 'agent', why: clip(`${named(busy)} is ${busy.state === 'working' ? 'working on it' : 'starting'}.`) };
+    const decision = input.decisions?.[0];
+    if (decision) {
+        const agent = decisionAgent(decision.owner, input.runs);
+        return agent
+            ? { turn: 'agent', why: clip(`${agent} has a decision to make: ${decision.title}.`), decision }
+            : { turn: 'you', why: clip(`A decision waits for you: ${decision.title}.`), decision };
+    }
     if (input.holds.length > 0)
         return { turn: 'blocked', why: clip(`It waits for ${listed(input.holds)}.`) };
     const finished = input.runs.find((run) => run.state === 'finished');
@@ -181,12 +215,18 @@ export function stepsStatusOf(steps, facts) {
     };
     return steps.map((step) => {
         const holds = [];
+        const decisions = [];
         const seen = new Set();
         for (let at = step; at && !seen.has(key(at.module, at.id)); at = at.under === undefined ? undefined : byKey.get(key(at.module, at.under))) {
             seen.add(key(at.module, at.id));
-            for (const gate of at.gates)
-                if (gateOpen(gate, facts.refState) && !holds.includes(gate.title))
+            for (const gate of at.gates) {
+                if (!gateOpen(gate, facts.refState))
+                    continue;
+                if (!holds.includes(gate.title))
                     holds.push(gate.title);
+                if (gate.kind === 'decision' && !decisions.some((one) => one.gate === gate.id))
+                    decisions.push({ gate: gate.id, title: gate.title, ...(gate.owner ? { owner: gate.owner } : {}) });
+            }
             for (const id of at.after) {
                 const before = byKey.get(key(at.module, id));
                 if (before && before !== step && !done(before) && !holds.includes(before.title))
@@ -195,8 +235,8 @@ export function stepsStatusOf(steps, facts) {
         }
         const runs = [...facts.runsOf(step.module, step.id)].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMITS.STEP_RUNS);
         const refs = step.refs.map((ref) => ({ ref, state: facts.refState(ref) }));
-        const { turn, why } = turnOf({ marked: step.marked ?? null, aside: step.aside ?? null, refs, runs, holds });
-        return { module: step.module, id: step.id, turn, why, runs, refs };
+        const { turn, why, decision } = turnOf({ marked: step.marked ?? null, aside: step.aside ?? null, refs, runs, holds, decisions });
+        return { module: step.module, id: step.id, turn, why, runs, refs, ...(decision ? { decision } : {}) };
     });
 }
 /**

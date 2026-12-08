@@ -10,8 +10,8 @@ import { type PlanAside, type PlanGate, type PlanMark, type PlanStep } from './p
  */
 /** Whose turn a step is, each with what it means. */
 export declare const STEP_TURNS: {
-    readonly you: "The person’s move: a conversation waits for them, failed to start, or finished its turn.";
-    readonly agent: "A conversation is working on it, or starting to.";
+    readonly you: "The person’s move: a conversation waits for them, failed to start, or finished its turn; or a decision holding it is theirs.";
+    readonly agent: "A conversation is working on it, or starting to; or a decision holding it is an agent’s, by its owner.";
     readonly blocked: "A gate is open, or a step it comes after is not done.";
     readonly done: "The person marked it done, or every ref that delivers it is merged or closed.";
     readonly idle: "Nobody is on it, and nothing holds it.";
@@ -97,6 +97,24 @@ export declare const stepRefSchema: z.ZodObject<{
 }>;
 export type StepRef = z.infer<typeof stepRefSchema>;
 /**
+ * 2.140.0. An open decision gate (`kind: 'decision'`) that decides a step's turn: the gate's `id` (the same gate on
+ * every step it holds, so a reader draws one decision once), its title, and its owner in the plan's words.
+ */
+export declare const stepDecisionSchema: z.ZodObject<{
+    gate: z.ZodString;
+    title: z.ZodString;
+    owner: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    title: string;
+    gate: string;
+    owner?: string | undefined;
+}, {
+    title: string;
+    gate: string;
+    owner?: unknown;
+}>;
+export type StepDecision = z.infer<typeof stepDecisionSchema>;
+/**
  * One step's status: whose `turn`, `why` in words (one or two sentences a person reads), the `runs` started for
  * it (the newest first, at most `LIMITS.STEP_RUNS`), and its delivering `refs` as the tracker reading has them.
  * Keyed as `steps.list` keys a step: `(module, id)`.
@@ -122,6 +140,20 @@ export declare const stepStatusSchema: z.ZodObject<{
         ref: string;
         state: "unknown" | "merged" | "closed" | "open";
     }[], unknown>;
+    /** 2.140.0. The open decision its turn is, when a decision decided it. Absent from an older host. */
+    decision: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        gate: z.ZodString;
+        title: z.ZodString;
+        owner: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        gate: string;
+        owner?: string | undefined;
+    }, {
+        title: string;
+        gate: string;
+        owner?: unknown;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     why: string;
@@ -143,12 +175,18 @@ export declare const stepStatusSchema: z.ZodObject<{
         folder?: string | undefined;
         waits?: "decision" | "permission" | "answer" | undefined;
     }[];
+    decision?: {
+        title: string;
+        gate: string;
+        owner?: string | undefined;
+    } | undefined;
 }, {
     id: string;
     module: string;
     turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked";
     why?: unknown;
     refs?: unknown;
+    decision?: unknown;
     runs?: unknown;
 }>;
 export type StepStatus = z.infer<typeof stepStatusSchema>;
@@ -179,6 +217,11 @@ export declare const stepsStatusResult: z.ZodObject<{
             folder?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
+        decision?: {
+            title: string;
+            gate: string;
+            owner?: string | undefined;
+        } | undefined;
     }[], unknown>;
 }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
     steps: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
@@ -202,6 +245,11 @@ export declare const stepsStatusResult: z.ZodObject<{
             folder?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
+        decision?: {
+            title: string;
+            gate: string;
+            owner?: string | undefined;
+        } | undefined;
     }[], unknown>;
 }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
     steps: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
@@ -225,6 +273,11 @@ export declare const stepsStatusResult: z.ZodObject<{
             folder?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
+        decision?: {
+            title: string;
+            gate: string;
+            owner?: string | undefined;
+        } | undefined;
     }[], unknown>;
 }, z.ZodTypeAny, "passthrough">>;
 export type StepsStatusResult = z.infer<typeof stepsStatusResult>;
@@ -240,14 +293,24 @@ export interface TurnInput {
     runs: readonly (Pick<StepRun, 'state' | 'at'> & {
         agent?: {
             name?: string;
+            module?: string;
         };
+        session?: string | null;
         waits?: StepRun['waits'];
     })[];
     /** What holds it, in words: each open gate's title and each step it comes after that is not done. */
     holds: readonly string[];
+    /** 2.140.0. The open decision gates among what holds it, in order. A decision is somebody's move, never only a wait. */
+    decisions?: readonly StepDecision[];
 }
 /** A ref the tracker says is through: merged, or closed. */
 export declare const refSettled: (state: StepRefState) => boolean;
+/**
+ * 2.140.0. The agent a decision's owner names, by the name to say, or null: the owner is one of the step's
+ * conversations (its session id) or their agent module (its id or its name), or a module id (`a.b`). Anything
+ * else — no owner, or a person or a role in words — is the person's. Compared without case. Pure.
+ */
+export declare function decisionAgent(owner: string | undefined, runs: TurnInput['runs']): string | null;
 /**
  * THE RULE: whose turn one step is, and why in words. The first that holds:
  *
@@ -255,9 +318,10 @@ export declare const refSettled: (state: StepRefState) => boolean;
  * 2. it is set aside → `aside`, unless a conversation is working on it;
  * 3. a conversation waits for the person, or the newest start failed → `you`;
  * 4. a conversation is working, or starting → `agent`;
- * 5. a gate is open, or a step it comes after is not done → `blocked`;
- * 6. a conversation finished its turn → `you`;
- * 7. otherwise → `idle`.
+ * 5. a decision gate is open → `agent` when its owner names an agent (`decisionAgent`), else `you`, with `decision`;
+ * 6. a gate is open, or a step it comes after is not done → `blocked`;
+ * 7. a conversation finished its turn → `you`;
+ * 8. otherwise → `idle`.
  *
  * Ticking every *Done when* completes nothing: it is not read here. A conversation that is `asleep` or
  * `unknown` counts for nothing, so facts that are missing never make a step done, nor anybody's turn. Pure.
@@ -265,6 +329,7 @@ export declare const refSettled: (state: StepRefState) => boolean;
 export declare function turnOf(input: TurnInput): {
     turn: StepTurn;
     why: string;
+    decision?: StepDecision;
 };
 /** What `stepsStatusOf` asks of the host's live facts. Both are answered from what the host already holds. */
 export interface StepsStatusFacts {
