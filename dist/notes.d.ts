@@ -281,8 +281,9 @@ export interface NotesInput {
  * its sub-spaces (`parentLine` in place of `orchestratorLine`); `mapLine` no longer names `propose_orchestration`.
  * 16 (2.129.0): the project is the root space: a conversation placed at the project with no space is in it, and is the
  * parent of the top-level spaces (`parentLine`), so no space is parentless.
+ * 17 (2.130.0): a space has one kehikko and the Spaces Map is the only map: `mapLine` no longer names `link_kehikot`.
  */
-export declare const NOTES_VERSION = 16;
+export declare const NOTES_VERSION = 17;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -356,8 +357,12 @@ export declare const KEHIKKO_SKILLS_HEAD = "Skills of this kehikko, written by t
 export declare function researchLine(self: NotesSelf): string;
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export declare function finishLine(self: NotesSelf): string;
-/** 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`, which a current host does not have. */
-export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces", "link_kehikot"];
+/**
+ * 2.121.0. The host's tools for the Spaces Map, in the order `mapLine` says them. 2.128.0: without `propose_orchestration`,
+ * which a current host does not have. 2.130.0: without `link_kehikot`: a space has one kehikko, so there is no flow
+ * between a place's kehikot to say; what one space hands another is a link between spaces.
+ */
+export declare const MAP_TOOL_NAMES: readonly ["read_map", "link_spaces"];
 /**
  * 2.121.0. The line every agent session is told about the Spaces Map, on the host's door: what each tool does,
  * what blocks and shares mean (`BLOCKS_MEANS`, `SHARES_MEANS`, said once in `space-links.ts`), that sibling

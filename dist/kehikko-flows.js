@@ -8,6 +8,10 @@ import { SPACE_ID } from './spaces.js';
  * beside `kehikot.json`: `.kehikot/host/kehikko-flows.json`, written only by the host. A place's kehikot are a
  * list of keys of the project's kehikot — the SAME kehikko where it is used elsewhere, never a copy; kehikot
  * already narrow to the space they are opened in. Shapes and rules only. Design notes: docs/space-links.md.
+ *
+ * @deprecated 2.130.0: a space has one kehikko, and the Spaces Map is the only map. A current host neither reads nor
+ * writes `kehikko-flows.json` (one already on disk is left as it is) and has no `link_kehikot`; what one space hands
+ * another is a link between spaces (`space-links.ts`). Kept so nothing that imports these breaks; nothing new uses them.
  */
 const ID = SPACE_ID.source.replace(/^\^|\$$/g, '');
 /** A place's key in the file: its space's ids joined by `/`, or `''` for no space. */

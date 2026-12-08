@@ -71,6 +71,11 @@ its word (`SPACE_STATE_WORDS`) is its tooltip and its spoken name. Never colour 
 
 ## Kehikko flows
 
+Deprecated in 2.130.0: a space has one kehikko, and the Spaces Map is the only map. A current host neither reads nor
+writes `kehikko-flows.json` (one already on disk is left untouched) and offers no `link_kehikot`; what one space hands
+another is a link between spaces, and the spaces' conversations say the rest to each other. The shapes below stay
+exported so nothing that imports them breaks.
+
 `.kehikot/host/kehikko-flows.json`, committed beside `kehikot.json`, written only by the host:
 
 ```ts
@@ -93,8 +98,8 @@ after it.
 
 ## What agents are told
 
-Notes 13 (`mapLine`) tell every running session, once, of the host's map tools — `read_map`, `link_spaces`,
-`link_kehikot` (and, before notes 15, `propose_orchestration`) — where the door lists them, what blocks and shares mean, that siblings share
+Notes 13 (`mapLine`) tell every running session, once, of the host's map tools — `read_map`, `link_spaces` (before notes
+17 also `link_kehikot`, and before notes 15 `propose_orchestration`) — where the door lists them, what blocks and shares mean, that siblings share
 without a link, and that a plan's order is changed in the plan. A project can turn "Map and flows" off; the tools then
 say so and change nothing.
 

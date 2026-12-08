@@ -315,7 +315,7 @@ describe('threadsOf', () => {
 })
 
 describe('notes 13', () => {
-  test('a start says the map line, and the four tools by name', () => {
+  test('a start says the map line, and its tools by name', () => {
     const text = startNotes({ self: { module: 'kehikot.claude', name: 'Claude', door: 'kehikko-claude' }, place: { project: '/p', epic: 'auth', parts: [], kehikko: null }, modules: [], absent: [], hostDoor: 'kehikko' })
     for (const name of MAP_TOOL_NAMES) expect(text).toContain(name)
     expect(text).toContain(SHARES_MEANS)

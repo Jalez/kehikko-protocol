@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.130.0 — 2026-12-08
+
+Kind: feature
+
+A space has one kehikko, and the Spaces Map is the only map. What one space hands another is a link between spaces, and the spaces' conversations say the rest to each other; there is no flow between a place's several kehikot to keep. No method; `PROTOCOL` is still 2.
+
+- `MAP_TOOL_NAMES` and `mapLine` no longer name `link_kehikot`, which a current host does not have; `mapLine` says the map shows each space's kehikko. `NOTES_VERSION` 17, so running sessions hear it once.
+- `kehikko-flows.ts` (`kehikkoFlowsFileSchema`, `flowRefusal` and the rest) is deprecated: a current host neither reads nor writes `.kehikot/host/kehikko-flows.json`. Still exported, unchanged.
+
 ## 2.129.0 — 2026-12-08
 
 Kind: feature
