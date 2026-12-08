@@ -12,6 +12,7 @@ these methods, and never through the files.
 | `spaces.states` | `spaces:read` | page, server (naming its project) | `spacesStatesResult`: each space's `state` and `why` (`spaceStateOf`), `watched`, `parent`, `finished`; the root's `parent`; the plans' steps of the space asked about, started or not (2.134.0) |
 | `spaces.link` | `spaces:links` | page (the person's), server (an agent's, `token`) | `spacesLinkResult` |
 | `spaces.parent` | `spaces:links` | page only | `spacesParentResult` |
+| `spaces.create` (2.144.0) | `parts:set` | page (on the person's press) | `spacesCreateResult`: the new space's whole path; `space: []` makes a top-level space, any path a sub-space at any depth |
 
 ## Whose an edit is
 

@@ -86,6 +86,8 @@ AGENT_SETUP, AGENT_CLI, agentSetupSchema,
 HOST_CALLER, HOST_PASS_PATH, CONVERSATIONS_FINDER, AGENT_TASKS, conversationsFinderSchema, conversationsFindParams, conversationCandidateSchema, conversationsFindResult, candidatesIn, conversationsBringParams, conversationsBringResult, sameConversationPlace, SERVICE_SESSION, agentTasksSchema, AGENT_TASK_BRIEF_MAX, agentTaskStartParams, agentTaskStartResult, agentTaskView, AGENT_TASK_ANSWER_MS, agentTaskStopParams, agentTaskStopResult, AGENT_TASK_STOP_OUTCOMES, tasksStop, tasksReportParams, tasksReportResult, restartToken, workHoldParams, workHoldResult, restartReleaseParams, restartReleaseResult, 
 /* 2.85.0 */
 PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueTargetSchema, cueTargetsSchema, ownedFolderSchema, moduleFoldersSchema, foldersOwned, CHECKLIST_JSON, checklistItemJson, checklistJson, checklistListsJson, holderTakesJson, checklistJsonIn, sessionsPlaceOfParams, sessionsPlaceOfResult, 
+/* 2.144.0: the space a session is filed under, at any depth. */
+placeOfSpace, 
 /* 2.86.0 */
 workWantSchema, WORK_WANT_DEFAULTS, workWant, wholeSuite, wantsQueued, AGENT_DELIVERY, agentDeliverySchema, agentDeliverParams, agentDeliverResult, adoptWays, 
 /* 2.116.0 */
@@ -101,7 +103,9 @@ CHECKOUTS_KEEPER, checkoutsKeeperSchema, CHANGES_TAKE_BACK, takeBackServiceSchem
 /* The worktrees Kehikot made, and the one module that removes them (2.127.0). See `checkouts.ts`. */
 export { FULL_COMMIT_SHA, CHECKOUTS_MAX, CHECKOUT_DEFAULTS, CHECKOUT_REMOVE_WHYS, CHECKOUT_REMOVE_OUTCOMES, checkoutsListParams, checkoutsListResult, madeCheckoutSchema, checkoutRemoveParams, checkoutRemoveResult, checkoutSizesParams, checkoutSizesResult, checkoutSizeSchema, mergedCheckout, } from './checkouts.js';
 /* The spaces' map, read and edited by a module (2.132.0). See `space-map.ts`. */
-export { CONTENT_SPACES, PARENT_MARKS, SPACE_LINK_ACTS, AGENT_LINK_ACTS, SPACE_EDIT_OUTCOMES, SPACE_EDIT_SAYS, SPACE_PRESSED_METHODS, spacesTreeParams, spacesTreeResult, spacesLinksParams, spacesLinksResult, spaceEdgeSchema, spacesStatesParams, spacesStatesResult, spaceStateRowSchema, spacesLinkParams, spacesLinkResult, spacesParentParams, spacesParentResult, spaceLinkCallRefusal, spaceLinkOwnerRefusal, 
+export { CONTENT_SPACES, PARENT_MARKS, SPACE_LINK_ACTS, AGENT_LINK_ACTS, SPACE_EDIT_OUTCOMES, SPACE_EDIT_SAYS, SPACE_PRESSED_METHODS, spacesTreeParams, spacesTreeResult, spacesLinksParams, spacesLinksResult, spaceEdgeSchema, spacesStatesParams, spacesStatesResult, spaceStateRowSchema, spacesLinkParams, spacesLinkResult, spacesParentParams, spacesParentResult, 
+/* 2.144.0: a new space at any depth. */
+spacesCreateParams, spacesCreateResult, spaceLinkCallRefusal, spaceLinkOwnerRefusal, 
 /* 2.134.0: each space's kehikko, and the plans' steps started or not. */
 spaceKehikkoSchema, spaceMapNodeSchema, spaceStepRowSchema, } from './space-map.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
@@ -141,7 +145,9 @@ inboxGoSchema, INBOX_GO_LABEL,
 /* 2.120.0: a module's question as text, answered in its conversation. */
 inboxAsksSchema, INBOX_GO_TO_LABEL, INBOX_ANSWERED_THERE, INBOX_ITEMS_MAX, inboxReadParams, inboxReadResult, INBOX_SCOPES, inboxLogParams, inboxLogRowSchema, inboxLogResult, INBOX_ACTS, inboxActParams, INBOX_OUTCOMES, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxOpenParams, inboxOpenResult, inboxUseParams, inboxUseResult, inboxItemKeyParams, inboxAdoptionParams, conversationPlaceSchema, CONVERSATION_MATCHES, CONFIDENT_MATCHES, confidentMatch, adoptionConversationSchema, inboxAdoptionResult, inboxAdoptParams, ADOPT_BROUGHT, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticeSchema, inboxOverlapSchema, INBOX_NOTICES_MAX, inboxNoticesResult, INBOX_NOTICE_ACTS, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult, INBOX_SIGNALS, INBOX_NEXT_MS, } from './inbox.js';
 /* 2.89.0: spaces, one nested concept in place of epic → parts. See docs/spaces.md. */
-export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, eachSpace, mapSpaces, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, } from './spaces.js';
+export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, eachSpace, mapSpaces, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, 
+/* 2.144.0: the children picked in a space. */
+pickedOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, } from './spaces.js';
 /* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js';
 export { placeSpaceDefaults } from './door.js';

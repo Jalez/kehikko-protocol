@@ -21,7 +21,7 @@ import { stepsStatusResult } from './step-status.js';
 import { stepsSpaceParams } from './space-loop.js';
 import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } from './step-record.js';
 import { checkoutsListParams, checkoutsListResult } from './checkouts.js';
-import { spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js';
+import { spacesCreateParams, spacesCreateResult, spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js';
 import { pageWindowParams, pageWindowResult } from './page-window.js';
 import { gotoProject, showAskSchema } from './show.js';
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js';
@@ -136,8 +136,10 @@ export const CAPABILITIES = {
      * Ask the host to edit the open project's list of an epic's parts: add one, rename one, move one,
      * remove one. See `parts.set`. A write into the epic, read back by every module in `context.parts`.
      * The host is the list's only writer and decides; a module offers the edit on a person's press.
+     * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
+     * every depth, under the one capability.
      */
-    'parts:set': 'Ask the host to add, rename, move or remove a part of an epic. The host decides, and every module is told.',
+    'parts:set': 'Ask the host to add a space at any depth, or add, rename, move or remove a part of an epic. The host decides, and every module is told.',
     /**
      * Say what this module's things are doing NOW: working, needing the person, finished. A write into
      * the host's marks, read back by nobody else as data; the host draws it. See `activity.set` and
@@ -390,6 +392,8 @@ export const METHODS = {
     'spaces.link': 'spaces:links',
     /** The person's switch of whether a parent space runs its sub-spaces, from a page on their press (2.132.0). */
     'spaces.parent': 'spaces:links',
+    /** A new space at any depth, from a page on the person's press (2.144.0): the tree's edit, as `parts.set` one level down. */
+    'spaces.create': 'parts:set',
 };
 export const METHOD_NAMES = Object.keys(METHODS);
 /**
@@ -848,6 +852,8 @@ export const methodParams = {
     'spaces.link': spacesLinkParams,
     /** 2.132.0. From a page only, on the person's fresh press: a parent space's running of its sub-spaces; answered with `spacesParentResult`. */
     'spaces.parent': spacesParentParams,
+    /** 2.144.0. From a page, on the person's press: a new space in `space` (`[]`: Root), at any depth; answered with `spacesCreateResult`. */
+    'spaces.create': spacesCreateParams,
 };
 /* ------------------------------------------------------------------------ *
  * The answers that are outcomes rather than material
@@ -1094,6 +1100,8 @@ export const methodResults = {
     'spaces.states': spacesStatesResult,
     'spaces.link': spacesLinkResult,
     'spaces.parent': spacesParentResult,
+    /** 2.144.0: a new space at any depth (`space-map.ts`). */
+    'spaces.create': spacesCreateResult,
 };
 /** The schema for one method's answer, or nothing — which means unspecified. */
 export function resultSchemaFor(method) {

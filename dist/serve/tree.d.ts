@@ -24,12 +24,34 @@ export interface FoundSpace {
     dir: string;
 }
 /**
+ * 2.144.0. A name under a space's `spaces/` that the walk did not take as a space, and why: `name` — not a space id
+ * (`SPACE_ID`); `not-folder` — a file or a link, not a folder; `deep` — a folder below `LIMITS.SPACE_DEPTH`; `many` — past
+ * `LIMITS.SPACES` spaces. `above` is the path of ids of the space whose `spaces/` holds it, `dir` its path. A name
+ * starting with `.` (`.DS_Store`, a move's staging folder) is the system's or a move's, and is not reported.
+ */
+export interface BadSpaceFolder {
+    above: string[];
+    name: string;
+    dir: string;
+    why: 'name' | 'not-folder' | 'deep' | 'many';
+}
+/**
+ * 2.144.0. THE walk of the tree's folders, whole: every space folder at and under `from` (`spaceFoldersUnder`'s
+ * answer) and every name under a `spaces/` it did not take (`BadSpaceFolder`), so a check of a project's `.kehikot`
+ * reports what the walk skips instead of walking the folders a second way. Same bounds and order; links are never
+ * followed. Read-only.
+ */
+export declare function walkSpaceFolders(kehikotFolder: string, from?: SpaceLike | null): {
+    spaces: FoundSpace[];
+    bad: BadSpaceFolder[];
+};
+/**
  * THE walk of the tree's folders: the space at `from` (`[]`, Root, by default) and every space folder under it,
  * depth first, by name — the one helper every subtree read is made of, at every depth, Root being a space like any
  * other. Under a `.kehikot` folder or a copy of one. Bounded by `LIMITS.SPACES` and `LIMITS.SPACE_DEPTH`; links
- * are not followed and a name that is no space id is skipped; `[]` when `from` has no folder. The HOST's read of what is
- * on disk: a module reads the tree from `spaces.tree` and its own subtree through the protocol's subtree core
- * (`readSubtree`), never from folders.
+ * are not followed and a name that is no space id is skipped (2.144.0: `walkSpaceFolders` is the same walk and says
+ * what it skipped); `[]` when `from` has no folder. The HOST's read of what is on disk: a module reads the tree from
+ * `spaces.tree` and its own subtree through the protocol's subtree core (`readSubtree`), never from folders.
  */
 export declare function spaceFoldersUnder(kehikotFolder: string, from?: SpaceLike | null): FoundSpace[];
 /** What one module holds for one space, as `readSpaceHoldings` found it. */
@@ -163,6 +185,22 @@ export interface TreeCopy {
 export declare function copyIntoTree(projectPath: string | null | undefined, moduleId: string, entries: readonly TreeCopy[]): TreeAdopted;
 /** Whether a module has moved its data into the tree in this project: its Root `moved.json` is there. */
 export declare function movedIntoTree(projectPath: string | null | undefined, moduleId: string): boolean;
+/**
+ * 2.144.0. One file a module LEFT in its old flat folder when it moved into the tree, moved after: `rel` (relative to
+ * `.kehikot/<m>/`) copied to `to` (a path in a space's `modules/<m>/`), read back byte for byte, and noted in the
+ * module's `moved.json` — the same record the whole move wrote, so it happens once and `relocateKehikotPath` follows
+ * it. The flat file is never touched. `waiting`: the module has not moved (no `moved.json`), and the file stays where
+ * the module still reads it — it moves with the module's own move, or after it; `already`: `moved.json` covers it
+ * (moved with its folder, or before); `nothing`: there is no such file (nothing is written); `moved`; `refused` with a sentence: the place it
+ * goes holds something already, the space has no folder, or `moved.json` cannot be read. Never throws.
+ */
+export declare function moveLeftIntoTree(projectPath: string | null | undefined, moduleId: string, rel: string, to: {
+    space: SpaceLike | null;
+    path: string;
+}): {
+    outcome: 'moved' | 'already' | 'nothing' | 'waiting' | 'refused';
+    why: string;
+};
 /**
  * 2.137.0. What a module holds for a space and every space under it, read from the tree, nested like the tree in its
  * order (`spaces.tree`, not the folders' alphabetical one): the one read behind "a space shows its whole subtree; Root

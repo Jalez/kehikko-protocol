@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.144.0 | 2026-12-09 | Additive. `spaces.create { space, name, after? }` (`parts:set`, page): a new space at any depth, `[]` for a top-level one. `sessions.placeOf`'s place says `space` (ids, `[]` Root), read with `placeOfSpace`. `fileKeeper(ID, { space })` keeps the proposals book in a space's folder on the tree (Root's for `[]`) and moves a left-behind flat book in once (`moveLeftIntoTree`). `pickedOf` exported. `/serve`: `walkSpaceFolders`, the folder walk that says what it skipped. |
 | 2.143.0 | 2026-12-09 | Additive, no method. `/serve`: `rootModuleSpace(p, id)`, a project-wide module's Root folder (moved in once) or its flat one before the host moved the project, in one call; `readRuns` skips a moved module's kept flat runs. See [the tree](docs/project-data.md#the-tree-2136). |
 | 2.142.0 | 2026-12-09 | Additive, no method. A place may name Root: `space: []`, as every other space reference does (`spaceRefSchema`), with no epic or parts; `placeIsRoot`. An Inbox item's place may say Root by an empty path. `activitySetResult.roots`: a host says it takes one; until then the client leaves that space out. |
 | 2.141.0 | 2026-12-08 | Additive, no method. `/serve`: `copyIntoTree`'s pieces may be written (`text`), so one old file is split by space when a module moves into the tree; `projectOnTree` reads the host's switch from disk. See [the tree](docs/project-data.md#the-tree-2136). |

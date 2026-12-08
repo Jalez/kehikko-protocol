@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { DATA_FILE, moduleDir } from '../project.js';
+import { ensureModuleDir, moveLeftIntoTree, projectOnTree } from '../serve/tree.js';
 import { bookOf, emptyBook } from './core.js';
 import { ProposalsUnreadable } from './site.js';
 /**
@@ -13,14 +14,21 @@ import { ProposalsUnreadable } from './site.js';
  * machine carries what was proposed and what became of it; the host's
  * per-project setting decides whether `.kehikot/` is committed, as for every
  * other file a module keeps there.
+ *
+ * 2.144.0, on the tree of spaces: with `space` the book is in that space's folder,
+ * `<space>/modules/<m>/proposals/<name>.json` — `[]` is Root's, `.kehikot/modules/<m>/proposals/`, where a module
+ * whose proposals are the whole project's keeps it. The one rule at every depth, Root a space like any other.
  */
 /** The folder, under the module's, that holds its books. */
 export const PROPOSALS_FOLDER = 'proposals';
-/** Where one book is: `<project>/.kehikot/<module>/proposals/<name>.json`, or null with no project. `name` is a `DATA_FILE`. */
-export function bookPath(project, moduleId, name = 'all') {
+/**
+ * Where one book is: `<project>/.kehikot/<module>/proposals/<name>.json`, or null with no project. `name` is a `DATA_FILE`.
+ * 2.144.0: with `space` (`[]` or `null`: Root), the book in that space's module folder (`moduleDir(p, id, space)`).
+ */
+export function bookPath(project, moduleId, name = 'all', space) {
     if (!DATA_FILE.test(name))
         throw new Error(`"${name}" is not a name a proposals book may have: lowercase letters, digits and dashes.`);
-    const dir = moduleDir(project, moduleId);
+    const dir = moduleDir(project, moduleId, space);
     return dir === null ? null : `${dir}/${PROPOSALS_FOLDER}/${name}.json`;
 }
 function writeAtomically(path, text) {
@@ -32,7 +40,14 @@ function writeAtomically(path, text) {
 /**
  * The keeper over that file. `name` picks a book per kind of text a module has
  * several of (`fileKeeper(ID, { name: epic })` keeps one per epic); the default
- * is one book for the project. An empty book removes the file. A file that is
+ * is one book for the project. 2.144.0: `space` keeps it in a space's folder on the
+ * tree (`fileKeeper(ID, { space: [] })`: Root's). There the book follows the module's
+ * own move into the tree: until the module has moved (`moved.json`), it is read and
+ * written in the flat folder, where the module's data still is; once it has, a book
+ * the move left in the flat folder is moved into the space once (`moveLeftIntoTree`:
+ * copied, read back, noted in `moved.json`; the flat file kept), and a book in both
+ * places is `ProposalsUnreadable` until one is put away. A space with no folder is
+ * never made (`ensureModuleDir`). An empty book removes the file. A file that is
  * there and is not a book (2.115.1: not JSON, JSON of another shape, no
  * permission to read it) is `ProposalsUnreadable`, on a read and on a write:
  * it is never taken for an empty one, and never written over or removed. An entry of the list that is
@@ -40,12 +55,28 @@ function writeAtomically(path, text) {
  */
 export function fileKeeper(moduleId, options = {}) {
     const nameOf = (project) => (typeof options.name === 'function' ? options.name(project) : options.name ?? 'all');
-    const pathOf = (project) => {
-        const path = bookPath(project, moduleId, nameOf(project));
+    /* The space the book is kept in, or undefined for the flat folder: the one decision, for a read and a write alike. */
+    const spaceOf = (project, name) => {
+        const space = typeof options.space === 'function' ? options.space(project) : options.space;
+        if (space === undefined || !projectOnTree(project))
+            return undefined;
+        const rel = `${PROPOSALS_FOLDER}/${name}.json`;
+        const moved = moveLeftIntoTree(project, moduleId, rel, { space, path: rel });
+        if (moved.outcome === 'waiting')
+            return undefined;
+        if (moved.outcome === 'refused')
+            throw new ProposalsUnreadable(bookPath(project, moduleId, name, space) ?? rel, moved.why);
+        return space;
+    };
+    const placed = (project) => {
+        const name = nameOf(project);
+        const space = spaceOf(project, name);
+        const path = bookPath(project, moduleId, name, space);
         if (path === null)
             throw new Error('A proposals book needs a project.');
-        return path;
+        return { path, space };
     };
+    const pathOf = (project) => placed(project).path;
     const readAt = (path) => {
         let text;
         try {
@@ -71,7 +102,10 @@ export function fileKeeper(moduleId, options = {}) {
     return {
         read: (project) => readAt(pathOf(project)).book,
         write(project, book) {
-            const path = pathOf(project);
+            const { path, space } = placed(project);
+            /* On the tree, only into a space whose folder the host made: a stale path never brings a moved space back. */
+            if (space !== undefined)
+                ensureModuleDir(project, moduleId, space);
             /* Never over what cannot be read: this throws. What is odd is the file's, whatever book is handed over. */
             const { raw, book: had } = readAt(path);
             const { odd: _moved, ...rest } = { ...raw, ...book };

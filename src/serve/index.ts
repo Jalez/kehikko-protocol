@@ -150,12 +150,17 @@ export {
   copyIntoTree,
   ensureModuleDir,
   movedIntoTree,
+  /* 2.144.0: one file a module left in its flat folder, moved after its move, once. */
+  moveLeftIntoTree,
   projectOnTree,
   readMoved,
   readMoves,
   readSpaceHoldings,
   readSpacePlans,
   spaceFoldersUnder,
+  /* 2.144.0: the same walk, saying what it skipped. */
+  walkSpaceFolders,
+  type BadSpaceFolder,
   readSubtree,
   rootModuleSpace,
   type FoundSpace,

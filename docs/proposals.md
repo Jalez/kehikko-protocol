@@ -37,7 +37,11 @@ export const SITE: ProposalSite = {
 
 The book lives at `<project>/.kehikot/<module>/proposals/<name>.json`, built with
 the protocol's `moduleDir` — never anywhere else. `fileKeeper(ID, { name })` keeps
-a book per epic or per deck when that reads better. A module whose text is not a
+a book per epic or per deck when that reads better. On the tree of spaces (2.144.0)
+`fileKeeper(ID, { space: [] })` keeps it in Root's `modules/<m>/proposals/` — or any
+space's folder, by the same rule at every depth — once the host has moved the project;
+the book follows the module's own move, and a book that move left in the flat folder
+is moved in once (`moveLeftIntoTree`, noted in `moved.json`). A module whose text is not a
 file (a JSON field) writes `text` and `write` itself; `memoryKeeper()` is the
 keeper for tests.
 
