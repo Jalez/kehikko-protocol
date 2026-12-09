@@ -13,7 +13,11 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 export { ScrollArea, ScrollBar } from './scroll-area.js';
 export { Separator } from './separator.js';
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.js';
-/* 2.149.0: no blank module. A module's empty state: the skills that fill it and how to run one. Its own small stylesheet, no Tailwind. */
+/* 2.153.0: shadcn's empty state, list row and key chip, which `GetStarted` is drawn with. */
+export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from './empty.js';
+export { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemGroup, ItemHeader, ItemMedia, ItemSeparator, ItemTitle } from './item.js';
+export { Kbd, KbdGroup } from './kbd.js';
+/* 2.149.0: no blank module. A module's empty state: the skills that fill it and how to run one. Drawn with the components above since 2.153.0. */
 export { GetStarted, askSaid, GET_STARTED_CSS, GET_STARTED_STYLE_ID } from './get-started.js';
 export { GET_STARTED_WORDS, skillCommand } from '../../get-started.js';
 export { startingSkills } from '../../skills.js';
