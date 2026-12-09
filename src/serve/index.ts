@@ -208,6 +208,8 @@ export {
   SESSION_REFUSAL,
   type SecretRefusal,
 } from './secret.js'
+/* Where a host keeps its launch secret, for a program not started with it (2.153.0): `/kehikot-here`'s curl, a CLI. */
+export { launchDir, launchSecretFile } from './launch-file.js'
 export {
   doors,
   doorsFetch,
