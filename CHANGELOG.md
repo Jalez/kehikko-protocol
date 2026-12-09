@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.147.0 — 2026-12-09
+
+Kind: feature
+
+`check:serving` fails a module whose `start` runs a dev server. An installed module runs its built page over `serve.ts` (`/run`, `/build`); a release's ready-built bundle starts nothing else, and a module whose `start` is Vite has no bundle, so it is installed from git with every dev dependency and runs Node and esbuild for as long as it is open. **Additive**; `PROTOCOL` is still 2.
+
+- `startRunsDevServer(scripts, name?)`: why package.json's `start` runs a dev server (`vite` but not `vite build`, `next dev`, `webpack serve`, `webpack-dev-server`, `react-scripts start`, `parcel` but not `parcel build`, `nodemon`, `bun --hot` / `--watch`), with environment assignments, `bunx` / `npx` / `bun x` / `npm exec` and flags stepped over and `bun run <script>` followed; null when it does not. `checkStartScript(scripts)` is the failure it makes, which says what to start instead.
+- `checkModuleServing(dir)` reads the module's package.json and adds that failure (`kehikot-check-serving`).
+- The module template (`kehikot-create`) starts its built page: `build.ts`, `serve.ts`, `"build": "bun run build.ts"`, `"start": "bun run serve.ts"`, a `run.sh` that serves a build stamped with the commit checked out and Vite otherwise, and a `check:serving` script.
+
 ## 2.146.0 — 2026-12-09
 
 Kind: feature

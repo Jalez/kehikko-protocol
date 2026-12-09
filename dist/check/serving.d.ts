@@ -9,6 +9,11 @@
  * build) must not bind a server or probe a port unless the same file takes the port from the
  * protocol (`serves`, `run`, `claim`, `claimOrLeave`, `modulePort`, `anyPortOrLeave`, `free`), and a
  * Vite config must use `serves()`. Node-only, and it writes nothing. Design notes: docs/serving.md.
+ *
+ * And (2.147.0) how it starts: package.json's `start` must not run a dev server (`startRunsDevServer`).
+ * An installed module runs its built page over `serve.ts`; a release's ready-built bundle starts
+ * nothing else, and a module whose `start` is Vite has no bundle, so it is installed from git with
+ * every dev dependency and runs Node and esbuild for as long as it is open.
  */
 export interface ServingCheck {
     /** The module directory. */
@@ -23,6 +28,15 @@ export declare function checkServingSources(module: string, sources: readonly {
     path: string;
     text: string;
 }[]): ServingCheck;
+/**
+ * Why a module's `start` script runs a dev server, or null when it does not. Pure. Every command of
+ * the line (split at `&&`, `||`, `;`, `|`) is read, with environment assignments, a runner in front
+ * (`bunx`, `npx`, `bun x`, `npm exec`) and flags stepped over. `bun --hot` and `bun --watch` count.
+ * `bun run <script>` (and `npm run`, `pnpm`, `yarn`) is followed into `scripts`, each script once.
+ */
+export declare function startRunsDevServer(scripts: Readonly<Record<string, unknown>> | undefined, name?: string): string | null;
+/** The checks on a module's package.json scripts. Pure. */
+export declare function checkStartScript(scripts: Readonly<Record<string, unknown>> | undefined): string[];
 /** One module directory, read and checked. */
 export declare function checkModuleServing(dir: string): ServingCheck;
 /** What a person is told. */
