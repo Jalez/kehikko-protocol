@@ -33,10 +33,7 @@ try {
         const page = await context.newPage()
         const errors = []
         page.on('pageerror', (error) => errors.push(String(error)))
-        await page.addInitScript((dark) => {
-          document.documentElement.classList.toggle('dark', dark)
-        }, theme === 'dark')
-        await page.goto(`${page0}?${shot.query}`)
+        await page.goto(`${page0}?${shot.query}&theme=${theme}`)
         await page.waitForSelector('[data-get-started]')
         if (shot.press) {
           await page.locator('[data-skill] button').first().click()

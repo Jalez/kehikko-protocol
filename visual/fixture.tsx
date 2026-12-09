@@ -5,8 +5,8 @@ import { GetStarted } from '../dist/client/ui/index.js'
 /*
  * The fixture page `shoot.mjs` photographs: `GetStarted` alone in a page as wide as the window, which is
  * how a module's frame holds it. `?skills=1|3`, `?ask=1` (the module declares `services:call` and passes
- * `request`), `?agent=1` (the host named the agent and its spelling). Light or dark is the `dark` class
- * on <html>, which shoot.mjs sets before the page draws.
+ * `request`), `?agent=1` (the host named the agent and its spelling), `?theme=dark` (the `dark` class on
+ * <html>, set before the first draw, as a module's page sets it from the host's theme).
  */
 
 const SKILLS = [
@@ -26,6 +26,7 @@ const SKILLS = [
 ]
 
 const params = new URLSearchParams(location.search)
+document.documentElement.classList.toggle('dark', params.get('theme') === 'dark')
 const count = Number(params.get('skills') ?? '1')
 const ask = params.get('ask') === '1'
 const agent = params.get('agent') === '1' ? { name: 'Pal', skillPrefix: '$' as const } : null
