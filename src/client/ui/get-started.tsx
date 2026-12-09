@@ -129,12 +129,12 @@ function Row({
   }, [copy, command])
 
   const onAsk = useCallback(() => {
-    if (!ask) return
+    if (!ask || asking) return
     setAsking(true)
     ask(command, GET_STARTED_WORDS.title(skill.name))
       .then(setSaid, (error: unknown) => setSaid(GET_STARTED_WORDS.notStarted(error instanceof Error ? error.message : '')))
       .finally(() => setAsking(false))
-  }, [ask, command, skill.name])
+  }, [ask, asking, command, skill.name])
 
   return (
     <li data-skill={skill.name} className="min-w-0">
@@ -164,7 +164,19 @@ function Row({
             {GET_STARTED_WORDS.copy}
           </Button>
           {ask ? (
-            <Button type="button" size="sm" onClick={onAsk} disabled={asking} aria-label={`${GET_STARTED_WORDS.ask}: ${command}`} data-ask="">
+            /*
+             * `aria-disabled`, not `disabled`, while the host is asked: a disabled button drops the focus the
+             * person's press put on it, and nothing here moves focus.
+             */
+            <Button
+              type="button"
+              size="sm"
+              onClick={onAsk}
+              aria-disabled={asking || undefined}
+              aria-label={`${GET_STARTED_WORDS.ask}: ${command}`}
+              data-ask=""
+              className="aria-disabled:cursor-default aria-disabled:opacity-50"
+            >
               {GET_STARTED_WORDS.ask}
             </Button>
           ) : null}

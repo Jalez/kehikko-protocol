@@ -163,6 +163,27 @@ describe('GetStarted', () => {
     expect(noWay.querySelector('[data-ask]')).toBeNull()
   })
 
+  test('while the host is asked, Ask keeps its focus (aria-disabled, never disabled) and a second press asks nothing', async () => {
+    let calls = 0
+    let answer: (value: unknown) => void = () => {}
+    const request = () => {
+      calls += 1
+      return new Promise((done) => (answer = done))
+    }
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, request }))
+    const ask = node.querySelector('[data-ask]') as HTMLButtonElement
+    ask.focus()
+    act(() => ask.click())
+    expect(ask.getAttribute('aria-disabled')).toBe('true')
+    expect(ask.disabled).toBe(false)
+    expect(document.activeElement).toBe(ask)
+    act(() => ask.click())
+    expect(calls).toBe(1)
+    answer({ outcome: 'asked', why: '', answer: null })
+    await flush()
+    expect(ask.hasAttribute('aria-disabled')).toBe(false)
+  })
+
   test('a refused ask says the host’s sentence', async () => {
     const node = mount(createElement(GetStarted, { manifest: MANIFEST, request: () => Promise.reject(new Error('Nobody framing this page.')) }))
     act(() => (node.querySelector('[data-ask]') as HTMLButtonElement).click())
