@@ -683,6 +683,18 @@ build) must not bind a server or probe a port (`Bun.serve`, `.listen(…)`,
 `claimOrLeave`, `modulePort`, `anyPortOrLeave`, `free`), and a Vite config must
 use `serves()`. A module that binds its own way misses every rule above.
 
+And (2.147.0) package.json's `start` must not run a dev server: `vite` (but not
+`vite build`), `next dev`, `webpack serve`, `webpack-dev-server`,
+`react-scripts start`, `parcel` (but not `parcel build`), `nodemon`, or `bun`
+with `--hot` or `--watch`, however it is put in front of the line (`bunx`, `npx`,
+`bun x`, `npm exec`, `PORT=… `) and through any `bun run <script>` it calls
+(`startRunsDevServer`). An installed module starts its built page:
+`"start": "bun run serve.ts"` (`/run`) with `"build": "bun run build.ts"`
+(`/build`); see [ready-built](ready-built.md). A release's ready-built bundle
+starts `serve.ts` and nothing else, and a module whose `start` is Vite has none,
+so it is installed from git with every dev dependency and runs Node and esbuild
+for as long as it is open. `dev` may be Vite; that is what it is for.
+
 #### Inside `serves.config`
 
 Exit 0, not 1. Nothing failed: the thing being asked for exists. A
