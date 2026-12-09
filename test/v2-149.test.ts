@@ -202,7 +202,8 @@ describe('GetStarted', () => {
     expect(node.querySelector('section')!.className).toContain('@container/get-started')
     /* Under 420 px a row's words take the whole line and its actions go under them. */
     expect(node.querySelector('[data-slot=item-content]')!.className).toContain('@max-[419px]/get-started:basis-full')
-    /* Under 240 px the buttons share the line and the icon goes. */
+    /* Under 240 px each button takes the row's width, and the icon and the panel's border go. */
+    expect(node.querySelector('[data-slot=empty]')!.className).toContain('@max-[239px]/get-started:border-0')
     expect(node.querySelector('[data-slot=item-actions]')!.className).toContain('@max-[239px]/get-started:[&>button]:flex-1')
     expect(node.querySelector('[data-slot=empty-icon]')!.className).toContain('@max-[239px]/get-started:hidden')
     /* A command and a summary wrap anywhere, so a long one never widens the panel. */
@@ -213,6 +214,13 @@ describe('GetStarted', () => {
     expect(node.querySelector('[data-command]')!.className).not.toContain('select-none')
     /* `Empty`'s viewport padding is undone: the panel answers its container. */
     expect(node.querySelector('[data-slot=empty]')!.className).not.toContain('md:p-12')
+  })
+
+  test('the how-to sentence draws each command as a Kbd, with the words unchanged', () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, agent: { name: 'Pal' } }))
+    const how = node.querySelector('[data-how]')!
+    expect(how.textContent).toBe('Type /quiz-from-chapter (or $quiz-from-chapter) in Pal.')
+    expect([...how.querySelectorAll('kbd')].map((key) => key.textContent)).toEqual(['/quiz-from-chapter', '$quiz-from-chapter'])
   })
 
   test('the live region is always in the tree, out of the layout while it is empty', () => {

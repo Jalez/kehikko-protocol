@@ -1156,8 +1156,10 @@ stylesheet of its own any more (`GET_STARTED_CSS` is empty and deprecated).
 
 It answers its own width, never the viewport's: the section is a named container (`@container/get-started`),
 so a module whose body is itself a container does not change what it measures. Under 420 px a row's
-actions go under its words; under 240 px the icon goes, the padding tightens and the buttons share the
-line. A command and a summary wrap anywhere, so nothing overflows sideways at 380, 280 or 200 px. The
+actions go under its words; under 240 px the icon and the panel's own border go and each button takes
+the row's width. A command and a summary wrap anywhere, so nothing overflows sideways at 380, 280 or
+200 px; in the how-to sentence each command is a `Kbd`, so it moves to the next line whole rather than
+breaking at a hyphen. The
 command stays selectable (`select-all`), which is what "Could not copy" asks the person to do. The live
 region stays in the accessibility tree while empty (`empty:sr-only`), so what lands in it is heard.
 

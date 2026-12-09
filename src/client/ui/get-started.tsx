@@ -1,5 +1,5 @@
 import { Copy, Sparkles } from 'lucide-react'
-import { useCallback, useId, useState, type ReactElement } from 'react'
+import { useCallback, useId, useState, type ReactElement, type ReactNode } from 'react'
 
 import { GET_STARTED_WORDS, skillCommand, type ContextAgent } from '../../get-started.js'
 import { servicesCallResult } from '../../service-calls.js'
@@ -21,8 +21,9 @@ import { Kbd } from './kbd.js'
  * so it is the module's look in light and dark. Like every component here, the module's Tailwind reads
  * this package as a source (`@source`). The layout answers its OWN width, never the viewport's: the
  * section is a named container (`get-started`) and every responsive class is a container query on it.
- * Under 420 px a row's actions go under its words; under 240 px the icon goes, the padding tightens and
- * the buttons share the line. A command wraps anywhere, so nothing overflows at 380, 280 or 200 px.
+ * Under 420 px a row's actions go under its words; under 240 px the icon and the panel's own border go
+ * and each button takes the row's width. A command wraps anywhere, so nothing overflows at 380, 280 or
+ * 200 px; in the how-to sentence a command is a `Kbd` too, so it moves to the next line whole.
  * Design notes: docs/client.md, "Get started".
  */
 
@@ -78,6 +79,25 @@ export function askSaid(answer: unknown): string {
  * body is a container (most are) does not change what they measure. Spelled out in full in every class
  * list, never built from a constant: Tailwind finds a class only by reading it whole in the source.
  */
+
+/** A command in a sentence: `/name` or `$name`, as `skillCommand` spells one. */
+const COMMAND = /([/$][A-Za-z0-9][\w.-]*)/
+
+/**
+ * The how-to sentence with each command drawn as a `Kbd`: a chip moves to the next line whole instead of
+ * breaking at its hyphens, and wraps inside only when it is wider than the line. The words are the same.
+ */
+function commandsAsKeys(sentence: string): ReactNode[] {
+  return sentence.split(COMMAND).map((part, at) =>
+    at % 2 ? (
+      <Kbd key={at} className="pointer-events-auto h-auto px-1 font-mono text-[0.7rem] text-foreground [overflow-wrap:anywhere] select-all">
+        {part}
+      </Kbd>
+    ) : (
+      part
+    ),
+  )
+}
 
 function Row({
   skill,
@@ -168,7 +188,8 @@ export function GetStarted({ manifest, agent = null, children, request, copy = c
   return (
     <section aria-labelledby={lede} data-get-started="" className="@container/get-started w-full min-w-0">
       {/* `md:p-4` undoes `Empty`'s viewport padding: this answers its container, not the screen. */}
-      <Empty className="mx-auto w-full max-w-xl gap-4 border p-4 md:p-4 @max-[239px]/get-started:gap-3 @max-[239px]/get-started:p-2.5">
+      {/* Under 240 px the panel's own border and padding go: the rows keep theirs, and the words get the width. */}
+      <Empty className="mx-auto w-full max-w-xl gap-4 border p-4 md:p-4 @max-[239px]/get-started:gap-3 @max-[239px]/get-started:border-0 @max-[239px]/get-started:p-0">
         <EmptyHeader className="max-w-md">
           <EmptyMedia variant="icon" aria-hidden="true" className="@max-[239px]/get-started:hidden">
             <Sparkles />
@@ -185,7 +206,7 @@ export function GetStarted({ manifest, agent = null, children, request, copy = c
               ))}
             </ul>
             <EmptyDescription data-how="" className="text-center text-xs [overflow-wrap:anywhere]">
-              {GET_STARTED_WORDS.how(agent, skills[0]!.name)}
+              {commandsAsKeys(GET_STARTED_WORDS.how(agent, skills[0]!.name))}
             </EmptyDescription>
           </EmptyContent>
         ) : null}
