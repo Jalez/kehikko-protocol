@@ -1146,7 +1146,7 @@ there, by its name, and `skillPrefix` (`/` or `$`) when that module declares one
 (`declares.agentSessions.skillPrefix`, read with `skillPrefixOf`). Null when there is no agent module,
 or several and none chosen; absent from a host before 2.149.0. The same at Root and at every depth.
 
-Since 2.153.0 it is drawn with shadcn/ui's own pieces, vendored in `client/ui` like the rest: `Empty`
+Since 2.154.0 it is drawn with shadcn/ui's own pieces, vendored in `client/ui` like the rest: `Empty`
 (the panel, its icon and its sentence), an outline `Item` per skill (`ItemTitle` holds the command as a
 `Kbd`, `ItemDescription` the summary, `ItemActions` the buttons), and `Button` — `outline`/`sm` for
 Copy, the default for Ask. It uses the module's theme tokens and no colour of its own, so it is the

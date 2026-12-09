@@ -198,7 +198,7 @@ describe('GetStarted', () => {
     expect(node.textContent).toBe(GET_STARTED_WORDS.lede)
   })
 
-  test('2.153.0: drawn with shadcn’s Empty, an outline Item per skill, Kbd for the command and outline sm Buttons', () => {
+  test('2.154.0: drawn with shadcn’s Empty, an outline Item per skill, Kbd for the command and outline sm Buttons', () => {
     const node = mount(createElement(GetStarted, { manifest: MANIFEST, request: async () => null }))
     expect(node.querySelector('section > [data-slot=empty]')).not.toBeNull()
     const row = node.querySelector('[data-row]')!

@@ -15,7 +15,7 @@ import { Kbd } from './kbd.js';
  * (`services:call`) also gets "Ask the agent", which asks the host to start a conversation fed that
  * command — the host's own dialog asks the person every time. The words are `GET_STARTED_WORDS`.
  *
- * 2.153.0: drawn with shadcn/ui's own pieces — `Empty` for the panel, an outline `Item` per skill, `Kbd`
+ * 2.154.0: drawn with shadcn/ui's own pieces — `Empty` for the panel, an outline `Item` per skill, `Kbd`
  * for the command and `Button` (outline, sm) for Copy — in the module's theme tokens and nothing else,
  * so it is the module's look in light and dark. Like every component here, the module's Tailwind reads
  * this package as a source (`@source`). The layout answers its OWN width, never the viewport's: the
@@ -26,11 +26,11 @@ import { Kbd } from './kbd.js';
  * Design notes: docs/client.md, "Get started".
  */
 /**
- * @deprecated 2.153.0: `GetStarted` no longer adds a stylesheet; it is drawn with the module's Tailwind.
+ * @deprecated 2.154.0: `GetStarted` no longer adds a stylesheet; it is drawn with the module's Tailwind.
  * Kept so 2.x stays additive; nothing reads it, and it goes at the next major.
  */
 export const GET_STARTED_STYLE_ID = 'kehikot-get-started-style';
-/** @deprecated 2.153.0: empty — `GetStarted` is drawn with the module's Tailwind (see `GET_STARTED_STYLE_ID`). */
+/** @deprecated 2.154.0: empty — `GetStarted` is drawn with the module's Tailwind (see `GET_STARTED_STYLE_ID`). */
 export const GET_STARTED_CSS = '';
 const clipboard = (text) => typeof navigator !== 'undefined' && navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'));
 /** What one call of `agent.tasks.start` came to, in the sentence a row shows. Pure. */
