@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.150.0 — 2026-12-09
+
+Kind: feature
+
+A socket the module fences itself. `RunSockets.own(request, port)` (`/ready`): asked for a WebSocket handshake on a path not in `paths`, after the `Host` fence and before `before`; `null` goes on, `{ refused }` is a bare 403 (the reason to `refused`), `{ data }` upgrades with that data. For a client that is not the module's page and sends no `Origin` — the Browser module's DevTools proxy at `/cdp/<32-byte token>` — held by the module to a secret of its own instead of `socketFence`. **Additive**; `PROTOCOL` is still 2. See [a socket the module fences itself](docs/serving.md#a-socket-the-module-fences-itself-21500).
+
 ## 2.149.0 — 2026-12-09
 
 Kind: feature
