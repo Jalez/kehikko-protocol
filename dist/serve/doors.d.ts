@@ -9,10 +9,11 @@ import { type PageOptions } from './page.js';
  * Every door answers its own page and a program on this machine, and refuses a page on another
  * origin with 403 before `answer` is asked (`gate.ts`); a body has to say it is JSON (`body.ts`).
  *
- * Started with a launch secret (2.147.0, `secret.ts`), the doors also hold every MCP call and every
+ * Started with a launch secret (2.148.0, `secret.ts`), the doors also hold every MCP call and every
  * write to the launch: it carries the secret as its bearer token, or this process's own ticket (the
- * page). And `/app` prints the ticket only into a page asked for with the secret or the session
- * cookie. Started without one, nothing of that is asked.
+ * page). Every other read carries the secret or the person's session cookie, but for the manifest and
+ * a GET of `/healthz`. And `/app` prints the ticket only into a page asked for with the secret or the
+ * session cookie. Started without one, nothing of that is asked.
  */
 export interface Reply {
     status: number;
@@ -82,7 +83,7 @@ export interface DoorsOptions {
     /** How often an open stream is sent a comment so nothing in between closes it. Default 25000. */
     beatMs?: number;
     /**
-     * The launch secret this process was started with (2.147.0). Default `launchSecret()`, read once
+     * The launch secret this process was started with (2.148.0). Default `launchSecret()`, read once
      * from `KEHIKOT_LAUNCH_SECRET`; `null` holds nothing to it (a host that mints none). For tests.
      */
     secret?: string | null;

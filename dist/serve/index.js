@@ -39,7 +39,7 @@ export { errorsScript, fillPage, pageDocument, themeScript, ticketIn, withholdTi
 export { mintTicket, refuseTicket, sameTicket, ticketOf, TICKET_REFUSAL } from './ticket.js';
 export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, BODY_TOO_LARGE, MAX_BODY_BYTES } from './body.js';
 export { admits, asker, ELSEWHERE_REFUSAL } from './gate.js';
-/* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.147.0). */
+/* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.148.0). */
 export { bearerOf, carriesSecret, hasSession, launchCode, launched, launchHeaders, launchSecret, mintLaunchSecret, requireSecret, sameLaunchCode, sessionCookie, sessionCookieName, LAUNCH_PARAM, LAUNCH_SECRET_BYTES, LAUNCH_SECRET_ENV, SECRET_REFUSAL, SECRET_REFUSED, SESSION_REFUSAL, } from './secret.js';
 export { doors, doorsFetch, doorsHandler, PAGE_PATHS, } from './doors.js';
 export { ORIGINS_ELEMENT, TICKET_HEADER, originAmong } from '../page.js';

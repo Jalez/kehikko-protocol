@@ -180,7 +180,7 @@ export { errorsScript, fillPage, pageDocument, themeScript, ticketIn, withholdTi
 export { mintTicket, refuseTicket, sameTicket, ticketOf, TICKET_REFUSAL } from './ticket.js'
 export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, BODY_TOO_LARGE, MAX_BODY_BYTES, type BodyOptions, type BodyRead, type BodySource } from './body.js'
 export { admits, asker, ELSEWHERE_REFUSAL, type Asker, type HeaderSource } from './gate.js'
-/* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.147.0). */
+/* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.148.0). */
 export {
   bearerOf,
   carriesSecret,

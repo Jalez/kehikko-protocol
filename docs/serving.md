@@ -683,6 +683,18 @@ build) must not bind a server or probe a port (`Bun.serve`, `.listen(…)`,
 `claimOrLeave`, `modulePort`, `anyPortOrLeave`, `free`), and a Vite config must
 use `serves()`. A module that binds its own way misses every rule above.
 
+And (2.148.0) package.json's `start` must not run a dev server: `vite` (but not
+`vite build`), `next dev`, `webpack serve`, `webpack-dev-server`,
+`react-scripts start`, `parcel` (but not `parcel build`), `nodemon`, or `bun`
+with `--hot` or `--watch`, however it is put in front of the line (`bunx`, `npx`,
+`bun x`, `npm exec`, `PORT=… `) and through any `bun run <script>` it calls
+(`startRunsDevServer`). An installed module starts its built page:
+`"start": "bun run serve.ts"` (`/run`) with `"build": "bun run build.ts"`
+(`/build`); see [ready-built](ready-built.md). A release's ready-built bundle
+starts `serve.ts` and nothing else, and a module whose `start` is Vite has none,
+so it is installed from git with every dev dependency and runs Node and esbuild
+for as long as it is open. `dev` may be Vite; that is what it is for.
+
 #### Inside `serves.config`
 
 Exit 0, not 1. Nothing failed: the thing being asked for exists. A
@@ -881,7 +893,7 @@ the GitHub source — e.g. `file:/path/to/this/checkout`. The protocol's own
 test uses it so a generated module is tested against the protocol as it is
 now, offline.
 
-## The launch secret (2.147.0)
+## The launch secret (2.148.0)
 
 `src/serve/secret.ts`. Loopback fences the machine, not the accounts and programs on it. Another user on the
 same Mac, a sandboxed app with network access, a dev container forwarding to the host's loopback: each can
@@ -916,13 +928,21 @@ holds the secret itself, and nothing a browser sees opens an agent's door.
 - a page's WebSocket handshake (`socketFence`) carries the cookie or the secret, on top of its `Origin`;
 - a module's own `before` door is told `secret` and `session` in `BeforeInfo`, and holds itself to the same.
 
-Reads (`GET /api/…`, the manifest, `/healthz`) are not held to it here.
+- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret or the session
+  cookie. Two are not held to it, each for a reason: the manifest (shapes only; what a host and a starting
+  process read to learn a module is there, before any session exists), and a GET of `/healthz` (says only
+  that the process is up and which build; asked by a starting process and by a page on an opaque origin,
+  `openHealth`, which have nothing to carry).
 
-**The compatibility window.** Without `KEHIKOT_LAUNCH_SECRET` — a host older than 2.147.0, or a module
-started by hand — `launchSecret()` is null and nothing above is asked: a module on 2.147.0 works with an
+A refusal is never a bare 401: a program is told that a door from a saved MCP config is not connected
+through Kehikot, and to start the conversation from Kehikot or place it with the agent module's
+`/kehikot-here`, whose doors carry the key; a page is told to open it from Kehikot.
+
+**The compatibility window.** Without `KEHIKOT_LAUNCH_SECRET` — a host older than 2.148.0, or a module
+started by hand — `launchSecret()` is null and nothing above is asked: a module on 2.148.0 works with an
 older host exactly as it did. A module on an older protocol reads neither the variable nor the header, so a
 host that mints the secret still works with it, unfenced. Either side can move first; a module is fenced
-once it is on 2.147.0 and started by a host that mints the secret. From then, an agent program whose door
+once it is on 2.148.0 and started by a host that mints the secret. From then, an agent program whose door
 registration lacks the header is refused — so the agent modules hand the header on before a host that mints
 the secret is released.
 

@@ -6,10 +6,12 @@
   "description": "__MODULE_NAME__, a module a kehikko host frames. An app: its own store, its own page, its own port.",
   "scripts": {
     "dev": "vite",
-    "start": "vite",
+    "build": "bun run build.ts",
+    "start": "bun run serve.ts",
     "register": "bun run register.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:serving": "kehikot-check-serving"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",

@@ -19,10 +19,11 @@ import { mcpPathOf, sayingListChanged, toolStream, wantsToolStream } from './too
  * Every door answers its own page and a program on this machine, and refuses a page on another
  * origin with 403 before `answer` is asked (`gate.ts`); a body has to say it is JSON (`body.ts`).
  *
- * Started with a launch secret (2.147.0, `secret.ts`), the doors also hold every MCP call and every
+ * Started with a launch secret (2.148.0, `secret.ts`), the doors also hold every MCP call and every
  * write to the launch: it carries the secret as its bearer token, or this process's own ticket (the
- * page). And `/app` prints the ticket only into a page asked for with the secret or the session
- * cookie. Started without one, nothing of that is asked.
+ * page). Every other read carries the secret or the person's session cookie, but for the manifest and
+ * a GET of `/healthz`. And `/app` prints the ticket only into a page asked for with the secret or the
+ * session cookie. Started without one, nothing of that is asked.
  */
 
 export interface Reply {
@@ -101,7 +102,7 @@ export interface DoorsOptions {
   /** How often an open stream is sent a comment so nothing in between closes it. Default 25000. */
   beatMs?: number
   /**
-   * The launch secret this process was started with (2.147.0). Default `launchSecret()`, read once
+   * The launch secret this process was started with (2.148.0). Default `launchSecret()`, read once
    * from `KEHIKOT_LAUNCH_SECRET`; `null` holds nothing to it (a host that mints none). For tests.
    */
   secret?: string | null
@@ -192,12 +193,20 @@ function standing(options: DoorsOptions) {
       if (open && path === '/healthz' && (method === 'GET' || method === 'HEAD')) return null
       const who = asker(headers, host)
       if (!admits(who, document)) return { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } }
-      /* The launch (2.147.0): an MCP call, and any write, carries the secret — or is the page's own,
-         with this process's ticket. Reads, the page and the manifest are not held to it here. */
-      if (secret === null || (path !== mcp && (document || reads(method)))) return null
+      /* The launch (2.148.0). Not held to it, each for a reason:
+         - the page itself: it is served to whoever asks, but without its ticket (`shown`);
+         - the manifest: shapes only, what a host and a starting process read to learn a module is there,
+           before any session exists;
+         - a GET of `/healthz`: says only that the process is up and which build, which a starting process
+           and a page on an opaque origin (`openHealth`) ask with nothing to carry.
+         Every other read carries the secret or the person's session cookie; an MCP call and any write
+         carry the secret, or are the page's own, with this process's ticket. */
+      if (secret === null || document || path === WELL_KNOWN || (path === '/healthz' && reads(method))) return null
+      const refused = () => requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL)
+      if (path !== mcp && reads(method)) return launched(headers, secret, true) ? null : refused()
       const own = minted()
       if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own)) return null
-      return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL)
+      return refused()
     },
     /** The page as sent to this request: without its ticket unless the request carried the launch. */
     shown: (html: string, headers: HeaderSource): string => (launched(headers, secret, true) ? html : withholdTicket(html)),

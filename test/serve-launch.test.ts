@@ -29,7 +29,7 @@ import {
 } from '../src/serve/index.js'
 import { socketFence } from '../src/ready/run.js'
 
-/* 2.147.0: the launch secret. A forged `Origin` is not the person's page; the secret, the session
+/* 2.148.0: the launch secret. A forged `Origin` is not the person's page; the secret, the session
    cookie or the page's own ticket is. */
 
 const MANIFEST: Manifest = manifestSchema.parse({
@@ -177,7 +177,7 @@ describe('the doors with a secret in force', () => {
     expect((await ask(door, '/mcp', { headers: { accept: 'text/event-stream' } })).status).toBe(401)
   })
 
-  test('a write needs the secret or the page’s own ticket; a read does not', async () => {
+  test('a write needs the secret or the page’s own ticket', async () => {
     const door = doors(SECRET)
     const forged = await ask(door, '/api/write', { method: 'POST', headers: { ...json, origin: ORIGIN }, body: '{}' })
     expect(forged.status).toBe(401)
@@ -186,7 +186,17 @@ describe('the doors with a secret in force', () => {
     expect((await ask(door, '/api/write', { method: 'POST', headers: { ...json, origin: ORIGIN, [TICKET_HEADER]: mintTicket() }, body: '{}' })).status).toBe(401)
     expect((await ask(door, '/api/write', { method: 'POST', headers: { ...json, origin: ORIGIN, [TICKET_HEADER]: TICKET }, body: '{}' })).status).toBe(200)
     expect((await ask(door, '/api/write', { method: 'POST', headers: { ...json, authorization: `Bearer ${SECRET}` }, body: '{}' })).status).toBe(200)
-    expect((await ask(door, '/api/read')).status).toBe(200)
+  })
+
+  test('a read needs the secret or the session cookie; the manifest and /healthz do not', async () => {
+    const door = doors(SECRET)
+    expect((await ask(door, '/api/read')).status).toBe(401)
+    expect((await ask(door, '/api/read', { headers: { origin: ORIGIN } })).status).toBe(401)
+    expect(JSON.parse((await ask(door, '/api/read')).text).error).toContain('/kehikot-here')
+    expect((await ask(door, '/api/read', { headers: { cookie: cookieOf(SECRET) } })).status).toBe(200)
+    expect((await ask(door, '/api/read', { headers: { authorization: `Bearer ${SECRET}` } })).status).toBe(200)
+    expect((await ask(door, '/.well-known/kehikot-module.json')).status).toBe(200)
+    expect((await ask(door, '/healthz')).status).not.toBe(401)
   })
 
   test('without a secret (a host that mints none) the doors are as they were', async () => {

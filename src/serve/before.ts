@@ -3,7 +3,7 @@ import type { DoorHandler, DoorRequest, DoorResponse } from './doors.js'
 import { carriesSecret, hasSession, launchSecret } from './secret.js'
 import { ticketOf } from './ticket.js'
 
-/** What a request carries of the launch (2.147.0), read against the secret this process was started with. */
+/** What a request carries of the launch (2.148.0), read against the secret this process was started with. */
 function launchOf(headers: Request['headers'] | DoorRequest['headers'], secret = launchSecret()): { secret: boolean; session: boolean } {
   if (secret === null) return { secret: true, session: true }
   const bearer = carriesSecret(headers, secret)
@@ -42,7 +42,7 @@ export interface BeforeInfo {
   /** The write ticket the request carried (`TICKET_HEADER`), or null. Compare it with `sameTicket`. */
   ticket: string | null
   /**
-   * Whether the request carried this process's launch secret as its bearer token (2.147.0), or no
+   * Whether the request carried this process's launch secret as its bearer token (2.148.0), or no
    * secret is in force. What a program's write or MCP call is held to (`requireSecret`).
    */
   secret: boolean

@@ -15,7 +15,7 @@ export { beforeDoors, beforeHandler, beforeInfo } from '../serve/before.js';
  * Is this WebSocket handshake from this module's own page? A browser always sends `Origin` on one
  * and a page cannot forge it, so none at all is not a page; `Host` is held to the same two names so
  * that a name resolving to 127.0.0.1 (DNS rebinding) is not here. But a program on this machine can
- * write any `Origin`, so with a launch secret in force (2.147.0) the handshake also carries the
+ * write any `Origin`, so with a launch secret in force (2.148.0) the handshake also carries the
  * session cookie the person's page was given, or the secret itself. Pure.
  */
 export function socketFence(headers, port, secret = launchSecret()) {

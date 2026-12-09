@@ -73,14 +73,23 @@ function standing(options) {
             const who = asker(headers, host);
             if (!admits(who, document))
                 return { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } };
-            /* The launch (2.147.0): an MCP call, and any write, carries the secret — or is the page's own,
-               with this process's ticket. Reads, the page and the manifest are not held to it here. */
-            if (secret === null || (path !== mcp && (document || reads(method))))
+            /* The launch (2.148.0). Not held to it, each for a reason:
+               - the page itself: it is served to whoever asks, but without its ticket (`shown`);
+               - the manifest: shapes only, what a host and a starting process read to learn a module is there,
+                 before any session exists;
+               - a GET of `/healthz`: says only that the process is up and which build, which a starting process
+                 and a page on an opaque origin (`openHealth`) ask with nothing to carry.
+               Every other read carries the secret or the person's session cookie; an MCP call and any write
+               carry the secret, or are the page's own, with this process's ticket. */
+            if (secret === null || document || path === WELL_KNOWN || (path === '/healthz' && reads(method)))
                 return null;
+            const refused = () => requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL);
+            if (path !== mcp && reads(method))
+                return launched(headers, secret, true) ? null : refused();
             const own = minted();
             if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own))
                 return null;
-            return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL);
+            return refused();
         },
         /** The page as sent to this request: without its ticket unless the request carried the launch. */
         shown: (html, headers) => (launched(headers, secret, true) ? html : withholdTicket(html)),

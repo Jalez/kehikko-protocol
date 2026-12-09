@@ -1,7 +1,7 @@
 import { asker } from './gate.js';
 import { carriesSecret, hasSession, launchSecret } from './secret.js';
 import { ticketOf } from './ticket.js';
-/** What a request carries of the launch (2.147.0), read against the secret this process was started with. */
+/** What a request carries of the launch (2.148.0), read against the secret this process was started with. */
 function launchOf(headers, secret = launchSecret()) {
     if (secret === null)
         return { secret: true, session: true };

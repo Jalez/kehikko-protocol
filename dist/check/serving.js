@@ -30,6 +30,94 @@ export function checkServingSources(module, sources) {
     }
     return { module, failures };
 }
+/**
+ * Programs that serve a page from its sources while it is being written, by the word that starts
+ * them and the subcommand that does (null: the program itself, unless its first word is one of
+ * `not`). A `start` that runs one of these is a dev server in production.
+ */
+const DEV_SERVERS = [
+    /* Vite's bare command is its dev server, whatever follows (`vite --port 1`, `vite .`). */
+    { program: 'vite', sub: null, not: ['build', 'optimize'] },
+    { program: 'next', sub: 'dev' },
+    { program: 'webpack', sub: 'serve' },
+    { program: 'webpack-dev-server', sub: null },
+    { program: 'react-scripts', sub: 'start' },
+    { program: 'parcel', sub: null, not: ['build'] },
+    { program: 'nodemon', sub: null },
+];
+/** What may stand in front of the program: skipped to reach it. */
+const RUNNERS = new Set(['bunx', 'npx', 'pnpx', 'exec', 'env', 'nice', 'nohup']);
+/** Package managers: `<pm> x|exec|dlx <program>` runs a program, `<pm> run <script>` another script. */
+const MANAGERS = new Set(['bun', 'npm', 'pnpm', 'yarn']);
+/**
+ * Why a module's `start` script runs a dev server, or null when it does not. Pure. Every command of
+ * the line (split at `&&`, `||`, `;`, `|`) is read, with environment assignments, a runner in front
+ * (`bunx`, `npx`, `bun x`, `npm exec`) and flags stepped over. `bun --hot` and `bun --watch` count.
+ * `bun run <script>` (and `npm run`, `pnpm`, `yarn`) is followed into `scripts`, each script once.
+ */
+export function startRunsDevServer(scripts, name = 'start') {
+    const seen = new Set();
+    const read = (script) => {
+        const line = scripts?.[script];
+        if (seen.has(script) || typeof line !== 'string')
+            return null;
+        seen.add(script);
+        for (const command of line.split(/&&|\|\||[;|]/)) {
+            const words = command.trim().split(/\s+/).filter(Boolean);
+            /* `PORT=1`, `bunx`, and a runner's own flags (`bunx --bun`): none of them is the program. */
+            while (words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]) || RUNNERS.has(words[0]) || words[0].startsWith('-')))
+                words.shift();
+            const [program, ...rest] = words;
+            if (!program)
+                continue;
+            if (MANAGERS.has(program)) {
+                if (program === 'bun' && rest.some((word) => word === '--hot' || word === '--watch'))
+                    return `"${script}" runs bun with --hot or --watch, which reloads from the sources: ${line}`;
+                const at = rest.findIndex((word) => !word.startsWith('-'));
+                const verb = at < 0 ? undefined : rest[at];
+                if (verb === 'x' || verb === 'exec' || verb === 'dlx') {
+                    const server = devServerOf(rest.slice(at + 1));
+                    if (server)
+                        return `"${script}" runs ${server}, a dev server: ${line}`;
+                    continue;
+                }
+                const next = verb === 'run' ? rest.slice(at + 1).find((word) => !word.startsWith('-')) : program === 'pnpm' || program === 'yarn' ? verb : undefined;
+                const found = next ? read(next) : null;
+                if (found)
+                    return found;
+                continue;
+            }
+            const server = devServerOf(words);
+            if (server)
+                return `"${script}" runs ${server}, a dev server: ${line}`;
+        }
+        return null;
+    };
+    return read(name);
+}
+/** The dev server a command's words start (`vite`, `next dev`), or null. */
+function devServerOf(words) {
+    const [first, ...rest] = words;
+    if (!first)
+        return null;
+    /* `./node_modules/.bin/vite` and `vite@7` are Vite. */
+    const program = first.replace(/^.*\//, '').replace(/(.)@.*$/, '$1');
+    const sub = rest.find((word) => !word.startsWith('-'));
+    for (const server of DEV_SERVERS) {
+        if (server.program !== program)
+            continue;
+        if (server.sub === null ? !(sub && server.not?.includes(sub)) : sub === server.sub)
+            return server.sub ? `${program} ${server.sub}` : program;
+    }
+    return null;
+}
+/** The checks on a module's package.json scripts. Pure. */
+export function checkStartScript(scripts) {
+    const why = startRunsDevServer(scripts);
+    return why
+        ? [`package.json: ${why}. Start the built page instead: "start": "bun run serve.ts" (kehikot-module-protocol/run), with "build": "bun run build.ts" (kehikot-module-protocol/build). See docs/ready-built.md.`]
+        : [];
+}
 /** One module directory, read and checked. */
 export function checkModuleServing(dir) {
     const at = resolve(dir);
@@ -39,7 +127,18 @@ export function checkModuleServing(dir) {
         if (existsSync(file) && !sources.some((source) => source.path === name))
             sources.push({ path: name, text: readFileSync(file, 'utf8') });
     }
-    return checkServingSources(at, sources);
+    const check = checkServingSources(at, sources);
+    return { module: check.module, failures: [...check.failures, ...checkStartScript(scriptsOf(at))] };
+}
+/** package.json's scripts, or undefined when there is none to read. */
+function scriptsOf(dir) {
+    try {
+        const json = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+        return json?.scripts && typeof json.scripts === 'object' ? json.scripts : undefined;
+    }
+    catch {
+        return undefined;
+    }
 }
 /** What a person is told. */
 export function saidServing(check) {

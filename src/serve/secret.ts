@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { headerOf, type HeaderSource } from './gate.js'
 
 /**
- * The launch secret (2.147.0): what tells a program the person's own Kehikot started from another
+ * The launch secret (2.148.0): what tells a program the person's own Kehikot started from another
  * process on this machine. Loopback fences the machine, not the people and programs on it: another
  * account on the same Mac, a sandboxed app with network access, a container forwarding to the
  * host's loopback can all reach 127.0.0.1 and write any header they like — an `Origin` included.
@@ -20,11 +20,11 @@ import { headerOf, type HeaderSource } from './gate.js'
  *
  * ## The compatibility window
  *
- * A module started by a host older than 2.147.0 has no `KEHIKOT_LAUNCH_SECRET`: `launchSecret()` is
+ * A module started by a host older than 2.148.0 has no `KEHIKOT_LAUNCH_SECRET`: `launchSecret()` is
  * null, and every check here then passes, so the module behaves exactly as it did. A host that
  * mints the secret and a module on an older protocol ignore each other's new parts: the module
  * reads no header, and an extra `Authorization` header is ignored. So either side can move first;
- * a module is fenced once it is on 2.147.0 AND started by a host that mints the secret.
+ * a module is fenced once it is on 2.148.0 AND started by a host that mints the secret.
  *
  * Design notes: docs/serving.md (the launch secret).
  */
@@ -41,13 +41,16 @@ export const LAUNCH_PARAM = 'kehikot-launch'
 /** The `refused` mark on a refusal for want of the secret, so a caller can tell it from any other 403. */
 export const SECRET_REFUSED = 'secret'
 
-/** What a request without the secret is told, with status 401. */
+/**
+ * What a request without the secret is told, with status 401. Never a bare 401: an agent whose Kehikot doors
+ * came from a saved MCP config is told how to get a door that carries the key.
+ */
 export const SECRET_REFUSAL =
-  'This door answers programs the person’s own Kehikot started, and this request did not carry its launch key (Authorization: Bearer …). Nothing was done.'
+  'This door answers only what the person’s own Kehikot started, and this request did not carry its launch key (Authorization: Bearer …). Nothing was done. An agent whose Kehikot doors come from a saved MCP config is not connected through Kehikot: start the conversation from Kehikot, or place it with the agent module’s /kehikot-here command, and use the doors that hands over — they carry the key.'
 
-/** What a page without the person's session is told when it writes: it was opened outside their Kehikot. */
+/** What a page without the person's session is told: it was opened outside their Kehikot. */
 export const SESSION_REFUSAL =
-  'This page was opened without the session the person’s Kehikot gives its own window, so it can show things but not change them. Open it from Kehikot.'
+  'This page was opened without the session the person’s Kehikot gives its own window, so its server does not answer it. Open it from Kehikot.'
 
 /** A secret is 32 bytes as base64url; anything shorter or of other characters is not one. */
 const SECRET = /^[A-Za-z0-9_-]{43,128}$/

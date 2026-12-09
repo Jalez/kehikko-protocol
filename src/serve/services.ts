@@ -156,7 +156,7 @@ export async function vouchCaller(headers: HeaderBag, options: VouchOptions = {}
   const control = new AbortController()
   const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.SERVER_ASK_MS)
   try {
-    const response = await (options.fetch ?? fetch)(`${origin}${SERVER_PASS_PATH}?pass=${encodeURIComponent(pass)}`, { headers: { accept: 'application/json' }, signal: control.signal })
+    const response = await (options.fetch ?? fetch)(`${origin}${SERVER_PASS_PATH}?pass=${encodeURIComponent(pass)}`, { headers: { accept: 'application/json', ...launchHeaders() }, signal: control.signal })
     const body = (await response.json()) as { ok?: unknown; minted?: unknown }
     return response.ok && body.minted === true ? { ok: true, module } : { ok: false, why: `${module} did not vouch for that pass.` }
   } catch {
@@ -188,7 +188,7 @@ export async function vouchHost(headers: HeaderBag, options: VouchHostOptions = 
     const control = new AbortController()
     const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.SERVER_ASK_MS)
     try {
-      const response = await (options.fetch ?? fetch)(`${origin}${HOST_PASS_PATH}?pass=${encodeURIComponent(pass)}`, { headers: { accept: 'application/json' }, signal: control.signal })
+      const response = await (options.fetch ?? fetch)(`${origin}${HOST_PASS_PATH}?pass=${encodeURIComponent(pass)}`, { headers: { accept: 'application/json', ...launchHeaders() }, signal: control.signal })
       const body = (await response.json()) as { minted?: unknown }
       if (response.ok && body.minted === true) return { ok: true }
     } catch {
