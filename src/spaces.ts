@@ -271,7 +271,7 @@ export function nodeAt(tree: readonly SpaceNode[], ids: readonly string[]): Spac
 /**
  * A place's space, as a place, a jump or a message carries it beside `epic` (2.89.0): a path of ids.
  * It goes with the epic it is in — its first id is the `epic` — so a host before 2.89.0, which strips
- * it, still goes to (or reaches) that epic. 2.149.1: `[]` is Root, a place like any other (`spaceRefSchema`),
+ * it, still goes to (or reaches) that epic. 2.150.1: `[]` is Root, a place like any other (`spaceRefSchema`),
  * said with `epic` null.
  */
 export const placeSpace = spaceRefSchema

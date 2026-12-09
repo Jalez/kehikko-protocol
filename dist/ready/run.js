@@ -202,6 +202,19 @@ export async function run(options) {
                 return undefined;
             return new Response('That was not a WebSocket handshake.\n', { status: 400, headers: TEXT });
         }
+        /* A socket the module fences itself (2.150.0): asked only after the Host fence above. */
+        if (sockets?.own && !socketPaths.has(path) && request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+            const judged = sockets.own(request, port);
+            if (judged && 'refused' in judged) {
+                sockets.refused?.(judged.refused);
+                return new Response(null, { status: 403, headers: { connection: 'close' } });
+            }
+            if (judged) {
+                if (server.upgrade(request, { data: judged.data }))
+                    return undefined;
+                return new Response('That was not a WebSocket handshake.\n', { status: 400, headers: TEXT });
+            }
+        }
         if (before) {
             try {
                 const mine = await before(request, beforeInfo(request));

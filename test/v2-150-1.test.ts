@@ -9,7 +9,7 @@ const DEPTHS: { epic: string | null; parts: string[]; space: string[] }[] = [
   { epic: 'auth', parts: ['sign-in'], space: ['auth', 'sign-in', 'errors', 'retries'] },
 ]
 
-describe('2.149.1: Root is a place, `space: []`', () => {
+describe('2.150.1: Root is a place, `space: []`', () => {
   test('a place’s space takes Root, depth 1 and depth 4, and nothing else', () => {
     for (const { space } of DEPTHS) expect(placeSpace.parse(space)).toEqual(space)
     expect(placeSpace.safeParse(['Not An Id']).success).toBe(false)

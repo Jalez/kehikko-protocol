@@ -1,6 +1,7 @@
 /* A WebSocket client with the machine's own WebSocket, which the test preload's DOM replaces. */
 const [url, origin] = [process.argv[2]!, process.argv[3]!]
-const socket = new WebSocket(url, { headers: { origin } } as unknown as string[])
+/* `-`: no Origin at all, as a program that is not a page sends. */
+const socket = new WebSocket(url, (origin === '-' ? {} : { headers: { origin } }) as unknown as string[])
 const got: string[] = []
 socket.onopen = () => {
   socket.send('a')

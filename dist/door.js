@@ -309,7 +309,7 @@ export const recordedPlaceResult = z.object({
         epic: z.string().regex(EPIC_SLUG).nullable(),
         parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS),
         kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
-        /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. 2.149.1: `[]` is Root (`placeSpace`). */
+        /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. 2.150.1: `[]` is Root (`placeSpace`). */
         space: placeSpace.nullable().optional().catch(undefined),
         /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
         facts: sessionFactsSchema.optional().catch(undefined),
