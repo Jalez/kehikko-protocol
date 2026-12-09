@@ -33,8 +33,10 @@ export interface AskOptions {
     /** Sent as JSON. */
     body?: unknown;
     /**
-     * `true` carries the ticket on a GET too, for a door that fences its reads. Default: every
-     * method but GET and HEAD carries it.
+     * `false` leaves the ticket off; `true` sends it even empty. Default: a write always carries it,
+     * and a read carries it when the page has one (2.152.0): a module's frame is cross-site to the
+     * host page, so a read cannot count on the session cookie there, and the doors take the page's
+     * ticket for it. Before 2.152.0 a read carried it only when asked.
      */
     ticket?: boolean;
     /**
@@ -70,7 +72,8 @@ export declare function onServerStanding(watcher: (standing: ServerStanding) => 
 /** For tests: forget what was learned. */
 export declare function resetServerStanding(): void;
 /**
- * Ask this page's own server; relative paths, one origin. Anything but a GET carries the ticket.
+ * Ask this page's own server; relative paths, one origin. A write carries the ticket, and so does a
+ * read when the page has one.
  * A 2xx whose body says `ok: false` is a refusal, and a refusal keeps its `body`. A 2xx with no
  * body at all is `ok: true, body: null`; a 2xx with a body that is not JSON is a refusal
  * (`NOT_A_REPLY`) — something answered on this path, and it was not this module's door.
@@ -100,7 +103,9 @@ export declare function replied<T extends object>(asked: Asked<T | null>): T;
 /**
  * Ask the server whether it is there, for a page that asks nothing on a timer: the answer is the
  * standing, which is also what `useServerStanding` and the covers read. Any door of the module's
- * that answers a GET will do; `/healthz` is the one every module has.
+ * that answers a GET will do; `/healthz` is the one every module has. `/healthz` is asked without
+ * the ticket: the doors answer it with nothing carried, and a header would make a page on an opaque
+ * origin ask permission first (`openHealth` answers only a plain GET).
  */
 export declare function probeServer(path?: string, options?: Pick<AskOptions, 'fetch' | 'signal'>): Promise<ServerStanding>;
 /** How often `watchServer` asks, in ms, unless told otherwise. */

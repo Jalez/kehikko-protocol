@@ -27,6 +27,7 @@ export { mintTicket, refuseTicket, sameTicket, ticketOf, TICKET_REFUSAL } from '
 export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, BODY_TOO_LARGE, MAX_BODY_BYTES, type BodyOptions, type BodyRead, type BodySource } from './body.js';
 export { admits, asker, ELSEWHERE_REFUSAL, type Asker, type HeaderSource } from './gate.js';
 export { bearerOf, carriesSecret, frameCode, frameCodes, hasSession, launchCode, launched, launchHeaders, launchSecret, mintLaunchSecret, requireSecret, sameLaunchCode, sessionCookie, sessionCookieName, withFrameCode, FRAME_CODE_MS, FRAME_PARAM, type FrameCodes, LAUNCH_PARAM, LAUNCH_SECRET_BYTES, LAUNCH_SECRET_ENV, SECRET_REFUSAL, SECRET_REFUSED, SESSION_REFUSAL, type SecretRefusal, } from './secret.js';
+export { launchDir, launchSecretFile } from './launch-file.js';
 export { doors, doorsFetch, doorsHandler, PAGE_PATHS, type Answer, type DoorFetch, type DoorHandler, type DoorRequest, type DoorResponse, type DoorsOptions, type DoorsPlugin, type DoorsServerLike, type Reply, type Stream, } from './doors.js';
 export { ORIGINS_ELEMENT, TICKET_HEADER, originAmong } from '../page.js';
 export { beforeDoors, beforeHandler, beforeInfo, requestOf, type Before, type BeforeInfo, type BeforePlugin, type BeforeServerLike, } from './before.js';

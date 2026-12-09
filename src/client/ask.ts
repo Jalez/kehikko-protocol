@@ -43,8 +43,10 @@ export interface AskOptions {
   /** Sent as JSON. */
   body?: unknown
   /**
-   * `true` carries the ticket on a GET too, for a door that fences its reads. Default: every
-   * method but GET and HEAD carries it.
+   * `false` leaves the ticket off; `true` sends it even empty. Default: a write always carries it,
+   * and a read carries it when the page has one (2.152.0): a module's frame is cross-site to the
+   * host page, so a read cannot count on the session cookie there, and the doors take the page's
+   * ticket for it. Before 2.152.0 a read carried it only when asked.
    */
   ticket?: boolean
   /**
@@ -113,7 +115,8 @@ function sentence(body: unknown): string | null {
 }
 
 /**
- * Ask this page's own server; relative paths, one origin. Anything but a GET carries the ticket.
+ * Ask this page's own server; relative paths, one origin. A write carries the ticket, and so does a
+ * read when the page has one.
  * A 2xx whose body says `ok: false` is a refusal, and a refusal keeps its `body`. A 2xx with no
  * body at all is `ok: true, body: null`; a 2xx with a body that is not JSON is a refusal
  * (`NOT_A_REPLY`) — something answered on this path, and it was not this module's door.
@@ -124,7 +127,9 @@ export async function ask<T = unknown>(path: string, options: AskOptions = {}): 
 
   const headers: Record<string, string> = {}
   if (options.body !== undefined) headers['content-type'] = 'application/json'
-  if (options.ticket ?? (method !== 'GET' && method !== 'HEAD')) headers[TICKET_HEADER] = ticket()
+  const carried = options.ticket === false ? '' : ticket()
+  const writes = method !== 'GET' && method !== 'HEAD'
+  if (options.ticket === true || (options.ticket !== false && (writes || carried))) headers[TICKET_HEADER] = carried
   const sent = options.body === undefined ? undefined : JSON.stringify(options.body)
   /* Three bytes a character is the most UTF-8 spends on one UTF-16 unit, so most bodies are never encoded to be measured. */
   const outlives =
@@ -228,10 +233,12 @@ export function replied<T extends object>(asked: Asked<T | null>): T {
 /**
  * Ask the server whether it is there, for a page that asks nothing on a timer: the answer is the
  * standing, which is also what `useServerStanding` and the covers read. Any door of the module's
- * that answers a GET will do; `/healthz` is the one every module has.
+ * that answers a GET will do; `/healthz` is the one every module has. `/healthz` is asked without
+ * the ticket: the doors answer it with nothing carried, and a header would make a page on an opaque
+ * origin ask permission first (`openHealth` answers only a plain GET).
  */
 export async function probeServer(path = '/healthz', options: Pick<AskOptions, 'fetch' | 'signal'> = {}): Promise<ServerStanding> {
-  await ask(path, options)
+  await ask(path, { ...options, ...(rooted(path) === '/healthz' ? { ticket: false } : {}) })
   return standing
 }
 
