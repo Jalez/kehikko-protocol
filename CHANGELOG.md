@@ -22,6 +22,17 @@ The per-frame code: a module's frame on its own name (`<label>.kehikot.localhost
 - `doors()` / `doorsHandler` / `doorsFetch`: a page asked for with a frame code this module admits gets its ticket and `Set-Cookie: sessionCookie(secret)` on the module's own origin. A replayed, expired or other module's code is served as with no code: the ticket withheld, no cookie.
 - **Compatibility window.** Without a secret nothing is asked and the parameter is ignored. A module on an older protocol ignores the parameter; a host older than this adds none.
 
+## 2.150.1 — 2026-12-09
+
+Kind: fix
+
+Root is a place like any other. A place's space was `spaceIdsSchema`, at least one step, so Root's `space: []` (what the agent kit's `placeAnswer` says for a conversation at the project) was parsed to undefined, or refused where it was not caught. `PROTOCOL` is still 2.
+
+- `placeSpace` is `spaceRefSchema`: `[]` is Root. It is a place's space wherever one is carried: `messagePlaceSchema`, `messageFromPlaceSchema`, `noticeAboutSchema`, `conversationPlaceSchema`, the Inbox's adoption, and `view.goto`.
+- `recordedPlaceResult.place.space` takes `placeSpace`, so a module's answer for a conversation at Root keeps `[]`.
+- `spaceGoesWithEpic`: Root's space goes with no epic, the same rule as every depth (the first id is the epic).
+- `spaceIdsSchema` is unchanged, at least one step, for a space that is a node of the tree: a state row, a link's end, a made worktree, a created space, a tree edit, a watch, a door argument resolved against the tree.
+
 ## 2.150.0 — 2026-12-09
 
 Kind: feature

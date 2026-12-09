@@ -27,7 +27,7 @@ export declare function spaceFromEpicParts(epic: string | null | undefined, part
  * older module hands back the epic and parts it was told. Pure.
  */
 export declare function spaceAgrees(space: SpaceLike | null | undefined, epic: string | null | undefined, parts?: readonly string[]): boolean;
-/** The refinement every place with a `space` shares: the space's first id is the place's epic. */
+/** The refinement every place with a `space` shares: the space's first id is the place's epic — none for Root (`[]`), the same rule. */
 export declare const spaceGoesWithEpic: (place: {
     epic?: string | null;
     space?: readonly string[];
