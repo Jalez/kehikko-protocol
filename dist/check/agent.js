@@ -80,7 +80,8 @@ export async function checkAgentModule(dir) {
     }
     if (!manifest)
         return { module: at, agent: false, failures: [] };
-    return checkAgentFiles(manifest, sourcesOf(at), testsOf(at));
+    /* 2.154.0: with the code of the packages built for modules it runs (the agent kit), which is the module's own once moved there. */
+    return checkAgentFiles(manifest, sourcesOf(at, { follow: true }), testsOf(at));
 }
 /** What the command prints for one module. */
 export function saidAgent(check) {

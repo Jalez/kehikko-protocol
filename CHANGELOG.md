@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.154.0 — 2026-12-09
+
+Kind: feature
+
+The checks follow a module's code into the packages built for modules: an agent module's server code is moving into the agent kit, and a check that skips `node_modules` would then judge less of the module than runs. **Additive**; `PROTOCOL` is still 2.
+
+- `sourcesOf(dir, { follow: true })` also reads `node_modules/<name>/src/` of every dependency in the module's `package.json` that names this protocol in `peerDependencies` (`builtForModules`, named by the package, never by a list here; the protocol itself excluded). Build output and tests in such a package are skipped like a module's own.
+- `check:agent`, `check:door-config`, `check:addresses`, `check:serving` and `check:door` (from the files) read it: code moved from a module into such a package is still judged, and a module whose `resumeLine` / `cutOffByRestart` / `keepsCutOffMark` now live there still passes. A failure names the file as `node_modules/<name>/src/…`.
+- `check:parts` and `check:polling` do not follow yet (their advice and their rule over the kit's code are a step of their own).
+
 ## 2.151.0 — 2026-12-09
 
 Kind: feature

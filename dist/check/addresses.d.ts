@@ -19,7 +19,7 @@ export declare function checkAddressesSources(module: string, sources: readonly 
     path: string;
     text: string;
 }[]): AddressesCheck;
-/** One module directory, read and checked. */
+/** One module directory, read and checked, with the code of the packages built for modules it runs (2.154.0). */
 export declare function checkModuleAddresses(dir: string): AddressesCheck;
 /** What a person is told. */
 export declare function saidAddresses(check: AddressesCheck): string;

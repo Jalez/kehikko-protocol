@@ -38,9 +38,9 @@ export function checkAddressesSources(module: string, sources: readonly { path: 
   return { module, failures }
 }
 
-/** One module directory, read and checked. */
+/** One module directory, read and checked, with the code of the packages built for modules it runs (2.154.0). */
 export function checkModuleAddresses(dir: string): AddressesCheck {
-  return checkAddressesSources(dir, sourcesOf(dir))
+  return checkAddressesSources(dir, sourcesOf(dir, { follow: true }))
 }
 
 /** What a person is told. */
