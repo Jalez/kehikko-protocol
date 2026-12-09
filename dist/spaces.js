@@ -24,7 +24,10 @@ export const spaceStepSchema = z.object({
 });
 /** A space's path from its top-level space to it, root first: at least one step, at most `LIMITS.SPACE_DEPTH`. */
 export const spacePathSchema = z.array(spaceStepSchema).min(1).max(LIMITS.SPACE_DEPTH);
-/** A path by ids alone, root first: what a place, a jump or a door argument carries. */
+/**
+ * A path by ids alone, root first, at least one step: a space that IS a node of the tree (a row, a link's end, a
+ * worktree's space, a door argument resolved against the tree). A PLACE takes `spaceRefSchema`, where `[]` is Root.
+ */
 export const spaceIdsSchema = z.array(spaceId).min(1).max(LIMITS.SPACE_DEPTH);
 /** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
 export const spaceRefSchema = z.array(spaceId).max(LIMITS.SPACE_DEPTH);
@@ -233,9 +236,10 @@ export function nodeAt(tree, ids) {
 /**
  * A place's space, as a place, a jump or a message carries it beside `epic` (2.89.0): a path of ids.
  * It goes with the epic it is in — its first id is the `epic` — so a host before 2.89.0, which strips
- * it, still goes to (or reaches) that epic.
+ * it, still goes to (or reaches) that epic. 2.150.1: `[]` is Root, a place like any other (`spaceRefSchema`),
+ * said with `epic` null.
  */
-export const placeSpace = spaceIdsSchema;
+export const placeSpace = spaceRefSchema;
 const stepSaid = (step) => (typeof step === 'string' ? step : step.name && step.name.trim() ? step.name.trim() : step.id);
 const stepId = (step) => (typeof step === 'string' ? step : step.id);
 /**

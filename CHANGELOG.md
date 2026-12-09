@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.150.1 — 2026-12-09
+
+Kind: fix
+
+Root is a place like any other. A place's space was `spaceIdsSchema`, at least one step, so Root's `space: []` (what the agent kit's `placeAnswer` says for a conversation at the project) was parsed to undefined, or refused where it was not caught. `PROTOCOL` is still 2.
+
+- `placeSpace` is `spaceRefSchema`: `[]` is Root. It is a place's space wherever one is carried: `messagePlaceSchema`, `messageFromPlaceSchema`, `noticeAboutSchema`, `conversationPlaceSchema`, the Inbox's adoption, and `view.goto`.
+- `recordedPlaceResult.place.space` takes `placeSpace`, so a module's answer for a conversation at Root keeps `[]`.
+- `spaceGoesWithEpic`: Root's space goes with no epic, the same rule as every depth (the first id is the epic).
+- `spaceIdsSchema` is unchanged, at least one step, for a space that is a node of the tree: a state row, a link's end, a made worktree, a created space, a tree edit, a watch, a door argument resolved against the tree.
+
 ## 2.150.0 — 2026-12-09
 
 Kind: feature
