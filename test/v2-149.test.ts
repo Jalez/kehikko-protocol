@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
@@ -108,19 +109,18 @@ describe('GetStarted', () => {
     const node = mount(createElement(GetStarted, { manifest: { declares: { skills: MANIFEST.declares.skills } }, agent: { name: 'Pal', skillPrefix: '$' } }))
     const rows = [...node.querySelectorAll('li')]
     expect(rows.map((row) => row.getAttribute('data-skill'))).toEqual(['quiz-from-chapter'])
-    expect(node.querySelector('section > p')?.textContent).toBe(GET_STARTED_WORDS.lede)
-    expect(rows[0]!.querySelector('code')?.textContent).toBe('$quiz-from-chapter')
+    expect(node.querySelector('[data-slot=empty-title]')?.textContent).toBe(GET_STARTED_WORDS.lede)
+    expect(rows[0]!.querySelector('[data-command]')?.textContent).toBe('$quiz-from-chapter')
     expect(rows[0]!.querySelector('[role=group]')?.getAttribute('aria-label')).toBe('Does quiz-from-chapter. Command: $quiz-from-chapter')
     expect([...rows[0]!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Copy'])
     expect(node.querySelector('[data-how]')?.textContent).toBe('Type $quiz-from-chapter in Pal.')
-    expect(node.querySelector('section')?.getAttribute('aria-labelledby')).toBe(node.querySelector('section > p')?.id ?? 'none')
-    expect(document.getElementById(GET_STARTED_STYLE_ID)?.textContent).toBe(GET_STARTED_CSS)
+    expect(node.querySelector('section')?.getAttribute('aria-labelledby')).toBe(node.querySelector('[data-slot=empty-title]')?.id ?? 'none')
   })
 
   test('the module’s own sentence; without the agent, both spellings', () => {
     const node = mount(createElement(GetStarted, { manifest: MANIFEST }, 'No questions yet.'))
-    expect(node.querySelector('section > p')?.textContent).toBe('No questions yet.')
-    expect(node.querySelector('code')?.textContent).toBe('/quiz-from-chapter')
+    expect(node.querySelector('[data-slot=empty-title]')?.textContent).toBe('No questions yet.')
+    expect(node.querySelector('[data-command]')?.textContent).toBe('/quiz-from-chapter')
     expect(node.querySelector('[data-how]')?.textContent).toBe('Type /quiz-from-chapter (or $quiz-from-chapter) in your agent.')
   })
 
@@ -177,13 +177,59 @@ describe('GetStarted', () => {
     expect(node.textContent).toBe(GET_STARTED_WORDS.lede)
   })
 
-  test('fits narrow containers: rows stack below 420 px and buttons share the line below 240 px', () => {
-    expect(GET_STARTED_CSS).toContain('container-type:inline-size')
-    expect(GET_STARTED_CSS).toMatch(/\[data-row\]\{display:flex;flex-direction:column/)
-    expect(GET_STARTED_CSS).toContain('@container (min-width:420px)')
-    expect(GET_STARTED_CSS).toContain('@container (max-width:240px)')
-    expect(GET_STARTED_CSS).toContain('overflow-wrap:anywhere')
-    expect(GET_STARTED_CSS).toContain('flex-wrap:wrap')
+  test('2.153.0: drawn with shadcn’s Empty, an outline Item per skill, Kbd for the command and outline sm Buttons', () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, request: async () => null }))
+    expect(node.querySelector('section > [data-slot=empty]')).not.toBeNull()
+    const row = node.querySelector('[data-row]')!
+    expect(row.getAttribute('data-slot')).toBe('item')
+    expect(row.getAttribute('data-variant')).toBe('outline')
+    const command = row.querySelector('[data-command]')!
+    expect(command.tagName).toBe('KBD')
+    expect(command.getAttribute('data-slot')).toBe('kbd')
+    const [copy, ask] = [...row.querySelectorAll('button')]
+    expect(copy!.getAttribute('data-slot')).toBe('button')
+    expect(copy!.className).toContain('bg-background') // outline
+    expect(copy!.className).toContain('h-8') // sm
+    expect(ask!.getAttribute('data-ask')).toBe('')
+    expect(ask!.className).toContain('bg-primary')
+    /* No stylesheet of its own any more: the module's Tailwind draws it. */
+    expect(document.getElementById(GET_STARTED_STYLE_ID)).toBeNull()
+    expect(GET_STARTED_CSS).toBe('')
+  })
+
+  test('fits narrow containers through container queries on its own container, never the viewport', () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST }))
+    expect(node.querySelector('section')!.className).toContain('@container/get-started')
+    /* Under 420 px a row's words take the whole line and its actions go under them. */
+    expect(node.querySelector('[data-slot=item-content]')!.className).toContain('@max-[419px]/get-started:basis-full')
+    /* Under 240 px the buttons share the line and the icon goes. */
+    expect(node.querySelector('[data-slot=item-actions]')!.className).toContain('@max-[239px]/get-started:[&>button]:flex-1')
+    expect(node.querySelector('[data-slot=empty-icon]')!.className).toContain('@max-[239px]/get-started:hidden')
+    /* A command and a summary wrap anywhere, so a long one never widens the panel. */
+    expect(node.querySelector('[data-command]')!.className).toContain('[overflow-wrap:anywhere]')
+    expect(node.querySelector('[data-slot=item-description]')!.className).toContain('[overflow-wrap:anywhere]')
+    /* The command stays selectable, which is what "Could not copy" tells the person to do. */
+    expect(node.querySelector('[data-command]')!.className).toContain('select-all')
+    expect(node.querySelector('[data-command]')!.className).not.toContain('select-none')
+    /* `Empty`'s viewport padding is undone: the panel answers its container. */
+    expect(node.querySelector('[data-slot=empty]')!.className).not.toContain('md:p-12')
+  })
+
+  test('the live region is always in the tree, out of the layout while it is empty', () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST }))
+    const said = node.querySelector('[data-said]')!
+    expect(said.getAttribute('role')).toBe('status')
+    expect(said.getAttribute('aria-live')).toBe('polite')
+    expect(said.className).toContain('empty:sr-only')
+  })
+
+  test('every class is written out whole, so a module’s Tailwind finds it in dist', () => {
+    const source = readFileSync(new URL('../src/client/ui/get-started.tsx', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/className=\{`/)
+    const built = readFileSync(new URL('../dist/client/ui/get-started.js', import.meta.url), 'utf8')
+    for (const name of ['@container/get-started', '@max-[419px]/get-started:basis-full', '@max-[239px]/get-started:[&>button]:flex-1']) {
+      expect(built).toContain(name)
+    }
   })
 
   test('a manifest that marks a skill starts still parses whole', () => {

@@ -1146,8 +1146,22 @@ there, by its name, and `skillPrefix` (`/` or `$`) when that module declares one
 (`declares.agentSessions.skillPrefix`, read with `skillPrefixOf`). Null when there is no agent module,
 or several and none chosen; absent from a host before 2.149.0. The same at Root and at every depth.
 
-Built like `Cover`: one small unlayered stylesheet under `.kehikot-get-started`, added on first draw,
-so no module's Tailwind has to know about it. It reads the module's theme variables (`--border`,
-`--muted`, `--ring`…). It is a container-query layout: rows stack below 420 px and the buttons share
-the line below 240 px; a command wraps anywhere, so it fits at 380, 280 and 200 px. The words are
-`GET_STARTED_WORDS`, for a module that draws its own.
+Since 2.153.0 it is drawn with shadcn/ui's own pieces, vendored in `client/ui` like the rest: `Empty`
+(the panel, its icon and its sentence), an outline `Item` per skill (`ItemTitle` holds the command as a
+`Kbd`, `ItemDescription` the summary, `ItemActions` the buttons), and `Button` — `outline`/`sm` for
+Copy, the default for Ask. It uses the module's theme tokens and no colour of its own, so it is the
+module's look in light and dark. Like every component here, the module's Tailwind must read this
+package as a source (`@source "../node_modules/kehikot-module-protocol/dist/client";`); there is no
+stylesheet of its own any more (`GET_STARTED_CSS` is empty and deprecated).
+
+It answers its own width, never the viewport's: the section is a named container (`@container/get-started`),
+so a module whose body is itself a container does not change what it measures. Under 420 px a row's
+actions go under its words; under 240 px the icon goes, the padding tightens and the buttons share the
+line. A command and a summary wrap anywhere, so nothing overflows sideways at 380, 280 or 200 px. The
+command stays selectable (`select-all`), which is what "Could not copy" asks the person to do. The live
+region stays in the accessibility tree while empty (`empty:sr-only`), so what lands in it is heard.
+
+`.github/workflows/visual.yml` photographs it at 380, 280, 200 and 640 px, light and dark, with one
+skill and three, in a fixture page built the way a module builds (`visual/`), and fails when anything
+overflows. The pictures are the run's `get-started-shots` artifact. The words are `GET_STARTED_WORDS`,
+for a module that draws its own.

@@ -1,0 +1,11 @@
+{
+  "name": "kehikot-protocol-visual",
+  "private": true,
+  "description": "The tools that photograph the protocol's client components in a fixture page (.github/workflows/visual.yml). Not part of the package.",
+  "type": "module",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "playwright": "1.65.2",
+    "tailwindcss": "4.3.3"
+  }
+}

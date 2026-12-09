@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.153.0 — 2026-12-09
+
+Kind: feature
+
+The "get started" panel looks like the module it is in. `GetStarted` (2.149.0) drew itself with a stylesheet of its own; it is now built from shadcn/ui's own components in the module's theme tokens. **Additive**; `PROTOCOL` is still 2; its props and words are unchanged. See [get started](docs/client.md#get-started-21490).
+
+- `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`; `Item`, `ItemGroup`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemMedia`, `ItemHeader`, `ItemFooter`, `ItemSeparator`; `Kbd`, `KbdGroup` (`client/ui`): shadcn/ui's new-york-v4 sources (shadcn-ui/ui@c257f68), vendored like `Button`.
+- `GetStarted`: an `Empty` panel with an icon and the sentence; an outline `Item` per `starts` skill with the command in a `Kbd` (selectable), the summary, Copy as an `outline`/`sm` `Button` and "Ask the agent" as a default `sm` `Button`. Theme tokens only, light and dark. The layout is container queries on its own named container (`@container/get-started`): a row's actions go under its words below 420 px; below 240 px the icon goes and the buttons share the line. The live region stays in the accessibility tree while empty. Focus and scroll are never moved.
+- The module's Tailwind draws it, as it draws every component here (`@source` on `dist/client`). `GET_STARTED_CSS` is now empty and `GET_STARTED_STYLE_ID` unused; both are deprecated and go at the next major.
+- `.github/workflows/visual.yml`: photographs it in a fixture page (`visual/`) at 380, 280, 200 and 640 px, light and dark, with one skill and three, and fails when anything overflows sideways; the pictures are the run's artifact.
+
 ## 2.152.0 — 2026-12-09
 
 Kind: feature
