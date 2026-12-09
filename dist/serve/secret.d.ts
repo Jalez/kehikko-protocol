@@ -1,3 +1,4 @@
+import { FRAME_PARAM } from '../page.js';
 import { type HeaderSource } from './gate.js';
 /**
  * The launch secret (2.148.0): what tells a program the person's own Kehikot started from another
@@ -80,6 +81,51 @@ export declare function sameLaunchCode(carried: string | null | undefined, secre
  * carries the secret, or — `cookie`, for what a browser asks — the session cookie.
  */
 export declare function launched(headers: HeaderSource, secret: string | null, cookie?: boolean): boolean;
+/**
+ * The per-frame code (2.151.0), sent as `?kehikot-frame=<frameCode>` (`FRAME_PARAM`, in `page.ts`).
+ *
+ * A frame on its stable address (`<label>.kehikot.localhost`) is another host name from the host's
+ * page on `127.0.0.1`, so the host's session cookie never reaches it. The host's page, which holds the
+ * session, asks its host for each frame's address; the host appends a code only the holder of the
+ * secret can make, for that module, once, for at most a minute. The module checks it with its own
+ * copy of the secret (`frameCodes`), sets the session cookie on its own origin and prints the
+ * ticket into that one page. No new round trip: the code rides on the address the frame loads.
+ */
+export { FRAME_PARAM };
+/** The longest a frame code lives: 60 seconds. A code saying it lives longer was not made by this rule. */
+export declare const FRAME_CODE_MS = 60000;
+/**
+ * A new frame code for `moduleId`'s frame, good once and for `ms` (at most `FRAME_CODE_MS`). The host
+ * makes one for every frame address it hands its page; the code names the module, so it opens no
+ * other module's frame. Never logged: it opens one page's ticket until it is used or expires.
+ */
+export declare function frameCode(secret: string, moduleId: string, options?: {
+    now?: number;
+    ms?: number;
+}): string;
+/**
+ * `address` with a fresh frame code for `moduleId`, or as it is when no secret is in force (the
+ * compatibility window) or it is not an absolute address. The one way a host spells a frame's address.
+ */
+export declare function withFrameCode(address: string, secret: string | null, moduleId: string, options?: {
+    now?: number;
+    ms?: number;
+}): string;
+/** A module's check of the frame codes it is opened with. */
+export interface FrameCodes {
+    /**
+     * Whether `code` is a frame code for this module, unexpired, and not used before; a code admitted
+     * once is never admitted again. Constant-time in the HMAC.
+     */
+    admit(code: string | null | undefined): boolean;
+}
+/**
+ * The frame codes `moduleId` admits under `secret`. Each nonce admitted is kept, in memory only, until
+ * its code expires, so a code read off a frame's address (a history entry, someone's screen) opens
+ * nothing a second time. What is kept is bounded by what the host made in the last minute: a nonce is
+ * remembered only after its HMAC checks.
+ */
+export declare function frameCodes(secret: string, moduleId: string, now?: () => number): FrameCodes;
 /** The refusal for a request without the secret, with status 401. */
 export interface SecretRefusal {
     status: 401;

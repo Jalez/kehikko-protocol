@@ -916,6 +916,17 @@ address the host prints) opens the page at `?kehikot-launch=<launchCode(secret)>
 (`sameLaunchCode`), sets the cookie and sends the page to the same address without the code. A page never
 holds the secret itself, and nothing a browser sees opens an agent's door.
 
+**A frame on its own name (2.151.0).** A frame on its stable address, `<label>.kehikot.localhost`, is
+another host name than the page's `127.0.0.1`, so the page's cookie is never sent to it. Its address
+carries a code instead: the host's page, which has the session, is handed each frame address with
+`?kehikot-frame=<frameCode(secret, moduleId)>` appended (`withFrameCode`). The code is
+`<nonce>.<expiry>.<HMAC(secret, moduleId | nonce | expiry)>`, lives at most a minute (`FRAME_CODE_MS`) and
+names the module, so it opens no other module's frame. The doors check it with the module's own copy of
+the secret (`frameCodes`: constant-time, each nonce kept in memory until its code expires, so a code is
+admitted once), print the ticket into that one page and set the session cookie on the module's own origin
+for what the page asks next. A replayed, expired or other module's code is a page without its ticket, as
+with no code at all. The code is never logged. No new round trip: it rides on the address the frame loads.
+
 **What the doors hold to it**, when a secret is in force:
 
 - every call to the MCP door — its POSTs and its listening stream — carries the secret, or this process's

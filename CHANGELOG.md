@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.151.0 — 2026-12-09
+
+Kind: feature
+
+The per-frame code: a module's frame on its own name (`<label>.kehikot.localhost`) is never sent the host page's session cookie, so the host hands each frame address a code the module checks itself. **Additive**; `PROTOCOL` is still 2. See [a frame on its own name](docs/serving.md#the-launch-secret-21480).
+
+- `frameCode(secret, moduleId, { now?, ms? })`: `<nonce>.<expiry>.<HMAC(secret, moduleId | nonce | expiry)>`, 16 random bytes of nonce, at most a minute (`FRAME_CODE_MS`). `withFrameCode(address, secret, moduleId)` appends it as `?kehikot-frame=` (`FRAME_PARAM`, also exported from the package root so a host's page can append a code it was handed), and leaves the address as it is without a secret.
+- `frameCodes(secret, moduleId, now?)`: `admit(code)` checks the HMAC in constant time, the module and the expiry (a code claiming to live longer than a minute is refused), and keeps each admitted nonce in memory until it expires, so a code opens a page once.
+- `doors()` / `doorsHandler` / `doorsFetch`: a page asked for with a frame code this module admits gets its ticket and `Set-Cookie: sessionCookie(secret)` on the module's own origin. A replayed, expired or other module's code is served as with no code: the ticket withheld, no cookie.
+- **Compatibility window.** Without a secret nothing is asked and the parameter is ignored. A module on an older protocol ignores the parameter; a host older than this adds none.
+
 ## 2.150.0 — 2026-12-09
 
 Kind: feature
