@@ -97,4 +97,68 @@ describe('contentStamp', () => {
     const two = change('kehikot.journeys', 'x', 2)
     expect(contentStamp([one, two], about)).toBe(contentStamp([two, one], about))
   })
+
+  test('two sources heard at one instant are two changes', () => {
+    const one = change('host', 'x', 1)
+    expect(contentStamp([one, change('kehikot.journeys', 'x', 1)], about)).not.toBe(contentStamp([one], about))
+  })
+})
+
+describe('contentStamp under the bound (2.154.1)', () => {
+  /* A host's list: the last change per (source, epic), the newest LIMITS.CONTENT kept. */
+  const host = () => {
+    const kept = new Map<string, ContentChange>()
+    let clock = Date.parse('2026-12-09T10:00:00.000Z')
+    const now = () => new Date((clock += 1000)).toISOString()
+    return {
+      said(source: string, epic: string | null, at = now()) {
+        kept.delete(`${source} ${epic}`)
+        kept.set(`${source} ${epic}`, { source, epic, at })
+        const list = [...kept.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+        for (const gone of list.slice(LIMITS.CONTENT)) kept.delete(`${gone.source} ${gone.epic}`)
+      },
+      list: (): ContentChange[] => [...kept.values()],
+    }
+  }
+  const STEPS = { sources: ['steps', CONTENT_HOST], epic: null }
+
+  /* What it was before 2.154.1: every matching entry. */
+  const listed = (content: readonly ContentChange[], about: { sources: readonly string[]; epic: string | null }) =>
+    content
+      .filter((one) => about.sources.includes(one.source) && (about.epic === null || one.epic === null || one.epic === about.epic))
+      .map((one) => `${one.source} ${one.epic ?? '*'} ${one.at}`)
+      .sort()
+      .join('\n')
+
+  test('20 steps changes dropping off the bound under other modules’ news re-read nothing until a real one', () => {
+    const h = host()
+    for (let i = 0; i < 20; i++) h.said('steps', `epic-${i}`)
+    const reads = { now: 0, before: 0 }
+    let last = { now: contentStamp(h.list(), STEPS), before: listed(h.list(), STEPS) }
+    const look = () => {
+      const now = { now: contentStamp(h.list(), STEPS), before: listed(h.list(), STEPS) }
+      if (now.now !== last.now) reads.now += 1
+      if (now.before !== last.before) reads.before += 1
+      last = now
+    }
+    /* Agents at work: whose turn and messages, never a plan, until every steps change has gone. */
+    for (let i = 0; i < LIMITS.CONTENT; i++) {
+      h.said('kehikot.claude', `turn-${i}`)
+      look()
+    }
+    expect(h.list().some((one) => one.source === 'steps')).toBe(false)
+    expect(reads.before).toBe(20)
+    /* Only the last one going moves it back: one read for 20 drops, and none while any was left. */
+    expect(reads.now).toBe(1)
+    /* A plan that does move is still heard. */
+    h.said('steps', 'epic-3')
+    look()
+    expect(reads.now).toBe(2)
+  })
+
+  test('a drop that leaves the newest change in place keeps the stamp', () => {
+    const older = { source: 'steps', epic: 'a', at: '2026-12-09T10:00:01.000Z' }
+    const newer = { source: 'steps', epic: 'b', at: '2026-12-09T10:00:02.000Z' }
+    expect(contentStamp([newer], STEPS)).toBe(contentStamp([older, newer], STEPS))
+  })
 })

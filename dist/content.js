@@ -62,12 +62,23 @@ export const contentSignalSchema = z.array(contentChangeSchema).max(LIMITS.CONTE
  * A string that moves when, and only when, material this container shows has changed: compare it
  * with the last one and re-read on a difference. `sources` are whose material it shows; `epic` is
  * the one open, or null for every epic's. An entry with `epic: null` counts for any epic.
+ *
+ * It is the newest matching change: its instant, with every matching entry at that instant (two
+ * sources heard at one instant are two changes). The entry a host drops for the bound is always
+ * its oldest, so a drop never moves it (2.154.1: it listed every matching entry, and other
+ * modules' news pushing one out of the list re-read material that had not changed). It moves back
+ * only once every matching entry has been dropped, which costs one re-read and never a change.
  */
 export function contentStamp(content, about) {
     const epic = about.epic ?? null;
-    return (content ?? [])
+    const matching = (content ?? [])
         .filter((one) => about.sources.includes(one.source))
-        .filter((one) => epic === null || one.epic === null || one.epic === epic)
+        .filter((one) => epic === null || one.epic === null || one.epic === epic);
+    let newest = Number.NEGATIVE_INFINITY;
+    for (const one of matching)
+        newest = Math.max(newest, Date.parse(one.at));
+    return matching
+        .filter((one) => Date.parse(one.at) === newest)
         .map((one) => `${one.source} ${one.epic ?? '*'} ${one.at}`)
         .sort()
         .join('\n');

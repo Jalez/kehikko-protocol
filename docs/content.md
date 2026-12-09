@@ -179,9 +179,10 @@ open project, newest kept when there are more than `LIMITS.CONTENT`.
 
 `[]` is the honest default — nothing has changed since the host began
 keeping count — and is also what a host that has never heard of content
-changes says. An entry dropped for the bound, or a host starting again with
-an empty list, moves a module's stamp and costs it one re-read it did not
-need; it never costs it a change.
+changes says. An entry dropped for the bound is the oldest, and does not
+move a module's stamp (2.154.1) until every entry it follows has been
+dropped; that, or a host starting again with an empty list, costs one
+re-read it did not need, never a change.
 
 #### `contentStamp`
 
@@ -193,6 +194,12 @@ difference. In React it is an effect dependency.
 steps under a journey names `[CONTENT_HOST, 'kehikot.journeys']` — and
 `epic` is the one it has open, or null for a container that shows every
 epic's. An entry with `epic: null` counts for any epic.
+
+It is the newest matching change — its instant, with every matching entry
+at that instant — not the list of them (2.154.1). Other modules' news
+pushing an older matching change out of the bounded list leaves it where it
+is; before, every such drop moved it and re-read material that had not
+changed.
 
 Re-read the one epic, keep the reader's scroll, selection and whatever they
 had folded open, and let a burst land as one read: the stamp is the same
