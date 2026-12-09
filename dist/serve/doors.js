@@ -1,16 +1,31 @@
 import { BUILD_HEADER, START_HEADER, WELL_KNOWN, buildStamp } from '../index.js';
 import { ORIGINS_ELEMENT, TICKET_HEADER } from '../page.js';
 import { readJsonBody, readJsonRequest } from './body.js';
-import { ELSEWHERE_REFUSAL, admits, asker } from './gate.js';
+import { ELSEWHERE_REFUSAL, admits, asker, headerOf as headerIn } from './gate.js';
 import { frameAncestors, frameOrigins } from './origins.js';
-import { fillPage, pageDocument } from './page.js';
-import { ticketOf } from './ticket.js';
+import { fillPage, pageDocument, ticketIn, withholdTicket } from './page.js';
+import { SECRET_REFUSAL, SESSION_REFUSAL, launchSecret, launched, requireSecret } from './secret.js';
+import { sameTicket, ticketOf } from './ticket.js';
 import { serverPassReply } from './ask.js';
 import { SERVER_PASS_PATH } from '../server-ask.js';
 import { eventFrame } from './events.js';
 import { mcpPathOf, sayingListChanged, toolStream, wantsToolStream } from './tools-changed.js';
 export const PAGE_PATHS = ['/app', '/app/', '/'];
 const oursByDefault = (path) => path === '/healthz' || path === '/mcp' || path.startsWith('/api/');
+/** The path of a manifest's MCP door, of either transport; `/mcp` when it names none. */
+function doorPathOf(manifest) {
+    const url = manifest.mcp?.url;
+    if (typeof url !== 'string')
+        return '/mcp';
+    try {
+        return new URL(url, 'http://127.0.0.1').pathname;
+    }
+    catch {
+        return '/mcp';
+    }
+}
+/** A method that reads and changes nothing. */
+const reads = (method) => method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
 /** What both forms of the doors work out once, from the options. */
 function standing(options) {
     const build = options.build;
@@ -20,6 +35,16 @@ function standing(options) {
     /* Read per request, like `frame-ancestors`: the page is told the same list its header carries. */
     const origins = () => frameOrigins(process.env, options.ancestors);
     const page = options.page;
+    const secret = options.secret === undefined ? launchSecret() : options.secret;
+    /* This process's ticket, which its own page carries on a write: read once, it is per process. */
+    let ticket;
+    const minted = () => {
+        if (ticket === undefined)
+            ticket = typeof page === 'function' ? ticketIn(page()) : typeof page.ticket === 'string' && page.ticket ? page.ticket : null;
+        return ticket;
+    };
+    /* The MCP door, whatever its transport: every call to it carries the launch. */
+    const mcp = doorPathOf(options.manifest);
     return {
         pages,
         ours,
@@ -45,8 +70,20 @@ function standing(options) {
                 return null;
             if (open && path === '/healthz' && (method === 'GET' || method === 'HEAD'))
                 return null;
-            return admits(asker(headers, host), document) ? null : { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } };
+            const who = asker(headers, host);
+            if (!admits(who, document))
+                return { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } };
+            /* The launch (2.147.0): an MCP call, and any write, carries the secret — or is the page's own,
+               with this process's ticket. Reads, the page and the manifest are not held to it here. */
+            if (secret === null || (path !== mcp && (document || reads(method))))
+                return null;
+            const own = minted();
+            if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own))
+                return null;
+            return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL);
         },
+        /** The page as sent to this request: without its ticket unless the request carried the launch. */
+        shown: (html, headers) => (launched(headers, secret, true) ? html : withholdTicket(html)),
         /* Worked out per request: who may frame the page is read from the environment as it is then. */
         pageHeaders: () => ({
             ...(build?.start ? { [START_HEADER]: build.start } : {}),
@@ -117,7 +154,7 @@ function healthy(reply, path, build, open) {
  * `transformIndexHtml` goes; without one the document is sent as built.
  */
 export function doorsHandler(options, transform) {
-    const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, open, mcpPath } = standing(options);
+    const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, shown, open, mcpPath } = standing(options);
     return (request, response, next) => {
         const url = new URL(request.url ?? '/', 'http://127.0.0.1');
         const path = url.pathname;
@@ -142,7 +179,7 @@ export function doorsHandler(options, transform) {
         if (passed)
             return send(passed);
         if (pages.has(path)) {
-            const built = document();
+            const built = shown(document(), request.headers);
             void (transform ? transform(built, request.url ?? '/app', request.originalUrl) : Promise.resolve(built))
                 .then((html) => {
                 response.statusCode = 200;
@@ -253,7 +290,7 @@ export function doorsHandler(options, transform) {
  * in `doorsHandler`; a page built ahead of time is `page: () => fillPage(built, { ticket, build })`.
  */
 export function doorsFetch(options, transform) {
-    const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, open, mcpPath } = standing(options);
+    const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, shown, open, mcpPath } = standing(options);
     const send = (reply) => {
         const { headers, payload } = wire(reply, marks);
         return new Response(payload, { status: reply.status, headers });
@@ -272,7 +309,7 @@ export function doorsFetch(options, transform) {
         if (passed)
             return send(passed);
         if (pages.has(path)) {
-            const built = document();
+            const built = shown(document(), request.headers);
             return new Response(transform ? await transform(built, `${path}${url.search}`) : built, { status: 200, headers: pageHeaders() });
         }
         if (!ours(path))

@@ -1,6 +1,14 @@
 import { asker, type Asker } from './gate.js'
 import type { DoorHandler, DoorRequest, DoorResponse } from './doors.js'
+import { carriesSecret, hasSession, launchSecret } from './secret.js'
 import { ticketOf } from './ticket.js'
+
+/** What a request carries of the launch (2.147.0), read against the secret this process was started with. */
+function launchOf(headers: Request['headers'] | DoorRequest['headers'], secret = launchSecret()): { secret: boolean; session: boolean } {
+  if (secret === null) return { secret: true, session: true }
+  const bearer = carriesSecret(headers, secret)
+  return { secret: bearer, session: bearer || hasSession(headers, secret) }
+}
 
 /**
  * A door of a module's own that is asked before the protocol's (2.18.0): one function from a
@@ -33,6 +41,13 @@ export interface BeforeInfo {
   url: URL
   /** The write ticket the request carried (`TICKET_HEADER`), or null. Compare it with `sameTicket`. */
   ticket: string | null
+  /**
+   * Whether the request carried this process's launch secret as its bearer token (2.147.0), or no
+   * secret is in force. What a program's write or MCP call is held to (`requireSecret`).
+   */
+  secret: boolean
+  /** Whether it carried the secret or the person's session cookie, or no secret is in force: what a page's socket is held to. */
+  session: boolean
 }
 
 /** `undefined` or `null` is "not mine": the request goes on to the doors, unread. */
@@ -45,7 +60,7 @@ export function beforeInfo(request: Request): BeforeInfo {
   request.headers.forEach((value, name) => {
     headers[name] = value
   })
-  return { asker: asker(request.headers, url.host), url, ticket: ticketOf(headers) }
+  return { asker: asker(request.headers, url.host), url, ticket: ticketOf(headers), ...launchOf(request.headers) }
 }
 
 /** A node request's headers as `Headers`; a repeated header is appended, as it arrived. */
@@ -160,6 +175,7 @@ export function beforeHandler(before: Before): DoorHandler {
       asker: asker(request.headers),
       url: new URL(asked.url),
       ticket: ticketOf(request.headers),
+      ...launchOf(request.headers),
     }
     void Promise.resolve()
       .then(() => before(asked, info))

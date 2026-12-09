@@ -127,6 +127,31 @@ export function fillPage(html: string, filled: { ticket?: string | null; build?:
   return page
 }
 
+/**
+ * The ticket printed into a page, or null for none (2.147.0). What the doors accept on a write from
+ * the page itself, read once from whatever document a module builds.
+ */
+export function ticketIn(html: string): string | null {
+  const found = new RegExp(`<script id="${TICKET_ELEMENT}" type="application/json">([^<]*)</script>`).exec(html)
+  if (!found) return null
+  try {
+    const value: unknown = JSON.parse(found[1]!)
+    return typeof value === 'string' && value ? value : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A page with its ticket taken out (2.147.0): what `/app` sends a request that carried neither the
+ * launch secret nor the session cookie. The island stays, holding `null`, so the page reads no
+ * ticket and its `ask()` says so instead of reloading for a newer one.
+ */
+export function withholdTicket(html: string): string {
+  const was = new RegExp(`<script id="${TICKET_ELEMENT}" type="application/json">[^<]*</script>`, 'g')
+  return html.replace(was, () => islandOf(TICKET_ELEMENT, null))
+}
+
 export function pageDocument(options: PageOptions): string {
   const light = colour(options.background?.light, PAGE_BACKGROUND.light)
   const dark = colour(options.background?.dark, PAGE_BACKGROUND.dark)

@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js';
 import { join } from 'node:path';
 import { LIMITS } from '../limits.js';
 import { MODULE_ID } from '../ids.js';
@@ -46,7 +47,7 @@ export async function callServiceTool(module, tool, args, options) {
     try {
         const response = await timed(found.door, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', accept: 'application/json', ...callerHeaders(options.from) },
+            headers: { 'content-type': 'application/json', accept: 'application/json', ...callerHeaders(options.from), ...launchHeaders() },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
         }, options);
         const body = (await response.json());
@@ -70,7 +71,7 @@ export async function fetchService(module, path, init, options) {
     if (!found.found)
         return { ok: false, why: found.sentence };
     try {
-        const headers = { ...init.headers, ...callerHeaders(options.from) };
+        const headers = { ...init.headers, ...callerHeaders(options.from), ...launchHeaders() };
         return { ok: true, response: await timed(`${found.origin}${path}`, { ...init, headers }, options) };
     }
     catch (e) {

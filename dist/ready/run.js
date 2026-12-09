@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
 import { START_HEADER, WELL_KNOWN } from '../index.js';
 import { beforeInfo } from '../serve/before.js';
+import { launchSecret, launched } from '../serve/secret.js';
 import { commitOf } from '../serve/build.js';
 import { PAGE_PATHS, doorsFetch } from '../serve/doors.js';
 import { frameOrigins } from '../serve/origins.js';
@@ -13,9 +14,11 @@ export { beforeDoors, beforeHandler, beforeInfo } from '../serve/before.js';
 /**
  * Is this WebSocket handshake from this module's own page? A browser always sends `Origin` on one
  * and a page cannot forge it, so none at all is not a page; `Host` is held to the same two names so
- * that a name resolving to 127.0.0.1 (DNS rebinding) is not here. Pure.
+ * that a name resolving to 127.0.0.1 (DNS rebinding) is not here. But a program on this machine can
+ * write any `Origin`, so with a launch secret in force (2.147.0) the handshake also carries the
+ * session cookie the person's page was given, or the secret itself. Pure.
  */
-export function socketFence(headers, port) {
+export function socketFence(headers, port, secret = launchSecret()) {
     const allowed = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
     const origin = headers.get('origin');
     if (!origin)
@@ -26,6 +29,8 @@ export function socketFence(headers, port) {
     if (!host || !allowed.has(`http://${host}`)) {
         return { ok: false, why: `That handshake asked for host ${host ?? '(none)'}, which is not this module's address. A name that resolves here is still not here.` };
     }
+    if (!launched(headers, secret, true))
+        return { ok: false, why: 'That handshake carried neither the session the person’s Kehikot page holds nor its launch key, so it did not come from their page.' };
     return { ok: true };
 }
 /**

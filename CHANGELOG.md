@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.147.0 — 2026-12-09
+
+Kind: feature
+
+The launch secret: a door tells the person's own Kehikot from any other process on this machine. Loopback fences the machine, not the accounts and programs on it — another user on the same Mac, a sandboxed app with network access, a container forwarding to the host's loopback can reach 127.0.0.1 and write any `Origin`. Before this, such a process could `GET /app` (no `Origin` counted as a program) and read the write ticket, and call any `/mcp`. **Additive**; `PROTOCOL` is still 2. See [the launch secret](docs/serving.md#the-launch-secret-21470).
+
+- `src/serve/secret.ts`: `mintLaunchSecret` (32 random bytes, base64url, once per host start), `launchSecret(env)` (`KEHIKOT_LAUNCH_SECRET`, `LAUNCH_SECRET_ENV`), `launchHeaders` (`Authorization: Bearer …`), `bearerOf`, `carriesSecret`, `requireSecret` (401, `refused: 'secret'`, `SECRET_REFUSAL` / `SESSION_REFUSAL`), `launched`; the page's session: `sessionCookie` (HttpOnly, SameSite=Strict, named per secret: `sessionCookieName`), `hasSession`, `launchCode` / `sameLaunchCode` / `LAUNCH_PARAM` (the one-time code a host's page is opened with). Every check is constant-time; every value a browser sees is derived, never the secret.
+- `doors()` / `doorsFetch` / `doorsHandler`, started with a secret: every call to the MCP door (POST and its listening stream) and every write carries the secret as its bearer token, or this process's own ticket (its page); `/app` prints the ticket only into a page asked for with the secret or the session cookie, and otherwise serves it with the ticket island holding `null` (`withholdTicket`, `ticketIn`). `DoorsOptions.secret` overrides the environment (tests).
+- `socketFence(headers, port, secret?)` (`/ready`): a page's WebSocket handshake also carries the session cookie or the secret. `BeforeInfo` gains `secret` and `session`, so a module's own `before` door holds itself to the same rule.
+- The serve layer's own program writes carry the secret: `askHost` (and so `callService`), `issuePlaceToken`, `listTools`, `callServiceTool`, `fetchService`, and a host's `relayServiceCall`.
+- **Compatibility window.** Started without `KEHIKOT_LAUNCH_SECRET` (a host before this, or by hand), none of it is asked: a module on 2.147.0 works with an older host exactly as before. A module on an older protocol ignores the secret and the header, so a host that mints it still works with it. A module is fenced once it is on 2.147.0 AND started by a host that mints the secret; agent programs then need the header on every door they are handed.
+
 ## 2.146.0 — 2026-12-09
 
 Kind: feature

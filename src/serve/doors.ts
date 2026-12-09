@@ -1,10 +1,11 @@
 import { BUILD_HEADER, START_HEADER, WELL_KNOWN, buildStamp, type Build, type Manifest } from '../index.js'
 import { ORIGINS_ELEMENT, TICKET_HEADER } from '../page.js'
 import { readJsonBody, readJsonRequest, type BodySource } from './body.js'
-import { ELSEWHERE_REFUSAL, admits, asker, type HeaderSource } from './gate.js'
+import { ELSEWHERE_REFUSAL, admits, asker, headerOf as headerIn, type HeaderSource } from './gate.js'
 import { frameAncestors, frameOrigins } from './origins.js'
-import { fillPage, pageDocument, type PageOptions } from './page.js'
-import { ticketOf } from './ticket.js'
+import { fillPage, pageDocument, ticketIn, withholdTicket, type PageOptions } from './page.js'
+import { SECRET_REFUSAL, SESSION_REFUSAL, launchSecret, launched, requireSecret } from './secret.js'
+import { sameTicket, ticketOf } from './ticket.js'
 import { serverPassReply } from './ask.js'
 import { SERVER_PASS_PATH } from '../server-ask.js'
 import { eventFrame } from './events.js'
@@ -17,6 +18,11 @@ import { mcpPathOf, sayingListChanged, toolStream, wantsToolStream } from './too
  *
  * Every door answers its own page and a program on this machine, and refuses a page on another
  * origin with 403 before `answer` is asked (`gate.ts`); a body has to say it is JSON (`body.ts`).
+ *
+ * Started with a launch secret (2.147.0, `secret.ts`), the doors also hold every MCP call and every
+ * write to the launch: it carries the secret as its bearer token, or this process's own ticket (the
+ * page). And `/app` prints the ticket only into a page asked for with the secret or the session
+ * cookie. Started without one, nothing of that is asked.
  */
 
 export interface Reply {
@@ -94,6 +100,11 @@ export interface DoorsOptions {
   maxBodyBytes?: number
   /** How often an open stream is sent a comment so nothing in between closes it. Default 25000. */
   beatMs?: number
+  /**
+   * The launch secret this process was started with (2.147.0). Default `launchSecret()`, read once
+   * from `KEHIKOT_LAUNCH_SECRET`; `null` holds nothing to it (a host that mints none). For tests.
+   */
+  secret?: string | null
 }
 
 /** The part of node's `IncomingMessage` the doors read. */
@@ -123,6 +134,20 @@ export const PAGE_PATHS: readonly string[] = ['/app', '/app/', '/']
 
 const oursByDefault = (path: string) => path === '/healthz' || path === '/mcp' || path.startsWith('/api/')
 
+/** The path of a manifest's MCP door, of either transport; `/mcp` when it names none. */
+function doorPathOf(manifest: Manifest): string {
+  const url = (manifest.mcp as { url?: unknown } | undefined)?.url
+  if (typeof url !== 'string') return '/mcp'
+  try {
+    return new URL(url, 'http://127.0.0.1').pathname
+  } catch {
+    return '/mcp'
+  }
+}
+
+/** A method that reads and changes nothing. */
+const reads = (method: string) => method === 'GET' || method === 'HEAD' || method === 'OPTIONS'
+
 /** What both forms of the doors work out once, from the options. */
 function standing(options: DoorsOptions) {
   const build = options.build
@@ -132,6 +157,15 @@ function standing(options: DoorsOptions) {
   /* Read per request, like `frame-ancestors`: the page is told the same list its header carries. */
   const origins = () => frameOrigins(process.env, options.ancestors)
   const page = options.page
+  const secret = options.secret === undefined ? launchSecret() : options.secret
+  /* This process's ticket, which its own page carries on a write: read once, it is per process. */
+  let ticket: string | null | undefined
+  const minted = (): string | null => {
+    if (ticket === undefined) ticket = typeof page === 'function' ? ticketIn(page()) : typeof page.ticket === 'string' && page.ticket ? page.ticket : null
+    return ticket
+  }
+  /* The MCP door, whatever its transport: every call to it carries the launch. */
+  const mcp = doorPathOf(options.manifest)
   return {
     pages,
     ours,
@@ -156,8 +190,17 @@ function standing(options: DoorsOptions) {
       const document = pages.has(path)
       if (!document && path !== WELL_KNOWN && path !== SERVER_PASS_PATH && !ours(path)) return null
       if (open && path === '/healthz' && (method === 'GET' || method === 'HEAD')) return null
-      return admits(asker(headers, host), document) ? null : { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } }
+      const who = asker(headers, host)
+      if (!admits(who, document)) return { status: 403, body: { ok: false, error: ELSEWHERE_REFUSAL } }
+      /* The launch (2.147.0): an MCP call, and any write, carries the secret — or is the page's own,
+         with this process's ticket. Reads, the page and the manifest are not held to it here. */
+      if (secret === null || (path !== mcp && (document || reads(method)))) return null
+      const own = minted()
+      if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own)) return null
+      return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL)
     },
+    /** The page as sent to this request: without its ticket unless the request carried the launch. */
+    shown: (html: string, headers: HeaderSource): string => (launched(headers, secret, true) ? html : withholdTicket(html)),
     /* Worked out per request: who may frame the page is read from the environment as it is then. */
     pageHeaders: (): Record<string, string> => ({
       ...(build?.start ? { [START_HEADER]: build.start } : {}),
@@ -234,7 +277,7 @@ export function doorsHandler(
   options: DoorsOptions,
   transform?: (html: string, url: string, originalUrl?: string) => Promise<string>,
 ): DoorHandler {
-  const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, open, mcpPath } = standing(options)
+  const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, shown, open, mcpPath } = standing(options)
 
   return (request, response, next) => {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1')
@@ -259,7 +302,7 @@ export function doorsHandler(
     if (passed) return send(passed)
 
     if (pages.has(path)) {
-      const built = document()
+      const built = shown(document(), request.headers)
       void (transform ? transform(built, request.url ?? '/app', request.originalUrl) : Promise.resolve(built))
         .then((html) => {
           response.statusCode = 200
@@ -370,7 +413,7 @@ export type DoorFetch = (request: Request) => Promise<Response | null>
  * in `doorsHandler`; a page built ahead of time is `page: () => fillPage(built, { ticket, build })`.
  */
 export function doorsFetch(options: DoorsOptions, transform?: (html: string, url: string) => Promise<string>): DoorFetch {
-  const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, open, mcpPath } = standing(options)
+  const { pages, ours, build, manifest, marks, document, pageHeaders, refusal, shown, open, mcpPath } = standing(options)
 
   const send = (reply: Reply): Response => {
     const { headers, payload } = wire(reply, marks)
@@ -392,7 +435,7 @@ export function doorsFetch(options: DoorsOptions, transform?: (html: string, url
     if (passed) return send(passed)
 
     if (pages.has(path)) {
-      const built = document()
+      const built = shown(document(), request.headers)
       return new Response(transform ? await transform(built, `${path}${url.search}`) : built, { status: 200, headers: pageHeaders() })
     }
 

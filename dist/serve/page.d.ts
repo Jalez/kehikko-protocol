@@ -61,4 +61,15 @@ export declare function fillPage(html: string, filled: {
     build?: Build | null;
     origins?: readonly string[] | null;
 }): string;
+/**
+ * The ticket printed into a page, or null for none (2.147.0). What the doors accept on a write from
+ * the page itself, read once from whatever document a module builds.
+ */
+export declare function ticketIn(html: string): string | null;
+/**
+ * A page with its ticket taken out (2.147.0): what `/app` sends a request that carried neither the
+ * launch secret nor the session cookie. The island stays, holding `null`, so the page reads no
+ * ticket and its `ask()` says so instead of reloading for a newer one.
+ */
+export declare function withholdTicket(html: string): string;
 export declare function pageDocument(options: PageOptions): string;

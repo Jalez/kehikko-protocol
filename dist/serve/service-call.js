@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js';
 import { LIMITS } from '../limits.js';
 import { SERVICE_CALL_SAYS, callDeclined, callUnavailable, plainWords, serviceAnswer, serviceCalled, } from '../service-calls.js';
 import { HOST_CALLER, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, servicePath } from '../services.js';
@@ -42,7 +43,7 @@ export async function relayServiceCall(options) {
         try {
             const response = await (options.fetch ?? fetch)(url, {
                 method: 'POST',
-                headers: { 'content-type': 'application/json', accept: 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: options.pass },
+                headers: { 'content-type': 'application/json', accept: 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: options.pass, ...launchHeaders() },
                 body: JSON.stringify(options.request),
                 redirect: 'error',
                 signal: control.signal,

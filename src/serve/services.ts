@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js'
 import { join } from 'node:path'
 
 import { LIMITS } from '../limits.js'
@@ -88,7 +89,7 @@ export async function callServiceTool(module: string, tool: string, args: Record
       found.door,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json', ...callerHeaders(options.from) },
+        headers: { 'content-type': 'application/json', accept: 'application/json', ...callerHeaders(options.from), ...launchHeaders() },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
       },
       options,
@@ -111,7 +112,7 @@ export async function fetchService(module: string, path: string, init: RequestIn
   const found = await readNeighbour(module, options)
   if (!found.found) return { ok: false, why: found.sentence }
   try {
-    const headers = { ...(init.headers as Record<string, string> | undefined), ...callerHeaders(options.from) }
+    const headers = { ...(init.headers as Record<string, string> | undefined), ...callerHeaders(options.from), ...launchHeaders() }
     return { ok: true, response: await timed(`${found.origin}${path}`, { ...init, headers }, options) }
   } catch (e) {
     return { ok: false, why: `${found.manifest.name} did not answer: ${e instanceof Error ? e.message : String(e)}` }
