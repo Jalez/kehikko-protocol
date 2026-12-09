@@ -49,7 +49,7 @@ export declare function checkParts(manifest: {
 /**
  * A module's own source files: not its dependencies, its build, its tests or its dev scripts.
  *
- * 2.154.0, `{ follow: true }`: and the source of every package built for modules that it depends on
+ * 2.153.0, `{ follow: true }`: and the source of every package built for modules that it depends on
  * (`builtForModules`), as `node_modules/<name>/src/…`. Such a package's code runs as the module's own, so
  * a check that judges a module's code as a whole (`check:agent`, `check:door-config`, `check:addresses`)
  * reads it too: code moved from a module into one is still judged, and a module whose code is now
@@ -62,7 +62,7 @@ export declare function sourcesOf(dir: string, options?: {
     text: string;
 }[];
 /**
- * 2.154.0. The source folders of the packages a module depends on that are built for modules: installed
+ * 2.153.0. The source folders of the packages a module depends on that are built for modules: installed
  * under its `node_modules`, naming this protocol in `peerDependencies`, with a `src/` (what such a
  * package ships beside its build). Named by the package, never by a list here. Sorted by name; a package
  * not installed, or whose `package.json` does not parse, is skipped.

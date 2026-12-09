@@ -9,7 +9,7 @@ import { builtForModules, sourcesOf } from '../src/check/parts.ts'
 import { checkModuleServing } from '../src/check/serving.ts'
 
 /*
- * 2.154.0. The checks that judge a module's code as a whole read the code of the packages built for
+ * 2.153.0. The checks that judge a module's code as a whole read the code of the packages built for
  * modules it depends on (a package naming this protocol as a peer), so code moved into one is still
  * judged, and a module whose code is partly there still passes.
  */

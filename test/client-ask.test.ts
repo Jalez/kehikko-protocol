@@ -66,13 +66,30 @@ describe('the ticket on the page', () => {
 })
 
 describe('ask', () => {
-  test('a read: GET, the query appended, no ticket, the body parsed', async () => {
+  test('a read: GET, the query appended, the page’s ticket carried (2.152.0), the body parsed', async () => {
     const { fetch, calls } = server(() => json(200, { ok: true, value: 7 }))
     const asked = await ask<{ value: number }>('./api/value', { query: { project: '/a b', skip: null, n: 2 }, fetch })
     expect(asked).toEqual({ ok: true, status: 200, body: { ok: true, value: 7 } as never })
     expect(calls[0]?.url).toBe('/api/value?project=%2Fa+b&n=2')
     expect(calls[0]?.init.method).toBe('GET')
-    expect((calls[0]?.init.headers as Record<string, string>)[TICKET_HEADER]).toBeUndefined()
+    expect((calls[0]?.init.headers as Record<string, string>)[TICKET_HEADER]).toBe('the-ticket')
+  })
+
+  test('a read from a page with no ticket sends no ticket header; a write still says it has none', async () => {
+    island(null)
+    const { fetch, calls } = server(() => json(200, { ok: true }))
+    await ask('/api/value', { fetch })
+    await ask('/api/value', { body: {}, fetch })
+    expect(TICKET_HEADER in (calls[0]?.init.headers as Record<string, string>)).toBe(false)
+    expect((calls[1]?.init.headers as Record<string, string>)[TICKET_HEADER]).toBe('')
+  })
+
+  test('the health check is probed without the ticket; another door with it', async () => {
+    const { fetch, calls } = server(() => json(200, { ok: true }))
+    await probeServer(undefined, { fetch })
+    await probeServer('./api/state', { fetch })
+    expect(TICKET_HEADER in (calls[0]?.init.headers as Record<string, string>)).toBe(false)
+    expect((calls[1]?.init.headers as Record<string, string>)[TICKET_HEADER]).toBe('the-ticket')
   })
 
   test('a write: POST by default, JSON, and it carries the ticket', async () => {
@@ -226,11 +243,14 @@ describe('ask: what a call may add', () => {
     expect(String(calls[2]?.init.body).length).toBeGreaterThan(KEEPALIVE_BYTES / 2)
   })
 
-  test('a call that names none of them sends exactly what 0.35.0 sent', async () => {
+  test('a call that names none of them sends what 0.35.0 sent, and the read its ticket (2.152.0)', async () => {
     const { fetch, calls } = server(() => json(200, {}))
     await ask('/api/value', { query: { a: 1 }, fetch })
     await ask('/api/value', { body: { a: 1 }, fetch })
-    expect(calls[0]).toEqual({ url: '/api/value?a=1', init: { method: 'GET', headers: {}, body: undefined, signal: undefined, cache: 'no-store' } })
+    expect(calls[0]).toEqual({
+      url: '/api/value?a=1',
+      init: { method: 'GET', headers: { [TICKET_HEADER]: 'the-ticket' }, body: undefined, signal: undefined, cache: 'no-store' },
+    })
     expect(calls[1]).toEqual({
       url: '/api/value',
       init: {
@@ -438,16 +458,29 @@ describe('follow', () => {
     }
   })
 
-  test('where there is no EventSource it says detached and does nothing', () => {
+  test('where there is no fetch it says detached and does nothing', () => {
     const said: Attachment[] = []
-    const real = globalThis.EventSource
-    ;(globalThis as { EventSource?: unknown }).EventSource = undefined
+    const real = globalThis.fetch
+    ;(globalThis as { fetch?: unknown }).fetch = undefined
     try {
       follow('/api/watch', () => {}, { onAttachment: (next) => said.push(next) })()
     } finally {
-      ;(globalThis as { EventSource?: unknown }).EventSource = real
+      globalThis.fetch = real
     }
     expect(said).toEqual(['detached'])
+  })
+
+  test('by default it reads with fetch and carries the page’s ticket (2.152.0)', async () => {
+    const { fetch, calls } = server(
+      () => new Response('data: {"slug":"a"}\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } }),
+    )
+    const events: unknown[] = []
+    const stop = follow('./api/watch', (event) => events.push(event), { fetch, retryMs: 60_000 })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    stop()
+    expect(calls[0]?.url).toBe('/api/watch')
+    expect((calls[0]?.init.headers as Record<string, string>)[TICKET_HEADER]).toBe('the-ticket')
+    expect(events).toEqual([{ slug: 'a' }])
   })
 })
 

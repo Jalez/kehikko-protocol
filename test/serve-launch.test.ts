@@ -199,6 +199,17 @@ describe('the doors with a secret in force', () => {
     expect((await ask(door, '/healthz')).status).not.toBe(401)
   })
 
+  /* 2.152.0: a frame on its own name is cross-site to the host page; where third-party cookies are
+     blocked (WKWebView) the cookie its frame code set is never sent, so its reads carry its ticket. */
+  test('a read with this process’s ticket is answered; another ticket is not, and the MCP door still wants the secret on a GET', async () => {
+    const door = doors(SECRET)
+    expect((await ask(door, '/api/read', { headers: { origin: ORIGIN, [TICKET_HEADER]: TICKET } })).status).toBe(200)
+    expect((await ask(door, '/api/read', { headers: { [TICKET_HEADER]: TICKET } })).status).toBe(200)
+    expect((await ask(door, '/api/read', { headers: { origin: ORIGIN, [TICKET_HEADER]: mintTicket() } })).status).toBe(401)
+    expect((await ask(door, '/api/read', { headers: { origin: ORIGIN, [TICKET_HEADER]: '' } })).status).toBe(401)
+    expect((await ask(door, '/mcp', { headers: { cookie: cookieOf(SECRET) } })).status).toBe(401)
+  })
+
   test('without a secret (a host that mints none) the doors are as they were', async () => {
     const door = doors(null)
     expect(ticketIn((await ask(door, '/app')).text)).toBe(TICKET)

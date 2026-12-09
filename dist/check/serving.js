@@ -121,7 +121,7 @@ export function checkStartScript(scripts) {
 /** One module directory, read and checked. */
 export function checkModuleServing(dir) {
     const at = resolve(dir);
-    /* 2.154.0: with the code of the packages built for modules it runs: a server there binds the module's port. */
+    /* 2.153.0: with the code of the packages built for modules it runs: a server there binds the module's port. */
     const sources = sourcesOf(at, { follow: true });
     for (const name of VITE_CONFIGS) {
         const file = join(at, name);

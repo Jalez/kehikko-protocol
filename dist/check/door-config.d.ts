@@ -21,7 +21,7 @@ export declare function checkDoorConfigSources(dir: string, sources: readonly {
     path: string;
     text: string;
 }[]): DoorConfigCheck;
-/** The check over a module directory on disk, with the code of the packages built for modules it runs (2.154.0). */
+/** The check over a module directory on disk, with the code of the packages built for modules it runs (2.153.0). */
 export declare function checkDoorConfig(dir: string): DoorConfigCheck;
 /** What a person reads. */
 export declare function saidDoorConfig(check: DoorConfigCheck): string;

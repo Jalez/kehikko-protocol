@@ -939,8 +939,13 @@ with no code at all. The code is never logged. No new round trip: it rides on th
 - a page's WebSocket handshake (`socketFence`) carries the cookie or the secret, on top of its `Origin`;
 - a module's own `before` door is told `secret` and `session` in `BeforeInfo`, and holds itself to the same.
 
-- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret or the session
-  cookie. Two are not held to it, each for a reason: the manifest (shapes only; what a host and a starting
+- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret, the session
+  cookie, or this process's own ticket (2.152.0). The ticket is what a frame's reads carry: the frame is on
+  another site than the host page, and a browser that blocks third-party cookies (WKWebView does) never
+  sends the cookie its frame code set. `ask` sends the page's ticket on every request it has one for, and
+  `follow`/`subscribe` read their stream with `fetch` (`StreamSource`, `EventSource`'s rules: reconnect,
+  `retry:`, `Last-Event-ID`) so it carries the ticket too; a module's own `before` door checks
+  `BeforeInfo.ticket` against its ticket for a read the same way. Two are not held to any of it, each for a reason: the manifest (shapes only; what a host and a starting
   process read to learn a module is there, before any session exists), and a GET of `/healthz` (says only
   that the process is up and which build; asked by a starting process and by a page on an opaque origin,
   `openHealth`, which have nothing to carry).

@@ -15,7 +15,7 @@ export function checkAddressesSources(module, sources) {
     }
     return { module, failures };
 }
-/** One module directory, read and checked, with the code of the packages built for modules it runs (2.154.0). */
+/** One module directory, read and checked, with the code of the packages built for modules it runs (2.153.0). */
 export function checkModuleAddresses(dir) {
     return checkAddressesSources(dir, sourcesOf(dir, { follow: true }));
 }

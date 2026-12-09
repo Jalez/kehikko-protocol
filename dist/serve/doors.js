@@ -81,17 +81,18 @@ function standing(options) {
                  before any session exists;
                - a GET of `/healthz`: says only that the process is up and which build, which a starting process
                  and a page on an opaque origin (`openHealth`) ask with nothing to carry.
-               Every other read carries the secret or the person's session cookie; an MCP call and any write
-               carry the secret, or are the page's own, with this process's ticket. */
+               Every other read carries the secret, the person's session cookie, or this process's ticket (2.152.0:
+               a frame on its own name is cross-site to the host page, and a browser that blocks third-party
+               cookies never sends the cookie the frame code set, so the page's ticket is what its reads carry);
+               an MCP call and any write carry the secret, or are the page's own, with this process's ticket. */
             if (secret === null || document || path === WELL_KNOWN || (path === '/healthz' && reads(method)))
                 return null;
-            const refused = () => requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL);
-            if (path !== mcp && reads(method))
-                return launched(headers, secret, true) ? null : refused();
             const own = minted();
             if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own))
                 return null;
-            return refused();
+            if (path !== mcp && reads(method) && launched(headers, secret, true))
+                return null;
+            return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL);
         },
         /**
          * The page as sent to this request: without its ticket unless the request carried the launch, or

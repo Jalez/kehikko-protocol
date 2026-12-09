@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.154.0 — 2026-12-09
+## 2.153.0 — 2026-12-09
 
 Kind: feature
 
@@ -20,6 +20,19 @@ The checks follow a module's code into the packages built for modules: an agent 
 - `sourcesOf(dir, { follow: true })` also reads `node_modules/<name>/src/` of every dependency in the module's `package.json` that names this protocol in `peerDependencies` (`builtForModules`, named by the package, never by a list here; the protocol itself excluded). Build output and tests in such a package are skipped like a module's own.
 - `check:agent`, `check:door-config`, `check:addresses`, `check:serving` and `check:door` (from the files) read it: code moved from a module into such a package is still judged, and a module whose `resumeLine` / `cutOffByRestart` / `keepsCutOffMark` now live there still passes. A failure names the file as `node_modules/<name>/src/…`.
 - `check:parts` and `check:polling` do not follow yet (their advice and their rule over the kit's code are a step of their own).
+
+## 2.152.0 — 2026-12-09
+
+Kind: feature
+
+A frame's reads carry its page's ticket. A module's frame on its own name is cross-site to the host page, and a browser that blocks third-party cookies (WKWebView does) never sends the session cookie its frame code set (2.151.0), so a frame's reads were refused under a launch secret. **Additive**; `PROTOCOL` is still 2. See [what the doors hold to it](docs/serving.md#the-launch-secret-21480).
+
+- `doors()` / `doorsHandler` / `doorsFetch`: a read is answered with the secret, the session cookie, **or this process's own ticket** (`x-module-ticket`). The MCP door and writes are as before.
+- `ask`: a read carries the page's ticket when the page has one (before, only `ticket: true` did); `ticket: false` still leaves it off. `probeServer` asks `/healthz` without it, so a page on an opaque origin is not made to ask permission first.
+- `follow` / `subscribe` read their stream with `fetch` instead of `EventSource`, which cannot carry a header: `StreamSource` (exported from `/client`) keeps `EventSource`'s rules (WHATWG HTML, "Server-sent events") — `CONNECTING`/`OPEN`/`CLOSED`, named events, reconnecting by itself after the server's `retry:` with `Last-Event-ID`, failing for good on an answer that is not `200 text/event-stream` — and sends the ticket, asked afresh on each connection. `FollowOptions.EventSource` is still taken (tests); `FollowOptions.fetch` is new.
+- A module with its own `before` door checks `BeforeInfo.ticket` against its own ticket for a read the same way.
+- `launchDir(env?, platform?)` and `launchSecretFile(origin, env?, platform?)` (`/serve`): where a host keeps its launch secret, `<machine dir>/launch/<port>` (`KEHIKOT_LAUNCH_DIR` moves it), for a program Kehikot did not start — an agent module's `/kehikot-here` curl, whose path the module fills into the skill as it fills `{{origin}}`, and a module's command-line client.
+- **Compatibility window.** Without a secret nothing is asked, and the extra header on a read changes nothing. A module on an older protocol keeps the cookie-only reads (refused in a frame where third-party cookies are blocked) until it updates.
 
 ## 2.151.0 — 2026-12-09
 
