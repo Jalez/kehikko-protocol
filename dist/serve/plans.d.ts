@@ -1,22 +1,17 @@
-import { type Plan, type PlanInput } from '../plan.js';
-/** One module's `steps.json`, as `readPlans` found it. */
-export interface PublishedPlans {
-    /** The folder under `.kehikot/` it is in. */
-    folder: string;
-    /**
-     * The module the file says wrote it, when that module's folder IS this folder (`moduleFolder`); null
-     * when the file names none or another. A host maps the folder to a registered module when null.
-     */
-    module: string | null;
-    /** Every epic it has a plan for, by slug. An epic present with no steps: the module says it has none. Read with `own()`. */
-    epics: Record<string, Plan>;
-}
+import { type Plan, type PlanInput, type PublishedPlans } from '../plan.js';
+/**
+ * The file `plan.ts` describes, opened (2.21.0): a module writes its own (`writePlan`), a host reads
+ * every module's (`readPlans`). Synchronous, like `holdings.ts` beside it, so nothing runs between a
+ * read and the write that follows. Storage is only ever `<project>/.kehikot/<module>/steps.json`.
+ */
+export type { PublishedPlans };
 /**
  * Every module's published plans in a project, by folder name order: each folder directly under
  * `.kehikot/` is asked for a `steps.json`, and no module is named. Never throws and never writes;
  * `[]` for no project. A file over `LIMITS.HOLDINGS_BYTES`, one that is not a regular file, one that
  * resolves outside the project and one that is not JSON are skipped; inside a file, junk costs the
  * entry it is in (`plansIn`). A folder whose file holds no epic is still listed: it has published.
+ * 2.156.0: `plansOfFolders` is the same over files a caller keeps.
  */
 export declare function readPlans(projectPath: string | null | undefined): PublishedPlans[];
 /** Every published plan for one epic, by folder order: `readPlans` narrowed to the epic. */

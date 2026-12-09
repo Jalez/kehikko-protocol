@@ -86,6 +86,14 @@ export const DATA_FILE = /^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$/;
  * letter or a digit, so neither `.` nor `..` passes.
  */
 export const MODULE_FOLDER = /^[a-z0-9][a-z0-9.-]{0,62}[a-z0-9]$/;
+/**
+ * 2.156.0. The module folders at the top of `.kehikot/` whose `parts.json` and `steps.json` are read, out of the names
+ * found there: module folders only (`PROJECT_FILE` left out), by name, at most `LIMITS.HOLDINGS_MODULES`. The one
+ * rule for the readers on the disk (`readHoldings`, `readPlans`) and for a caller that keeps the files itself. Pure.
+ */
+export function flatFolders(names) {
+    return [...names].filter((name) => MODULE_FOLDER.test(name) && name !== PROJECT_FILE).sort().slice(0, LIMITS.HOLDINGS_MODULES);
+}
 /** Join POSIX-style, tolerating a trailing slash on the left. */
 function joined(left, right) {
     return `${left.replace(/\/+$/, '')}/${right}`;

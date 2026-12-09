@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { EPIC_SLUG, MODULE_ID } from './ids.js'
 import { LIMITS } from './limits.js'
 import { PART_ID } from './parts.js'
+import { inFolderOrder, type FolderDocument } from './holdings.js'
+import { moduleFolder } from './project.js'
 
 /**
  * An epic's plan (2.21.0): its steps, the phases they fall in, what each waits for and the gates that
@@ -262,6 +264,38 @@ export function plansIn(document: unknown): Record<string, Plan> {
     count += 1
   }
   return out
+}
+
+/** One module's `steps.json`, as `readPlans` found it. */
+export interface PublishedPlans {
+  /** The folder under `.kehikot/` it is in. */
+  folder: string
+  /**
+   * The module the file says wrote it, when that module's folder IS this folder (`moduleFolder`); null
+   * when the file names none or another. A host maps the folder to a registered module when null.
+   */
+  module: string | null
+  /** Every epic it has a plan for, by slug. An epic present with no steps: the module says it has none. Read with `own()`. */
+  epics: Record<string, Plan>
+}
+
+/**
+ * 2.156.0. Every module's published plans, from each module folder's parsed `steps.json`, in `flatFolders` order:
+ * `readPlans` over documents the caller already has. A document that is not a JSON object is skipped; one that holds
+ * no epic is still listed: it has published. Pure; never throws.
+ */
+export function plansOfFolders(found: readonly FolderDocument[]): PublishedPlans[] {
+  return inFolderOrder(found).flatMap(({ folder, document }) => {
+    if (!document || typeof document !== 'object' || Array.isArray(document)) return []
+    const said = (document as { module?: unknown }).module
+    let module: string | null = null
+    try {
+      if (typeof said === 'string' && moduleFolder(said) === folder) module = said
+    } catch {
+      /* Not a module id: the file names no module. */
+    }
+    return [{ folder, module, epics: plansIn(document) }]
+  })
 }
 
 /**

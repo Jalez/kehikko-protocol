@@ -58,5 +58,19 @@ export declare function joinHoldings(into: ProjectHoldings, more: ProjectHolding
  * that kind. At most `LIMITS.HOLDINGS_EPICS` epics.
  */
 export declare function spokenIn(document: unknown): ProjectSpoken;
+/** 2.156.0. One module folder's file at the top of `.kehikot/` (`parts.json` or `steps.json`) as parsed, by its folder's name. */
+export interface FolderDocument {
+    folder: string;
+    document: unknown;
+}
+/** 2.156.0. The documents of the folders `flatFolders` reads, in its order. */
+export declare function inFolderOrder(found: readonly FolderDocument[]): FolderDocument[];
+/**
+ * 2.156.0. What every module holds, unioned per epic and part, from each module folder's parsed `parts.json`:
+ * `readHoldings` over documents the caller already has (a host that keeps the files in memory). Pure; never throws.
+ */
+export declare function holdingsOfFolders(found: readonly FolderDocument[]): ProjectHoldings;
+/** 2.156.0. Which kinds anybody has published for one epic (`holdingsSpoken`), from documents the caller has. Pure. */
+export declare function spokenOfFolders(found: readonly FolderDocument[], epic: string): Record<HoldingKind, boolean>;
 /** Two readings as one: `more`'s kinds added to `into`'s, per epic. `into` is changed and returned. */
 export declare function joinSpoken(into: ProjectSpoken, more: ProjectSpoken): ProjectSpoken;

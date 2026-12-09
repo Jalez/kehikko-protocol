@@ -1,74 +1,19 @@
-import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { EPIC_SLUG } from '../ids.js';
 import { LIMITS } from '../limits.js';
-import { PLAN_FILE, PLAN_VERSION, planDoneSchema, planGateSchema, planIn, planPhaseSchema, planSchema, planStepSchema, plansIn } from '../plan.js';
-import { MODULE_FOLDER, PROJECT_FILE, kehikotDir, moduleDir, moduleFile, moduleFolder, within } from '../project.js';
-/**
- * The file `plan.ts` describes, opened (2.21.0): a module writes its own (`writePlan`), a host reads
- * every module's (`readPlans`). Synchronous, like `holdings.ts` beside it, so nothing runs between a
- * read and the write that follows. Storage is only ever `<project>/.kehikot/<module>/steps.json`.
- */
-/** The project's root, resolved, or null for no project, a relative path or a folder that is not there. */
-function rootOf(projectPath) {
-    if (typeof projectPath !== 'string' || !projectPath.trim() || !isAbsolute(projectPath.trim()))
-        return null;
-    try {
-        return realpathSync(projectPath.trim());
-    }
-    catch {
-        return null;
-    }
-}
+import { PLAN_FILE, PLAN_VERSION, planDoneSchema, planGateSchema, planIn, planPhaseSchema, planSchema, planStepSchema, plansOfFolders } from '../plan.js';
+import { kehikotDir, moduleDir, moduleFile, within } from '../project.js';
+import { folderDocuments, rootOf } from './holdings.js';
 /**
  * Every module's published plans in a project, by folder name order: each folder directly under
  * `.kehikot/` is asked for a `steps.json`, and no module is named. Never throws and never writes;
  * `[]` for no project. A file over `LIMITS.HOLDINGS_BYTES`, one that is not a regular file, one that
  * resolves outside the project and one that is not JSON are skipped; inside a file, junk costs the
  * entry it is in (`plansIn`). A folder whose file holds no epic is still listed: it has published.
+ * 2.156.0: `plansOfFolders` is the same over files a caller keeps.
  */
 export function readPlans(projectPath) {
-    const root = rootOf(projectPath);
-    const dir = kehikotDir(projectPath);
-    if (root === null || dir === null)
-        return [];
-    let folders;
-    try {
-        folders = readdirSync(dir).filter((name) => MODULE_FOLDER.test(name) && name !== PROJECT_FILE).sort().slice(0, LIMITS.HOLDINGS_MODULES);
-    }
-    catch {
-        return [];
-    }
-    const out = [];
-    for (const folder of folders) {
-        const file = `${dir}/${folder}/${PLAN_FILE}.json`;
-        try {
-            /* A link out of the project is another project's word; not followed. Only a regular file is opened. */
-            const real = realpathSync(file);
-            if (!within(root, real))
-                continue;
-            const found = statSync(real);
-            if (!found.isFile() || found.size > LIMITS.HOLDINGS_BYTES)
-                continue;
-            const parsed = JSON.parse(readFileSync(real, 'utf8'));
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-                continue;
-            const said = parsed.module;
-            let module = null;
-            try {
-                if (typeof said === 'string' && moduleFolder(said) === folder)
-                    module = said;
-            }
-            catch {
-                /* Not a module id: the file names no module. */
-            }
-            out.push({ folder, module, epics: plansIn(parsed) });
-        }
-        catch {
-            /* No file here, or not JSON: this folder publishes no plan. */
-        }
-    }
-    return out;
+    return plansOfFolders(folderDocuments(projectPath, PLAN_FILE));
 }
 /** Every published plan for one epic, by folder order: `readPlans` narrowed to the epic. */
 export function readPlansFor(projectPath, epic) {

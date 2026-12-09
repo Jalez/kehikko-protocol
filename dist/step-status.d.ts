@@ -68,8 +68,8 @@ export declare const stepRunSchema: z.ZodObject<{
         name: string;
         module: string;
     };
-    branch?: string | undefined;
     folder?: string | undefined;
+    branch?: string | undefined;
     waits?: "decision" | "permission" | "answer" | undefined;
 }, {
     at: string;
@@ -78,9 +78,9 @@ export declare const stepRunSchema: z.ZodObject<{
         module: string;
         name?: unknown;
     };
+    folder?: unknown;
     state?: unknown;
     branch?: unknown;
-    folder?: unknown;
     waits?: unknown;
 }>;
 export type StepRun = z.infer<typeof stepRunSchema>;
@@ -132,8 +132,8 @@ export declare const stepStatusSchema: z.ZodObject<{
             name: string;
             module: string;
         };
-        branch?: string | undefined;
         folder?: string | undefined;
+        branch?: string | undefined;
         waits?: "decision" | "permission" | "answer" | undefined;
     }[], unknown>;
     refs: z.ZodEffects<z.ZodCatch<z.ZodArray<z.ZodUnknown, "many">>, {
@@ -171,8 +171,8 @@ export declare const stepStatusSchema: z.ZodObject<{
             name: string;
             module: string;
         };
-        branch?: string | undefined;
         folder?: string | undefined;
+        branch?: string | undefined;
         waits?: "decision" | "permission" | "answer" | undefined;
     }[];
     decision?: {
@@ -213,8 +213,8 @@ export declare const stepsStatusResult: z.ZodObject<{
                 name: string;
                 module: string;
             };
-            branch?: string | undefined;
             folder?: string | undefined;
+            branch?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
         decision?: {
@@ -241,8 +241,8 @@ export declare const stepsStatusResult: z.ZodObject<{
                 name: string;
                 module: string;
             };
-            branch?: string | undefined;
             folder?: string | undefined;
+            branch?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
         decision?: {
@@ -269,8 +269,8 @@ export declare const stepsStatusResult: z.ZodObject<{
                 name: string;
                 module: string;
             };
-            branch?: string | undefined;
             folder?: string | undefined;
+            branch?: string | undefined;
             waits?: "decision" | "permission" | "answer" | undefined;
         }[];
         decision?: {

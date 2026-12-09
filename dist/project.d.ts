@@ -84,6 +84,12 @@ export declare const DATA_FILE: RegExp;
  */
 export declare const MODULE_FOLDER: RegExp;
 /**
+ * 2.156.0. The module folders at the top of `.kehikot/` whose `parts.json` and `steps.json` are read, out of the names
+ * found there: module folders only (`PROJECT_FILE` left out), by name, at most `LIMITS.HOLDINGS_MODULES`. The one
+ * rule for the readers on the disk (`readHoldings`, `readPlans`) and for a caller that keeps the files itself. Pure.
+ */
+export declare function flatFolders(names: Iterable<string>): string[];
+/**
  * A module's folder name, from its id: `kehikot.checklist` becomes `checklist`; an id without that
  * prefix is used whole. Throws, rather than falling
  * back, when the id is not a `MODULE_ID`, the derived name is not a `MODULE_FOLDER`, or (2.1.0) it

@@ -1467,7 +1467,7 @@ export declare const overlapSchema: z.ZodObject<{
             space?: string[] | null | undefined;
         } | null;
     };
-    kind: "space" | "ref" | "branch" | "folder";
+    kind: "space" | "ref" | "folder" | "branch";
 }, {
     at: string;
     with: {
@@ -1476,7 +1476,7 @@ export declare const overlapSchema: z.ZodObject<{
         name?: unknown;
         place?: unknown;
     };
-    kind: "space" | "ref" | "branch" | "folder";
+    kind: "space" | "ref" | "folder" | "branch";
 }>;
 export type Overlap = z.infer<typeof overlapSchema>;
 /** What says an overlap is the same one: its kind, what is shared and the other session. */
@@ -1680,7 +1680,7 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "ref" | "branch" | "folder";
+        kind: "space" | "ref" | "folder" | "branch";
     }[], unknown>;
     met: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
@@ -1740,7 +1740,7 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "ref" | "branch" | "folder";
+        kind: "space" | "ref" | "folder" | "branch";
     }[];
     ended: {
         at: string;

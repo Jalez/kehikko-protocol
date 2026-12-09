@@ -33,6 +33,7 @@ function childOf(space, end) {
  * the chain's last link, then after one another, in tree order), what is next (the first not done whose predecessors are
  * all done) and whether the space is done by it (every last link done). `isDone` says whether a space is done (its state,
  * `spaceStateOf`, is `done`); a space it does not know is not done. Null when the tree has no such space. Pure.
+ * 2.156.0: takes the tree rooted (`rooted`) as `nodeOf` does, so a caller asking about many spaces roots it once.
  */
 export function chainOf(tree, edges, space, isDone) {
     const node = nodeOf(tree, [...space]);
