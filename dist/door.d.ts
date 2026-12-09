@@ -1192,7 +1192,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "branch" | "folder";
+            kind: "space" | "ref" | "folder" | "branch";
         }[], unknown>;
         met: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
@@ -1252,7 +1252,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "branch" | "folder";
+            kind: "space" | "ref" | "folder" | "branch";
         }[];
         ended: {
             at: string;
@@ -1397,7 +1397,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "branch" | "folder";
+            kind: "space" | "ref" | "folder" | "branch";
         }[];
         ended: {
             at: string;

@@ -1,6 +1,7 @@
 import { EPIC_SLUG } from './ids.js'
 import { LIMITS } from './limits.js'
 import { PART_ID, partDocument } from './parts.js'
+import { flatFolders } from './project.js'
 
 /**
  * What a module holds for the parts of a project's epics, as it publishes it: `parts.json` in its own
@@ -172,6 +173,36 @@ export function spokenIn(document: unknown): ProjectSpoken {
   }
   for (const kinds of Object.values(out)) kinds.sort((a, b) => HOLDING_KINDS.indexOf(a) - HOLDING_KINDS.indexOf(b))
   return out
+}
+
+/** 2.156.0. One module folder's file at the top of `.kehikot/` (`parts.json` or `steps.json`) as parsed, by its folder's name. */
+export interface FolderDocument {
+  folder: string
+  document: unknown
+}
+
+/** 2.156.0. The documents of the folders `flatFolders` reads, in its order. */
+export function inFolderOrder(found: readonly FolderDocument[]): FolderDocument[] {
+  const by = new Map(found.map((one) => [one.folder, one]))
+  return flatFolders(by.keys()).map((folder) => by.get(folder)!)
+}
+
+/**
+ * 2.156.0. What every module holds, unioned per epic and part, from each module folder's parsed `parts.json`:
+ * `readHoldings` over documents the caller already has (a host that keeps the files in memory). Pure; never throws.
+ */
+export function holdingsOfFolders(found: readonly FolderDocument[]): ProjectHoldings {
+  const out: ProjectHoldings = {}
+  for (const one of inFolderOrder(found)) joinHoldings(out, holdingsIn(one.document))
+  return out
+}
+
+/** 2.156.0. Which kinds anybody has published for one epic (`holdingsSpoken`), from documents the caller has. Pure. */
+export function spokenOfFolders(found: readonly FolderDocument[], epic: string): Record<HoldingKind, boolean> {
+  const all: ProjectSpoken = {}
+  for (const one of inFolderOrder(found)) joinSpoken(all, spokenIn(one.document))
+  const kinds = Object.hasOwn(all, epic) ? all[epic]! : []
+  return { documents: kinds.includes('documents'), refs: kinds.includes('refs') }
 }
 
 /** Two readings as one: `more`'s kinds added to `into`'s, per epic. `into` is changed and returned. */

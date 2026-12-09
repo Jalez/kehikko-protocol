@@ -1,5 +1,6 @@
 import type { LinkAsk, PlanSpaceEdge, SpacePlans } from './space-links.js';
 import { type SpaceNode } from './spaces.js';
+import { type SubtreeNode } from './subtree.js';
 /**
  * 2.145.0. A space's sub-spaces as an ordered chain to "done" (Jalez/kehikko#579): sub-space-driven work favours a
  * linear path, each sub-space after the one before it, ending in the one whose completion means the parent is done;
@@ -42,8 +43,9 @@ export interface SpaceChain {
  * the chain's last link, then after one another, in tree order), what is next (the first not done whose predecessors are
  * all done) and whether the space is done by it (every last link done). `isDone` says whether a space is done (its state,
  * `spaceStateOf`, is `done`); a space it does not know is not done. Null when the tree has no such space. Pure.
+ * 2.156.0: takes the tree rooted (`rooted`) as `nodeOf` does, so a caller asking about many spaces roots it once.
  */
-export declare function chainOf(tree: readonly SpaceNode[], edges: readonly PlanSpaceEdge[], space: readonly string[], isDone: (ids: readonly string[]) => boolean): SpaceChain | null;
+export declare function chainOf(tree: readonly SpaceNode[] | SubtreeNode, edges: readonly PlanSpaceEdge[], space: readonly string[], isDone: (ids: readonly string[]) => boolean): SpaceChain | null;
 /**
  * What a space's conversation (my_place, the Inbox) is told of its chain's next step: "Next up: Auth › Login
  * (auth/login), …" or that its chain is done. Null with no sub-spaces, or when nothing can start (every one left waits

@@ -577,13 +577,13 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: string[] | undefined;
+                folder?: string | undefined;
                 step?: {
                     id: string;
                     epic: string;
                     module: string;
                 } | undefined;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -605,9 +605,9 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: unknown;
+                folder?: string | undefined;
                 step?: unknown;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -626,13 +626,13 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: string[] | undefined;
+                folder?: string | undefined;
                 step?: {
                     id: string;
                     epic: string;
                     module: string;
                 } | undefined;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -654,9 +654,9 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: unknown;
+                folder?: string | undefined;
                 step?: unknown;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -675,13 +675,13 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: string[] | undefined;
+                folder?: string | undefined;
                 step?: {
                     id: string;
                     epic: string;
                     module: string;
                 } | undefined;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -703,9 +703,9 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: unknown;
+                folder?: string | undefined;
                 step?: unknown;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -724,13 +724,13 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: string[] | undefined;
+                folder?: string | undefined;
                 step?: {
                     id: string;
                     epic: string;
                     module: string;
                 } | undefined;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -752,9 +752,9 @@ export declare const SERVICE_OPS: {
                 } | null;
                 brief: string;
                 space?: unknown;
+                folder?: string | undefined;
                 step?: unknown;
                 branch?: string | undefined;
-                folder?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {

@@ -1,6 +1,6 @@
 import type { LinkAsk, PlanSpaceEdge, SpacePlans } from './space-links.js'
 import { spaceAt, spaceSaid, type SpaceNode } from './spaces.js'
-import { nodeOf } from './subtree.js'
+import { nodeOf, type SubtreeNode } from './subtree.js'
 
 /**
  * 2.145.0. A space's sub-spaces as an ordered chain to "done" (Jalez/kehikko#579): sub-space-driven work favours a
@@ -57,8 +57,9 @@ function childOf(space: readonly string[], end: readonly string[]): string | nul
  * the chain's last link, then after one another, in tree order), what is next (the first not done whose predecessors are
  * all done) and whether the space is done by it (every last link done). `isDone` says whether a space is done (its state,
  * `spaceStateOf`, is `done`); a space it does not know is not done. Null when the tree has no such space. Pure.
+ * 2.156.0: takes the tree rooted (`rooted`) as `nodeOf` does, so a caller asking about many spaces roots it once.
  */
-export function chainOf(tree: readonly SpaceNode[], edges: readonly PlanSpaceEdge[], space: readonly string[], isDone: (ids: readonly string[]) => boolean): SpaceChain | null {
+export function chainOf(tree: readonly SpaceNode[] | SubtreeNode, edges: readonly PlanSpaceEdge[], space: readonly string[], isDone: (ids: readonly string[]) => boolean): SpaceChain | null {
   const node = nodeOf(tree, [...space])
   if (!node) return null
   const ids = node.children.map((child) => child.id)

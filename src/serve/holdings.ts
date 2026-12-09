@@ -6,12 +6,10 @@ import {
   HOLDINGS_VERSION,
   HOLDING_KINDS,
   holdingKinds,
-  holdingsIn,
-  joinHoldings,
-  joinSpoken,
-  spokenIn,
+  holdingsOfFolders,
+  spokenOfFolders,
+  type FolderDocument,
   type HoldingKind,
-  type ProjectSpoken,
   partHoldings,
   type EpicHoldings,
   type PartHoldings,
@@ -20,7 +18,7 @@ import {
 import { EPIC_SLUG } from '../ids.js'
 import { LIMITS } from '../limits.js'
 import { PART_ID, documentOf } from '../parts.js'
-import { MODULE_FOLDER, PROJECT_FILE, kehikotDir, moduleDir, moduleFile, within } from '../project.js'
+import { flatFolders, kehikotDir, moduleDir, moduleFile, within } from '../project.js'
 
 /**
  * The file `holdings.ts` describes, opened: a host reads every module's (`readHoldings`), a module
@@ -29,7 +27,7 @@ import { MODULE_FOLDER, PROJECT_FILE, kehikotDir, moduleDir, moduleFile, within 
  */
 
 /** The project's root, resolved, or null for no project, a relative path or a folder that is not there. */
-function rootOf(projectPath: string | null | undefined): string | null {
+export function rootOf(projectPath: string | null | undefined): string | null {
   if (typeof projectPath !== 'string' || !projectPath.trim() || !isAbsolute(projectPath.trim())) return null
   try {
     return realpathSync(projectPath.trim())
@@ -43,12 +41,10 @@ function rootOf(projectPath: string | null | undefined): string | null {
  * directly under `.kehikot/` is asked for a `parts.json`, by name order, and no module is named. Never
  * throws and never writes; `{}` for no project. Junk costs the entry it is in; a file over
  * `LIMITS.HOLDINGS_BYTES`, one that is not a regular file, or one that resolves outside the project,
- * is skipped. Read with `own()`.
+ * is skipped. Read with `own()`. 2.156.0: `holdingsOfFolders` is the same over files a caller keeps.
  */
 export function readHoldings(projectPath: string | null | undefined): ProjectHoldings {
-  const out: ProjectHoldings = {}
-  eachHoldingsFile(projectPath, (parsed) => joinHoldings(out, holdingsIn(parsed)))
-  return out
+  return holdingsOfFolders(folderDocuments(projectPath, HOLDINGS_FILE))
 }
 
 /**
@@ -56,32 +52,33 @@ export function readHoldings(projectPath: string | null | undefined): ProjectHol
  * true when some module's `parts.json` says it spoke for that kind in this epic — also when what it
  * said was nothing (`published`, kept by `writeHoldings` even for an empty epic). False for both
  * means nobody has: a host may then fall back to whatever it did before parts. Same reading rules as
- * `readHoldings`; never throws.
+ * `readHoldings`; never throws. 2.156.0: `spokenOfFolders` is the same over files a caller keeps.
  */
 export function holdingsSpoken(
   projectPath: string | null | undefined,
   epic: string,
 ): Record<HoldingKind, boolean> {
-  const all: ProjectSpoken = {}
-  eachHoldingsFile(projectPath, (parsed) => joinSpoken(all, spokenIn(parsed)))
-  const kinds = Object.hasOwn(all, epic) ? all[epic]! : []
-  return { documents: kinds.includes('documents'), refs: kinds.includes('refs') }
+  return spokenOfFolders(folderDocuments(projectPath, HOLDINGS_FILE), epic)
 }
 
-/** Every module's `parts.json` under the project, parsed, by folder name; the rules `readHoldings` states. */
-function eachHoldingsFile(projectPath: string | null | undefined, each: (parsed: unknown) => void): void {
+/**
+ * Every module folder's `<name>.json` at the top of the project's `.kehikot/`, parsed, for the folders `flatFolders`
+ * reads; the rules `readHoldings` states. A file that is missing or not JSON is left out.
+ */
+export function folderDocuments(projectPath: string | null | undefined, name: string): FolderDocument[] {
   const root = rootOf(projectPath)
   const dir = kehikotDir(projectPath)
-  if (root === null || dir === null) return
+  if (root === null || dir === null) return []
 
   let folders: string[]
   try {
-    folders = readdirSync(dir).filter((name) => MODULE_FOLDER.test(name) && name !== PROJECT_FILE).sort().slice(0, LIMITS.HOLDINGS_MODULES)
+    folders = flatFolders(readdirSync(dir))
   } catch {
-    return
+    return []
   }
+  const out: FolderDocument[] = []
   for (const folder of folders) {
-    const file = `${dir}/${folder}/${HOLDINGS_FILE}.json`
+    const file = `${dir}/${folder}/${name}.json`
     try {
       /* A folder or a file that is a link out of the project is another project's word; not followed.
          What is opened is the resolved file, and only a regular one: a pipe of that name would never end. */
@@ -89,11 +86,12 @@ function eachHoldingsFile(projectPath: string | null | undefined, each: (parsed:
       if (!within(root, real)) continue
       const found = statSync(real)
       if (!found.isFile() || found.size > LIMITS.HOLDINGS_BYTES) continue
-      each(JSON.parse(readFileSync(real, 'utf8')))
+      out.push({ folder, document: JSON.parse(readFileSync(real, 'utf8')) })
     } catch {
       /* No file here, or not JSON: this folder holds nothing. */
     }
   }
+  return out
 }
 
 /**

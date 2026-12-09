@@ -146,7 +146,8 @@ export function strictlyBelow(view, candidate) {
  * 2.128.0. The parent and the direct sub-spaces of the space at `ids`, at any depth, Root (`[]`) included: what every
  * space's conversation is told of its place. 2.137.0: Root is a node like any other, so `familyOf(tree, [])` is
  * Root's family (no parent; the top-level spaces as its children), and a top-level space's parent is Root, `[]`.
- * Null when the tree has no such space. Pure; ids only.
+ * Null when the tree has no such space. Pure; ids only. 2.156.0: takes the tree rooted (`rooted`) as `nodeOf` does,
+ * so a caller asking about many spaces roots it once.
  */
 export function familyOf(tree, ids) {
     const node = nodeOf(tree, ids);

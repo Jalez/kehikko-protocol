@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { EPIC_SLUG, MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { PART_ID } from './parts.js';
+import { inFolderOrder } from './holdings.js';
+import { moduleFolder } from './project.js';
 /**
  * An epic's plan (2.21.0): its steps, the phases they fall in, what each waits for and the gates that
  * hold it, as ANY module publishes them. `steps.json` in the module's own folder,
@@ -258,6 +260,27 @@ export function plansIn(document) {
         count += 1;
     }
     return out;
+}
+/**
+ * 2.156.0. Every module's published plans, from each module folder's parsed `steps.json`, in `flatFolders` order:
+ * `readPlans` over documents the caller already has. A document that is not a JSON object is skipped; one that holds
+ * no epic is still listed: it has published. Pure; never throws.
+ */
+export function plansOfFolders(found) {
+    return inFolderOrder(found).flatMap(({ folder, document }) => {
+        if (!document || typeof document !== 'object' || Array.isArray(document))
+            return [];
+        const said = document.module;
+        let module = null;
+        try {
+            if (typeof said === 'string' && moduleFolder(said) === folder)
+                module = said;
+        }
+        catch {
+            /* Not a module id: the file names no module. */
+        }
+        return [{ folder, module, epics: plansIn(document) }];
+    });
 }
 /**
  * The phase a step is in: the one it names, else the phase of the nearest step above it (`under`)

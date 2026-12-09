@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type FolderDocument } from './holdings.js';
 /**
  * An epic's plan (2.21.0): its steps, the phases they fall in, what each waits for and the gates that
  * hold it, as ANY module publishes them. `steps.json` in the module's own folder,
@@ -747,6 +748,24 @@ export declare function planIn(raw: unknown): Plan | null;
  * the module has said this epic has none. At most `LIMITS.HOLDINGS_EPICS` epics are read.
  */
 export declare function plansIn(document: unknown): Record<string, Plan>;
+/** One module's `steps.json`, as `readPlans` found it. */
+export interface PublishedPlans {
+    /** The folder under `.kehikot/` it is in. */
+    folder: string;
+    /**
+     * The module the file says wrote it, when that module's folder IS this folder (`moduleFolder`); null
+     * when the file names none or another. A host maps the folder to a registered module when null.
+     */
+    module: string | null;
+    /** Every epic it has a plan for, by slug. An epic present with no steps: the module says it has none. Read with `own()`. */
+    epics: Record<string, Plan>;
+}
+/**
+ * 2.156.0. Every module's published plans, from each module folder's parsed `steps.json`, in `flatFolders` order:
+ * `readPlans` over documents the caller already has. A document that is not a JSON object is skipped; one that holds
+ * no epic is still listed: it has published. Pure; never throws.
+ */
+export declare function plansOfFolders(found: readonly FolderDocument[]): PublishedPlans[];
 /**
  * The phase a step is in: the one it names, else the phase of the nearest step above it (`under`)
  * that names one; undefined when none does. Guards against a loop of `under`.

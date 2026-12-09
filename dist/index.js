@@ -9,7 +9,7 @@
 export { PROTOCOL, WELL_KNOWN, MANIFEST_KIND, MESSAGE, MESSAGE_PREFIX, HOST_MESSAGES, MODULE_MESSAGES, MIN_HEIGHT, MAX_HEIGHT, REFRESH_EVERY_MIN, REFRESH_EVERY_MAX, HOLD_COVER_MS, LOADING_COVER_AFTER_MS, clampHeight, } from './constants.js';
 export { LIMITS } from './limits.js';
 export { MODULE_ID, MODE_ID, EPIC_SLUG, KEHIKKO_KEY, PROJECT_ID, PROTOCOL_VERSION, own, slugFrom } from './ids.js';
-export { KEHIKOT_DIR, DATA_FILE, MODULE_FOLDER, KEHIKOT_IGNORE, moduleFolder, kehikotDir, moduleDir, moduleFile, within, ignoresKehikot, withKehikotIgnored, withoutKehikotIgnored, PROJECT_FILE, PROJECT_FILE_IGNORE, HOST_FOLDER, LEGACY_HOST_FOLDER, hostDir, hostFile, legacyHostFile, projectFile, projectFileSchema, readProjectFile, projectKey, ignoresProjectFile, withProjectFileIgnored, 
+export { KEHIKOT_DIR, DATA_FILE, MODULE_FOLDER, KEHIKOT_IGNORE, moduleFolder, flatFolders, kehikotDir, moduleDir, moduleFile, within, ignoresKehikot, withKehikotIgnored, withoutKehikotIgnored, PROJECT_FILE, PROJECT_FILE_IGNORE, HOST_FOLDER, LEGACY_HOST_FOLDER, hostDir, hostFile, legacyHostFile, projectFile, projectFileSchema, readProjectFile, projectKey, ignoresProjectFile, withProjectFileIgnored, 
 /* 2.136.0: `.kehikot/` mirrors the tree of spaces. */
 TREE_MODULES, TREE_SPACES, STORAGE_TREE, MOVED_FILE, MOVES_FILE, SPACE_RECORD_FILE, spaceDir, spaceDirUnder, spaceFolder, } from './project.js';
 export { STORAGE, storageOf, spaceHoldSchema, spaceHoldsSchema, spaceOfHeld, kehikotMoveSchema, kehikotMovesSchema, readKehikotMoves, movedEntrySchema, movedFileSchema, readMovedFile, relocateKehikotPath, treeModuleFolder, } from './tree.js';
@@ -56,10 +56,10 @@ export { NAVIGATES, NAVIGATES_NAMES, SHOW_SUBJECTS, navigatesSchema, showSubject
 /* Run results any module publishes for the work they are for (2.27.0). The file is opened behind `/serve`. */
 export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded, runResultSchema, runsIn, latestRuns, } from './runs.js';
 /* What a module holds for an epic's parts, as it publishes it. The file is opened behind `/serve`. */
-export { HOLDINGS_FILE, HOLDINGS_VERSION, HOLDING_KINDS, spokenIn, } from './holdings.js';
+export { HOLDINGS_FILE, HOLDINGS_VERSION, HOLDING_KINDS, spokenIn, holdingsOfFolders, spokenOfFolders, } from './holdings.js';
 export { JOURNEYS_MODULE, JOURNEYS_FILE, journeyStepSchema, journeyGroupSchema, stepsFromSchema, journeyRecordSchema, journeysDocumentSchema, journeyIn, journeySlugs, stepsOf, stepPart, partIdsOf, partsOf, planOfJourney, } from './journey.js';
 /* An epic's plan — steps, phases, order and gates — as any module publishes it in `steps.json`, and the union a host answers `steps.list` with (2.21.0). See `plan.ts`; the file is opened behind `/serve`. */
-export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, planMarkSchema, planAsideSchema, } from './plan.js';
+export { PLAN_FILE, PLAN_VERSION, PLAN_ID, PLAN_GATE_KINDS, PLAN_GATE_KIND_NAMES, planPhaseSchema, planGateSchema, planDoneSchema, planStepSchema, planSchema, planIn, plansIn, phaseOf, providedStepSchema, providedPhaseSchema, stepsProviderSchema, stepsListResult, plansUnion, plansOfFolders, planMarkSchema, planAsideSchema, } from './plan.js';
 /* Whose turn a step is, read and never stored: `steps.status`, its rule and the plan-wide reading a host answers with (2.119.0). See `step-status.ts`. */
 export { STEP_TURNS, STEP_TURN_NAMES, STEP_RUN_STATES, STEP_RUN_STATE_NAMES, STEP_REF_STATES, stepRunSchema, stepRefSchema, stepDecisionSchema, stepStatusSchema, stepsStatusResult, turnOf, decisionAgent, stepsStatusOf, stepIsDone, gateOpen, refSettled, runStateOf, } from './step-status.js';
 /* A step's record, one timeline any module adds to and the host keeps (2.124.0). See `step-record.ts`. */

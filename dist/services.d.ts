@@ -553,6 +553,7 @@ export declare const checklistJson: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     id: string;
     name: string;
+    held: string[];
     items: {
         id: string;
         text: string;
@@ -561,10 +562,10 @@ export declare const checklistJson: z.ZodObject<{
         by?: string | undefined;
         note?: string | undefined;
     }[];
-    held: string[];
 }, {
     id: string;
     name: string;
+    held?: string[] | undefined;
     items?: {
         id: string;
         text: string;
@@ -573,7 +574,6 @@ export declare const checklistJson: z.ZodObject<{
         note?: string | undefined;
         byPerson?: boolean | undefined;
     }[] | undefined;
-    held?: string[] | undefined;
 }>;
 export type ChecklistJson = z.infer<typeof checklistJson>;
 /** Every list, with no `checklist`. */
@@ -668,12 +668,12 @@ export declare const diagramWriterSchema: z.ZodObject<{
     kinds: z.ZodArray<z.ZodEnum<["sequence", "graph"]>, "many">;
 }, "strip", z.ZodTypeAny, {
     name: string;
-    tool: string;
     kinds: ("sequence" | "graph")[];
+    tool: string;
 }, {
     name: string;
-    tool: string;
     kinds: ("sequence" | "graph")[];
+    tool: string;
 }>;
 export type DiagramWriter = z.infer<typeof diagramWriterSchema>;
 /**
@@ -940,6 +940,7 @@ export declare const conversationCandidateSchema: z.ZodObject<{
     running: z.ZodDefault<z.ZodCatch<z.ZodBoolean>>;
 }, "strip", z.ZodTypeAny, {
     title: string;
+    folder: string;
     session: string;
     place: {
         epic: string | null;
@@ -947,17 +948,16 @@ export declare const conversationCandidateSchema: z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-    folder: string;
+    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
     lastActive: number;
     reason: string;
     running: boolean;
 }, {
     session: string;
-    match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
     title?: unknown;
-    place?: unknown;
     folder?: unknown;
+    place?: unknown;
     lastActive?: unknown;
     reason?: unknown;
     running?: unknown;
@@ -990,6 +990,7 @@ export declare const conversationsFindResult: z.ZodObject<{
         running: z.ZodDefault<z.ZodCatch<z.ZodBoolean>>;
     }, "strip", z.ZodTypeAny, {
         title: string;
+        folder: string;
         session: string;
         place: {
             epic: string | null;
@@ -997,17 +998,16 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-        folder: string;
+        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
         lastActive: number;
         reason: string;
         running: boolean;
     }, {
         session: string;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
         title?: unknown;
-        place?: unknown;
         folder?: unknown;
+        place?: unknown;
         lastActive?: unknown;
         reason?: unknown;
         running?: unknown;
@@ -1015,6 +1015,7 @@ export declare const conversationsFindResult: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     conversations: {
         title: string;
+        folder: string;
         session: string;
         place: {
             epic: string | null;
@@ -1022,8 +1023,7 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
-        folder: string;
+        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
         lastActive: number;
         reason: string;
         running: boolean;
@@ -1031,10 +1031,10 @@ export declare const conversationsFindResult: z.ZodObject<{
 }, {
     conversations: {
         session: string;
-        match: "created" | "pushed" | "branch" | "mentioned" | "folder";
+        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
         title?: unknown;
-        place?: unknown;
         folder?: unknown;
+        place?: unknown;
         lastActive?: unknown;
         reason?: unknown;
         running?: unknown;
@@ -1426,13 +1426,13 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: string[] | undefined;
+    folder?: string | undefined;
     step?: {
         id: string;
         epic: string;
         module: string;
     } | undefined;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1454,9 +1454,9 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: unknown;
+    folder?: string | undefined;
     step?: unknown;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1475,13 +1475,13 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: string[] | undefined;
+    folder?: string | undefined;
     step?: {
         id: string;
         epic: string;
         module: string;
     } | undefined;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1503,9 +1503,9 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: unknown;
+    folder?: string | undefined;
     step?: unknown;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1524,13 +1524,13 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: string[] | undefined;
+    folder?: string | undefined;
     step?: {
         id: string;
         epic: string;
         module: string;
     } | undefined;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1552,9 +1552,9 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: unknown;
+    folder?: string | undefined;
     step?: unknown;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1573,13 +1573,13 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: string[] | undefined;
+    folder?: string | undefined;
     step?: {
         id: string;
         epic: string;
         module: string;
     } | undefined;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1601,9 +1601,9 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
     } | null;
     brief: string;
     space?: unknown;
+    folder?: string | undefined;
     step?: unknown;
     branch?: string | undefined;
-    folder?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -2227,12 +2227,12 @@ export declare const SERVICES: {
             kinds: z.ZodArray<z.ZodEnum<["sequence", "graph"]>, "many">;
         }, "strip", z.ZodTypeAny, {
             name: string;
-            tool: string;
             kinds: ("sequence" | "graph")[];
+            tool: string;
         }, {
             name: string;
-            tool: string;
             kinds: ("sequence" | "graph")[];
+            tool: string;
         }>;
     };
     readonly 'page.viewer': {

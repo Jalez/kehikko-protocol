@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.156.0 — 2026-12-10
+
+Kind: feature
+
+The readers of what every module publishes at the top of `.kehikot/` no longer have to read the disk: a host that keeps those files in memory (one store per project) derives the same answers from what it keeps, with no synchronous read after start. **Additive**; `PROTOCOL` is still 2.
+
+- `holdingsOfFolders(found)`, `spokenOfFolders(found, epic)` and `plansOfFolders(found)`: what `readHoldings`, `holdingsSpoken` and `readPlans` say, over `FolderDocument`s (`{ folder, document }`, each module folder's file as parsed). Pure; never throw.
+- `flatFolders(names)`: the one rule for which folders are read (module folders, the project file left out, by name, at most `LIMITS.HOLDINGS_MODULES`).
+- `readHoldings`, `holdingsSpoken` and `readPlans` (`/serve`) are those functions over one shared disk lister; what they return is unchanged. `PublishedPlans` is also exported from the main entry.
+- `familyOf(tree, ids)` and `chainOf(tree, …)` take a rooted tree (`rooted(tree)`) as well as a plain one, as `nodeOf` already did, so a caller asking about many spaces roots the tree once instead of once per call.
+
 ## 2.155.0 — 2026-12-09
 
 Kind: feature

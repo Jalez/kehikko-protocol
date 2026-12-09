@@ -56,10 +56,10 @@ export declare const madeCheckoutSchema: z.ZodObject<{
     finished: z.ZodCatch<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     space: string[];
+    folder: string;
     merged: boolean | null;
     main: string;
     branch: string;
-    folder: string;
     change: string | null;
     finished: boolean;
     spaceName: string;
@@ -69,9 +69,9 @@ export declare const madeCheckoutSchema: z.ZodObject<{
     madeAt: number;
 }, {
     space: string[];
+    folder: string;
     main: string;
     branch: string;
-    folder: string;
     repository: string;
     madeAt: number;
     merged?: unknown;
@@ -111,10 +111,10 @@ export declare const checkoutsListResult: z.ZodObject<{
         finished: z.ZodCatch<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         space: string[];
+        folder: string;
         merged: boolean | null;
         main: string;
         branch: string;
-        folder: string;
         change: string | null;
         finished: boolean;
         spaceName: string;
@@ -124,9 +124,9 @@ export declare const checkoutsListResult: z.ZodObject<{
         madeAt: number;
     }, {
         space: string[];
+        folder: string;
         main: string;
         branch: string;
-        folder: string;
         repository: string;
         madeAt: number;
         merged?: unknown;
@@ -139,10 +139,10 @@ export declare const checkoutsListResult: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     checkouts: {
         space: string[];
+        folder: string;
         merged: boolean | null;
         main: string;
         branch: string;
-        folder: string;
         change: string | null;
         finished: boolean;
         spaceName: string;
@@ -154,9 +154,9 @@ export declare const checkoutsListResult: z.ZodObject<{
 }, {
     checkouts: {
         space: string[];
+        folder: string;
         main: string;
         branch: string;
-        folder: string;
         repository: string;
         madeAt: number;
         merged?: unknown;
@@ -262,15 +262,15 @@ export declare const checkoutSizeSchema: z.ZodObject<{
     measuredAt: z.ZodNullable<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     space: string[] | null;
-    branch: string | null;
     folder: string;
+    branch: string | null;
     spaceName: string;
     bytes: number | null;
     measuredAt: number | null;
 }, {
     space: string[] | null;
-    branch: string | null;
     folder: string;
+    branch: string | null;
     bytes: number | null;
     measuredAt: number | null;
     spaceName?: unknown;
@@ -287,15 +287,15 @@ export declare const checkoutSizesResult: z.ZodObject<{
         measuredAt: z.ZodNullable<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
         space: string[] | null;
-        branch: string | null;
         folder: string;
+        branch: string | null;
         spaceName: string;
         bytes: number | null;
         measuredAt: number | null;
     }, {
         space: string[] | null;
-        branch: string | null;
         folder: string;
+        branch: string | null;
         bytes: number | null;
         measuredAt: number | null;
         spaceName?: unknown;
@@ -303,8 +303,8 @@ export declare const checkoutSizesResult: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     checkouts: {
         space: string[] | null;
-        branch: string | null;
         folder: string;
+        branch: string | null;
         spaceName: string;
         bytes: number | null;
         measuredAt: number | null;
@@ -312,8 +312,8 @@ export declare const checkoutSizesResult: z.ZodObject<{
 }, {
     checkouts: {
         space: string[] | null;
-        branch: string | null;
         folder: string;
+        branch: string | null;
         bytes: number | null;
         measuredAt: number | null;
         spaceName?: unknown;
