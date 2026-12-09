@@ -201,6 +201,12 @@ export declare const ASLEEP_EVERY_MS = 30000;
  * newly armed, and this often as a safety.
  */
 export declare const DELIVERY_SAFETY_MS: number;
+/**
+ * 2.157.0. The first wait after a session's ask failed (a token the host no longer holds, a project it refuses, no
+ * host answering), in ms; it doubles with each failure in a row, up to `DELIVERY_SAFETY_MS`. A knock asks at once.
+ * Before it, a failed ask was made again at every look, every `WAKE_EVERY_MS`, for as long as the session was listed.
+ */
+export declare const DELIVERY_RETRY_MS = 10000;
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export declare const DELIVERY_KEEP_MS: number;
 export interface MessageDelivery {

@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.157.0 — 2026-12-10
+
+Kind: feature
+
+`messageDelivery` no longer asks the host again at every look about a session whose ask failed (a token the host no longer holds, a project it refuses, no host answering). **Additive**; `PROTOCOL` is still 2.
+
+- `DELIVERY_RETRY_MS` (10 s, `/serve`): the wait after a session's failed `messages.read`, doubling with each failure in a row, at most `safetyEveryMs` (`DELIVERY_SAFETY_MS`). A knock (`tick`) asks at once, and an answer ends the backoff. Before, a failed ask marked the session to be asked at the next look, every `WAKE_EVERY_MS`, for as long as it was listed; one agent module kept a backoff of its own for this.
+
 ## 2.156.0 — 2026-12-10
 
 Kind: feature
