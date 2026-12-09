@@ -37,7 +37,8 @@ describe('2.134.0 each space’s kehikko in spaces.tree', () => {
 
   test('a 2.132 answer still parses, and a malformed kehikko is dropped, not fatal', () => {
     const old = spacesTreeResult.parse({ tree: [{ id: 'auth', name: 'Auth', children: [] }], finished: [] })
-    expect(old.root).toEqual({ kehikko: null })
+    /* 2.157.0: Root's sections, none from a host that says none. */
+    expect(old.root).toEqual({ kehikko: null, sections: [] })
     expect(old.tree[0]!.kehikko).toBeNull()
     const bad = spaceMapNodeSchema.parse({ id: 'auth', name: 'Auth', kehikko: { key: '../x', own: 'yes' } })
     expect(bad.kehikko).toBeNull()

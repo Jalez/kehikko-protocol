@@ -80,6 +80,8 @@ export const SERVER_METHODS = [
   'spaces.states',
   /* 2.132.0: an agent's edit of the links, for the conversation a token names. The project is the token's. */
   'spaces.link',
+  /* 2.157.0: an edit of a space's sections, which have no owner: about one project, so it names it. */
+  'spaces.sections',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -108,6 +110,7 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'spaces.tree',
   'spaces.links',
   'spaces.states',
+  'spaces.sections',
 ]
 
 /** Whether a question with this method has to name its project. */

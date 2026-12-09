@@ -75,6 +75,8 @@ export const SERVER_METHODS = [
     'spaces.states',
     /* 2.132.0: an agent's edit of the links, for the conversation a token names. The project is the token's. */
     'spaces.link',
+    /* 2.157.0: an edit of a space's sections, which have no owner: about one project, so it names it. */
+    'spaces.sections',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are
@@ -101,6 +103,7 @@ export const SERVER_PROJECT_METHODS = [
     'spaces.tree',
     'spaces.links',
     'spaces.states',
+    'spaces.sections',
 ];
 /** Whether a question with this method has to name its project. */
 export const needsProject = (method) => SERVER_PROJECT_METHODS.includes(method);
