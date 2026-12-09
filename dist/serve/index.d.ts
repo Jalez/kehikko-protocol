@@ -22,10 +22,11 @@ export { HOLDINGS_FILE, HOLDING_KINDS, type HoldingKind, type EpicHoldings, type
 export { readRuns, writeRuns, type RunsWritten } from './runs.js';
 export { adoptRootFolder, copyIntoTree, ensureModuleDir, movedIntoTree, moveLeftIntoTree, projectOnTree, readMoved, readMoves, readSpaceHoldings, readSpacePlans, spaceFoldersUnder, walkSpaceFolders, type BadSpaceFolder, readSubtree, rootModuleSpace, type FoundSpace, writeSpaceHoldings, writeSpacePlan, writeSpaceOwn, SpaceFolderMissing, type SpaceHoldings, type SpacePlan, type TreeAdopted, type TreeCopy, } from './tree.js';
 export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded, runResultSchema, runsIn, latestRuns, type RunResult, type RunResultState, type RunResultKind, type PublishedRun } from '../runs.js';
-export { errorsScript, fillPage, pageDocument, themeScript, FRAMED_DEFAULT_THEME, type PageOptions } from './page.js';
+export { errorsScript, fillPage, pageDocument, themeScript, ticketIn, withholdTicket, FRAMED_DEFAULT_THEME, type PageOptions } from './page.js';
 export { mintTicket, refuseTicket, sameTicket, ticketOf, TICKET_REFUSAL } from './ticket.js';
 export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, BODY_TOO_LARGE, MAX_BODY_BYTES, type BodyOptions, type BodyRead, type BodySource } from './body.js';
 export { admits, asker, ELSEWHERE_REFUSAL, type Asker, type HeaderSource } from './gate.js';
+export { bearerOf, carriesSecret, hasSession, launchCode, launched, launchHeaders, launchSecret, mintLaunchSecret, requireSecret, sameLaunchCode, sessionCookie, sessionCookieName, LAUNCH_PARAM, LAUNCH_SECRET_BYTES, LAUNCH_SECRET_ENV, SECRET_REFUSAL, SECRET_REFUSED, SESSION_REFUSAL, type SecretRefusal, } from './secret.js';
 export { doors, doorsFetch, doorsHandler, PAGE_PATHS, type Answer, type DoorFetch, type DoorHandler, type DoorRequest, type DoorResponse, type DoorsOptions, type DoorsPlugin, type DoorsServerLike, type Reply, type Stream, } from './doors.js';
 export { ORIGINS_ELEMENT, TICKET_HEADER, originAmong } from '../page.js';
 export { beforeDoors, beforeHandler, beforeInfo, requestOf, type Before, type BeforeInfo, type BeforePlugin, type BeforeServerLike, } from './before.js';

@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -111,7 +112,7 @@ export async function listTools(door, options = {}) {
     try {
         const response = await get(door, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+            headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...launchHeaders() },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
         }, options);
         if (!response.ok)

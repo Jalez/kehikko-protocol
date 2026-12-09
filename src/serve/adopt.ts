@@ -1,3 +1,4 @@
+import { launchHeaders, launchSecret } from './secret.js'
 import { randomBytes } from 'node:crypto'
 
 import { placeIssueSchema, type PlaceIssue } from '../door.js'
@@ -51,7 +52,7 @@ export async function issuePlaceToken(
     try {
       const response = await (options.fetch ?? fetch)(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...launchHeaders(launchSecret(options.env ?? process.env)) },
         body: JSON.stringify(read.data),
         signal: control.signal,
       })

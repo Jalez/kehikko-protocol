@@ -30,6 +30,13 @@ export interface BeforeInfo {
     url: URL;
     /** The write ticket the request carried (`TICKET_HEADER`), or null. Compare it with `sameTicket`. */
     ticket: string | null;
+    /**
+     * Whether the request carried this process's launch secret as its bearer token (2.148.0), or no
+     * secret is in force. What a program's write or MCP call is held to (`requireSecret`).
+     */
+    secret: boolean;
+    /** Whether it carried the secret or the person's session cookie, or no secret is in force: what a page's socket is held to. */
+    session: boolean;
 }
 /** `undefined` or `null` is "not mine": the request goes on to the doors, unread. */
 export type Before = (request: Request, info: BeforeInfo) => Response | null | undefined | Promise<Response | null | undefined>;
