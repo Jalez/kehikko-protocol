@@ -37,7 +37,10 @@ export declare const spacePathSchema: z.ZodArray<z.ZodObject<{
     id: string;
     name?: unknown;
 }>, "many">;
-/** A path by ids alone, root first: what a place, a jump or a door argument carries. */
+/**
+ * A path by ids alone, root first, at least one step: a space that IS a node of the tree (a row, a link's end, a
+ * worktree's space, a door argument resolved against the tree). A PLACE takes `spaceRefSchema`, where `[]` is Root.
+ */
 export declare const spaceIdsSchema: z.ZodArray<z.ZodString, "many">;
 /** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
 export declare const spaceRefSchema: z.ZodArray<z.ZodString, "many">;
@@ -196,7 +199,8 @@ export declare function nodeAt(tree: readonly SpaceNode[], ids: readonly string[
 /**
  * A place's space, as a place, a jump or a message carries it beside `epic` (2.89.0): a path of ids.
  * It goes with the epic it is in — its first id is the `epic` — so a host before 2.89.0, which strips
- * it, still goes to (or reaches) that epic.
+ * it, still goes to (or reaches) that epic. 2.147.1: `[]` is Root, a place like any other (`spaceRefSchema`),
+ * said with `epic` null.
  */
 export declare const placeSpace: z.ZodArray<z.ZodString, "many">;
 /** A place's step as the words about it take it: an id, or an id with a name. */

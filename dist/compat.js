@@ -39,6 +39,6 @@ export function spaceAgrees(space, epic, parts = []) {
     const said = epicPartsOf(space);
     return said.epic === (epic ?? null) && [...said.parts].sort().join('+') === [...parts].sort().join('+');
 }
-/** The refinement every place with a `space` shares: the space's first id is the place's epic. */
-export const spaceGoesWithEpic = (place) => place.space === undefined || place.space[0] === place.epic;
+/** The refinement every place with a `space` shares: the space's first id is the place's epic — none for Root (`[]`), the same rule. */
+export const spaceGoesWithEpic = (place) => place.space === undefined || (place.space[0] ?? null) === (place.epic ?? null);
 export const SPACE_WITH_EPIC = 'a place with a space names its epic: the space’s first id';
