@@ -123,6 +123,45 @@ the step's `epic` whenever it adds a row (a module's `record.add`, or its own
 `state` rows), at most once a second for a project. A reader re-reads
 `record.read` with `since` its last row's `at`. See [a step's record](step-record.md).
 
+#### `CONTENT_MESSAGES`
+
+2.146.0. `'messages'`: a project's messages between agent sessions changed —
+one was sent, or the person cleared them — so what `messages.mine` answers may
+be different. `epic` is null. The host moves it wherever it tells its own page
+the same, at most once a second for a project, and says only that there is
+something to re-read, never what a message says. A reader of `messages.mine`
+re-reads on a different `contentStamp(content, { sources: [CONTENT_MESSAGES] })`
+instead of polling. An older host never sends it.
+
+### News
+
+2.146.0. Re-read on a push, never on a timer. The host already pushes every
+module one stream of news over the connection that carries its context: a
+topic and when it last moved (its revision), never the data. A topic is a
+`context.content` source — the host's own (`CONTENT_HOST`, `CONTENT_MESSAGES`,
+`CONTENT_SPACES`, `CONTENT_STEPS`, `CONTENT_STEP_STATUS`,
+`CONTENT_STEP_RECORD`), or a module's id for what that module said changed
+with `content.changed` — or `NEWS_TRACKER`, the tracker reading
+(`context.tracker.at`). A module subscribes with `reacts: ['content']` (and
+`'tracker'`).
+
+- The host moves a topic where the write happens: its one writer of each
+  thing, or a module's own `content.changed`. It is never discovered by
+  re-reading on a timer.
+- Revisions live in the host's memory only. They start fresh when the host
+  starts, and nothing is written per event: no log, no file, no row. A module
+  re-reads once when it (re)connects, which its own first read already is.
+- `newsStamp(context, { topics, epic? })` is the print of the topics a module
+  shows; `NewsReader` (framework-free) or `useNews(stamp, visible, read)`
+  (`kehikot-module-protocol/client/react`) calls `read` when that print
+  moved, at most once per burst (`NEWS_COALESCE_MS`, 50 ms), and not while
+  the page is hidden: a hidden page reads once when it is shown, if anything
+  moved meanwhile.
+- `NEWS_FOR_METHOD` names the topic of every method whose answer the host
+  pushes news of. `bun run check:polling <module dir>` fails a module whose
+  own sources ask one of them on a repeating timer (`setInterval`); a timer
+  with a real reason says it on its line: `// kehikot-polling: allow <reason>`.
+
 #### `contentChangeSchema`
 
 One source's last change for one epic.

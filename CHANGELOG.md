@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.146.0 — 2026-12-09
+
+Kind: feature
+
+`CONTENT_MESSAGES` (`'messages'`): the `context.content` source a host announces when a project's messages between agent sessions changed (one sent, or the person cleared them), at most once a second for a project, `epic` null. A module reading `messages.mine` re-reads on a different `contentStamp(content, { sources: [CONTENT_MESSAGES] })` instead of polling (Jalez/kehikko#548). **Additive**, no method; `PROTOCOL` is still 2. See [news](docs/content.md#news).
+
+- `CONTENT_MESSAGES` (`'messages'`), as above.
+- News, the one way a module hears that something changed: a topic is a `context.content` source (a host's word or a module's id) or `NEWS_TRACKER`; each event is a topic and a revision, never data, kept in the host's memory only (nothing written per event). `newsStamp(context, { topics, epic? })`, `NewsReader` and `useNews` (`/client/react`) re-read when the print moved, at most once per burst (`NEWS_COALESCE_MS`, 50 ms) and not while hidden.
+- `NEWS_FOR_METHOD`: the topic for every method whose answer a host pushes news of. `check:polling` (`kehikot-check-polling`, `checkPollingSources`, `pollsForNews`) fails a module that asks one of them on a repeating timer, unless the line says `// kehikot-polling: allow <reason>`.
+
 ## 2.145.1 — 2026-12-09
 
 Kind: fix

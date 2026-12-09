@@ -1584,12 +1584,16 @@ export {
   CONTENT_STEPS,
   CONTENT_STEP_STATUS,
   CONTENT_STEP_RECORD,
+  CONTENT_MESSAGES,
   contentChangeSchema,
   contentSignalSchema,
   contentStamp,
   type ContentChange,
   type ContentSignal,
 } from './content.js'
+
+/* 2.146.0: news — re-read on a push, never on a timer. See `news.ts`. */
+export { NEWS_COALESCE_MS, NEWS_FOR_METHOD, NEWS_TRACKER, NewsReader, newsStamp } from './news.js'
 
 export {
   notificationPayload,
