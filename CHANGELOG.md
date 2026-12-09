@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.154.1 — 2026-12-09
+
+Kind: fix
+
+A container no longer re-reads because other modules were busy. The host keeps only the newest `LIMITS.CONTENT` changes, and `contentStamp` listed every matching one, so each matching change pushed out of the list by other modules' news moved the stamp. Agents at work pushed out the plans' changes one by one, and every module that follows them (the Inbox, checklist, flows, journeys, kanban, map, references) re-read material that had not changed. **Additive**; `PROTOCOL` is still 2; a module only rebuilds against it.
+
+- `contentStamp` is now the newest matching change: its instant, with every matching entry at that instant (two sources heard at one instant still move it). The entry a host drops is always its oldest, so a drop no longer moves the stamp; it moves back only once every matching entry has gone, which costs one re-read. See [content](docs/content.md#contentstamp).
+
 ## 2.154.0 — 2026-12-09
 
 Kind: feature
