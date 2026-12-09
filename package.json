@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.152.0",
+  "version": "2.153.0",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -98,6 +98,7 @@
     "kehikot-check-agent": "./bin/check-agent.ts",
     "kehikot-check-serving": "./bin/check-serving.ts",
     "kehikot-check-addresses": "./bin/check-addresses.ts",
+    "kehikot-check-copies": "./bin/check-copies.ts",
     "kehikot-bundle": "./bin/bundle.ts"
   },
   "files": [
@@ -134,6 +135,7 @@
     "check:agent": "bun run bin/check-agent.ts",
     "check:serving": "bun run bin/check-serving.ts",
     "check:addresses": "bun run bin/check-addresses.ts",
+    "check:copies": "bun run bin/check-copies.ts",
     "bundle": "bun run bin/bundle.ts"
   },
   "peerDependencies": {
