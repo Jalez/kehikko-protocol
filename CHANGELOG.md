@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.153.0 — 2026-12-09
+## 2.155.0 — 2026-12-09
 
 Kind: feature
 
@@ -20,6 +20,34 @@ The checks follow a module's code into the packages built for modules: an agent 
 - `sourcesOf(dir, { follow: true })` also reads `node_modules/<name>/src/` of every dependency in the module's `package.json` that names this protocol in `peerDependencies` (`builtForModules`, named by the package, never by a list here; the protocol itself excluded). Build output and tests in such a package are skipped like a module's own.
 - `check:agent`, `check:door-config`, `check:addresses`, `check:serving` and `check:door` (from the files) read it: code moved from a module into such a package is still judged, and a module whose `resumeLine` / `cutOffByRestart` / `keepsCutOffMark` now live there still passes. A failure names the file as `node_modules/<name>/src/…`.
 - `check:parts` and `check:polling` do not follow yet (their advice and their rule over the kit's code are a step of their own).
+
+## 2.154.1 — 2026-12-09
+
+Kind: fix
+
+A container no longer re-reads because other modules were busy. The host keeps only the newest `LIMITS.CONTENT` changes, and `contentStamp` listed every matching one, so each matching change pushed out of the list by other modules' news moved the stamp. Agents at work pushed out the plans' changes one by one, and every module that follows them (the Inbox, checklist, flows, journeys, kanban, map, references) re-read material that had not changed. **Additive**; `PROTOCOL` is still 2; a module only rebuilds against it.
+
+- `contentStamp` is now the newest matching change: its instant, with every matching entry at that instant (two sources heard at one instant still move it). The entry a host drops is always its oldest, so a drop no longer moves the stamp; it moves back only once every matching entry has gone, which costs one re-read. See [content](docs/content.md#contentstamp).
+
+## 2.154.0 — 2026-12-09
+
+Kind: feature
+
+The "get started" panel looks like the module it is in. `GetStarted` (2.149.0) drew itself with a stylesheet of its own; it is now built from shadcn/ui's own components in the module's theme tokens. **Additive**; `PROTOCOL` is still 2; its props and words are unchanged. See [get started](docs/client.md#get-started-21490).
+
+- `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`; `Item`, `ItemGroup`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemMedia`, `ItemHeader`, `ItemFooter`, `ItemSeparator`; `Kbd`, `KbdGroup` (`client/ui`): shadcn/ui's new-york-v4 sources (shadcn-ui/ui@c257f68), vendored like `Button`.
+- `GetStarted`: an `Empty` panel with an icon and the sentence; an outline `Item` per `starts` skill with the command in a `Kbd` (selectable), the summary, Copy as an `outline`/`sm` `Button` and "Ask the agent" as a default `sm` `Button`. Theme tokens only, light and dark. The layout is container queries on its own named container (`@container/get-started`): a row's actions go under its words below 420 px; below 240 px the icon and the panel's border go and each button takes the row's width. In the how-to sentence each command is a `Kbd`, so it never breaks at a hyphen. The live region stays in the accessibility tree while empty. Focus and scroll are never moved: while the host is asked, Ask is `aria-disabled` rather than `disabled`, so it keeps the focus the press gave it.
+- The module's Tailwind draws it, as it draws every component here (`@source` on `dist/client`). `GET_STARTED_CSS` is now empty and `GET_STARTED_STYLE_ID` unused; both are deprecated and go at the next major.
+- `.github/workflows/visual.yml`: photographs it in a fixture page (`visual/`) at 380, 280, 200 and 640 px, light and dark, with one skill and three, and fails when anything overflows sideways; the pictures are the run's artifact.
+
+## 2.153.0 — 2026-12-09
+
+Kind: feature
+
+The agent modules were copied from each other before they had a shared kit, and a copy drifts. A check that counts what is still copied, held to a number that only goes down. **Additive**: a bin and a script; nothing a module or a host imports changed. `PROTOCOL` is still 2.
+
+- `kehikot-check-copies` (`bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]`, work in `src/check/copies.ts`): reads every script file of each agent module, tests included, and splits it into top-level bodies (comments dropped, lines trimmed, each module's own program name one placeholder). Exact copies: the same body of 8+ lines in two or more modules, costing its lines times one less than its copies. Near copies: bodies of 30+ lines in different modules whose distinct lines overlap at 0.85 or more (Dice), the variants but the longest counting.
+- The modules, the count and the allowances (`hash` or `name`, each with a `reason`) are the agent kit's `copies.json` (`node_modules/kehikot-agent-kit/copies.json`, or `./copies.json` in the kit). It fails when the count is above the record and says when it can come down. Each module is the folder it runs in, a folder of its repository's name beside it, or with `--clone` a shallow clone into a temporary folder that is removed after.
 
 ## 2.152.0 — 2026-12-09
 

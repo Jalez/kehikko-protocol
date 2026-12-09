@@ -1,0 +1,69 @@
+# Photographs the protocol's client components the way a module draws them, so a change to how one looks
+# is seen before it ships. Builds the package, builds visual/fixture.css with Tailwind v4 (this package's
+# dist/client as a source, shadcn's neutral theme) and visual/fixture.tsx with bun, opens the fixture in
+# Chromium with Playwright and saves PNGs at 380, 280, 200 and 640 px, light and dark, with one skill
+# and three (visual/shoot.mjs). The run fails when a page is wider than its window. The pictures are the
+# run's `get-started-shots` artifact: `gh run download <run> -n get-started-shots`.
+#
+# Every action is pinned to a commit (the tag it was in the comment): a moved tag cannot change what runs.
+name: visual
+
+on:
+  pull_request:
+    paths:
+      - 'src/client/ui/**'
+      - 'visual/**'
+      - '.github/workflows/visual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build the package
+        run: bun run build
+
+      - name: Install the fixture's tools
+        working-directory: visual
+        run: bun install --frozen-lockfile
+
+      - name: Build the fixture's stylesheet
+        working-directory: visual
+        run: ./node_modules/.bin/tailwindcss -i fixture.css -o out/fixture.css
+
+      - name: Build the fixture's page
+        working-directory: visual
+        run: bun build fixture.tsx --outdir out --target browser --format iife --define process.env.NODE_ENV='"production"'
+
+      - name: Install Chromium
+        working-directory: visual
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Photograph
+        run: node visual/shoot.mjs
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: get-started-shots
+          path: visual/shots/
+          if-no-files-found: error
+          retention-days: 14

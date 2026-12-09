@@ -131,7 +131,7 @@ export async function checkModuleDoor(dir: string, options: { running?: boolean 
     return failed(`${at}: its manifest does not parse (${parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')}).`)
   }
   const manifest = parsed.data
-  /* 2.153.0: with the code of the packages built for modules it runs, where a door's tools may be built. */
+  /* 2.155.0: with the code of the packages built for modules it runs, where a door's tools may be built. */
   const files = checkDoorSources(manifest, sourcesOf(at, { follow: true }))
   if (!options.running || !manifest.mcp) return files
 

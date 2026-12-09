@@ -50,7 +50,7 @@ export function checkDoorConfigSources(dir: string, sources: readonly { path: st
   return { dir, writesConfig: writers.length > 0, failures }
 }
 
-/** The check over a module directory on disk, with the code of the packages built for modules it runs (2.153.0). */
+/** The check over a module directory on disk, with the code of the packages built for modules it runs (2.155.0). */
 export function checkDoorConfig(dir: string): DoorConfigCheck {
   return checkDoorConfigSources(dir, sourcesOf(dir, { follow: true }))
 }

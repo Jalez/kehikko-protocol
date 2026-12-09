@@ -81,6 +81,12 @@ export type ContentSignal = z.infer<typeof contentSignalSchema>;
  * A string that moves when, and only when, material this container shows has changed: compare it
  * with the last one and re-read on a difference. `sources` are whose material it shows; `epic` is
  * the one open, or null for every epic's. An entry with `epic: null` counts for any epic.
+ *
+ * It is the newest matching change: its instant, with every matching entry at that instant (two
+ * sources heard at one instant are two changes). The entry a host drops for the bound is always
+ * its oldest, so a drop never moves it (2.154.1: it listed every matching entry, and other
+ * modules' news pushing one out of the list re-read material that had not changed). It moves back
+ * only once every matching entry has been dropped, which costs one re-read and never a change.
  */
 export declare function contentStamp(content: readonly ContentChange[] | undefined, about: {
     sources: readonly string[];

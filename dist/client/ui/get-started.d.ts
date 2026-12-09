@@ -6,13 +6,25 @@ import { type ModuleSkill } from '../../skills.js';
  * then a row per skill that fills it (`starts` in `declares.skills`): what the skill does, the command
  * that runs it in the kehikko's agent (`context.agent`), and Copy. A module that may call services
  * (`services:call`) also gets "Ask the agent", which asks the host to start a conversation fed that
- * command — the host's own dialog asks the person every time. Built like `Cover`: one small unlayered
- * stylesheet under one class, so no module's Tailwind has to be told about this package. Fits at 380,
- * 280 and 200 pixels: the rows stack under 420. The words are `GET_STARTED_WORDS`.
+ * command — the host's own dialog asks the person every time. The words are `GET_STARTED_WORDS`.
+ *
+ * 2.154.0: drawn with shadcn/ui's own pieces — `Empty` for the panel, an outline `Item` per skill, `Kbd`
+ * for the command and `Button` (outline, sm) for Copy — in the module's theme tokens and nothing else,
+ * so it is the module's look in light and dark. Like every component here, the module's Tailwind reads
+ * this package as a source (`@source`). The layout answers its OWN width, never the viewport's: the
+ * section is a named container (`get-started`) and every responsive class is a container query on it.
+ * Under 420 px a row's actions go under its words; under 240 px the icon and the panel's own border go
+ * and each button takes the row's width. A command wraps anywhere, so nothing overflows at 380, 280 or
+ * 200 px; in the how-to sentence a command is a `Kbd` too, so it moves to the next line whole.
  * Design notes: docs/client.md, "Get started".
  */
+/**
+ * @deprecated 2.154.0: `GetStarted` no longer adds a stylesheet; it is drawn with the module's Tailwind.
+ * Kept so 2.x stays additive; nothing reads it, and it goes at the next major.
+ */
 export declare const GET_STARTED_STYLE_ID = "kehikot-get-started-style";
-export declare const GET_STARTED_CSS = "\n.kehikot-get-started{box-sizing:border-box;container-type:inline-size;width:100%;max-width:640px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:8px;font:400 13px/1.45 ui-sans-serif,system-ui,sans-serif;color:var(--foreground,inherit)}\n.kehikot-get-started *{box-sizing:border-box}\n.kehikot-get-started>p{margin:0;color:var(--muted-foreground,oklch(0.5 0 0));overflow-wrap:anywhere}\n.dark .kehikot-get-started>p{color:var(--muted-foreground,oklch(0.62 0 0))}\n.kehikot-get-started ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}\n.kehikot-get-started [data-row]{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--border,oklch(0.85 0 0));border-radius:6px;background:var(--card,transparent);min-width:0}\n.kehikot-get-started [data-row] p{margin:0;min-width:0;overflow-wrap:anywhere}\n.kehikot-get-started [data-acts]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}\n.kehikot-get-started code{font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 6px;border-radius:4px;background:var(--muted,oklch(0.95 0 0));color:var(--foreground,inherit);user-select:all;overflow-wrap:anywhere;min-width:0;max-width:100%}\n.kehikot-get-started button{font:inherit;font-size:12px;color:var(--foreground,inherit);background:transparent;border:1px solid var(--border,currentColor);border-radius:6px;padding:2px 10px;min-height:24px;cursor:pointer;white-space:nowrap}\n.kehikot-get-started button:hover{background:var(--accent,transparent)}\n.kehikot-get-started button:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:2px}\n.kehikot-get-started button:disabled{opacity:.6;cursor:default}\n.kehikot-get-started [data-said]{font-size:12px;color:var(--muted-foreground,oklch(0.5 0 0))}\n.kehikot-get-started [data-said]:empty{display:none}\n@container (min-width:420px){.kehikot-get-started [data-row]{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.kehikot-get-started [data-row]>p:first-child{flex:1 1 40%}.kehikot-get-started [data-said]{flex-basis:100%}}\n@container (max-width:240px){.kehikot-get-started{padding:6px}.kehikot-get-started [data-row]{padding:6px}.kehikot-get-started [data-acts] button{flex:1 1 auto}}\n";
+/** @deprecated 2.154.0: empty — `GetStarted` is drawn with the module's Tailwind (see `GET_STARTED_STYLE_ID`). */
+export declare const GET_STARTED_CSS = "";
 /** The least of a manifest `GetStarted` reads: its skills, and whether it may call services. */
 export interface GetStartedManifest {
     declares?: {
