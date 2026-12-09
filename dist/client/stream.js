@@ -1,14 +1,27 @@
-import { probeServer } from './ask.js';
+import { probeServer, ticket } from './ask.js';
 import { rooted, withQuery } from './query.js';
+import { StreamSource } from './source.js';
+import { TICKET_HEADER } from '../page.js';
+/** The ticket, when this page has one, as `ask` sends it: asked at every (re)connection. */
+const ticketed = () => {
+    const carried = ticket();
+    return carried ? { [TICKET_HEADER]: carried } : {};
+};
 /**
  * Follow a server-sent-event door. Each event's data is parsed as JSON and
  * handed over; one that is not JSON is dropped. Unnamed events are heard, and
  * the named ones listed in `events`. Returns the function that stops following.
  */
 export function follow(path, onEvent, options = {}) {
-    const Source = options.EventSource ?? (typeof EventSource === 'undefined' ? null : EventSource);
+    const reader = options.fetch ?? (typeof fetch === 'undefined' ? null : fetch);
+    const Given = options.EventSource;
+    const make = Given
+        ? (url) => new Given(url)
+        : reader
+            ? (url) => new StreamSource(url, { headers: ticketed, fetch: reader })
+            : null;
     const say = (attachment) => options.onAttachment?.(attachment);
-    if (!Source) {
+    if (!make) {
         say('detached');
         return () => { };
     }
@@ -23,7 +36,7 @@ export function follow(path, onEvent, options = {}) {
         if (stopped)
             return;
         say('connecting');
-        const live = new Source(url);
+        const live = make(url);
         source = live;
         live.onopen = () => {
             pause = first;
@@ -54,7 +67,7 @@ export function follow(path, onEvent, options = {}) {
             say('detached');
             if (options.probe)
                 void probeServer(options.probe === true ? undefined : options.probe);
-            /* Still CONNECTING means the browser is retrying by itself. CLOSED means it gave up. */
+            /* Still CONNECTING means the stream is retrying by itself. CLOSED means it gave up. */
             if (live.readyState !== 2)
                 return;
             live.close();

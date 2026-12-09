@@ -99,6 +99,8 @@ export {
   type ServerStanding,
 } from './ask.js'
 export { follow, type Attachment, type FollowOptions } from './stream.js'
+/* The stream `follow` reads with (2.153.0): `EventSource`'s rules over `fetch`, so it carries the ticket. */
+export { StreamSource, type StreamMessage, type StreamSourceInit } from './source.js'
 /* The page half of `events`/`publish` (2.32.0): a page never polls its own module. */
 export { subscribe, type SubscribeOptions } from './subscribe.js'
 export { rooted, type Query, type QueryValue } from './query.js'
