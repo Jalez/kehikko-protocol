@@ -17,3 +17,5 @@ export { AgentTile, useTileSize, TILE_CSS, TILE_STYLE_ID } from './tile.js';
 export { TILE_MARKS } from './marks.js';
 /* 2.59.0: a boundary that says a render that threw to the host and draws the error. See `boundary.ts`. */
 export { ReportErrors, PAGE_FAILED } from './boundary.js';
+/* 2.146.0: re-read on news, once per burst, never on a timer. See `news.ts`. */
+export { useNews } from './news.js';

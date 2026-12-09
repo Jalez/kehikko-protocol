@@ -33,6 +33,14 @@ export const CONTENT_STEP_STATUS = 'step-status';
  * re-reads it with `since` its last row's `at`.
  */
 export const CONTENT_STEP_RECORD = 'step-record';
+/**
+ * 2.146.0. The `source` when a project's messages between agent sessions changed: one was sent, or the person cleared
+ * them — whatever `messages.mine` answers may now be different. `epic` null (any epic). A host announces it whenever it
+ * tells its own page the same, at most once a second for a project; it says only that there is something to re-read,
+ * never what a message says. A reader of `messages.mine` follows it with `contentStamp(content, { sources:
+ * [CONTENT_MESSAGES] })` and re-reads on a difference rather than poll.
+ */
+export const CONTENT_MESSAGES = 'messages';
 const instant = z.string().datetime({ offset: true });
 /**
  * One source's last change for one epic. `source` is `CONTENT_HOST` or the id of the module that

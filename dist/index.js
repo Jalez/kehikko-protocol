@@ -116,7 +116,9 @@ export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, 
 export { PAGE_WINDOW_OUTCOMES, PAGE_WINDOW_SAYS, pageBytes, pageWindowDeclined, pageWindowFits, pageWindowOffered, pageWindowParams, pageWindowResult, pageWindowSaid, pageWindowUnavailable, readPageWindow, } from './page-window.js';
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
 export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SERVICE_OP, SERVICE_OPS, agentTaskCallAnswer, agentTaskCallBody, AGENT_TASK_STOP_CALL_OUTCOMES, STOP_SAYS, agentTaskStopCallAnswer, agentTaskStopCallBody, agentTaskStopRequest, askerIn, callDeclined, callUnavailable, closedSaid, jsonBytes, openOp, plainWords, readServiceCall, refuseRelayed, serviceAnswer, serviceCalled, serviceGiven, serviceRequest, servicesCallParams, servicesCallResult, stepOfCall, stopCannotNoRoute, stopNotYours, stopTarget, asksPerson, stopTold, whySaid, } from './service-calls.js';
-export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, CONTENT_STEP_RECORD, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
+export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, CONTENT_STEP_RECORD, CONTENT_MESSAGES, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
+/* 2.146.0: news — re-read on a push, never on a timer. See `news.ts`. */
+export { NEWS_COALESCE_MS, NEWS_FOR_METHOD, NEWS_TRACKER, NewsReader, newsStamp } from './news.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';
 /* The names a module's server and its own page agree on. See `page.ts`. */
