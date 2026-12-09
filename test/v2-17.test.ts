@@ -259,6 +259,25 @@ describe('run', () => {
     expect(server.lines.some((line) => line.startsWith('REFUSED') && line.includes('evil.example'))).toBe(true)
   })
 
+  test('a socket the module fences itself: its secret opens it without an Origin, nothing else does', async () => {
+    const mine = Bun.spawn(['bun', join(FIXTURES, 'socket.ts'), `ws://127.0.0.1:${server.port}/mine/good`, '-'], { stdout: 'pipe' })
+    expect((await new Response(mine.stdout as ReadableStream).text()).trim()).toBe('101:a,102:b')
+    const wrong = Bun.spawn(['bun', join(FIXTURES, 'socket.ts'), `ws://127.0.0.1:${server.port}/mine/bad`, '-'], { stdout: 'pipe' })
+    expect((await new Response(wrong.stdout as ReadableStream).text()).trim()).toBe('ERROR')
+    expect(server.lines.some((line) => line === 'REFUSED not the secret')).toBe(true)
+    /* `paths` keep the page's fence: no Origin is still no page there. */
+    const bare = Bun.spawn(['bun', join(FIXTURES, 'socket.ts'), `ws://127.0.0.1:${server.port}/echo`, '-'], { stdout: 'pipe' })
+    expect((await new Response(bare.stdout as ReadableStream).text()).trim()).toBe('ERROR')
+    /* Not the module's: not upgraded. */
+    const nobody = Bun.spawn(['bun', join(FIXTURES, 'socket.ts'), `ws://127.0.0.1:${server.port}/elsewhere`, '-'], { stdout: 'pipe' })
+    expect((await new Response(nobody.stdout as ReadableStream).text()).trim()).toBe('ERROR')
+    /* The Host fence comes first, for these too. */
+    const rebound = await get(`${server.origin}/mine/good`, {
+      headers: { host: 'evil.example', upgrade: 'websocket', connection: 'upgrade', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==', 'sec-websocket-version': '13' },
+    })
+    expect(rebound.status).toBe(403)
+  })
+
   test('a build replaced for another commit is refused, with a sentence, until a restart', async () => {
     writeStamp(join(dir, 'dist'), 'feedfacefeedface')
     const page = await get(`${server.origin}/app`)

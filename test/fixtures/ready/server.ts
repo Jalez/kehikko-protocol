@@ -34,6 +34,12 @@ const running = await run<{ n: number }>({
       socket.send(`${socket.data.n}:${typeof message === 'string' ? message : 'bytes'}`)
     },
     refused: (why) => console.log(`REFUSED ${why}`),
+    /* A door fenced by its own secret in the path, which any client may open with it. */
+    own: (request) => {
+      const path = new URL(request.url).pathname
+      if (!path.startsWith('/mine/')) return null
+      return path === '/mine/good' ? { data: { n: 100 } } : { refused: 'not the secret' }
+    },
   },
   onStop: () => console.log('STOPPED'),
 })

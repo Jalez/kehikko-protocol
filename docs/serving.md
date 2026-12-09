@@ -946,6 +946,22 @@ once it is on 2.148.0 and started by a host that mints the secret. From then, an
 registration lacks the header is refused — so the agent modules hand the header on before a host that mints
 the secret is released.
 
+## A socket the module fences itself (2.149.0)
+
+`run`'s `sockets.paths` are the page's sockets: `socketFence` holds each handshake to the page's own
+`Origin` (and, with the launch secret, its session). A program that is not a page — one speaking the
+DevTools protocol, say — sends no `Origin` and is refused there, rightly. For such a client a module
+names `sockets.own(request, port)`: asked for a WebSocket handshake on a path NOT in `paths`, after
+the `Host` fence (`hostFence`) and before `before`. It answers `null` (not mine: the request goes on),
+`{ refused: why }` (a bare 403, `why` to `refused`, never to the caller), or `{ data }` (upgraded; the
+same handlers get the socket, told apart by `data`).
+
+It is never a looser `socketFence`. A module that uses it holds the handshake to a secret of its own at
+least as strong as the launch secret — 32 random bytes in the path, compared in constant time after a
+length check, never logged — and to its own loopback `Host`. The Browser module's DevTools proxy
+(`/cdp/<token>`) is the case it was made for. On Vite the same module answers the same handshake on the
+HTTP server's `upgrade` event, which a plugin already owns.
+
 ## The starting host (2.95.0)
 
 A module a host started belongs to that host. The host says which by putting its own origin in

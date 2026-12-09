@@ -56,6 +56,18 @@ export interface RunSockets<T = unknown> {
   close?(socket: RunSocket<T>, code: number, reason: string): void
   drain?(socket: RunSocket<T>): void
   refused?(why: string): void
+  /**
+   * A socket door the module fences ITSELF (2.149.0), for a client that is not its page and so sends
+   * no `Origin` (a program speaking the DevTools protocol, say) or a path that carries a secret of
+   * its own (`/cdp/<token>`). Asked for a WebSocket handshake on a path NOT in `paths`, after the
+   * `Host` fence, before `before`: `null` is "not mine" and the request goes on; `{ refused }` is a
+   * bare 403, the reason going to `refused`; `{ data }` upgrades with that data, and the handlers
+   * above get the socket as they get any other (tell them apart by `data`).
+   *
+   * Never a looser `socketFence`: the module holds the handshake to a secret at least as strong
+   * (a random token compared in constant time) and to its own loopback `Host`.
+   */
+  own?(request: Request, port: number): { data: T } | { refused: string } | null
   /** Bun's: how much one socket may queue before a send is dropped. Default Bun's (16 MiB). */
   backpressureLimit?: number
   /** Bun's: the largest message read. Default 1 MiB. */
@@ -334,6 +346,19 @@ export async function run<T = unknown>(options: RunOptions<T>): Promise<Running>
       const data = (sockets.data ? sockets.data(request) : undefined) as T
       if (server.upgrade(request, { data })) return undefined
       return new Response('That was not a WebSocket handshake.\n', { status: 400, headers: TEXT })
+    }
+
+    /* A socket the module fences itself (2.149.0): asked only after the Host fence above. */
+    if (sockets?.own && !socketPaths.has(path) && request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+      const judged = sockets.own(request, port)
+      if (judged && 'refused' in judged) {
+        sockets.refused?.(judged.refused)
+        return new Response(null, { status: 403, headers: { connection: 'close' } })
+      }
+      if (judged) {
+        if (server.upgrade(request, { data: judged.data })) return undefined
+        return new Response('That was not a WebSocket handshake.\n', { status: 400, headers: TEXT })
+      }
     }
 
     if (before) {
