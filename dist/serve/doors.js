@@ -4,7 +4,7 @@ import { readJsonBody, readJsonRequest } from './body.js';
 import { ELSEWHERE_REFUSAL, admits, asker, headerOf as headerIn } from './gate.js';
 import { frameAncestors, frameOrigins } from './origins.js';
 import { fillPage, pageDocument, ticketIn, withholdTicket } from './page.js';
-import { SECRET_REFUSAL, SESSION_REFUSAL, launchSecret, launched, requireSecret } from './secret.js';
+import { FRAME_PARAM, SECRET_REFUSAL, SESSION_REFUSAL, frameCodes, launchSecret, launched, requireSecret, sessionCookie } from './secret.js';
 import { sameTicket, ticketOf } from './ticket.js';
 import { serverPassReply } from './ask.js';
 import { SERVER_PASS_PATH } from '../server-ask.js';
@@ -36,6 +36,8 @@ function standing(options) {
     const origins = () => frameOrigins(process.env, options.ancestors);
     const page = options.page;
     const secret = options.secret === undefined ? launchSecret() : options.secret;
+    /* The frame codes this module admits (2.151.0): single-use, held in memory until they expire. */
+    const codes = secret === null ? null : frameCodes(secret, options.manifest.id);
     /* This process's ticket, which its own page carries on a write: read once, it is per process. */
     let ticket;
     const minted = () => {
@@ -91,8 +93,18 @@ function standing(options) {
                 return null;
             return refused();
         },
-        /** The page as sent to this request: without its ticket unless the request carried the launch. */
-        shown: (html, headers) => (launched(headers, secret, true) ? html : withholdTicket(html)),
+        /**
+         * The page as sent to this request: without its ticket unless the request carried the launch, or
+         * was opened with a frame code the host made for this module (2.151.0). A frame code admitted also
+         * sets the session cookie on this module's own origin, so what the page asks next carries it.
+         */
+        shown: (html, headers, query) => {
+            if (launched(headers, secret, true))
+                return { html, headers: {} };
+            if (codes?.admit(query.get(FRAME_PARAM)))
+                return { html, headers: { 'set-cookie': sessionCookie(secret) } };
+            return { html: withholdTicket(html), headers: {} };
+        },
         /* Worked out per request: who may frame the page is read from the environment as it is then. */
         pageHeaders: () => ({
             ...(build?.start ? { [START_HEADER]: build.start } : {}),
@@ -188,11 +200,11 @@ export function doorsHandler(options, transform) {
         if (passed)
             return send(passed);
         if (pages.has(path)) {
-            const built = shown(document(), request.headers);
-            void (transform ? transform(built, request.url ?? '/app', request.originalUrl) : Promise.resolve(built))
+            const built = shown(document(), request.headers, url.searchParams);
+            void (transform ? transform(built.html, request.url ?? '/app', request.originalUrl) : Promise.resolve(built.html))
                 .then((html) => {
                 response.statusCode = 200;
-                for (const [name, value] of Object.entries(pageHeaders()))
+                for (const [name, value] of Object.entries({ ...pageHeaders(), ...built.headers }))
                     response.setHeader(name, value);
                 response.end(html);
             })
@@ -318,8 +330,11 @@ export function doorsFetch(options, transform) {
         if (passed)
             return send(passed);
         if (pages.has(path)) {
-            const built = shown(document(), request.headers);
-            return new Response(transform ? await transform(built, `${path}${url.search}`) : built, { status: 200, headers: pageHeaders() });
+            const built = shown(document(), request.headers, url.searchParams);
+            return new Response(transform ? await transform(built.html, `${path}${url.search}`) : built.html, {
+                status: 200,
+                headers: { ...pageHeaders(), ...built.headers },
+            });
         }
         if (!ours(path))
             return null;

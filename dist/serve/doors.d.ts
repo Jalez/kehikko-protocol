@@ -13,7 +13,8 @@ import { type PageOptions } from './page.js';
  * write to the launch: it carries the secret as its bearer token, or this process's own ticket (the
  * page). Every other read carries the secret or the person's session cookie, but for the manifest and
  * a GET of `/healthz`. And `/app` prints the ticket only into a page asked for with the secret or the
- * session cookie. Started without one, nothing of that is asked.
+ * session cookie, or opened with a frame code the host made for this module (2.151.0, `frameCodes`),
+ * which also sets the session cookie on this module's origin. Started without one, nothing of that is asked.
  */
 export interface Reply {
     status: number;
