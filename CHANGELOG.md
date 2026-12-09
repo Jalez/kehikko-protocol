@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.152.0 — 2026-12-09
+
+Kind: feature
+
+The agent modules were copied from each other before they had a shared kit, and a copy drifts. A check that counts what is still copied, held to a number that only goes down. **Additive**: a bin and a script; nothing a module or a host imports changed. `PROTOCOL` is still 2.
+
+- `kehikot-check-copies` (`bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]`, work in `src/check/copies.ts`): reads every script file of each agent module, tests included, and splits it into top-level bodies (comments dropped, lines trimmed, each module's own program name one placeholder). Exact copies: the same body of 8+ lines in two or more modules, costing its lines times one less than its copies. Near copies: bodies of 30+ lines in different modules whose distinct lines overlap at 0.85 or more (Dice), the variants but the longest counting.
+- The modules, the count and the allowances (`hash` or `name`, each with a `reason`) are the agent kit's `copies.json` (`node_modules/kehikot-agent-kit/copies.json`, or `./copies.json` in the kit). It fails when the count is above the record and says when it can come down. Each module is the folder it runs in, a folder of its repository's name beside it, or with `--clone` a shallow clone into a temporary folder that is removed after.
+
 ## 2.150.1 — 2026-12-09
 
 Kind: fix
