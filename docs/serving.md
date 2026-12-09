@@ -946,7 +946,7 @@ once it is on 2.148.0 and started by a host that mints the secret. From then, an
 registration lacks the header is refused — so the agent modules hand the header on before a host that mints
 the secret is released.
 
-## A socket the module fences itself (2.149.0)
+## A socket the module fences itself (2.150.0)
 
 `run`'s `sockets.paths` are the page's sockets: `socketFence` holds each handshake to the page's own
 `Origin` (and, with the launch secret, its session). A program that is not a page — one speaking the

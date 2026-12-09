@@ -44,7 +44,7 @@ export interface RunSockets<T = unknown> {
     drain?(socket: RunSocket<T>): void;
     refused?(why: string): void;
     /**
-     * A socket door the module fences ITSELF (2.149.0), for a client that is not its page and so sends
+     * A socket door the module fences ITSELF (2.150.0), for a client that is not its page and so sends
      * no `Origin` (a program speaking the DevTools protocol, say) or a path that carries a secret of
      * its own (`/cdp/<token>`). Asked for a WebSocket handshake on a path NOT in `paths`, after the
      * `Host` fence, before `before`: `null` is "not mine" and the request goes on; `{ refused }` is a

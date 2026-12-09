@@ -92,7 +92,24 @@ export const moduleSkillSchema = z.object({
      * the skill works wherever the declaring module is installed.
      */
     needs: skillNeedsSchema.optional(),
+    /**
+     * 2.149.0. This skill fills the module's blank: what an agent runs to give a module that has
+     * nothing to show yet its first content (a quiz from a chapter, a deck from an outline). Exactly
+     * `true` or absent. The module's empty state lists these (`startingSkills`, `GetStarted` in
+     * `client/ui`), so a person meeting an empty container is told what fills it and how to run it.
+     * A host before 2.149.0 drops the key and changes nothing else; a value that is not `true` is
+     * dropped too, so one stray word never costs a manifest its skills.
+     */
+    starts: z.literal(true).optional().catch(undefined),
 });
+/**
+ * 2.149.0. The skills a manifest marks `starts` (`moduleSkillSchema`), in the manifest's order: what
+ * fills the module's blank, for its empty state to list. `[]` when it declares none, or no skills.
+ * Takes anything with `declares.skills`, so a module passes its own manifest as built.
+ */
+export function startingSkills(manifest) {
+    return (manifest?.declares?.skills ?? []).filter((skill) => skill.starts === true);
+}
 /** Is this skill kehikko-bound (2.12.0): does it need any module beside its own? */
 export function isKehikkoBound(skill) {
     return (skill.needs?.length ?? 0) > 0;

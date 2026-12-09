@@ -202,7 +202,7 @@ export async function run(options) {
                 return undefined;
             return new Response('That was not a WebSocket handshake.\n', { status: 400, headers: TEXT });
         }
-        /* A socket the module fences itself (2.149.0): asked only after the Host fence above. */
+        /* A socket the module fences itself (2.150.0): asked only after the Host fence above. */
         if (sockets?.own && !socketPaths.has(path) && request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
             const judged = sockets.own(request, port);
             if (judged && 'refused' in judged) {

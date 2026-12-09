@@ -209,6 +209,19 @@ host fetches the text from the module's registered origin, never from what a
 request hands it, and no agent can install or remove one. Nothing in this
 package installs, fetches or decides anything about a skill.
 
+#### Skills that fill a blank module (2.149.0)
+
+`starts: true` on a skill says it fills the module's blank: what an agent runs
+to give a module with nothing to show yet its first content. No module is blank:
+its empty state lists these, each with what it does and the command that runs
+it (`startingSkills(manifest)`, and `GetStarted` in `client/ui`,
+[client](client.md#get-started-21490)). Exactly `true` or absent; any other value
+is dropped, never the skill, and a host before 2.149.0 drops the key.
+
+```ts
+declares: { skills: [{ name: 'quiz-from-chapter', summary: 'Writes questions about a chapter…', version: '…', starts: true }] }
+```
+
 #### Kehikko-bound skills (2.12.0)
 
 Some skills only make sense beside other modules: `/review-factory` reviews what
@@ -332,6 +345,18 @@ declares: { skills: [{ name: 'kehikot-here', summary: '…', version: '…' }], 
 `installsSkills(manifest)` reads it. A host before 2.23.0 does not know it and
 would install the module's own skills for Claude Code, so it is in
 `DECLARATION_SINCE` (`agentSessions.installsSkills`).
+
+**`skillPrefix: '/' | '$'` (2.149.0)** says how the program the module runs is
+told to run a skill: `/review-pr` or `$review-pr`. A host tells every module on a
+kehikko whose primary agent this module is, with its name (`context.agent`), so a
+module with nothing to show yet says the exact command (`GetStarted`, [client](client.md#get-started-21490)).
+Absent, or a word this package does not know, means the module does not say: a
+person is shown both spellings. `skillPrefixOf(manifest)` reads it. A host before
+2.149.0 drops the key and changes nothing else, so it is not in `DECLARATION_SINCE`.
+
+```ts
+declares: { agentSessions: { loadsSkills: true, skillPrefix: '$' } }
+```
 
 ### What a module can be asked to show (2.28.0)
 

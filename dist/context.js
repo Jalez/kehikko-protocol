@@ -15,6 +15,7 @@ import { spaceSchema } from './spaces.js';
 import { STORAGE } from './tree.js';
 import { PAGE_BACKGROUNDS } from './page.js';
 import { instanceSchema } from './instance.js';
+import { contextAgentSchema } from './get-started.js';
 /* ------------------------------------------------------------------------ *
  * Dispositions: why a reference closed, in a person's words
  * ------------------------------------------------------------------------ */
@@ -246,6 +247,14 @@ export const contextSchema = z.object({
      * `storageOf`. One that does not parse reads as absent.
      */
     storage: z.enum(STORAGE).nullable().optional().catch(undefined),
+    /**
+     * 2.149.0. The agent a person on this kehikko talks to: its primary agent module (the one they chose,
+     * or the only one there), by name, and how its program spells a skill when its module says
+     * (`get-started.ts`). What an empty module's `GetStarted` says "type /name in …" with. Null when the
+     * kehikko has no agent module, or several and none chosen. Optional, not defaulted: absent from a host
+     * before 2.149.0; one that does not parse reads as absent. The same at every space, Root included.
+     */
+    agent: contextAgentSchema.nullable().optional().catch(undefined),
 });
 /**
  * 2.9.0. Whether a context is about one epic or the whole project, `epic` when it does not say (a

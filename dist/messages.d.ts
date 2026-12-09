@@ -2386,6 +2386,16 @@ export declare const helloSchema: z.ZodObject<{
             picked?: string[] | undefined;
         }>>>;
         storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
+        agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            name: z.ZodString;
+            skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        }, {
+            name: string;
+            skillPrefix?: unknown;
+        }>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -2491,6 +2501,10 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
+        agent?: {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        } | null | undefined;
         instance?: {
             space: string[];
             key: string;
@@ -2534,6 +2548,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        agent?: unknown;
         instance?: unknown;
         scope?: unknown;
         address?: {
@@ -2780,6 +2795,10 @@ export declare const helloSchema: z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
+        agent?: {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        } | null | undefined;
         instance?: {
             space: string[];
             key: string;
@@ -2836,6 +2855,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        agent?: unknown;
         instance?: unknown;
         scope?: unknown;
         address?: {
@@ -3461,6 +3481,16 @@ export declare const contextMessageSchema: z.ZodObject<{
         picked?: string[] | undefined;
     }>>>;
     storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
+    agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        name: z.ZodString;
+        skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        skillPrefix?: "/" | "$" | undefined;
+    }, {
+        name: string;
+        skillPrefix?: unknown;
+    }>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -3571,6 +3601,10 @@ export declare const contextMessageSchema: z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
+    agent?: {
+        name: string;
+        skillPrefix?: "/" | "$" | undefined;
+    } | null | undefined;
     instance?: {
         space: string[];
         key: string;
@@ -3616,6 +3650,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    agent?: unknown;
     instance?: unknown;
     scope?: unknown;
     address?: {
@@ -5065,6 +5100,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             picked?: string[] | undefined;
         }>>>;
         storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
+        agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            name: z.ZodString;
+            skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        }, {
+            name: string;
+            skillPrefix?: unknown;
+        }>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -5170,6 +5215,10 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
+        agent?: {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        } | null | undefined;
         instance?: {
             space: string[];
             key: string;
@@ -5213,6 +5262,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        agent?: unknown;
         instance?: unknown;
         scope?: unknown;
         address?: {
@@ -5459,6 +5509,10 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic: string | null;
             source: string;
         }[];
+        agent?: {
+            name: string;
+            skillPrefix?: "/" | "$" | undefined;
+        } | null | undefined;
         instance?: {
             space: string[];
             key: string;
@@ -5515,6 +5569,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
         } | null | undefined;
+        agent?: unknown;
         instance?: unknown;
         scope?: unknown;
         address?: {
@@ -6134,6 +6189,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         picked?: string[] | undefined;
     }>>>;
     storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
+    agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        name: z.ZodString;
+        skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        skillPrefix?: "/" | "$" | undefined;
+    }, {
+        name: string;
+        skillPrefix?: unknown;
+    }>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -6244,6 +6309,10 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         epic: string | null;
         source: string;
     }[];
+    agent?: {
+        name: string;
+        skillPrefix?: "/" | "$" | undefined;
+    } | null | undefined;
     instance?: {
         space: string[];
         key: string;
@@ -6289,6 +6358,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
     } | null | undefined;
+    agent?: unknown;
     instance?: unknown;
     scope?: unknown;
     address?: {

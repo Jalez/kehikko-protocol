@@ -11,11 +11,22 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.150.0 — 2026-12-09
+
+Kind: feature
+
+A socket the module fences itself. `RunSockets.own(request, port)` (`/ready`): asked for a WebSocket handshake on a path not in `paths`, after the `Host` fence and before `before`; `null` goes on, `{ refused }` is a bare 403 (the reason to `refused`), `{ data }` upgrades with that data. For a client that is not the module's page and sends no `Origin` — the Browser module's DevTools proxy at `/cdp/<32-byte token>` — held by the module to a secret of its own instead of `socketFence`. **Additive**; `PROTOCOL` is still 2. See [a socket the module fences itself](docs/serving.md#a-socket-the-module-fences-itself-21500).
+
 ## 2.149.0 — 2026-12-09
 
 Kind: feature
 
-A socket the module fences itself. `RunSockets.own(request, port)` (`/ready`): asked for a WebSocket handshake on a path not in `paths`, after the `Host` fence and before `before`; `null` goes on, `{ refused }` is a bare 403 (the reason to `refused`), `{ data }` upgrades with that data. For a client that is not the module's page and sends no `Origin` — the Browser module's DevTools proxy at `/cdp/<32-byte token>` — held by the module to a secret of its own instead of `socketFence`. **Additive**; `PROTOCOL` is still 2. See [a socket the module fences itself](docs/serving.md#a-socket-the-module-fences-itself-21490).
+No blank module. A module with nothing to show yet lists the agent skills that fill it, what each does, and how to run one in the kehikko's agent. **Additive**; `PROTOCOL` is still 2. See [get started](docs/client.md#get-started-21490).
+
+- `starts: true` on a declared skill (`moduleSkillSchema`): this skill fills the module's blank. Any other value is dropped, never the skill. `startingSkills(manifest)` lists the marked ones in order.
+- `declares.agentSessions.skillPrefix` (`'/'` or `'$'`, `SKILL_PREFIXES`): how an agent module's program runs a skill. `skillPrefixOf(manifest)` reads it.
+- `context.agent` (`contextAgentSchema`): the kehikko's primary agent, `{ name, skillPrefix? }`, or null. Optional; absent from an older host.
+- `GetStarted` in `client/ui`: one sentence, a row per `starts` skill (summary, command chip, Copy), and "Ask the agent" (`services.call` `agent.tasks.start { brief: '<prefix><name>', title }`) for a module that declares `services:call`. Keyboard and screen reader (a labelled group per row, a live region for what a press did), container queries for 380, 280 and 200 px, its own small stylesheet (no Tailwind). `skillCommand`, `askSaid`, `GET_STARTED_WORDS`.
 
 ## 2.148.0 — 2026-12-09
 
