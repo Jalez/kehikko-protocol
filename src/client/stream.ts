@@ -1,9 +1,13 @@
-import { probeServer } from './ask.js'
+import { probeServer, ticket } from './ask.js'
 import { rooted, withQuery, type Query } from './query.js'
+import { StreamSource } from './source.js'
+import { TICKET_HEADER } from '../page.js'
 
 /**
- * A page following its own server's events. `EventSource` gives up for good when the answer is
- * not a stream; this reconnects then too, and says `detached` in the meantime.
+ * A page following its own server's events. A stream gives up for good when the answer is not a
+ * stream; this reconnects then too, and says `detached` in the meantime. Read with `fetch`
+ * (`StreamSource`, 2.152.0) so it carries the page's ticket, as `ask` does: a module's frame is
+ * cross-site to the host page, and its reads cannot count on a cookie there.
  */
 export type Attachment = 'connecting' | 'attached' | 'detached'
 
@@ -19,7 +23,7 @@ export interface FollowOptions {
   onAttachment?: (attachment: Attachment) => void
   /**
    * Ask the server whether it is there each time the stream drops (`probeServer`), so a page that
-   * asks nothing on a timer learns its server has stopped, or is another process: an `EventSource`
+   * asks nothing on a timer learns its server has stopped, or is another process: a stream
    * cannot tell a refusal from silence. `true` asks `/healthz`; a string is the door to ask.
    */
   probe?: boolean | string
@@ -27,8 +31,26 @@ export interface FollowOptions {
   retryMs?: number
   /** Default 15000. */
   maxRetryMs?: number
-  /** For tests. Default: the page's own `EventSource`. */
+  /** For tests: a stream shaped like `EventSource`. Default: `StreamSource`, which carries the ticket. */
   EventSource?: typeof EventSource
+  /** For tests: the `fetch` the default stream reads with. Default: the page's own. */
+  fetch?: typeof fetch
+}
+
+/** What `follow` uses of a stream: the part `EventSource` and `StreamSource` share. */
+interface Live {
+  readyState: number
+  onopen: ((event: never) => void) | null
+  onmessage: ((message: { data: unknown }) => void) | null
+  onerror: ((event: never) => void) | null
+  addEventListener(name: string, listener: (message: { data: unknown }) => void): void
+  close(): void
+}
+
+/** The ticket, when this page has one, as `ask` sends it: asked at every (re)connection. */
+const ticketed = (): Record<string, string> => {
+  const carried = ticket()
+  return carried ? { [TICKET_HEADER]: carried } : {}
 }
 
 /**
@@ -41,9 +63,15 @@ export function follow<T = unknown>(
   onEvent: (event: T, name?: string) => void,
   options: FollowOptions = {},
 ): () => void {
-  const Source = options.EventSource ?? (typeof EventSource === 'undefined' ? null : EventSource)
+  const reader = options.fetch ?? (typeof fetch === 'undefined' ? null : fetch)
+  const Given = options.EventSource
+  const make: ((url: string) => Live) | null = Given
+    ? (url) => new Given(url) as unknown as Live
+    : reader
+      ? (url) => new StreamSource(url, { headers: ticketed, fetch: reader }) as unknown as Live
+      : null
   const say = (attachment: Attachment) => options.onAttachment?.(attachment)
-  if (!Source) {
+  if (!make) {
     say('detached')
     return () => {}
   }
@@ -53,14 +81,14 @@ export function follow<T = unknown>(
   const first = options.retryMs ?? 1000
   const most = options.maxRetryMs ?? 15_000
   let pause = first
-  let source: EventSource | null = null
+  let source: Live | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let stopped = false
 
   const open = () => {
     if (stopped) return
     say('connecting')
-    const live = new Source(url)
+    const live = make(url)
     source = live
     live.onopen = () => {
       pause = first
@@ -78,14 +106,14 @@ export function follow<T = unknown>(
     live.onmessage = (message) => hear(message.data)
     for (const name of options.events ?? []) {
       live.addEventListener(name, (message) => {
-        if (!stopped) hear((message as MessageEvent).data, name)
+        if (!stopped) hear(message.data, name)
       })
     }
     live.onerror = () => {
       if (stopped) return
       say('detached')
       if (options.probe) void probeServer(options.probe === true ? undefined : options.probe)
-      /* Still CONNECTING means the browser is retrying by itself. CLOSED means it gave up. */
+      /* Still CONNECTING means the stream is retrying by itself. CLOSED means it gave up. */
       if (live.readyState !== 2) return
       live.close()
       timer = setTimeout(open, pause)

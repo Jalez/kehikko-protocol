@@ -4,7 +4,7 @@ import { readJsonBody, readJsonRequest, type BodySource } from './body.js'
 import { ELSEWHERE_REFUSAL, admits, asker, headerOf as headerIn, type HeaderSource } from './gate.js'
 import { frameAncestors, frameOrigins } from './origins.js'
 import { fillPage, pageDocument, ticketIn, withholdTicket, type PageOptions } from './page.js'
-import { SECRET_REFUSAL, SESSION_REFUSAL, launchSecret, launched, requireSecret } from './secret.js'
+import { FRAME_PARAM, SECRET_REFUSAL, SESSION_REFUSAL, frameCodes, launchSecret, launched, requireSecret, sessionCookie } from './secret.js'
 import { sameTicket, ticketOf } from './ticket.js'
 import { serverPassReply } from './ask.js'
 import { SERVER_PASS_PATH } from '../server-ask.js'
@@ -21,9 +21,10 @@ import { mcpPathOf, sayingListChanged, toolStream, wantsToolStream } from './too
  *
  * Started with a launch secret (2.148.0, `secret.ts`), the doors also hold every MCP call and every
  * write to the launch: it carries the secret as its bearer token, or this process's own ticket (the
- * page). Every other read carries the secret or the person's session cookie, but for the manifest and
- * a GET of `/healthz`. And `/app` prints the ticket only into a page asked for with the secret or the
- * session cookie. Started without one, nothing of that is asked.
+ * page). Every other read carries the secret, the person's session cookie or that ticket (2.152.0), but
+ * for the manifest and a GET of `/healthz`. And `/app` prints the ticket only into a page asked for with the secret or the
+ * session cookie, or opened with a frame code the host made for this module (2.151.0, `frameCodes`),
+ * which also sets the session cookie on this module's origin. Started without one, nothing of that is asked.
  */
 
 export interface Reply {
@@ -159,6 +160,8 @@ function standing(options: DoorsOptions) {
   const origins = () => frameOrigins(process.env, options.ancestors)
   const page = options.page
   const secret = options.secret === undefined ? launchSecret() : options.secret
+  /* The frame codes this module admits (2.151.0): single-use, held in memory until they expire. */
+  const codes = secret === null ? null : frameCodes(secret, options.manifest.id)
   /* This process's ticket, which its own page carries on a write: read once, it is per process. */
   let ticket: string | null | undefined
   const minted = (): string | null => {
@@ -199,17 +202,26 @@ function standing(options: DoorsOptions) {
            before any session exists;
          - a GET of `/healthz`: says only that the process is up and which build, which a starting process
            and a page on an opaque origin (`openHealth`) ask with nothing to carry.
-         Every other read carries the secret or the person's session cookie; an MCP call and any write
-         carry the secret, or are the page's own, with this process's ticket. */
+         Every other read carries the secret, the person's session cookie, or this process's ticket (2.152.0:
+         a frame on its own name is cross-site to the host page, and a browser that blocks third-party
+         cookies never sends the cookie the frame code set, so the page's ticket is what its reads carry);
+         an MCP call and any write carry the secret, or are the page's own, with this process's ticket. */
       if (secret === null || document || path === WELL_KNOWN || (path === '/healthz' && reads(method))) return null
-      const refused = () => requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL)
-      if (path !== mcp && reads(method)) return launched(headers, secret, true) ? null : refused()
       const own = minted()
       if (own !== null && sameTicket(headerIn(headers, TICKET_HEADER), own)) return null
-      return refused()
+      if (path !== mcp && reads(method) && launched(headers, secret, true)) return null
+      return requireSecret(headers, secret, who === 'page' ? SESSION_REFUSAL : SECRET_REFUSAL)
     },
-    /** The page as sent to this request: without its ticket unless the request carried the launch. */
-    shown: (html: string, headers: HeaderSource): string => (launched(headers, secret, true) ? html : withholdTicket(html)),
+    /**
+     * The page as sent to this request: without its ticket unless the request carried the launch, or
+     * was opened with a frame code the host made for this module (2.151.0). A frame code admitted also
+     * sets the session cookie on this module's own origin, so what the page asks next carries it.
+     */
+    shown: (html: string, headers: HeaderSource, query: URLSearchParams): { html: string; headers: Record<string, string> } => {
+      if (launched(headers, secret, true)) return { html, headers: {} }
+      if (codes?.admit(query.get(FRAME_PARAM))) return { html, headers: { 'set-cookie': sessionCookie(secret!) } }
+      return { html: withholdTicket(html), headers: {} }
+    },
     /* Worked out per request: who may frame the page is read from the environment as it is then. */
     pageHeaders: (): Record<string, string> => ({
       ...(build?.start ? { [START_HEADER]: build.start } : {}),
@@ -311,11 +323,11 @@ export function doorsHandler(
     if (passed) return send(passed)
 
     if (pages.has(path)) {
-      const built = shown(document(), request.headers)
-      void (transform ? transform(built, request.url ?? '/app', request.originalUrl) : Promise.resolve(built))
+      const built = shown(document(), request.headers, url.searchParams)
+      void (transform ? transform(built.html, request.url ?? '/app', request.originalUrl) : Promise.resolve(built.html))
         .then((html) => {
           response.statusCode = 200
-          for (const [name, value] of Object.entries(pageHeaders())) response.setHeader(name, value)
+          for (const [name, value] of Object.entries({ ...pageHeaders(), ...built.headers })) response.setHeader(name, value)
           response.end(html)
         })
         .catch(next)
@@ -444,8 +456,11 @@ export function doorsFetch(options: DoorsOptions, transform?: (html: string, url
     if (passed) return send(passed)
 
     if (pages.has(path)) {
-      const built = shown(document(), request.headers)
-      return new Response(transform ? await transform(built, `${path}${url.search}`) : built, { status: 200, headers: pageHeaders() })
+      const built = shown(document(), request.headers, url.searchParams)
+      return new Response(transform ? await transform(built.html, `${path}${url.search}`) : built.html, {
+        status: 200,
+        headers: { ...pageHeaders(), ...built.headers },
+      })
     }
 
     if (!ours(path)) return null

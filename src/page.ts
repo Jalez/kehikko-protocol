@@ -6,6 +6,13 @@
 /** The header a page write carries the ticket in. */
 export const TICKET_HEADER = 'x-module-ticket'
 
+/**
+ * The query parameter a module's frame is opened with (2.151.0): `?kehikot-frame=<code>`, a code the host
+ * made for that module's frame, once, for at most a minute. Here so a host's page appends it without the
+ * server half; made and checked in `serve/secret.ts` (`frameCode`, `frameCodes`).
+ */
+export const FRAME_PARAM = 'kehikot-frame'
+
 /** The id of the JSON island the ticket is printed into. */
 export const TICKET_ELEMENT = 'ticket'
 

@@ -184,6 +184,8 @@ export { admits, asker, ELSEWHERE_REFUSAL, type Asker, type HeaderSource } from 
 export {
   bearerOf,
   carriesSecret,
+  frameCode,
+  frameCodes,
   hasSession,
   launchCode,
   launched,
@@ -194,6 +196,10 @@ export {
   sameLaunchCode,
   sessionCookie,
   sessionCookieName,
+  withFrameCode,
+  FRAME_CODE_MS,
+  FRAME_PARAM,
+  type FrameCodes,
   LAUNCH_PARAM,
   LAUNCH_SECRET_BYTES,
   LAUNCH_SECRET_ENV,
@@ -202,6 +208,8 @@ export {
   SESSION_REFUSAL,
   type SecretRefusal,
 } from './secret.js'
+/* Where a host keeps its launch secret, for a program not started with it (2.152.0): `/kehikot-here`'s curl, a CLI. */
+export { launchDir, launchSecretFile } from './launch-file.js'
 export {
   doors,
   doorsFetch,

@@ -916,6 +916,17 @@ address the host prints) opens the page at `?kehikot-launch=<launchCode(secret)>
 (`sameLaunchCode`), sets the cookie and sends the page to the same address without the code. A page never
 holds the secret itself, and nothing a browser sees opens an agent's door.
 
+**A frame on its own name (2.151.0).** A frame on its stable address, `<label>.kehikot.localhost`, is
+another host name than the page's `127.0.0.1`, so the page's cookie is never sent to it. Its address
+carries a code instead: the host's page, which has the session, is handed each frame address with
+`?kehikot-frame=<frameCode(secret, moduleId)>` appended (`withFrameCode`). The code is
+`<nonce>.<expiry>.<HMAC(secret, moduleId | nonce | expiry)>`, lives at most a minute (`FRAME_CODE_MS`) and
+names the module, so it opens no other module's frame. The doors check it with the module's own copy of
+the secret (`frameCodes`: constant-time, each nonce kept in memory until its code expires, so a code is
+admitted once), print the ticket into that one page and set the session cookie on the module's own origin
+for what the page asks next. A replayed, expired or other module's code is a page without its ticket, as
+with no code at all. The code is never logged. No new round trip: it rides on the address the frame loads.
+
 **What the doors hold to it**, when a secret is in force:
 
 - every call to the MCP door — its POSTs and its listening stream — carries the secret, or this process's
@@ -928,8 +939,13 @@ holds the secret itself, and nothing a browser sees opens an agent's door.
 - a page's WebSocket handshake (`socketFence`) carries the cookie or the secret, on top of its `Origin`;
 - a module's own `before` door is told `secret` and `session` in `BeforeInfo`, and holds itself to the same.
 
-- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret or the session
-  cookie. Two are not held to it, each for a reason: the manifest (shapes only; what a host and a starting
+- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret, the session
+  cookie, or this process's own ticket (2.152.0). The ticket is what a frame's reads carry: the frame is on
+  another site than the host page, and a browser that blocks third-party cookies (WKWebView does) never
+  sends the cookie its frame code set. `ask` sends the page's ticket on every request it has one for, and
+  `follow`/`subscribe` read their stream with `fetch` (`StreamSource`, `EventSource`'s rules: reconnect,
+  `retry:`, `Last-Event-ID`) so it carries the ticket too; a module's own `before` door checks
+  `BeforeInfo.ticket` against its ticket for a read the same way. Two are not held to any of it, each for a reason: the manifest (shapes only; what a host and a starting
   process read to learn a module is there, before any session exists), and a GET of `/healthz` (says only
   that the process is up and which build; asked by a starting process and by a page on an opaque origin,
   `openHealth`, which have nothing to carry).

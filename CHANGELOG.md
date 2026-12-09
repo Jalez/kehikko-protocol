@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.151.0 — 2026-12-09
+## 2.153.0 — 2026-12-09
 
 Kind: feature
 
@@ -19,6 +19,30 @@ The agent modules were copied from each other before they had a shared kit, and 
 
 - `kehikot-check-copies` (`bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]`, work in `src/check/copies.ts`): reads every script file of each agent module, tests included, and splits it into top-level bodies (comments dropped, lines trimmed, each module's own program name one placeholder). Exact copies: the same body of 8+ lines in two or more modules, costing its lines times one less than its copies. Near copies: bodies of 30+ lines in different modules whose distinct lines overlap at 0.85 or more (Dice), the variants but the longest counting.
 - The modules, the count and the allowances (`hash` or `name`, each with a `reason`) are the agent kit's `copies.json` (`node_modules/kehikot-agent-kit/copies.json`, or `./copies.json` in the kit). It fails when the count is above the record and says when it can come down. Each module is the folder it runs in, a folder of its repository's name beside it, or with `--clone` a shallow clone into a temporary folder that is removed after.
+
+## 2.152.0 — 2026-12-09
+
+Kind: feature
+
+A frame's reads carry its page's ticket. A module's frame on its own name is cross-site to the host page, and a browser that blocks third-party cookies (WKWebView does) never sends the session cookie its frame code set (2.151.0), so a frame's reads were refused under a launch secret. **Additive**; `PROTOCOL` is still 2. See [what the doors hold to it](docs/serving.md#the-launch-secret-21480).
+
+- `doors()` / `doorsHandler` / `doorsFetch`: a read is answered with the secret, the session cookie, **or this process's own ticket** (`x-module-ticket`). The MCP door and writes are as before.
+- `ask`: a read carries the page's ticket when the page has one (before, only `ticket: true` did); `ticket: false` still leaves it off. `probeServer` asks `/healthz` without it, so a page on an opaque origin is not made to ask permission first.
+- `follow` / `subscribe` read their stream with `fetch` instead of `EventSource`, which cannot carry a header: `StreamSource` (exported from `/client`) keeps `EventSource`'s rules (WHATWG HTML, "Server-sent events") — `CONNECTING`/`OPEN`/`CLOSED`, named events, reconnecting by itself after the server's `retry:` with `Last-Event-ID`, failing for good on an answer that is not `200 text/event-stream` — and sends the ticket, asked afresh on each connection. `FollowOptions.EventSource` is still taken (tests); `FollowOptions.fetch` is new.
+- A module with its own `before` door checks `BeforeInfo.ticket` against its own ticket for a read the same way.
+- `launchDir(env?, platform?)` and `launchSecretFile(origin, env?, platform?)` (`/serve`): where a host keeps its launch secret, `<machine dir>/launch/<port>` (`KEHIKOT_LAUNCH_DIR` moves it), for a program Kehikot did not start — an agent module's `/kehikot-here` curl, whose path the module fills into the skill as it fills `{{origin}}`, and a module's command-line client.
+- **Compatibility window.** Without a secret nothing is asked, and the extra header on a read changes nothing. A module on an older protocol keeps the cookie-only reads (refused in a frame where third-party cookies are blocked) until it updates.
+
+## 2.151.0 — 2026-12-09
+
+Kind: feature
+
+The per-frame code: a module's frame on its own name (`<label>.kehikot.localhost`) is never sent the host page's session cookie, so the host hands each frame address a code the module checks itself. **Additive**; `PROTOCOL` is still 2. See [a frame on its own name](docs/serving.md#the-launch-secret-21480).
+
+- `frameCode(secret, moduleId, { now?, ms? })`: `<nonce>.<expiry>.<HMAC(secret, moduleId | nonce | expiry)>`, 16 random bytes of nonce, at most a minute (`FRAME_CODE_MS`). `withFrameCode(address, secret, moduleId)` appends it as `?kehikot-frame=` (`FRAME_PARAM`, also exported from the package root so a host's page can append a code it was handed), and leaves the address as it is without a secret.
+- `frameCodes(secret, moduleId, now?)`: `admit(code)` checks the HMAC in constant time, the module and the expiry (a code claiming to live longer than a minute is refused), and keeps each admitted nonce in memory until it expires, so a code opens a page once.
+- `doors()` / `doorsHandler` / `doorsFetch`: a page asked for with a frame code this module admits gets its ticket and `Set-Cookie: sessionCookie(secret)` on the module's own origin. A replayed, expired or other module's code is served as with no code: the ticket withheld, no cookie.
+- **Compatibility window.** Without a secret nothing is asked and the parameter is ignored. A module on an older protocol ignores the parameter; a host older than this adds none.
 
 ## 2.150.1 — 2026-12-09
 
