@@ -117,7 +117,8 @@ export async function checkAgentModule(dir: string): Promise<AgentCheck> {
     return { module: at, agent: false, failures: [`${at}: its manifest could not be loaded (${error instanceof Error ? error.message : String(error)}).`] }
   }
   if (!manifest) return { module: at, agent: false, failures: [] }
-  return checkAgentFiles(manifest as Parameters<typeof checkAgentFiles>[0], sourcesOf(at), testsOf(at))
+  /* 2.155.0: with the code of the packages built for modules it runs (the agent kit), which is the module's own once moved there. */
+  return checkAgentFiles(manifest as Parameters<typeof checkAgentFiles>[0], sourcesOf(at, { follow: true }), testsOf(at))
 }
 
 /** What the command prints for one module. */

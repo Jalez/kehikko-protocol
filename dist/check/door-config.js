@@ -25,9 +25,9 @@ export function checkDoorConfigSources(dir, sources) {
     }
     return { dir, writesConfig: writers.length > 0, failures };
 }
-/** The check over a module directory on disk. */
+/** The check over a module directory on disk, with the code of the packages built for modules it runs (2.155.0). */
 export function checkDoorConfig(dir) {
-    return checkDoorConfigSources(dir, sourcesOf(dir));
+    return checkDoorConfigSources(dir, sourcesOf(dir, { follow: true }));
 }
 /** What a person reads. */
 export function saidDoorConfig(check) {

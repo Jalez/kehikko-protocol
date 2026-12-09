@@ -161,8 +161,16 @@ export function checkParts(
 
 const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage', 'test', 'tests', 'dev', 'public', 'template'])
 
-/** A module's own source files: not its dependencies, its build, its tests or its dev scripts. */
-export function sourcesOf(dir: string): { path: string; text: string }[] {
+/**
+ * A module's own source files: not its dependencies, its build, its tests or its dev scripts.
+ *
+ * 2.155.0, `{ follow: true }`: and the source of every package built for modules that it depends on
+ * (`builtForModules`), as `node_modules/<name>/src/…`. Such a package's code runs as the module's own, so
+ * a check that judges a module's code as a whole (`check:agent`, `check:door-config`, `check:addresses`)
+ * reads it too: code moved from a module into one is still judged, and a module whose code is now
+ * partly there still passes.
+ */
+export function sourcesOf(dir: string, options: { follow?: boolean } = {}): { path: string; text: string }[] {
   const out: { path: string; text: string }[] = []
   const walk = (at: string) => {
     for (const entry of readdirSync(at, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
@@ -175,7 +183,37 @@ export function sourcesOf(dir: string): { path: string; text: string }[] {
     }
   }
   walk(dir)
+  if (options.follow) for (const at of builtForModules(dir)) walk(at)
   return out
+}
+
+/** This package's name: a package that names it as a peer is built for modules. */
+const PROTOCOL_PACKAGE = 'kehikot-module-protocol'
+
+/**
+ * 2.155.0. The source folders of the packages a module depends on that are built for modules: installed
+ * under its `node_modules`, naming this protocol in `peerDependencies`, with a `src/` (what such a
+ * package ships beside its build). Named by the package, never by a list here. Sorted by name; a package
+ * not installed, or whose `package.json` does not parse, is skipped.
+ */
+export function builtForModules(dir: string): string[] {
+  let names: string[] = []
+  try {
+    const own = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown> }
+    names = [...new Set([...Object.keys(own.dependencies ?? {}), ...Object.keys(own.devDependencies ?? {})])].sort()
+  } catch {
+    return []
+  }
+  return names.flatMap((name) => {
+    if (name === PROTOCOL_PACKAGE) return []
+    const at = join(dir, 'node_modules', name)
+    try {
+      const pkg = JSON.parse(readFileSync(join(at, 'package.json'), 'utf8')) as { peerDependencies?: Record<string, unknown> }
+      return pkg.peerDependencies?.[PROTOCOL_PACKAGE] !== undefined && existsSync(join(at, 'src')) ? [join(at, 'src')] : []
+    } catch {
+      return []
+    }
+  })
 }
 
 /** The manifest a module directory exports from `manifest.ts` (or `.js`), under whatever name. Null when there is none. */
