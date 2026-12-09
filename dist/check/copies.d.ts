@@ -1,5 +1,5 @@
 /**
- * `bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]` (2.152.0): how much code the agent
+ * `bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]` (2.151.0): how much code the agent
  * modules hold in more than one copy, held to a number that may only go down.
  *
  * The agent modules were copied from each other before they had a shared kit (`kehikot-agent-kit`), and
