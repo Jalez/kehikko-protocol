@@ -3,7 +3,7 @@ import { GET_STARTED_WORDS, skillCommand } from '../../get-started.js';
 import { servicesCallResult } from '../../service-calls.js';
 import { startingSkills } from '../../skills.js';
 /**
- * 2.148.0. No blank module: the screen a module draws when it has nothing to show yet. One sentence,
+ * 2.149.0. No blank module: the screen a module draws when it has nothing to show yet. One sentence,
  * then a row per skill that fills it (`starts` in `declares.skills`): what the skill does, the command
  * that runs it in the kehikko's agent (`context.agent`), and Copy. A module that may call services
  * (`services:call`) also gets "Ask the agent", which asks the host to start a conversation fed that

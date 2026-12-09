@@ -1,5 +1,13 @@
 import { asker } from './gate.js';
+import { carriesSecret, hasSession, launchSecret } from './secret.js';
 import { ticketOf } from './ticket.js';
+/** What a request carries of the launch (2.148.0), read against the secret this process was started with. */
+function launchOf(headers, secret = launchSecret()) {
+    if (secret === null)
+        return { secret: true, session: true };
+    const bearer = carriesSecret(headers, secret);
+    return { secret: bearer, session: bearer || hasSession(headers, secret) };
+}
 /** What `before` is handed for a `Request` a server received. The doors compute the same. */
 export function beforeInfo(request) {
     const url = new URL(request.url);
@@ -7,7 +15,7 @@ export function beforeInfo(request) {
     request.headers.forEach((value, name) => {
         headers[name] = value;
     });
-    return { asker: asker(request.headers, url.host), url, ticket: ticketOf(headers) };
+    return { asker: asker(request.headers, url.host), url, ticket: ticketOf(headers), ...launchOf(request.headers) };
 }
 /** A node request's headers as `Headers`; a repeated header is appended, as it arrived. */
 function headersOf(record) {
@@ -128,6 +136,7 @@ export function beforeHandler(before) {
             asker: asker(request.headers),
             url: new URL(asked.url),
             ticket: ticketOf(request.headers),
+            ...launchOf(request.headers),
         };
         void Promise.resolve()
             .then(() => before(asked, info))

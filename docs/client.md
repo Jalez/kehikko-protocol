@@ -1117,10 +1117,10 @@ last declaration and is said only to a host that draws a footer. `rowsAdvice: fa
   are its committed `notes/tools.json`: `kehikot-check-notes --door <url> --write` (a running door) or
   `--tools <file>` (a list the module's own script writes) stores the door's tools there.
 
-### Get started (2.148.0)
+### Get started (2.149.0)
 
 No module is blank. When a module has nothing to show yet, it shows what fills it: the agent skills it
-marks `starts` in `declares.skills` ([manifest](manifest.md#skills-that-fill-a-blank-module-21480)),
+marks `starts` in `declares.skills` ([manifest](manifest.md#skills-that-fill-a-blank-module-21490)),
 what each does, and how to run one. `GetStarted` (`kehikot-module-protocol/client/ui`) draws it:
 
 ```tsx
@@ -1144,7 +1144,7 @@ import { GetStarted } from 'kehikot-module-protocol/client/ui'
 `context.agent` is the kehikko's primary agent: the agent module the person chose, or the only one
 there, by its name, and `skillPrefix` (`/` or `$`) when that module declares one
 (`declares.agentSessions.skillPrefix`, read with `skillPrefixOf`). Null when there is no agent module,
-or several and none chosen; absent from a host before 2.148.0. The same at Root and at every depth.
+or several and none chosen; absent from a host before 2.149.0. The same at Root and at every depth.
 
 Built like `Cover`: one small unlayered stylesheet under `.kehikot-get-started`, added on first draw,
 so no module's Tailwind has to know about it. It reads the module's theme variables (`--border`,

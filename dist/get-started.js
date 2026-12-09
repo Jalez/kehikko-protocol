@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LIMITS } from './limits.js';
 /**
- * 2.148.0. No blank module: what a module with nothing to show yet tells the person, and the two facts
+ * 2.149.0. No blank module: what a module with nothing to show yet tells the person, and the two facts
  * that needs from elsewhere. The skills that fill its blank are its own (`starts` on a declared skill,
  * `startingSkills` in `skills.ts`); how the person RUNS one depends on the agent they talk to, which
  * only the host knows: the kehikko's primary agent (`context.agent`), whose module says how its program
@@ -17,10 +17,10 @@ export const SKILL_PREFIXES = ['/', '$'];
 /** A program's spelling, as an agent module declares it (`declares.agentSessions.skillPrefix`). One that does not parse is none. */
 export const skillPrefixSchema = z.enum(SKILL_PREFIXES);
 /**
- * 2.148.0. `context.agent`: the agent a person on this kehikko talks to — its primary agent module
+ * 2.149.0. `context.agent`: the agent a person on this kehikko talks to — its primary agent module
  * (the one they chose, or the only one there) — by the name the person knows it by, and how its
  * program spells a skill when its module says. Null when the kehikko has no agent module, or several
- * and none chosen; absent from a host before 2.148.0. A module reads it only for words: it names no
+ * and none chosen; absent from a host before 2.149.0. A module reads it only for words: it names no
  * module and grants nothing.
  */
 export const contextAgentSchema = z.object({

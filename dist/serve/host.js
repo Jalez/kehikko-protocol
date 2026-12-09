@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js';
 import { statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { z } from 'zod';
@@ -137,7 +138,7 @@ async function askHost(path, urls, asked, options) {
         const control = new AbortController();
         const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
         try {
-            const response = await asked(url, { signal: control.signal });
+            const response = await asked(url, { headers: launchHeaders(), signal: control.signal });
             if (!response.ok)
                 continue;
             const read = isProjectResult.safeParse(await response.json());
@@ -208,7 +209,7 @@ export async function hostProjectNamed(named, options = {}) {
         const control = new AbortController();
         const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
         try {
-            const response = await asked(url, { signal: control.signal });
+            const response = await asked(url, { headers: launchHeaders(), signal: control.signal });
             if (!response.ok)
                 continue;
             const read = projectNamedResult.safeParse(await response.json());
@@ -310,7 +311,7 @@ export async function hostPlace(token, options = {}) {
         const control = new AbortController();
         const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
         try {
-            const response = await asked(url, { signal: control.signal });
+            const response = await asked(url, { headers: launchHeaders(), signal: control.signal });
             if (!response.ok)
                 continue;
             const read = placeResult.safeParse(await response.json());

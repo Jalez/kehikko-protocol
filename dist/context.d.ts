@@ -1060,11 +1060,11 @@ export declare const contextSchema: z.ZodObject<{
      */
     storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
     /**
-     * 2.148.0. The agent a person on this kehikko talks to: its primary agent module (the one they chose,
+     * 2.149.0. The agent a person on this kehikko talks to: its primary agent module (the one they chose,
      * or the only one there), by name, and how its program spells a skill when its module says
      * (`get-started.ts`). What an empty module's `GetStarted` says "type /name in …" with. Null when the
      * kehikko has no agent module, or several and none chosen. Optional, not defaulted: absent from a host
-     * before 2.148.0; one that does not parse reads as absent. The same at every space, Root included.
+     * before 2.149.0; one that does not parse reads as absent. The same at every space, Root included.
      */
     agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
         name: z.ZodString;

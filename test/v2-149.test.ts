@@ -16,7 +16,7 @@ import {
 import { GET_STARTED_CSS, GET_STARTED_STYLE_ID, GetStarted, askSaid } from '../src/client/ui/index.js'
 
 /**
- * 2.148.0: no blank module. A skill marked `starts` fills a module's blank; `startingSkills` lists them;
+ * 2.149.0: no blank module. A skill marked `starts` fills a module's blank; `startingSkills` lists them;
  * `context.agent` says the kehikko's agent and how it spells a skill; `GetStarted` draws the empty state.
  */
 

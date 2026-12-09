@@ -47,7 +47,7 @@ export const agentSessionsSchema = z.object({
    */
   installsSkills: z.boolean().optional(),
   /**
-   * 2.148.0. How the program it runs is told to run a skill: `/` (`/review-pr`) or `$` (`$review-pr`).
+   * 2.149.0. How the program it runs is told to run a skill: `/` (`/review-pr`) or `$` (`$review-pr`).
    * A host tells every module on a kehikko whose primary agent this is (`context.agent`), so an empty
    * module can say the command exactly (`GetStarted`). Optional; absent, or a word this package does
    * not know, means the module does not say, and a person is shown both spellings.
@@ -90,7 +90,7 @@ export function installsSkills(manifest: Pick<ProvidingManifest, 'declares'> | n
 }
 
 /**
- * 2.148.0. How an agent module's program spells a skill (`declares.agentSessions.skillPrefix`), or
+ * 2.149.0. How an agent module's program spells a skill (`declares.agentSessions.skillPrefix`), or
  * null when it does not say or says something this package does not know. What a host puts in
  * `context.agent.skillPrefix` for the kehikko's primary agent; read off the manifest, never the id.
  */

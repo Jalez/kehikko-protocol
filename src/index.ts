@@ -1243,7 +1243,7 @@ export {
   type ProvidingManifest,
 } from './provides.js'
 
-/* No blank module (2.148.0): how the kehikko's agent spells a skill (`context.agent`), and the words of a module's empty state. See `get-started.ts`. */
+/* No blank module (2.149.0): how the kehikko's agent spells a skill (`context.agent`), and the words of a module's empty state. See `get-started.ts`. */
 export {
   SKILL_PREFIXES,
   skillPrefixSchema,

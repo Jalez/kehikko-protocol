@@ -683,7 +683,7 @@ build) must not bind a server or probe a port (`Bun.serve`, `.listen(…)`,
 `claimOrLeave`, `modulePort`, `anyPortOrLeave`, `free`), and a Vite config must
 use `serves()`. A module that binds its own way misses every rule above.
 
-And (2.147.0) package.json's `start` must not run a dev server: `vite` (but not
+And (2.148.0) package.json's `start` must not run a dev server: `vite` (but not
 `vite build`), `next dev`, `webpack serve`, `webpack-dev-server`,
 `react-scripts start`, `parcel` (but not `parcel build`), `nodemon`, or `bun`
 with `--hot` or `--watch`, however it is put in front of the line (`bunx`, `npx`,
@@ -892,6 +892,59 @@ What the new module's `kehikot-module-protocol` dependency says, instead of
 the GitHub source — e.g. `file:/path/to/this/checkout`. The protocol's own
 test uses it so a generated module is tested against the protocol as it is
 now, offline.
+
+## The launch secret (2.148.0)
+
+`src/serve/secret.ts`. Loopback fences the machine, not the accounts and programs on it. Another user on the
+same Mac, a sandboxed app with network access, a dev container forwarding to the host's loopback: each can
+reach `127.0.0.1` and send any header it likes, an `Origin` included. `gate.ts` reads where a request came
+from; it cannot tell who sent it. What such a process cannot do is read a file only this account may read, or
+the environment of a process this account started. The launch secret is built on exactly that.
+
+**Who holds what.**
+
+| who | holds | how it is sent |
+|---|---|---|
+| the host | the secret: 32 random bytes per start (`mintLaunchSecret`), in a 0600 file under its machine directory | — |
+| a module the host starts | the secret, in `KEHIKOT_LAUNCH_SECRET` (`launchSecret()`) | `Authorization: Bearer …` (`launchHeaders()`) on every program write and MCP call |
+| an agent program | the secret, as a header on each door the host hands its session | its MCP client's configured header |
+| the person's page | a session cookie derived from the secret (`sessionCookie`): HttpOnly, SameSite=Strict, named per secret | the browser, on every request to 127.0.0.1 (cookies are not kept per port, so every module's frame gets it) |
+| a module's page | its process's ticket, printed into `/app` only for a request with the cookie or the secret | `x-module-ticket` on a write, as before |
+
+The page is given the cookie once: whoever started the host and can read its file (the desktop shell, or the
+address the host prints) opens the page at `?kehikot-launch=<launchCode(secret)>`; the host checks it
+(`sameLaunchCode`), sets the cookie and sends the page to the same address without the code. A page never
+holds the secret itself, and nothing a browser sees opens an agent's door.
+
+**What the doors hold to it**, when a secret is in force:
+
+- every call to the MCP door — its POSTs and its listening stream — carries the secret, or this process's
+  own ticket (a page asking its own `/mcp`); otherwise 401, `refused: 'secret'`, `www-authenticate: Bearer`;
+- every write (anything but GET, HEAD, OPTIONS) to a door's path carries the same;
+- `/app` is served to anyone, as before, but with the ticket island holding `null` unless the request carried
+  the secret or the session cookie (`withholdTicket`). The page then reads no ticket; a write from it is
+  refused with `SESSION_REFUSAL` ("Open it from Kehikot"), never with the stale-ticket mark, so it does not
+  reload in a loop;
+- a page's WebSocket handshake (`socketFence`) carries the cookie or the secret, on top of its `Origin`;
+- a module's own `before` door is told `secret` and `session` in `BeforeInfo`, and holds itself to the same.
+
+- every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret or the session
+  cookie. Two are not held to it, each for a reason: the manifest (shapes only; what a host and a starting
+  process read to learn a module is there, before any session exists), and a GET of `/healthz` (says only
+  that the process is up and which build; asked by a starting process and by a page on an opaque origin,
+  `openHealth`, which have nothing to carry).
+
+A refusal is never a bare 401: a program is told that a door from a saved MCP config is not connected
+through Kehikot, and to start the conversation from Kehikot or place it with the agent module's
+`/kehikot-here`, whose doors carry the key; a page is told to open it from Kehikot.
+
+**The compatibility window.** Without `KEHIKOT_LAUNCH_SECRET` — a host older than 2.148.0, or a module
+started by hand — `launchSecret()` is null and nothing above is asked: a module on 2.148.0 works with an
+older host exactly as it did. A module on an older protocol reads neither the variable nor the header, so a
+host that mints the secret still works with it, unfenced. Either side can move first; a module is fenced
+once it is on 2.148.0 and started by a host that mints the secret. From then, an agent program whose door
+registration lacks the header is refused — so the agent modules hand the header on before a host that mints
+the secret is released.
 
 ## The starting host (2.95.0)
 

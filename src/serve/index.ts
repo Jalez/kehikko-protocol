@@ -176,10 +176,32 @@ export {
 export { RUNS_FILE, RUNS_VERSION, RUN_RESULT_STATES, RUN_RESULT_KINDS, runEnded, runResultSchema, runsIn, latestRuns, type RunResult, type RunResultState, type RunResultKind, type PublishedRun } from '../runs.js'
 
 /* The shared plumbing of a module's server: its page, its ticket, its doors. */
-export { errorsScript, fillPage, pageDocument, themeScript, FRAMED_DEFAULT_THEME, type PageOptions } from './page.js'
+export { errorsScript, fillPage, pageDocument, themeScript, ticketIn, withholdTicket, FRAMED_DEFAULT_THEME, type PageOptions } from './page.js'
 export { mintTicket, refuseTicket, sameTicket, ticketOf, TICKET_REFUSAL } from './ticket.js'
 export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, BODY_TOO_LARGE, MAX_BODY_BYTES, type BodyOptions, type BodyRead, type BodySource } from './body.js'
 export { admits, asker, ELSEWHERE_REFUSAL, type Asker, type HeaderSource } from './gate.js'
+/* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.148.0). */
+export {
+  bearerOf,
+  carriesSecret,
+  hasSession,
+  launchCode,
+  launched,
+  launchHeaders,
+  launchSecret,
+  mintLaunchSecret,
+  requireSecret,
+  sameLaunchCode,
+  sessionCookie,
+  sessionCookieName,
+  LAUNCH_PARAM,
+  LAUNCH_SECRET_BYTES,
+  LAUNCH_SECRET_ENV,
+  SECRET_REFUSAL,
+  SECRET_REFUSED,
+  SESSION_REFUSAL,
+  type SecretRefusal,
+} from './secret.js'
 export {
   doors,
   doorsFetch,
