@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.145.1 — 2026-12-09
+
+Kind: fix
+
+A guard no longer reads a here-document's body as commands (Jalez/kehikko#567). `shellCommands` read `<<EOF` as a redirection and every line of the body after it as a command of its own, so an issue body passed with `--body-file - <<'EOF'` that only described a loop in words was refused as a loop. Now a here-document's body (`<<EOF`, `<<'EOF'`, `<<-EOF`) is data. Two exceptions still count as commands: the command substitutions an unquoted body runs (`$(…)`, backticks), and a body a shell runs as its script (`bash <<EOF`, `. /dev/stdin <<EOF`, `cat <<EOF | sh`). `<<` inside `$(( ))` is still a shift. Quoted strings and comments were data already, and tests now hold them. Real loops are still refused. No shape changed; `PROTOCOL` is still 2.
+
 ## 2.145.0 — 2026-12-09
 
 Kind: feature

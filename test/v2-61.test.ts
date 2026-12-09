@@ -102,6 +102,53 @@ describe('reading a shell command', () => {
     expect(shellCommands('echo a\\ b').map((c) => c.words)).toEqual([['echo', 'a b']])
     expect(shellCommands('echo $(tsc) `vitest` & bun test').map((c) => c.words[0])).toEqual(['echo', 'tsc', 'vitest', 'bun'])
   })
+  describe('here-documents, quoted text and comments are data (Jalez/kehikko#567)', () => {
+    const waiting: Guard = { id: 'waiting', tool: 'shell', match: { commands: ['sleep', 'watch', 'until', 'while true', 'while :'] }, action: 'deny', why: 'Not run: it waits.' }
+    const heavy: Guard = { id: 'heavy', tool: 'shell', match: { commands: ['bun test', 'tsc'] }, action: 'deny', why: 'Queue it.' }
+    const decide = (line: string) => guardDecision([{ module: 'kehikot.queue', name: 'Queue', guard: waiting }, { module: 'kehikot.queue', name: 'Queue', guard: heavy }], line).action
+    const words = (line: string) => shellCommands(line).map((c) => c.words.join(' '))
+
+    test('a here-document body that describes a loop is not run: the issue the guard refused', () => {
+      const line = `gh issue create --title "A wait" --body-file - <<'EOF'\nThe agent ran\nwhile true; do glab ci status; sleep 60; done\nuntil it passed, and\nwatch -n 5 was refused too.\nEOF`
+      expect(words(line)).toEqual(['gh issue create --title A wait --body-file -'])
+      expect(decide(line)).toBe('pass')
+    })
+    test('<<- takes the tabs off the delimiter; an unquoted delimiter and the command after the body are read', () => {
+      expect(words('cat <<-END > notes.md\n\tsleep 60 is prose\n\tEND\necho done')).toEqual(['cat', 'echo done'])
+      expect(words('cat <<END\nbun test here is prose\nEND\nbun test')).toEqual(['cat', 'bun test'])
+      expect(decide('cat <<END\nbun test here is prose\nEND\nbun test')).toBe('deny')
+    })
+    test('two here-documents on one line are read in order', () => {
+      expect(words('paste <<A /dev/stdin <<"B"\nsleep 1\nA\nwhile true\nB\nls')).toEqual(['paste /dev/stdin', 'ls'])
+    })
+    test('quoted strings and comments are data', () => {
+      for (const line of [`git commit -m "while true; do sleep 60; done"`, `echo 'until it passes'`, `gh pr comment 5 --body "watch the pipeline"`, 'ls # then sleep 60', `git commit -m "$(printf 'a\nwhile true\n')"`]) {
+        expect([line, decide(line)]).toEqual([line, 'pass'])
+      }
+    })
+    test('real loops are still refused: on the line, after a here-document, in sh -c, in a body a shell runs', () => {
+      expect(decide('while true; do glab ci status; sleep 60; done')).toBe('deny')
+      expect(decide('until gh pr checks 5; do sleep 30; done')).toBe('deny')
+      expect(decide(`cat <<'EOF' > x\nprose\nEOF\nsleep 60`)).toBe('deny')
+      expect(decide(`bash -lc 'while :; do sleep 5; done'`)).toBe('deny')
+      expect(decide('bash <<EOF\nwhile true; do sleep 60; done\nEOF')).toBe('deny')
+      expect(decide(`cat <<'EOF' | sh\nsleep 60\nEOF`)).toBe('deny')
+      expect(decide('. /dev/stdin <<EOF\nsleep 60\nEOF')).toBe('deny')
+    })
+    test('an unquoted body still runs its command substitutions; a quoted one does not', () => {
+      expect(decide('cat <<EOF\nnow: $(sleep 60)\nEOF')).toBe('deny')
+      expect(decide('cat <<EOF\nnow: `tsc`\nEOF')).toBe('deny')
+      expect(decide(`cat <<'EOF'\nnow: $(sleep 60)\nEOF`)).toBe('pass')
+    })
+    test('<< in arithmetic is a shift, not a here-document; <<< is a here-string', () => {
+      expect(words('echo $((1<<2))\nsleep 5')).toContain('sleep 5')
+      expect(decide('echo $((1<<2))\nsleep 5')).toBe('deny')
+      expect(words(`grep x <<< "while true"`)).toEqual(['grep x'])
+    })
+    test('a body with no delimiter runs to the end, as the shell reads it', () => {
+      expect(words('cat <<EOF\nsleep 60')).toEqual(['cat'])
+    })
+  })
   test('wrappers are looked through, sh -c is looked into', () => {
     const run = (line: string) => commandsRun(line).map((c) => c.words.join(' '))
     expect(run('npx tsc -b')).toContain('tsc -b')

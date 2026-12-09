@@ -351,13 +351,13 @@ export declare const documentProposalsSchema: z.ZodObject<{
         propose: z.ZodString;
         proposals: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        sections: string;
         source: string;
+        sections: string;
         propose: string;
         proposals: string;
     }, {
-        sections: string;
         source: string;
+        sections: string;
         propose: string;
         proposals: string;
     }>;
@@ -366,8 +366,8 @@ export declare const documentProposalsSchema: z.ZodObject<{
     main: string;
     root: string;
     tools: {
-        sections: string;
         source: string;
+        sections: string;
         propose: string;
         proposals: string;
     };
@@ -376,8 +376,8 @@ export declare const documentProposalsSchema: z.ZodObject<{
     main: string;
     root: string;
     tools: {
-        sections: string;
         source: string;
+        sections: string;
         propose: string;
         proposals: string;
     };
@@ -2087,13 +2087,13 @@ export declare const SERVICES: {
                 propose: z.ZodString;
                 proposals: z.ZodString;
             }, "strip", z.ZodTypeAny, {
-                sections: string;
                 source: string;
+                sections: string;
                 propose: string;
                 proposals: string;
             }, {
-                sections: string;
                 source: string;
+                sections: string;
                 propose: string;
                 proposals: string;
             }>;
@@ -2102,8 +2102,8 @@ export declare const SERVICES: {
             main: string;
             root: string;
             tools: {
-                sections: string;
                 source: string;
+                sections: string;
                 propose: string;
                 proposals: string;
             };
@@ -2112,8 +2112,8 @@ export declare const SERVICES: {
             main: string;
             root: string;
             tools: {
-                sections: string;
                 source: string;
+                sections: string;
                 propose: string;
                 proposals: string;
             };
