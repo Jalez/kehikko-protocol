@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.148.0 | 2026-12-09 | Additive. No blank module: `starts: true` on a declared skill and `startingSkills`; `declares.agentSessions.skillPrefix` (`/` or `$`) and `skillPrefixOf`; `context.agent`, the kehikko's primary agent; `GetStarted` in `client/ui`, a module's empty state with each skill's command, Copy and "Ask the agent". See [get started](docs/client.md#get-started-21480). |
 | 2.147.0 | 2026-12-09 | Additive. `check:serving` fails a module whose `start` runs a dev server (`startRunsDevServer`, `checkStartScript`): an installed module starts its built page over `serve.ts`. The module template starts its built page (`build.ts`, `serve.ts`). |
 | 2.146.0 | 2026-12-09 | Additive, no method. `CONTENT_MESSAGES`: the `context.content` source a host announces when a project's messages between agent sessions changed, so a reader of `messages.mine` re-reads on news instead of polling. News as one rule: a topic and a revision, in the host's memory only; `newsStamp`, `NewsReader`, `useNews` (once per burst, not while hidden), `NEWS_FOR_METHOD` and `check:polling`, which fails a module re-asking such a method on a timer. See [news](docs/content.md#news). |
 | 2.145.1 | 2026-12-09 | Fix. A guard reads a here-document's body as data, not commands: prose in a `--body-file - <<'EOF'` that mentions a loop is no loop. The body's command substitutions and a body a shell runs as its script are still read. |

@@ -79,7 +79,9 @@ export { threadsOf } from './threads.js';
 /* The project orchestrator: what wakes it (only what concerns it), its digest, its watches and its limits (2.122.0). 2.128.0: a space's parent runs it over its own sub-spaces. See `orchestrator.ts`. */
 export { SESSION_ROLES, ORCHESTRATOR_ROLE, ORCHESTRATION, ORCHESTRATOR_SETTINGS, PARENT_TOOL_NAMES, SUB_SPACES_HEAD, subSpacesMarker, CHILD_KINDS, ORCHESTRATION_EVENTS, ORCHESTRATION_EVENT_KINDS, orchestrationStepSchema, RUN_WAITS, ORCHESTRATOR_ACTS, WATCH_FIRES, WATCH_WHEN_NAMES, WATCH_ID, watchOpen, watchMatches, concernsOf, watchAboutSchema, watchSchema, watchRemoveSchema, watchUntil, watchRefusal, wakePace, heartbeatAfterMs, digestName, PARENT_DIGEST_LAST, parentDigest, } from './orchestrator.js';
 /* What a module publishes for others to read, and whether it runs agent sessions that load skills (2.21.0). See `provides.ts`. */
-export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, } from './provides.js';
+export { PROVIDES, PROVIDED_NAMES, providesSchema, agentSessionsSchema, providesOf, loadsSkills, installsSkills, skillPrefixOf, } from './provides.js';
+/* No blank module (2.148.0): how the kehikko's agent spells a skill (`context.agent`), and the words of a module's empty state. See `get-started.ts`. */
+export { SKILL_PREFIXES, skillPrefixSchema, contextAgentSchema, skillCommand, GET_STARTED_WORDS, } from './get-started.js';
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
 export { SERVICES, SERVICE_NAMES, SERVICE_NAME, serviceName, servicesSchema, serviceDescriptor, servicesOf, servicesFindParams, servicesFindResult, serviceProviderSchema, providerOf, WORK_QUEUE, WORK_KINDS, WORK_COMMAND, workQueueSchema, workRunLine, workQueueSaid, DOCUMENT_PROPOSALS, REVIEW_DRAFTS, CHECKLIST_HOLDER, WORK_STATUS, DIAGRAM_WRITER, DIAGRAM_KINDS, SERVICE_EPIC, SERVICE_SPACE, SERVICE_CALLER_HEADER, SERVICE_PASS_HEADER, serviceTool, servicePath, documentProposalsSchema, reviewDraftsSchema, checklistHolderSchema, workStatusSchema, workJobSchema, workJobsIn, diagramWriterSchema, documentRoot, documentsFolder, 
 /* 2.91.0 */
@@ -126,7 +128,7 @@ export { PAGE_BACKGROUND, ROOT_ELEMENT, THEME_KEY, THEME_PARAM, ORIGINS_ELEMENT,
 /* What a module's server is built from, and how two builds compare. See `build.ts`. */
 export { BUILD_ELEMENT, BUILD_HEADER, PACKAGE_VERSION, START_HEADER, START_TOKEN, START_TOKEN_ENV, buildIsStale, buildSchema, buildStamp, compareBuilds, describeBuild, readBuild, sameCode, sameProcess, startTokenOf, startVerdict, } from './build.js';
 /* Agent skills a module offers, and where it serves them (2.5.0); what each needs on the kehikko: modules by id (2.12.0) or what a module provides (2.21.0). See `skills.ts`. */
-export { SKILL_NAME, SKILLS_PATH, skillPath, isSkillName, skillNameSchema, moduleSkillSchema, moduleSkillsSchema, skillNeedsSchema, skillNeedSchema, NEED_KINDS, needParts, needKey, meetsNeed, needSaid, neededIds, isKehikkoBound, missingNeeds, skillsThatLoad, skillTextBytes, skillTextIssue, } from './skills.js';
+export { SKILL_NAME, SKILLS_PATH, skillPath, isSkillName, skillNameSchema, moduleSkillSchema, moduleSkillsSchema, skillNeedsSchema, skillNeedSchema, NEED_KINDS, needParts, needKey, meetsNeed, needSaid, neededIds, isKehikkoBound, missingNeeds, skillsThatLoad, startingSkills, skillTextBytes, skillTextIssue, } from './skills.js';
 /* The icon a module is known by, as a key a host draws: `lucide:<name>` or `brand:<slug>` (2.14.0). See `icon.ts`. */
 export { MODULE_ICONS, MODULE_ICON_SETS, LUCIDE_MODULE_ICONS, BRAND_MODULE_ICONS, isModuleIcon, moduleIconParts, } from './icon.js';
 /* A module's server asking the host what its page would be told (2.19.0). See `server-ask.ts`; the asking is `askHost` in `/serve`. */

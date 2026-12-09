@@ -1,0 +1,199 @@
+import { afterEach, describe, expect, test } from 'bun:test'
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+
+import {
+  GET_STARTED_WORDS,
+  agentSessionsSchema,
+  contextAgentSchema,
+  contextSchema,
+  manifestSchema,
+  moduleSkillSchema,
+  skillCommand,
+  skillPrefixOf,
+  startingSkills,
+} from '../src/index.js'
+import { GET_STARTED_CSS, GET_STARTED_STYLE_ID, GetStarted, askSaid } from '../src/client/ui/index.js'
+
+/**
+ * 2.148.0: no blank module. A skill marked `starts` fills a module's blank; `startingSkills` lists them;
+ * `context.agent` says the kehikko's agent and how it spells a skill; `GetStarted` draws the empty state.
+ */
+
+const skill = (name: string, extra: Record<string, unknown> = {}) => ({ name, summary: `Does ${name}.`, version: '1', ...extra })
+
+describe('starts on a declared skill', () => {
+  test('true is kept; absent stays absent; any other value is dropped, never the skill', () => {
+    expect(moduleSkillSchema.parse(skill('quiz', { starts: true })).starts).toBe(true)
+    expect('starts' in moduleSkillSchema.parse(skill('quiz'))).toBe(false)
+    expect(moduleSkillSchema.parse(skill('quiz', { starts: 'yes' })).starts).toBeUndefined()
+    expect(moduleSkillSchema.parse(skill('quiz', { starts: false })).starts).toBeUndefined()
+  })
+
+  test('startingSkills keeps the manifest order and only the marked ones', () => {
+    const manifest = { declares: { skills: [skill('a', { starts: true }), skill('b'), skill('c', { starts: true })] } }
+    expect(startingSkills(manifest).map((one) => one.name)).toEqual(['a', 'c'])
+    expect(startingSkills({ declares: {} })).toEqual([])
+    expect(startingSkills(null)).toEqual([])
+  })
+})
+
+describe('how an agent spells a skill', () => {
+  test('an agent module declares it beside its sessions; a stranger word reads as none', () => {
+    expect(agentSessionsSchema.parse({ loadsSkills: true, skillPrefix: '$' }).skillPrefix).toBe('$')
+    expect(agentSessionsSchema.parse({ loadsSkills: true, skillPrefix: '!' }).skillPrefix).toBeUndefined()
+    expect(skillPrefixOf({ declares: { agentSessions: { skillPrefix: '/' } } })).toBe('/')
+    expect(skillPrefixOf({ declares: { agentSessions: { skillPrefix: '@' } } })).toBeNull()
+    expect(skillPrefixOf({ declares: { agentSessions: { loadsSkills: true } } })).toBeNull()
+    expect(skillPrefixOf(null)).toBeNull()
+  })
+
+  test('a manifest that says it parses whole', () => {
+    const parsed = agentSessionsSchema.safeParse({ loadsSkills: true, installsSkills: true, skillPrefix: '$' })
+    expect(parsed.success).toBe(true)
+  })
+
+  test('context.agent: absent from an older host, null for none, a bad one reads as absent', () => {
+    expect(contextSchema.parse({}).agent).toBeUndefined()
+    expect(contextSchema.parse({ agent: null }).agent).toBeNull()
+    expect(contextSchema.parse({ agent: { name: 'Pal', skillPrefix: '$' } }).agent).toEqual({ name: 'Pal', skillPrefix: '$' })
+    expect(contextSchema.parse({ agent: { name: 'Pal', skillPrefix: '%' } }).agent).toEqual({ name: 'Pal' })
+    expect(contextSchema.parse({ agent: { name: '' } }).agent).toBeUndefined()
+    expect(contextAgentSchema.safeParse({ name: 'x'.repeat(41) }).success).toBe(false)
+  })
+
+  test('skillCommand and the how sentence, with and without the spelling', () => {
+    expect(skillCommand('quiz', { skillPrefix: '$' })).toBe('$quiz')
+    expect(skillCommand('quiz', null)).toBe('/quiz')
+    expect(GET_STARTED_WORDS.how({ name: 'Pal', skillPrefix: '$' }, 'quiz')).toBe('Type $quiz in Pal.')
+    expect(GET_STARTED_WORDS.how({ name: 'Pal' }, 'quiz')).toBe('Type /quiz (or $quiz) in Pal.')
+    expect(GET_STARTED_WORDS.how(null, 'quiz')).toBe('Type /quiz (or $quiz) in your agent.')
+  })
+})
+
+describe('askSaid', () => {
+  test('each outcome of services.call in a sentence', () => {
+    expect(askSaid({ outcome: 'asked', why: '', answer: null })).toBe(GET_STARTED_WORDS.asked)
+    expect(askSaid({ outcome: 'answered', why: '', answer: { outcome: 'started', pending: false, why: '' } })).toBe(GET_STARTED_WORDS.started)
+    expect(askSaid({ outcome: 'answered', why: '', answer: { outcome: 'declined', why: 'Busy.' } })).toBe('Busy.')
+    expect(askSaid({ outcome: 'unavailable', why: 'No agent here takes a task.', answer: null })).toBe('No agent here takes a task.')
+    expect(askSaid('nonsense')).toBe('It was not started.')
+  })
+})
+
+let root: Root | null = null
+let host: HTMLElement | null = null
+afterEach(() => {
+  act(() => root?.unmount())
+  host?.remove()
+  root = null
+})
+
+function mount(element: ReturnType<typeof createElement>): HTMLElement {
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  act(() => root!.render(element))
+  return host
+}
+
+const flush = () => act(async () => {
+  await new Promise((done) => setTimeout(done, 0))
+})
+
+const MANIFEST = { declares: { skills: [skill('quiz-from-chapter', { starts: true }), skill('other')], uses: ['services:call'] } }
+
+describe('GetStarted', () => {
+  test('one sentence, a row per starts skill with its command and Copy, and how to run one', () => {
+    const node = mount(createElement(GetStarted, { manifest: { declares: { skills: MANIFEST.declares.skills } }, agent: { name: 'Pal', skillPrefix: '$' } }))
+    const rows = [...node.querySelectorAll('li')]
+    expect(rows.map((row) => row.getAttribute('data-skill'))).toEqual(['quiz-from-chapter'])
+    expect(node.querySelector('section > p')?.textContent).toBe(GET_STARTED_WORDS.lede)
+    expect(rows[0]!.querySelector('code')?.textContent).toBe('$quiz-from-chapter')
+    expect(rows[0]!.querySelector('[role=group]')?.getAttribute('aria-label')).toBe('Does quiz-from-chapter. Command: $quiz-from-chapter')
+    expect([...rows[0]!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Copy'])
+    expect(node.querySelector('[data-how]')?.textContent).toBe('Type $quiz-from-chapter in Pal.')
+    expect(node.querySelector('section')?.getAttribute('aria-labelledby')).toBe(node.querySelector('section > p')?.id ?? 'none')
+    expect(document.getElementById(GET_STARTED_STYLE_ID)?.textContent).toBe(GET_STARTED_CSS)
+  })
+
+  test('the module’s own sentence; without the agent, both spellings', () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST }, 'No questions yet.'))
+    expect(node.querySelector('section > p')?.textContent).toBe('No questions yet.')
+    expect(node.querySelector('code')?.textContent).toBe('/quiz-from-chapter')
+    expect(node.querySelector('[data-how]')?.textContent).toBe('Type /quiz-from-chapter (or $quiz-from-chapter) in your agent.')
+  })
+
+  test('Copy puts the command on the clipboard and says so; a refusal says to select it', async () => {
+    const copied: string[] = []
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, copy: async (text: string) => void copied.push(text) }))
+    act(() => node.querySelector('button')!.click())
+    await flush()
+    expect(copied).toEqual(['/quiz-from-chapter'])
+    expect(node.querySelector('[data-said]')?.textContent).toBe(GET_STARTED_WORDS.copied)
+
+    act(() => root?.unmount())
+    const refused = mount(createElement(GetStarted, { manifest: MANIFEST, copy: () => Promise.reject(new Error('no')) }))
+    act(() => refused.querySelector('button')!.click())
+    await flush()
+    expect(refused.querySelector('[data-said]')?.textContent).toBe(GET_STARTED_WORDS.notCopied)
+  })
+
+  test('Ask the agent: only with services:call and a way to ask; it asks agent.tasks.start with the command', async () => {
+    const asked: unknown[] = []
+    const request = async (method: string, params: Record<string, unknown>) => {
+      asked.push({ method, params })
+      return { outcome: 'asked', why: '', answer: null }
+    }
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, agent: { name: 'Pal', skillPrefix: '$' }, request }))
+    const ask = node.querySelector('[data-ask]') as HTMLButtonElement
+    expect(ask.textContent).toBe(GET_STARTED_WORDS.ask)
+    act(() => ask.click())
+    await flush()
+    expect(asked).toEqual([
+      { method: 'services.call', params: { service: 'agent.tasks', op: 'start', body: { brief: '$quiz-from-chapter', title: 'Run the quiz-from-chapter skill' } } },
+    ])
+    expect(node.querySelector('[data-said]')?.textContent).toBe(GET_STARTED_WORDS.asked)
+
+    act(() => root?.unmount())
+    const undeclared = mount(createElement(GetStarted, { manifest: { declares: { skills: MANIFEST.declares.skills } }, request }))
+    expect(undeclared.querySelector('[data-ask]')).toBeNull()
+    act(() => root?.unmount())
+    const noWay = mount(createElement(GetStarted, { manifest: MANIFEST }))
+    expect(noWay.querySelector('[data-ask]')).toBeNull()
+  })
+
+  test('a refused ask says the host’s sentence', async () => {
+    const node = mount(createElement(GetStarted, { manifest: MANIFEST, request: () => Promise.reject(new Error('Nobody framing this page.')) }))
+    act(() => (node.querySelector('[data-ask]') as HTMLButtonElement).click())
+    await flush()
+    expect(node.querySelector('[data-said]')?.textContent).toBe('Nobody framing this page.')
+  })
+
+  test('no starts skill: the sentence alone', () => {
+    const node = mount(createElement(GetStarted, { manifest: { declares: { skills: [skill('other')] } } }))
+    expect(node.querySelector('ul')).toBeNull()
+    expect(node.querySelector('[data-how]')).toBeNull()
+    expect(node.textContent).toBe(GET_STARTED_WORDS.lede)
+  })
+
+  test('fits narrow containers: rows stack below 420 px and buttons share the line below 240 px', () => {
+    expect(GET_STARTED_CSS).toContain('container-type:inline-size')
+    expect(GET_STARTED_CSS).toMatch(/\[data-row\]\{display:flex;flex-direction:column/)
+    expect(GET_STARTED_CSS).toContain('@container (min-width:420px)')
+    expect(GET_STARTED_CSS).toContain('@container (max-width:240px)')
+    expect(GET_STARTED_CSS).toContain('overflow-wrap:anywhere')
+    expect(GET_STARTED_CSS).toContain('flex-wrap:wrap')
+  })
+
+  test('a manifest that marks a skill starts still parses whole', () => {
+    const parsed = manifestSchema.safeParse({
+      kind: 'kehikot.module', protocol: 2, id: 'kehikot.example', name: 'Example', version: '1.0.0', entry: '/app',
+      modes: [{ id: 'one', label: 'One', scope: 'epic' }], reacts: ['parts'],
+      declares: { skills: [skill('example', { starts: true })] },
+    })
+    if (!parsed.success) console.error(parsed.error.issues)
+    expect(parsed.success).toBe(true)
+    expect(parsed.success && parsed.data.declares?.skills?.[0]?.starts).toBe(true)
+  })
+})

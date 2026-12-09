@@ -13,3 +13,6 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 export { ScrollArea, ScrollBar } from './scroll-area.js';
 export { Separator } from './separator.js';
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.js';
+export { GetStarted, askSaid, GET_STARTED_CSS, GET_STARTED_STYLE_ID, type GetStartedProps, type GetStartedManifest } from './get-started.js';
+export { GET_STARTED_WORDS, skillCommand, type ContextAgent, type SkillPrefix } from '../../get-started.js';
+export { startingSkills } from '../../skills.js';

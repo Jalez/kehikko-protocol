@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.148.0 — 2026-12-09
+
+Kind: feature
+
+No blank module. A module with nothing to show yet lists the agent skills that fill it, what each does, and how to run one in the kehikko's agent. **Additive**; `PROTOCOL` is still 2. See [get started](docs/client.md#get-started-21480).
+
+- `starts: true` on a declared skill (`moduleSkillSchema`): this skill fills the module's blank. Any other value is dropped, never the skill. `startingSkills(manifest)` lists the marked ones in order.
+- `declares.agentSessions.skillPrefix` (`'/'` or `'$'`, `SKILL_PREFIXES`): how an agent module's program runs a skill. `skillPrefixOf(manifest)` reads it.
+- `context.agent` (`contextAgentSchema`): the kehikko's primary agent, `{ name, skillPrefix? }`, or null. Optional; absent from an older host.
+- `GetStarted` in `client/ui`: one sentence, a row per `starts` skill (summary, command chip, Copy), and "Ask the agent" (`services.call` `agent.tasks.start { brief: '<prefix><name>', title }`) for a module that declares `services:call`. Keyboard and screen reader (a labelled group per row, a live region for what a press did), container queries for 380, 280 and 200 px, its own small stylesheet (no Tailwind). `skillCommand`, `askSaid`, `GET_STARTED_WORDS`.
+
 ## 2.147.0 — 2026-12-09
 
 Kind: feature

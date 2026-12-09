@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { skillPrefixSchema, type SkillPrefix } from './get-started.js'
 import { LIMITS } from './limits.js'
 
 /**
@@ -45,6 +46,13 @@ export const agentSessionsSchema = z.object({
    * Optional; absent or false means a host installs its declared skills as any module's.
    */
   installsSkills: z.boolean().optional(),
+  /**
+   * 2.148.0. How the program it runs is told to run a skill: `/` (`/review-pr`) or `$` (`$review-pr`).
+   * A host tells every module on a kehikko whose primary agent this is (`context.agent`), so an empty
+   * module can say the command exactly (`GetStarted`). Optional; absent, or a word this package does
+   * not know, means the module does not say, and a person is shown both spellings.
+   */
+  skillPrefix: skillPrefixSchema.optional().catch(undefined),
 })
 export type AgentSessions = z.infer<typeof agentSessionsSchema>
 
@@ -55,7 +63,7 @@ export interface ProvidingManifest {
   declares?: {
     uses?: readonly string[]
     provides?: readonly string[]
-    agentSessions?: { loadsSkills?: boolean; installsSkills?: boolean } | null
+    agentSessions?: { loadsSkills?: boolean; installsSkills?: boolean; skillPrefix?: string } | null
   } | null
   mcp?: { subjects?: readonly { kind: string }[] } | null
   /** 2.85.0. The services it provides, by name (`services` in a manifest): what a `{ service }` skill need reads. */
@@ -79,4 +87,14 @@ export function loadsSkills(manifest: Pick<ProvidingManifest, 'declares'> | null
  */
 export function installsSkills(manifest: Pick<ProvidingManifest, 'declares'> | null | undefined): boolean {
   return manifest?.declares?.agentSessions?.installsSkills === true
+}
+
+/**
+ * 2.148.0. How an agent module's program spells a skill (`declares.agentSessions.skillPrefix`), or
+ * null when it does not say or says something this package does not know. What a host puts in
+ * `context.agent.skillPrefix` for the kehikko's primary agent; read off the manifest, never the id.
+ */
+export function skillPrefixOf(manifest: Pick<ProvidingManifest, 'declares'> | null | undefined): SkillPrefix | null {
+  const said = skillPrefixSchema.safeParse(manifest?.declares?.agentSessions?.skillPrefix)
+  return said.success ? said.data : null
 }

@@ -1237,10 +1237,22 @@ export {
   providesOf,
   loadsSkills,
   installsSkills,
+  skillPrefixOf,
   type Provided,
   type AgentSessions,
   type ProvidingManifest,
 } from './provides.js'
+
+/* No blank module (2.148.0): how the kehikko's agent spells a skill (`context.agent`), and the words of a module's empty state. See `get-started.ts`. */
+export {
+  SKILL_PREFIXES,
+  skillPrefixSchema,
+  contextAgentSchema,
+  skillCommand,
+  GET_STARTED_WORDS,
+  type SkillPrefix,
+  type ContextAgent,
+} from './get-started.js'
 
 /* Services: one module provides, others consume, neither names the other (2.81.0). See `services.ts`, docs/services.md. */
 export {
@@ -1694,6 +1706,7 @@ export {
   isKehikkoBound,
   missingNeeds,
   skillsThatLoad,
+  startingSkills,
   type SkillLeftOut,
   type SkillNeed,
   type CapabilityNeed,
