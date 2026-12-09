@@ -5,7 +5,7 @@ import { loopbackOrigin } from './host-door.js'
 
 /**
  * Where a host keeps its launch secret (2.148.0, `secret.ts`) for a program that was not started
- * with it in its environment (2.153.0): one file per host port, `<machine dir>/launch/<port>`, 0600 in
+ * with it in its environment (2.152.0): one file per host port, `<machine dir>/launch/<port>`, 0600 in
  * a 0700 folder, so only this account can read it. `KEHIKOT_LAUNCH_DIR` moves the folder (tests, a
  * second host). The machine directory is `~/Library/Application Support/Kehikot` on macOS and
  * `$XDG_DATA_HOME/kehikot` (default `~/.local/share/kehikot`) elsewhere, as for `registryDir`.

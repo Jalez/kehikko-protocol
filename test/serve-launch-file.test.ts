@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { launchDir, launchSecretFile } from '../src/serve/index.js'
 
-/* 2.153.0: where a host keeps its launch secret, one file per port, for a program not started with it. */
+/* 2.152.0: where a host keeps its launch secret, one file per port, for a program not started with it. */
 
 describe('launchSecretFile', () => {
   test('one file per host port under the machine directory, on each platform', () => {

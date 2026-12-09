@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.153.0 — 2026-12-09
+## 2.152.0 — 2026-12-09
 
 Kind: feature
 

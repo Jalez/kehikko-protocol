@@ -199,7 +199,7 @@ describe('the doors with a secret in force', () => {
     expect((await ask(door, '/healthz')).status).not.toBe(401)
   })
 
-  /* 2.153.0: a frame on its own name is cross-site to the host page; where third-party cookies are
+  /* 2.152.0: a frame on its own name is cross-site to the host page; where third-party cookies are
      blocked (WKWebView) the cookie its frame code set is never sent, so its reads carry its ticket. */
   test('a read with this process’s ticket is answered; another ticket is not, and the MCP door still wants the secret on a GET', async () => {
     const door = doors(SECRET)

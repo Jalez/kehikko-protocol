@@ -81,7 +81,7 @@ function standing(options) {
                  before any session exists;
                - a GET of `/healthz`: says only that the process is up and which build, which a starting process
                  and a page on an opaque origin (`openHealth`) ask with nothing to carry.
-               Every other read carries the secret, the person's session cookie, or this process's ticket (2.153.0:
+               Every other read carries the secret, the person's session cookie, or this process's ticket (2.152.0:
                a frame on its own name is cross-site to the host page, and a browser that blocks third-party
                cookies never sends the cookie the frame code set, so the page's ticket is what its reads carry);
                an MCP call and any write carry the secret, or are the page's own, with this process's ticket. */

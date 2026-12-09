@@ -66,7 +66,7 @@ describe('the ticket on the page', () => {
 })
 
 describe('ask', () => {
-  test('a read: GET, the query appended, the page’s ticket carried (2.153.0), the body parsed', async () => {
+  test('a read: GET, the query appended, the page’s ticket carried (2.152.0), the body parsed', async () => {
     const { fetch, calls } = server(() => json(200, { ok: true, value: 7 }))
     const asked = await ask<{ value: number }>('./api/value', { query: { project: '/a b', skip: null, n: 2 }, fetch })
     expect(asked).toEqual({ ok: true, status: 200, body: { ok: true, value: 7 } as never })
@@ -243,7 +243,7 @@ describe('ask: what a call may add', () => {
     expect(String(calls[2]?.init.body).length).toBeGreaterThan(KEEPALIVE_BYTES / 2)
   })
 
-  test('a call that names none of them sends what 0.35.0 sent, and the read its ticket (2.153.0)', async () => {
+  test('a call that names none of them sends what 0.35.0 sent, and the read its ticket (2.152.0)', async () => {
     const { fetch, calls } = server(() => json(200, {}))
     await ask('/api/value', { query: { a: 1 }, fetch })
     await ask('/api/value', { body: { a: 1 }, fetch })
@@ -470,7 +470,7 @@ describe('follow', () => {
     expect(said).toEqual(['detached'])
   })
 
-  test('by default it reads with fetch and carries the page’s ticket (2.153.0)', async () => {
+  test('by default it reads with fetch and carries the page’s ticket (2.152.0)', async () => {
     const { fetch, calls } = server(
       () => new Response('data: {"slug":"a"}\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } }),
     )

@@ -44,9 +44,9 @@ export interface AskOptions {
   body?: unknown
   /**
    * `false` leaves the ticket off; `true` sends it even empty. Default: a write always carries it,
-   * and a read carries it when the page has one (2.153.0): a module's frame is cross-site to the
+   * and a read carries it when the page has one (2.152.0): a module's frame is cross-site to the
    * host page, so a read cannot count on the session cookie there, and the doors take the page's
-   * ticket for it. Before 2.153.0 a read carried it only when asked.
+   * ticket for it. Before 2.152.0 a read carried it only when asked.
    */
   ticket?: boolean
   /**

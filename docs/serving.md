@@ -940,7 +940,7 @@ with no code at all. The code is never logged. No new round trip: it rides on th
 - a module's own `before` door is told `secret` and `session` in `BeforeInfo`, and holds itself to the same.
 
 - every other read (`GET /api/…`, a stream door, the server-pass check) carries the secret, the session
-  cookie, or this process's own ticket (2.153.0). The ticket is what a frame's reads carry: the frame is on
+  cookie, or this process's own ticket (2.152.0). The ticket is what a frame's reads carry: the frame is on
   another site than the host page, and a browser that blocks third-party cookies (WKWebView does) never
   sends the cookie its frame code set. `ask` sends the page's ticket on every request it has one for, and
   `follow`/`subscribe` read their stream with `fetch` (`StreamSource`, `EventSource`'s rules: reconnect,

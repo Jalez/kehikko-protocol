@@ -1,5 +1,5 @@
 /**
- * A server-sent-event stream read with `fetch`, shaped like the browser's `EventSource` (2.153.0).
+ * A server-sent-event stream read with `fetch`, shaped like the browser's `EventSource` (2.152.0).
  *
  * `EventSource` cannot carry a header, and a module's frame on its own name is cross-site to the
  * host page, so the session cookie its frame code set is not sent where a browser blocks third-party

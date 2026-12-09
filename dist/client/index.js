@@ -17,7 +17,7 @@ export { findMatches, stepMatch } from '../find.js';
 /* A page asking its own server: the ticket, one fetch helper, one stream helper, the theme. */
 export { ask, answered, replied, probeServer, watchServer, ticket, AskFailed, onServerStanding, serverStanding, resetServerStanding, reloadStalePage, reloadWhenStale, STALE_RELOAD_MS, PAGE_STALE, PAGE_OLD, NOT_A_REPLY, CANCELLED, WATCH_SERVER_MS, KEEPALIVE_BYTES, SERVER_DOWN, } from './ask.js';
 export { follow } from './stream.js';
-/* The stream `follow` reads with (2.153.0): `EventSource`'s rules over `fetch`, so it carries the ticket. */
+/* The stream `follow` reads with (2.152.0): `EventSource`'s rules over `fetch`, so it carries the ticket. */
 export { StreamSource } from './source.js';
 /* The page half of `events`/`publish` (2.32.0): a page never polls its own module. */
 export { subscribe } from './subscribe.js';

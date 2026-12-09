@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { StreamSource, type StreamMessage } from '../src/client/source.js'
 
-/* 2.153.0: the stream `follow` reads with, over `fetch`, so it can carry the page's ticket. It keeps
+/* 2.152.0: the stream `follow` reads with, over `fetch`, so it can carry the page's ticket. It keeps
    `EventSource`'s rules (WHATWG HTML, "Server-sent events"); these pin the ones a page relies on. */
 
 type Call = { url: string; headers: Record<string, string>; signal: AbortSignal }

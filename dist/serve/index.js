@@ -41,7 +41,7 @@ export { readJsonBody, readJsonRequest, saysJson, BODY_METHODS, BODY_NOT_JSON, B
 export { admits, asker, ELSEWHERE_REFUSAL } from './gate.js';
 /* The launch secret: what tells the person's own Kehikot from any other process on this machine (2.148.0). */
 export { bearerOf, carriesSecret, frameCode, frameCodes, hasSession, launchCode, launched, launchHeaders, launchSecret, mintLaunchSecret, requireSecret, sameLaunchCode, sessionCookie, sessionCookieName, withFrameCode, FRAME_CODE_MS, FRAME_PARAM, LAUNCH_PARAM, LAUNCH_SECRET_BYTES, LAUNCH_SECRET_ENV, SECRET_REFUSAL, SECRET_REFUSED, SESSION_REFUSAL, } from './secret.js';
-/* Where a host keeps its launch secret, for a program not started with it (2.153.0): `/kehikot-here`'s curl, a CLI. */
+/* Where a host keeps its launch secret, for a program not started with it (2.152.0): `/kehikot-here`'s curl, a CLI. */
 export { launchDir, launchSecretFile } from './launch-file.js';
 export { doors, doorsFetch, doorsHandler, PAGE_PATHS, } from './doors.js';
 export { ORIGINS_ELEMENT, TICKET_HEADER, originAmong } from '../page.js';

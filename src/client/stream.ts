@@ -6,7 +6,7 @@ import { TICKET_HEADER } from '../page.js'
 /**
  * A page following its own server's events. A stream gives up for good when the answer is not a
  * stream; this reconnects then too, and says `detached` in the meantime. Read with `fetch`
- * (`StreamSource`, 2.153.0) so it carries the page's ticket, as `ask` does: a module's frame is
+ * (`StreamSource`, 2.152.0) so it carries the page's ticket, as `ask` does: a module's frame is
  * cross-site to the host page, and its reads cannot count on a cookie there.
  */
 export type Attachment = 'connecting' | 'attached' | 'detached'
