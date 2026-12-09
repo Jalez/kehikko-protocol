@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type SkillPrefix } from './get-started.js';
 /**
  * What a module PUBLISHES for other modules and the host to read (2.21.0): the words of
  * `declares.provides`, each with what it means. A module says what it provides so that what needs it
@@ -36,10 +37,19 @@ export declare const agentSessionsSchema: z.ZodObject<{
      * Optional; absent or false means a host installs its declared skills as any module's.
      */
     installsSkills: z.ZodOptional<z.ZodBoolean>;
+    /**
+     * 2.149.0. How the program it runs is told to run a skill: `/` (`/review-pr`) or `$` (`$review-pr`).
+     * A host tells every module on a kehikko whose primary agent this is (`context.agent`), so an empty
+     * module can say the command exactly (`GetStarted`). Optional; absent, or a word this package does
+     * not know, means the module does not say, and a person is shown both spellings.
+     */
+    skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
 }, "strip", z.ZodTypeAny, {
     loadsSkills: boolean;
+    skillPrefix?: "/" | "$" | undefined;
     installsSkills?: boolean | undefined;
 }, {
+    skillPrefix?: unknown;
     loadsSkills?: boolean | undefined;
     installsSkills?: boolean | undefined;
 }>;
@@ -54,6 +64,7 @@ export interface ProvidingManifest {
         agentSessions?: {
             loadsSkills?: boolean;
             installsSkills?: boolean;
+            skillPrefix?: string;
         } | null;
     } | null;
     mcp?: {
@@ -74,3 +85,9 @@ export declare function loadsSkills(manifest: Pick<ProvidingManifest, 'declares'
  * host installs none of them into another agent's folder.
  */
 export declare function installsSkills(manifest: Pick<ProvidingManifest, 'declares'> | null | undefined): boolean;
+/**
+ * 2.149.0. How an agent module's program spells a skill (`declares.agentSessions.skillPrefix`), or
+ * null when it does not say or says something this package does not know. What a host puts in
+ * `context.agent.skillPrefix` for the kehikko's primary agent; read off the manifest, never the id.
+ */
+export declare function skillPrefixOf(manifest: Pick<ProvidingManifest, 'declares'> | null | undefined): SkillPrefix | null;

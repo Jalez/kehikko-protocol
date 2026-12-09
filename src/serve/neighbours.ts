@@ -1,3 +1,4 @@
+import { launchHeaders } from './secret.js'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -140,7 +141,7 @@ export async function listTools(door: string, options: NeighbourOptions = {}): P
       door,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...launchHeaders() },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
       },
       options,

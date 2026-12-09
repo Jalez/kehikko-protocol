@@ -1,3 +1,4 @@
+import { launchHeaders, launchSecret } from './secret.js'
 import { randomBytes } from 'node:crypto'
 
 import { LIMITS } from '../limits.js'
@@ -195,7 +196,7 @@ export async function askHost<M extends ServerMethod>(method: M, params: Record<
     try {
       const response = await asked(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...launchHeaders(launchSecret(options.env ?? process.env)) },
         body: JSON.stringify({ module: options.module, pass, ...(options.project !== undefined ? { project: options.project } : {}), method, params }),
         signal: control.signal,
       })

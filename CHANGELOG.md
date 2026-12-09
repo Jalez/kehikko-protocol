@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.147.1 — 2026-12-09
+## 2.149.1 — 2026-12-09
 
 Kind: fix
 
@@ -21,6 +21,30 @@ Root is a place like any other. A place's space was `spaceIdsSchema`, at least o
 - `recordedPlaceResult.place.space` takes `placeSpace`, so a module's answer for a conversation at Root keeps `[]`.
 - `spaceGoesWithEpic`: Root's space goes with no epic, the same rule as every depth (the first id is the epic).
 - `spaceIdsSchema` is unchanged, at least one step, for a space that is a node of the tree: a state row, a link's end, a made worktree, a created space, a tree edit, a watch, a door argument resolved against the tree.
+
+## 2.149.0 — 2026-12-09
+
+Kind: feature
+
+No blank module. A module with nothing to show yet lists the agent skills that fill it, what each does, and how to run one in the kehikko's agent. **Additive**; `PROTOCOL` is still 2. See [get started](docs/client.md#get-started-21490).
+
+- `starts: true` on a declared skill (`moduleSkillSchema`): this skill fills the module's blank. Any other value is dropped, never the skill. `startingSkills(manifest)` lists the marked ones in order.
+- `declares.agentSessions.skillPrefix` (`'/'` or `'$'`, `SKILL_PREFIXES`): how an agent module's program runs a skill. `skillPrefixOf(manifest)` reads it.
+- `context.agent` (`contextAgentSchema`): the kehikko's primary agent, `{ name, skillPrefix? }`, or null. Optional; absent from an older host.
+- `GetStarted` in `client/ui`: one sentence, a row per `starts` skill (summary, command chip, Copy), and "Ask the agent" (`services.call` `agent.tasks.start { brief: '<prefix><name>', title }`) for a module that declares `services:call`. Keyboard and screen reader (a labelled group per row, a live region for what a press did), container queries for 380, 280 and 200 px, its own small stylesheet (no Tailwind). `skillCommand`, `askSaid`, `GET_STARTED_WORDS`.
+
+## 2.148.0 — 2026-12-09
+
+Kind: feature
+
+The launch secret: a door tells the person's own Kehikot from any other process on this machine. Loopback fences the machine, not the accounts and programs on it — another user on the same Mac, a sandboxed app with network access, a container forwarding to the host's loopback can reach 127.0.0.1 and write any `Origin`. Before this, such a process could `GET /app` (no `Origin` counted as a program) and read the write ticket, and call any `/mcp`. **Additive**; `PROTOCOL` is still 2. See [the launch secret](docs/serving.md#the-launch-secret-21480).
+
+- `src/serve/secret.ts`: `mintLaunchSecret` (32 random bytes, base64url, once per host start), `launchSecret(env)` (`KEHIKOT_LAUNCH_SECRET`, `LAUNCH_SECRET_ENV`), `launchHeaders` (`Authorization: Bearer …`), `bearerOf`, `carriesSecret`, `requireSecret` (401, `refused: 'secret'`, `SECRET_REFUSAL` / `SESSION_REFUSAL`), `launched`; the page's session: `sessionCookie` (HttpOnly, SameSite=Strict, named per secret: `sessionCookieName`), `hasSession`, `launchCode` / `sameLaunchCode` / `LAUNCH_PARAM` (the one-time code a host's page is opened with). Every check is constant-time; every value a browser sees is derived, never the secret.
+- `doors()` / `doorsFetch` / `doorsHandler`, started with a secret: every call to the MCP door (POST and its listening stream) and every write carries the secret as its bearer token, or this process's own ticket (its page); `/app` prints the ticket only into a page asked for with the secret or the session cookie, and otherwise serves it with the ticket island holding `null` (`withholdTicket`, `ticketIn`). `DoorsOptions.secret` overrides the environment (tests).
+- Every other read on a door's path (`GET /api/…`, stream doors, the server-pass check) carries the secret or the session cookie; the manifest and a GET of `/healthz` are not held to it (shapes only, and up-or-not with the build: what a starting process and an opaque page ask with nothing to carry). A refusal says how to reconnect: start from Kehikot or `/kehikot-here`.
+- `socketFence(headers, port, secret?)` (`/ready`): a page's WebSocket handshake also carries the session cookie or the secret. `BeforeInfo` gains `secret` and `session`, so a module's own `before` door holds itself to the same rule.
+- The serve layer's own program writes carry the secret: `askHost` (and so `callService`), `issuePlaceToken`, `listTools`, `callServiceTool`, `fetchService`, a host's `relayServiceCall`; and its reads of the host and the pass checks (`hostHasProject` and the host hook, `vouchCaller`, `vouchHost`).
+- **Compatibility window.** Started without `KEHIKOT_LAUNCH_SECRET` (a host before this, or by hand), none of it is asked: a module on 2.147.0 works with an older host exactly as before. A module on an older protocol ignores the secret and the header, so a host that mints it still works with it. A module is fenced once it is on 2.147.0 AND started by a host that mints the secret; agent programs then need the header on every door they are handed.
 
 ## 2.147.0 — 2026-12-09
 

@@ -1478,7 +1478,7 @@ export declare const recordedPlaceResult: z.ZodObject<{
         epic: z.ZodNullable<z.ZodString>;
         parts: z.ZodArray<z.ZodString, "many">;
         kehikko: z.ZodNullable<z.ZodString>;
-        /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. 2.147.1: `[]` is Root (`placeSpace`). */
+        /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. 2.149.1: `[]` is Root (`placeSpace`). */
         space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
         /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
         facts: z.ZodCatch<z.ZodOptional<z.ZodObject<{

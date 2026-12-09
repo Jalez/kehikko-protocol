@@ -1081,26 +1081,31 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: z.ZodString;
             version: z.ZodString;
             needs: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodType<import("./skills.js").SkillNeed, z.ZodTypeDef, import("./skills.js").SkillNeed>, "many">, import("./skills.js").SkillNeed[], import("./skills.js").SkillNeed[]>>;
+            starts: z.ZodCatch<z.ZodOptional<z.ZodLiteral<true>>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: true | undefined;
         }, {
             name: string;
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: unknown;
         }>, "many">, {
             name: string;
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: true | undefined;
         }[], {
             name: string;
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: unknown;
         }[]>>;
         /**
          * What this module publishes for others to read (2.21.0): words of `PROVIDES` — `steps` (its
@@ -1117,10 +1122,13 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         agentSessions: z.ZodCatch<z.ZodOptional<z.ZodObject<{
             loadsSkills: z.ZodDefault<z.ZodBoolean>;
             installsSkills: z.ZodOptional<z.ZodBoolean>;
+            skillPrefix: z.ZodCatch<z.ZodOptional<z.ZodEnum<["/", "$"]>>>;
         }, "strip", z.ZodTypeAny, {
             loadsSkills: boolean;
+            skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         }, {
+            skillPrefix?: unknown;
             loadsSkills?: boolean | undefined;
             installsSkills?: boolean | undefined;
         }>>>;
@@ -1249,6 +1257,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: true | undefined;
         }[] | undefined;
         settings?: {
             type: "string" | "number" | "boolean" | "list" | "choice";
@@ -1266,6 +1275,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
+            skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
         navigates?: string[] | undefined;
@@ -1277,6 +1287,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: unknown;
         }[] | undefined;
         settings?: unknown;
         protocol?: string | undefined;
@@ -1324,6 +1335,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: true | undefined;
         }[] | undefined;
         settings?: {
             type: "string" | "number" | "boolean" | "list" | "choice";
@@ -1341,6 +1353,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
+            skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
         navigates?: string[] | undefined;
@@ -1527,6 +1540,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: unknown;
         }[] | undefined;
         settings?: unknown;
         protocol?: string | undefined;
@@ -1586,6 +1600,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: true | undefined;
         }[] | undefined;
         settings?: {
             type: "string" | "number" | "boolean" | "list" | "choice";
@@ -1603,6 +1618,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
+            skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
         navigates?: string[] | undefined;
@@ -1789,6 +1805,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             summary: string;
             version: string;
             needs?: import("./skills.js").SkillNeed[] | undefined;
+            starts?: unknown;
         }[] | undefined;
         settings?: unknown;
         protocol?: string | undefined;
