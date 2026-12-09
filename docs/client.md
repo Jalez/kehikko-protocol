@@ -1116,3 +1116,38 @@ last declaration and is said only to a host that draws a footer. `rowsAdvice: fa
   since the last tag and `notes/<version>.md` has no "For agents" line (docs/asking.md). A tag's tools
   are its committed `notes/tools.json`: `kehikot-check-notes --door <url> --write` (a running door) or
   `--tools <file>` (a list the module's own script writes) stores the door's tools there.
+
+### Get started (2.149.0)
+
+No module is blank. When a module has nothing to show yet, it shows what fills it: the agent skills it
+marks `starts` in `declares.skills` ([manifest](manifest.md#skills-that-fill-a-blank-module-21490)),
+what each does, and how to run one. `GetStarted` (`kehikot-module-protocol/client/ui`) draws it:
+
+```tsx
+import { GetStarted } from 'kehikot-module-protocol/client/ui'
+
+<GetStarted manifest={MANIFEST} agent={context.agent} request={host.request}>No questions yet.</GetStarted>
+```
+
+- **One sentence**, the module's own (`children`) or "Nothing here yet. An agent can start it."
+- **A row per `starts` skill** (`startingSkills(manifest)`, in the manifest's order): its summary, the
+  command as a chip (`skillCommand(name, context.agent)`), and **Copy**. Each row is a group whose
+  screen-reader label is the summary and the command; every control is a native button, so Tab, Enter
+  and Space work, and what Copy or Ask did is said in a polite live region beside it. Nothing moves
+  focus or scrolls.
+- **Ask the agent**, only when the manifest lists `services:call` and `request` is given: it calls
+  `services.call` `agent.tasks.start` with `{ brief: '<prefix><name>', title }`. The host's own dialog
+  asks the person every time ([services](services.md)); the row says what came of it (`askSaid`).
+- **How to run one**, under the rows: "Type $name in Pal." when the host says the kehikko's agent and
+  its spelling, "Type /name (or $name) in Pal." or "… in your agent." when it does not.
+
+`context.agent` is the kehikko's primary agent: the agent module the person chose, or the only one
+there, by its name, and `skillPrefix` (`/` or `$`) when that module declares one
+(`declares.agentSessions.skillPrefix`, read with `skillPrefixOf`). Null when there is no agent module,
+or several and none chosen; absent from a host before 2.149.0. The same at Root and at every depth.
+
+Built like `Cover`: one small unlayered stylesheet under `.kehikot-get-started`, added on first draw,
+so no module's Tailwind has to know about it. It reads the module's theme variables (`--border`,
+`--muted`, `--ring`…). It is a container-query layout: rows stack below 420 px and the buttons share
+the line below 240 px; a command wraps anywhere, so it fits at 380, 280 and 200 px. The words are
+`GET_STARTED_WORDS`, for a module that draws its own.
