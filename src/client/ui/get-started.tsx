@@ -80,23 +80,30 @@ export function askSaid(answer: unknown): string {
  * list, never built from a constant: Tailwind finds a class only by reading it whole in the source.
  */
 
-/** A command in a sentence: `/name` or `$name`, as `skillCommand` spells one. */
-const COMMAND = /([/$][A-Za-z0-9][\w.-]*)/
+/** A command in a sentence, with the punctuation touching it: `(or $name)` gives `(`, `$name`, `)`. */
+const COMMAND = /(\S*?[/$][A-Za-z0-9](?:[\w-]*\w)?\S*)/
+const PARTS = /^(\S*?)([/$][A-Za-z0-9](?:[\w-]*\w)?)(\S*)$/
 
 /**
- * The how-to sentence with each command drawn as a `Kbd`: a chip moves to the next line whole instead of
- * breaking at its hyphens, and wraps inside only when it is wider than the line. The words are the same.
+ * The how-to sentence with each command drawn as a `Kbd`: a chip moves to the next line whole, with the
+ * bracket or stop that touches it, instead of breaking at its hyphens; it wraps inside only when it is
+ * wider than the line. The words are the same.
  */
 function commandsAsKeys(sentence: string): ReactNode[] {
-  return sentence.split(COMMAND).map((part, at) =>
-    at % 2 ? (
-      <Kbd key={at} className="pointer-events-auto h-auto px-1 font-mono text-[0.7rem] text-foreground [overflow-wrap:anywhere] select-all">
-        {part}
-      </Kbd>
+  return sentence.split(COMMAND).map((part, at) => {
+    const [, before = '', command = part, after = ''] = at % 2 ? (PARTS.exec(part) ?? []) : []
+    return at % 2 ? (
+      <span key={at} className="whitespace-nowrap">
+        {before}
+        <Kbd className="pointer-events-auto h-auto px-1 font-mono text-[0.7rem] whitespace-normal text-foreground [overflow-wrap:anywhere] select-all">
+          {command}
+        </Kbd>
+        {after}
+      </span>
     ) : (
       part
-    ),
-  )
+    )
+  })
 }
 
 function Row({
