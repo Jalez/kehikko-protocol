@@ -246,6 +246,12 @@ export const ASLEEP_EVERY_MS = 30_000;
  * newly armed, and this often as a safety.
  */
 export const DELIVERY_SAFETY_MS = 5 * 60_000;
+/**
+ * 2.157.0. The first wait after a session's ask failed (a token the host no longer holds, a project it refuses, no
+ * host answering), in ms; it doubles with each failure in a row, up to `DELIVERY_SAFETY_MS`. A knock asks at once.
+ * Before it, a failed ask was made again at every look, every `WAKE_EVERY_MS`, for as long as the session was listed.
+ */
+export const DELIVERY_RETRY_MS = 10_000;
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export const DELIVERY_KEEP_MS = 10 * 60_000;
 /**
@@ -298,7 +304,7 @@ export function messageDelivery(options) {
                 const at = now();
                 let mem = memory.get(one.key);
                 if (!mem)
-                    memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false }));
+                    memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }));
                 mem.seenAt = at;
                 if (knock)
                     mem.dirty = true;
@@ -317,8 +323,10 @@ export function messageDelivery(options) {
                 let waiting = mem.held.length;
                 let newestAt = Number.NEGATIVE_INFINITY;
                 if (!waiting) {
-                    /* Ask the host only when something says there may be news: a knock, a new or newly armed session, the safety interval. */
-                    const due = mem.dirty || at - mem.peekedAt >= safetyEveryMs;
+                    /* Ask the host only when something says there may be news: a knock, a new or newly armed session, the safety
+                       interval, or the wait after a failed ask (`DELIVERY_RETRY_MS`, doubling). */
+                    const retry = mem.failures > 0 && at - mem.peekedAt >= Math.min(safetyEveryMs, DELIVERY_RETRY_MS * 2 ** (mem.failures - 1));
+                    const due = mem.dirty || retry || at - mem.peekedAt >= safetyEveryMs;
                     if (due && !mem.dirty && one.state === 'asleep' && at - mem.peekedAt < asleepEveryMs)
                         continue;
                     if (due) {
@@ -329,13 +337,14 @@ export function messageDelivery(options) {
                             peeked = await read(one.token, false);
                         }
                         catch {
-                            mem.dirty = true;
+                            mem.failures += 1;
                             continue;
                         }
                         if (!peeked.ok) {
-                            mem.dirty = true;
+                            mem.failures += 1;
                             continue;
                         }
+                        mem.failures = 0;
                         /* 2.122.0: who it is, its role with it, from the ask that found them. */
                         mem.you = peeked.data.you ?? mem.you;
                         const found = wakeMessages(peeked.data);
