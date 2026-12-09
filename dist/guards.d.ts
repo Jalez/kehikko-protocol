@@ -589,8 +589,14 @@ export interface ShellCommand {
  * A shell line as its simple commands, quotes removed (`a && b; c | d` is three... four). Pure and
  * conservative: it reads what a POSIX shell would split on (`;` `&` `|` `&&` `||` newlines, `(` `)`,
  * `$(` and backticks, so a command substitution is a command of its own), quotes and backslashes,
- * comments, and redirections (dropped with their target). Expansions are not expanded. It never
- * throws; something it cannot read is read as words.
+ * comments, redirections (dropped with their target) and here-documents. Expansions are not expanded.
+ * It never throws; something it cannot read is read as words.
+ *
+ * A here-document's body (`<<EOF` … `EOF`, `<<-EOF` with its tabs) is what a command READS, not
+ * what the shell runs: its lines are data, so prose in a `gh issue create --body-file - <<'EOF'` that
+ * mentions a loop is no loop (Jalez/kehikko#567). Two exceptions keep a real command in sight: the
+ * command substitutions in an unquoted body (`$(…)`, backticks), which the shell does run, and a body
+ * a shell reads as its script (`bash <<EOF`, `cat <<EOF | sh`), which is read as commands.
  */
 export declare function shellCommands(line: string): ShellCommand[];
 /** A word as one single-quoted shell word: `it's` → `'it'\''s'`. The only quoting a rewrite uses. */

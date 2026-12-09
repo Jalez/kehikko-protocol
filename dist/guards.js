@@ -176,11 +176,19 @@ const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/;
  * A shell line as its simple commands, quotes removed (`a && b; c | d` is three... four). Pure and
  * conservative: it reads what a POSIX shell would split on (`;` `&` `|` `&&` `||` newlines, `(` `)`,
  * `$(` and backticks, so a command substitution is a command of its own), quotes and backslashes,
- * comments, and redirections (dropped with their target). Expansions are not expanded. It never
- * throws; something it cannot read is read as words.
+ * comments, redirections (dropped with their target) and here-documents. Expansions are not expanded.
+ * It never throws; something it cannot read is read as words.
+ *
+ * A here-document's body (`<<EOF` … `EOF`, `<<-EOF` with its tabs) is what a command READS, not
+ * what the shell runs: its lines are data, so prose in a `gh issue create --body-file - <<'EOF'` that
+ * mentions a loop is no loop (Jalez/kehikko#567). Two exceptions keep a real command in sight: the
+ * command substitutions in an unquoted body (`$(…)`, backticks), which the shell does run, and a body
+ * a shell reads as its script (`bash <<EOF`, `cat <<EOF | sh`), which is read as commands.
  */
 export function shellCommands(line) {
     const out = [];
+    /* Here-documents opened on the current line, read once its newline is reached. */
+    const pending = [];
     let words = [];
     let word = '';
     let inWord = false;
@@ -256,6 +264,46 @@ export function shellCommands(line) {
             i = nl === -1 ? n : nl - 1;
             continue;
         }
+        /* `<<` inside `$(( ))` or `(( ))` is a shift, not a here-document. */
+        if (c === '<' && line[i + 1] === '<' && line[i + 2] !== '<' && line.lastIndexOf('((', i) <= line.lastIndexOf('))', i)) {
+            /* A here-document: its delimiter is read here, its body when this line's newline is reached. */
+            endWord();
+            let j = i + 2;
+            const tabs = line[j] === '-';
+            if (tabs)
+                j++;
+            while (j < n && (line[j] === ' ' || line[j] === '\t'))
+                j++;
+            let delimiter = '';
+            let quoted = false;
+            for (; j < n && !' \t\n;&|<>()'.includes(line[j]); j++) {
+                const d = line[j];
+                if (d === "'" || d === '"') {
+                    quoted = true;
+                    const close = line.indexOf(d, j + 1);
+                    const end = close === -1 ? n : close;
+                    delimiter += line.slice(j + 1, end);
+                    j = end;
+                }
+                else if (d === '\\' && j + 1 < n) {
+                    quoted = true;
+                    delimiter += line[++j];
+                }
+                else
+                    delimiter += d;
+            }
+            const program = [...words, ...(inWord ? [word] : [])].find((w) => !ASSIGNMENT.test(w));
+            const script = program !== undefined && (SHELLS.includes(baseName(program)) || program === 'source' || program === '.') && !words.some((w) => /^-[a-z]*c[a-z]*$/.test(w));
+            if (delimiter)
+                pending.push({ delimiter, tabs, quoted, script, at: j });
+            i = j - 1;
+            continue;
+        }
+        if ((c === '\n' || c === '\r') && pending.length) {
+            endCommand();
+            i = hereBodies(line, i, n, pending.splice(0), out);
+            continue;
+        }
         if (c === '<' || c === '>' || (c === '&' && line[i + 1] === '>')) {
             /* A redirection: a file descriptor number before it is not a word, and its target is dropped. */
             if (inWord && /^\d+$/.test(word)) {
@@ -286,6 +334,72 @@ export function shellCommands(line) {
     }
     endCommand();
     return out;
+}
+/** A shell after a pipe on the rest of a line, with no `-c`: what the pipe carries is its script (`cat <<EOF | sh`). */
+const PIPED_SHELL = /\|\s*(?:\S*\/)?(?:sh|bash|zsh|dash)(?=[\s;&|)]|$)(?![^|;&\n]*\s-[a-z]*c)/;
+/** The command substitutions an unquoted here-document's body runs: `$(…)` (balanced) and backticks. */
+function substitutions(body) {
+    const out = [];
+    for (let i = 0; i < body.length; i++) {
+        if (body[i] === '\\') {
+            i++;
+            continue;
+        }
+        if (body[i] === '`') {
+            const close = body.indexOf('`', i + 1);
+            if (close === -1)
+                break;
+            out.push(body.slice(i + 1, close));
+            i = close;
+        }
+        else if (body[i] === '$' && body[i + 1] === '(') {
+            let depth = 1;
+            let j = i + 2;
+            for (; j < body.length && depth; j++) {
+                if (body[j] === '(')
+                    depth++;
+                else if (body[j] === ')')
+                    depth--;
+            }
+            out.push(body.slice(i + 2, depth ? j : j - 1));
+            i = j - 1;
+        }
+    }
+    return out;
+}
+/**
+ * The bodies of the here-documents opened on the line that ends at `newline`, in order: each runs to a
+ * line that is its delimiter (tabs first taken off for `<<-`), or to the end. Data, but for what a
+ * shell runs of it (see `shellCommands`), which goes in `out`. Answers where reading goes on: the
+ * newline ending the last delimiter's line (or the end).
+ */
+function hereBodies(line, newline, n, docs, out) {
+    let at = newline + (line[newline] === '\r' && line[newline + 1] === '\n' ? 2 : 1);
+    for (const doc of docs) {
+        const piped = PIPED_SHELL.test(line.slice(doc.at, newline));
+        const body = [];
+        let ended = false;
+        while (at < n) {
+            const nl = line.indexOf('\n', at);
+            const end = nl === -1 ? n : nl;
+            const raw = line.slice(at, end).replace(/\r$/, '');
+            at = end + 1;
+            if ((doc.tabs ? raw.replace(/^\t+/, '') : raw) === doc.delimiter) {
+                ended = true;
+                break;
+            }
+            body.push(raw);
+        }
+        const text = body.join('\n');
+        if (doc.script || piped)
+            out.push(...shellCommands(text));
+        else if (!doc.quoted)
+            for (const one of substitutions(text))
+                out.push(...shellCommands(one));
+        if (!ended)
+            return n;
+    }
+    return Math.min(at, n) - 1;
 }
 /** A word as one single-quoted shell word: `it's` → `'it'\''s'`. The only quoting a rewrite uses. */
 export function shellQuote(text) {

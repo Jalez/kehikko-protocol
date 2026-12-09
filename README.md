@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.145.1 | 2026-12-09 | Fix. A guard reads a here-document's body as data, not commands: prose in a `--body-file - <<'EOF'` that mentions a loop is no loop. The body's command substitutions and a body a shell runs as its script are still read. |
 | 2.145.0 | 2026-12-09 | Additive, no method. A space's sub-spaces as an ordered chain to done: `chainEdges` (blocks links and plans' order, one relation), `chainOf` (order, unconnected with where each would fit, `next`, `done`), `nextUpLine`, `unconnectedLine`. The same at Root and at every depth. See [a space's chain](docs/space-links.md#a-spaces-chain-2145). |
 | 2.144.0 | 2026-12-09 | Additive. `spaces.create { space, name, after? }` (`parts:set`, page): a new space at any depth, `[]` for a top-level one. `sessions.placeOf`'s place says `space` (ids, `[]` Root), read with `placeOfSpace`. `fileKeeper(ID, { space })` keeps the proposals book in a space's folder on the tree (Root's for `[]`) and moves a left-behind flat book in once (`moveLeftIntoTree`). `pickedOf` exported. `/serve`: `walkSpaceFolders`, the folder walk that says what it skipped. |
 | 2.143.0 | 2026-12-09 | Additive, no method. `/serve`: `rootModuleSpace(p, id)`, a project-wide module's Root folder (moved in once) or its flat one before the host moved the project, in one call; `readRuns` skips a moved module's kept flat runs. See [the tree](docs/project-data.md#the-tree-2136). |
