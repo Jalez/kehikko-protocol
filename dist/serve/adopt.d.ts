@@ -1,5 +1,5 @@
 import { type PlaceIssue } from '../door.js';
-import { type AgentDeliverResult } from '../services.js';
+import { type AgentDeliverParams, type AgentDeliverResult } from '../services.js';
 import type { Reply } from './doors.js';
 /**
  * 2.96.0. A conversation, however it started, proves which one it is with ONE key: the place token its
@@ -34,5 +34,8 @@ export declare function issuePlaceToken(issue: PlaceIssue, options?: {
  * it to `deliver` (the module's own: wake its idle sessions in that project that have messages
  * waiting, and say how many), and answer `agentDeliverResult`. A knock grants nothing — what a session
  * may read is the host's to say when the module asks — so the route needs no ticket.
+ *
+ * 2.162.0: `deliver` is handed the whole knock too, so it can pass `knock.sessions` to `messageDelivery`'s `tick`
+ * and ask about those sessions alone.
  */
-export declare function deliveryReply(method: string, body: unknown, deliver: (project: string) => Promise<number | AgentDeliverResult>): Promise<Reply>;
+export declare function deliveryReply(method: string, body: unknown, deliver: (project: string, knock: AgentDeliverParams) => Promise<number | AgentDeliverResult>): Promise<Reply>;

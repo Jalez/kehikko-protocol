@@ -71,6 +71,9 @@ export async function issuePlaceToken(issue, options = {}) {
  * it to `deliver` (the module's own: wake its idle sessions in that project that have messages
  * waiting, and say how many), and answer `agentDeliverResult`. A knock grants nothing — what a session
  * may read is the host's to say when the module asks — so the route needs no ticket.
+ *
+ * 2.162.0: `deliver` is handed the whole knock too, so it can pass `knock.sessions` to `messageDelivery`'s `tick`
+ * and ask about those sessions alone.
  */
 export async function deliveryReply(method, body, deliver) {
     if (method !== 'POST')
@@ -79,7 +82,7 @@ export async function deliveryReply(method, body, deliver) {
     if (!read.success)
         return { status: 400, body: { ok: false, error: 'a knock is { project }: the project folder whose messages changed' } };
     try {
-        const done = await deliver(read.data.project);
+        const done = await deliver(read.data.project, read.data);
         const result = typeof done === 'number' ? { outcome: done > 0 ? 'delivered' : 'none', delivered: done } : done;
         return { status: 200, body: agentDeliverResult.parse(result) };
     }

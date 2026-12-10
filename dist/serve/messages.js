@@ -1,4 +1,5 @@
 import { DELIVER_MOST, RESUME_EVERY_MS, deliveryFor, isMessageTool, typedMessages, messageTools, notPlacedText, PLACE_TOKEN_ARG, readMessagesText, sentText, wakeLine, wakeMessages, } from '../agent-messages.js';
+import { createHash } from 'node:crypto';
 import { LIMITS } from '../limits.js';
 import { askHost } from './ask.js';
 /** How long a host's answer about whether it keeps messages is reused, per token, in ms. */
@@ -252,6 +253,17 @@ export const DELIVERY_SAFETY_MS = 5 * 60_000;
  * Before it, a failed ask was made again at every look, every `WAKE_EVERY_MS`, for as long as the session was listed.
  */
 export const DELIVERY_RETRY_MS = 10_000;
+/**
+ * 2.162.0. The ids a host may name a delivery session by in a knock (`agentDeliverParams.sessions`): the id it keeps a
+ * conversation by — its module's id for it, at most `LIMITS.SHOW_ID` long — and, for one it knows only by its place
+ * token, that token's digest. The host's `sessionIdOf` is the same rule.
+ */
+export function knockNames(session) {
+    const names = [session.key.slice(0, LIMITS.SHOW_ID)];
+    if (session.token)
+        names.push(`t-${createHash('sha256').update(session.token).digest('base64url').slice(0, 16)}`);
+    return names;
+}
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export const DELIVERY_KEEP_MS = 10 * 60_000;
 /**
@@ -278,7 +290,7 @@ export function messageDelivery(options) {
     const memory = new Map();
     let resumes = [];
     let busy = false;
-    /* A knock came while a look was running: every session is asked about in the next look. */
+    /* A knock came while a look was running: the sessions it named (`true`: every one) are asked about in the next look. */
     let knocked = false;
     let timer = null;
     async function look() {
@@ -306,7 +318,7 @@ export function messageDelivery(options) {
                 if (!mem)
                     memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }));
                 mem.seenAt = at;
-                if (knock)
+                if (knock === true || (knock && knockNames(one).some((name) => knock.has(name))))
                     mem.dirty = true;
                 if (one.state === 'idle')
                     mem.idleSince ??= at;
@@ -422,9 +434,12 @@ export function messageDelivery(options) {
         }
         return done;
     }
-    /** A knock: every session is asked about in this look (or the next, when one is running). */
-    async function knock() {
-        knocked = true;
+    /** A knock: the sessions it names (none named: every one) are asked about in this look (or the next, when one is running). */
+    async function knock(sessions) {
+        if (sessions === undefined || knocked === true)
+            knocked = true;
+        else
+            knocked = new Set([...(knocked || []), ...sessions]);
         return look();
     }
     return {

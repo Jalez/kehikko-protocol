@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.162.0 | 2026-12-10 | Additive. A knock names its sessions: `agentDeliverParams.sessions`, and `messageDelivery`'s `tick(sessions)` asks the host about those alone (`knockNames`); `deliveryReply` hands `deliver` the whole knock. |
 | 2.161.0 | 2026-12-10 | Additive. Space runs: `spaces.runs` (`spaces:read`, page or server) answers the runs spaces started at work and the starts waiting for a limit (place in line, which limit, who), in a space and its subtree, with the limits; `spaces.unqueue` (`spaces:links`, page only, on the person's press) cancels one waiting start, never for an agent (`spacePressRefusal`). News under `CONTENT_SPACES`. See [the spaces' map](docs/space-map.md#space-runs-21610). |
 | 2.160.1 | 2026-12-10 | Fix. `ask` says a refusal the host gave in a module's place (`REFUSAL_HEADER`, plain text) in the host's words, instead of "This app's own server answered 503." |
 | 2.160.0 | 2026-12-10 | Additive. A space may have more than one parent: one home, and `alsoUnder` (ids) on the node, `[]` when absent. `rooted` shows it under each parent (`also`), `findSpace`/`nodeOf`/`doorSpaceOf` take either path and answer the home; `familyOf` children say their home `ids`; `parentsOf`, `placesOf`, `inAnySubtree`, `strictlyBelowAny`, `reaches` (the cycle rule); `LIMITS.SPACE_ALSO_UNDER`. See [a space with more than one parent](docs/space-parents.md). |
