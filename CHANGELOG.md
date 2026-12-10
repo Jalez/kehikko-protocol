@@ -24,6 +24,15 @@ A space's summary: what the space provides, in at most 10 words, at every depth,
 - `spacesWorkLine` asks a new sub-space for a summary as well as a name.
 - See [the spaces' map](docs/space-map.md#summaries-21590).
 
+## 2.158.1 — 2026-12-10
+
+Kind: fix
+
+What `send_message` says about a message with no `to` (Jalez/kehikko#665). An answer sent with `replyTo` and no `to` reached every session in the project; a host from this version sends it to the sender of the message it answers alone, and declines a message with neither. **Words only**: no shape changes; `PROTOCOL` is still 2.
+
+- `send_message`'s description and its `to` and `replyTo` arguments (`messageTools`, `TO_SCHEMA`): left out with `replyTo`, only that message's sender (answering one's own message, its audience); left out without it, refused; every session is `to: { "project": true }`, said on purpose. `read_messages`'s description says an answer to a session's own message comes to it alone, and the words each message's addressee is said in.
+- `messageSendParams` and `messageToSchema` say the same of an absent `to`.
+
 ## 2.158.0 — 2026-12-10
 
 Kind: feature
