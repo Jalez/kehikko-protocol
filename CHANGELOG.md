@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.165.0 — 2026-12-10
+
+Kind: feature
+
+Trying a branch: an app as another ref has it, started beside the person's own on data that is nobody's. See [docs/try.md](docs/try.md). **Additive**; `PROTOCOL` is still 2.
+
+- `SCRATCH_LOCATIONS`: every variable that moves a place a host, a module or an agent CLI keeps state (`HOME`, the XDG folders, Claude Code's configuration, every `KEHIKOT_*` machine location), with where a run on scratch puts it. `scratchEnv(root, from)`: the environment of a run on scratch (every location under `root`, `SCRATCH_SWITCHES` off, and without `KEHIKOT_*`/`KEHIKKO_*`, an agent session's id or tracker tokens: `scratchDrops`). `scratchFolders(root)`: the folders to make first.
+- `TRY_RECIPE_FILE` (`.kehikot/try/recipe.json`) and `tryRecipeSchema`: how an app's own repository says it is installed and started (`install`, `processes` each with the variable it takes its port from, `views` by process and path, `data`, and `within` for an app only seen inside another). `viewsOf`, `placeholdersIn`, `fillPlaceholders` (`{port:NAME}`, `{origin:NAME}`, `{scratch}`, `{root}`).
+- `work.queue`'s descriptor may carry `lease`: the shell line that runs a dev server in a leased slot (`{command}`, optionally `{label}`; the port in `PORT`; ending the line releases it). `WORK_LABEL`.
+
 ## 2.164.0 — 2026-12-10
 
 Kind: feature

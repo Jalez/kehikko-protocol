@@ -51,6 +51,18 @@ const oneLine = (max: number) =>
 /** A run line: a shell line that hands a command to the provider, with `{command}` where the command goes. */
 const runLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a run line says where the command goes: {command}' })
 
+/** Where what a leased dev server is goes in a lease line, shell-quoted: optional (`{label}`). */
+export const WORK_LABEL = '{label}'
+
+/**
+ * 2.165.0. A lease line: a shell line that runs a dev server in one of the provider's leased slots, `{command}`
+ * where the command goes and, when it takes one, `{label}` where a person's words for it go (both shell-quoted
+ * by the consumer). Started from the folder the server runs in; the command runs with the leased port in `PORT`
+ * and the rest of the environment the line was started with. It runs for as long as the server does, and
+ * ending it (SIGTERM) releases the slot.
+ */
+const leaseLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a lease line says where the command goes: {command}' })
+
 /**
  * 2.86.0. What a work queue wants handed to it, for one kind of work: a consumer that watches processes
  * flags a run of that kind started outside the queue only when the rule holds (`wantsQueued`).
@@ -98,6 +110,9 @@ export interface WorkWant {
  *   (`workWantSchema`). A kind not listed is not wanted: a consumer does not flag it. With no `wants` at
  *   all, every kind in `run` is wanted under the defaults (`WORK_WANT_DEFAULTS`). Read it with
  *   `workWant` and judge a run with `wantsQueued`; never by your own numbers.
+ * - `lease` (2.165.0): the shell line that runs a dev server in one of its leased slots (`leaseLine`): `{command}`
+ *   where the command goes, `{label}` where what it is goes; the port is in `PORT`; ending the line releases
+ *   the slot. With no `lease`, it leases nothing to a consumer.
  * - `hold` (2.110.0): where the host asks it to hold an app restart behind the runs ahead of it
  *   (`workHoldParams`, POST, answered with `workHoldResult`). When the hold's turn comes it tells the host
  *   with `restart.release` `{ token, go: true }`, or `go: false` when the person cancelled it in the queue.
@@ -114,6 +129,7 @@ export const workQueueSchema = z.object({
   marks: z.array(z.string().min(3).max(LIMITS.SERVICE_LINE)).max(LIMITS.SERVICE_MARKS).default([]),
   wants: z.object(Object.fromEntries(WORK_KINDS.map((kind) => [kind, workWantSchema.optional()])) as Record<WorkKind, z.ZodOptional<typeof workWantSchema>>).optional(),
   hold: z.lazy(() => servicePath).optional(),
+  lease: leaseLine.optional(),
 })
 export type WorkQueue = z.infer<typeof workQueueSchema>
 
