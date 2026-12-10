@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.164.0 — 2026-12-10
+
+Kind: feature
+
+Wider limits for spaces that run their sub-spaces. A person could not let more than 10 runs of a tree be at work at once, and a host clamped a larger number to 10 without a word (Jalez/kehikko#741). **Additive**; `PROTOCOL` is still 2.
+
+- `ORCHESTRATOR_SETTINGS.atWork.max` is 100 (was 10). Defaults are unchanged.
+- `ORCHESTRATOR_SETTINGS.startsAnHour.max` is 300 (was 30), still three times `atWork`'s max, so a full tree can be started again within the hour.
+- `spacesRunsResult.limits` takes the wider bounds. An older host never sends more than its own bounds, and a module built against 2.164.0 that reads limits from an older host reads values inside both.
+
 ## 2.163.0 — 2026-12-10
 
 Kind: feature

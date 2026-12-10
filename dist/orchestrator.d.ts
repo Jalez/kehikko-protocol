@@ -72,16 +72,16 @@ export declare const ORCHESTRATION: {
 };
 /** 2.122.0. What the person sets for the orchestrator, each with its bounds and default. Kept by the host, machine-level. */
 export declare const ORCHESTRATOR_SETTINGS: {
-    /** Runs of its tree at work at once. */
+    /** Runs of its tree at work at once (max 10 before 2.164.0). */
     readonly atWork: {
         readonly min: 1;
-        readonly max: 10;
+        readonly max: 100;
         readonly default: 3;
     };
-    /** Starts of its tree in an hour. */
+    /** Starts of its tree in an hour: three times `atWork`'s max, as before (max 30 before 2.164.0). */
     readonly startsAnHour: {
         readonly min: 1;
-        readonly max: 30;
+        readonly max: 300;
         readonly default: 8;
     };
     /** How deep its tree may start: 1 is only itself starting; 2 lets what it started start once more. */

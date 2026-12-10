@@ -120,5 +120,5 @@ run's delivery and door calls itself.
 ## Settings
 
 `ORCHESTRATOR_SETTINGS` bounds what the person sets, one set per project, applying to every parent's subtree: at work
-at once 1–10 (3), starts an hour 1–30 (8), depth 1–3 (2). The host keeps them machine-level, so a teammate's pull never
+at once 1–100 (3), starts an hour 1–300 (8), depth 1–3 (2); before 2.164.0 the most were 10 and 30. The host keeps them machine-level, so a teammate's pull never
 starts agents.
