@@ -3,7 +3,7 @@ import { MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { PLAN_ID } from './plan.js';
 import { childSectionSchema, spaceSectionsSchema } from './space-sections.js';
-import { spaceIdsSchema, SPACE_ID } from './spaces.js';
+import { ALSO_UNDER_FIELD, spaceIdsSchema, SPACE_ID, withoutEmptyAlsoUnder } from './spaces.js';
 import { STEP_TURN_NAMES } from './step-status.js';
 import { spaceRefSchema } from './subtree.js';
 import { spaceHoldsSchema } from './tree.js';
@@ -58,16 +58,20 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
- * and `section` (`space-sections.ts`), read leniently.
+ * and `section` (`space-sections.ts`), read leniently. 2.159.0: `alsoUnder`, the ids of the other parents it is listed
+ * under (absent for none, and from an older host); the node stays at its home, and `rooted` shows it under each.
  */
-export const spaceMapNodeSchema = z.lazy(() => z.object({
+export const spaceMapNodeSchema = z.lazy(() => z
+    .object({
     id: z.string().regex(SPACE_ID),
     name: z.string().max(LIMITS.TITLE).catch(''),
+    ...ALSO_UNDER_FIELD,
     kehikko: kehikkoOrNull,
     sections: spaceSectionsSchema,
     section: childSectionSchema,
     children: z.array(spaceMapNodeSchema).default([]),
-}));
+})
+    .transform(withoutEmptyAlsoUnder));
 /**
  * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
  * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished

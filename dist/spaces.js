@@ -49,12 +49,89 @@ export const spaceSchema = z
     message: "a space's id is the last step of its path",
     path: ['id'],
 });
+/**
+ * 2.159.0. A space's `alsoUnder` as a node carries it: ids only, at most `LIMITS.SPACE_ALSO_UNDER`, read leniently, so
+ * a node from an older host (which has none) or with a list that does not read is a space with no other parents.
+ * Absent from what a parse returns when there are none.
+ */
+const alsoUnderField = z
+    .array(z.unknown())
+    .optional()
+    .catch(undefined)
+    .transform((list) => {
+    const ids = [...new Set((list ?? []).filter((one) => typeof one === 'string' && SPACE_ID.test(one)))].slice(0, LIMITS.SPACE_ALSO_UNDER);
+    return ids.length ? ids : undefined;
+});
+/** 2.159.0. The `alsoUnder` field a node schema spreads in (`spaceMapNodeSchema` too); drop it when empty with `withoutEmptyAlsoUnder`. */
+export const ALSO_UNDER_FIELD = { alsoUnder: alsoUnderField };
+/** 2.159.0. A parsed node without an `alsoUnder` key when it lists none, so a tree with no other parents reads as before. */
+export function withoutEmptyAlsoUnder(node) {
+    if (node.alsoUnder !== undefined)
+        return node;
+    const { alsoUnder: _none, ...rest } = node;
+    return rest;
+}
 /** A space of a tree, recursively. Depth and size are held by `spaceTreeSchema`, not here. */
-export const spaceNodeSchema = z.lazy(() => z.object({
+export const spaceNodeSchema = z.lazy(() => z
+    .object({
     id: spaceId,
     name: z.string().max(LIMITS.TITLE).catch(''),
+    ...ALSO_UNDER_FIELD,
     children: z.array(spaceNodeSchema).default([]),
-}));
+})
+    .transform(withoutEmptyAlsoUnder));
+/** 2.159.0. The ids of the other parents a space is listed under (`SpaceNode.alsoUnder`); `[]` when it says none. Pure. */
+export function alsoUnderOf(node) {
+    const list = node?.alsoUnder;
+    if (!Array.isArray(list))
+        return [];
+    return [...new Set(list.filter((one) => typeof one === 'string' && SPACE_ID.test(one)))];
+}
+/**
+ * 2.159.0. Every space listed under another parent (`alsoUnder`), by that parent's home path of ids joined with `/`,
+ * in tree order. A parent id counts only when it names exactly one space of the tree (ids a host makes are unique; two
+ * older parts may share one, and such an id names no parent), is not the space itself and is not its home parent.
+ * Root is no such parent: it holds every space already. Pure.
+ */
+export function alsoListed(tree) {
+    const all = eachSpace(tree);
+    const out = new Map();
+    if (!all.some(({ node }) => alsoUnderOf(node).length))
+        return out;
+    const found = new Map();
+    for (const { node, path } of all)
+        found.set(node.id, found.has(node.id) ? null : path);
+    for (const { node, path } of all) {
+        const home = path.slice(0, -1).join('/');
+        for (const parent of alsoUnderOf(node)) {
+            const at = found.get(parent);
+            if (!at || parent === node.id || at.join('/') === home)
+                continue;
+            const key = at.join('/');
+            const list = out.get(key);
+            if (list)
+                list.push({ node, ids: path });
+            else
+                out.set(key, [{ node, ids: path }]);
+        }
+    }
+    return out;
+}
+/**
+ * 2.159.0. The home path of ids of the one space a parent id names, or null when it names none or several. What a
+ * host resolves an `alsoUnder` entry, or an `addParent`'s parent named by id, with. Pure.
+ */
+export function spaceIdsById(tree, id) {
+    let found = null;
+    for (const { node, path } of eachSpace(tree)) {
+        if (node.id !== id)
+            continue;
+        if (found)
+            return null;
+        found = path;
+    }
+    return found;
+}
 /**
  * A project's whole tree of spaces, top-level first, in order: at most `LIMITS.SPACES` spaces and
  * `LIMITS.SPACE_DEPTH` levels, and no two siblings sharing an id.
@@ -135,21 +212,44 @@ export function doorSpace(args) {
     }
     return SPACE_ID.test(parts[0] ?? '') ? { id: parts[0] } : null;
 }
+/** The steps, with names, of the home path of ids `ids` (every one there). */
+function stepsOf(tree, ids) {
+    const path = [];
+    let level = tree;
+    for (const id of ids) {
+        const node = level.find((one) => one.id === id);
+        path.push({ id: node.id, name: node.name });
+        level = node.children;
+    }
+    return path;
+}
 /**
  * Which space of a tree a door argument names: its path, steps with names. A path must exist step by
  * step; one id must name exactly one space anywhere in the tree, else the answer says where it is
- * ambiguous and asks for the path. Pure.
+ * ambiguous and asks for the path. Pure. 2.159.0: a path may go through a parent a space is also listed
+ * under (`alsoUnder`): either path names the one space, and the answer is always its HOME path.
  */
 export function findSpace(tree, asked) {
     if ('ids' in asked) {
-        const path = [];
+        let path = [];
         let level = tree;
+        let listed = null;
         for (const id of asked.ids) {
-            const node = level.find((one) => one.id === id);
+            let node = level.find((one) => one.id === id);
+            if (node)
+                path.push({ id: node.id, name: node.name });
+            else if (path.length) {
+                /* Not a child here: one listed here from its home elsewhere, then the path goes on from its home. */
+                listed ??= alsoListed(tree);
+                const there = listed.get(spaceIdsOf(path).join('/'))?.find((one) => one.node.id === id);
+                if (there) {
+                    node = there.node;
+                    path = stepsOf(tree, there.ids);
+                }
+            }
             if (!node) {
                 return { ok: false, why: `There is no space ${id} ${path.length ? `in ${spaceSaid(path)}` : 'at the top of this project'}.` };
             }
-            path.push({ id: node.id, name: node.name });
             level = node.children;
         }
         return { ok: true, path };
@@ -185,7 +285,8 @@ export function spaceOf(tree, ids, picked = []) {
     const path = spaceAt(tree, ids);
     if (!path)
         return null;
-    const node = nodeAt(tree, ids);
+    /* Its home path (2.159.0: `ids` may go through a parent it is also listed under). */
+    const node = nodeAt(tree, spaceIdsOf(path));
     const children = new Set((node?.children ?? []).map((child) => child.id));
     const kept = picked.filter((id) => children.has(id));
     if (kept.length === 1) {
@@ -198,6 +299,7 @@ export function spaceOf(tree, ids, picked = []) {
  * 2.135.0. Every space of a tree, depth first, each with its path of ids from the top: the one walk of a tree of spaces,
  * the same at every depth, so a host and a module walk it alike rather than each with a copy. Works on any tree whose
  * nodes have an `id` and `children` of their own kind (`SpaceNode`, `SpaceMapNode`, a map's nodes). Pure.
+ * 2.159.0: each space once, at its home; `rooted` is the walk that shows a space under its other parents too.
  */
 export function eachSpace(tree, above = []) {
     const out = [];

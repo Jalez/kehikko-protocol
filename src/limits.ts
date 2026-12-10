@@ -557,6 +557,11 @@ export const LIMITS = {
   SPACE_DEPTH: 32,
   /** 2.89.0. How many spaces one tree (`spaceTreeSchema`) may hold in all, at every depth. */
   SPACES: 2000,
+  /**
+   * 2.159.0. How many parents one space may be listed under besides its home (`alsoUnder`, `space-parents.ts`). A
+   * space lives in one home; these are the other parents that show it as a sub-space. More are refused.
+   */
+  SPACE_ALSO_UNDER: 8,
   /** 2.121.0. How many links one project's `space-links.json` holds (`space-links.ts`). More are refused; a file with more is read to here. */
   SPACE_LINKS: 500,
   /** 2.121.0. How many blocks links may run into one space. */

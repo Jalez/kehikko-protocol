@@ -65,7 +65,8 @@ export interface SpaceMapNode extends SpaceNode {
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
- * and `section` (`space-sections.ts`), read leniently.
+ * and `section` (`space-sections.ts`), read leniently. 2.159.0: `alsoUnder`, the ids of the other parents it is listed
+ * under (absent for none, and from an older host); the node stays at its home, and `rooted` shows it under each.
  */
 export declare const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>;
 /**
@@ -366,19 +367,19 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     space: string[];
     why: string;
     state: string;
+    parent: "off" | "stopped" | "on" | null;
     finished: boolean;
     turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     watched: number;
-    parent: "off" | "stopped" | "on" | null;
     turnWhy: string;
 }, {
     space: string[];
     state: string;
     why?: string | undefined;
+    parent?: "off" | "stopped" | "on" | null | undefined;
     finished?: boolean | undefined;
     turn?: unknown;
     watched?: number | undefined;
-    parent?: "off" | "stopped" | "on" | null | undefined;
     turnWhy?: unknown;
 }>;
 export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>;
@@ -446,19 +447,19 @@ export declare const spacesStatesResult: z.ZodObject<{
         space: string[];
         why: string;
         state: string;
+        parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
-        parent: "off" | "stopped" | "on" | null;
         turnWhy: string;
     }, {
         space: string[];
         state: string;
         why?: string | undefined;
+        parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
         turn?: unknown;
         watched?: number | undefined;
-        parent?: "off" | "stopped" | "on" | null | undefined;
         turnWhy?: unknown;
     }>, "many">;
     root: z.ZodDefault<z.ZodObject<{
@@ -524,10 +525,10 @@ export declare const spacesStatesResult: z.ZodObject<{
         space: string[];
         why: string;
         state: string;
+        parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
-        parent: "off" | "stopped" | "on" | null;
         turnWhy: string;
     }[];
 }, {
@@ -535,10 +536,10 @@ export declare const spacesStatesResult: z.ZodObject<{
         space: string[];
         state: string;
         why?: string | undefined;
+        parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
         turn?: unknown;
         watched?: number | undefined;
-        parent?: "off" | "stopped" | "on" | null | undefined;
         turnWhy?: unknown;
     }[];
     steps?: {

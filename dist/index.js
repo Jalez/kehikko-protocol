@@ -155,7 +155,11 @@ inboxAsksSchema, INBOX_GO_TO_LABEL, INBOX_ANSWERED_THERE, INBOX_ITEMS_MAX, inbox
 /* 2.89.0: spaces, one nested concept in place of epic → parts. See docs/spaces.md. */
 export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, eachSpace, mapSpaces, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, 
 /* 2.144.0: the children picked in a space. */
-pickedOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, } from './spaces.js';
+pickedOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, 
+/* 2.159.0: a space also listed under other parents. See docs/space-parents.md. */
+ALSO_UNDER_FIELD, withoutEmptyAlsoUnder, alsoUnderOf, alsoListed, spaceIdsById, } from './spaces.js';
+/* 2.159.0: a space with more than one parent: one home, other parents that list it. See docs/space-parents.md. */
+export { parentsOf, placesOf, inAnySubtree, strictlyBelowAny, reaches, alsoParentsOf } from './space-parents.js';
 /* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js';
 export { placeSpaceDefaults } from './door.js';
