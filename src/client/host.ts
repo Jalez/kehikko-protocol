@@ -124,7 +124,7 @@ export function useHost<Kept = unknown>(
     [],
   )
   const openAddress = useCallback(
-    (url: string, options?: { title?: string; intent?: AddressIntent }) => held.current?.openAddress(url, options) ?? Promise.resolve(null),
+    (url: string, options?: { title?: string; intent?: AddressIntent; slot?: string }) => held.current?.openAddress(url, options) ?? Promise.resolve(null),
     [],
   )
   const resize = useCallback((height: number) => held.current?.resize(height), [])

@@ -44,6 +44,12 @@ export const spaceSchema = z
     id: spaceId,
     path: spacePathSchema,
     picked: z.array(spaceId).max(LIMITS.PARTS).default([]),
+    /**
+     * 2.166.0. The branch this space works on: its worktree's branch in the project's repository, as the host made it
+     * (for its conversation's `my_worktree`, or at a start before that). Absent while the space has no worktree, at
+     * Root, in a project with no repository, and from an older host. Dropped, not fatal, when it does not read.
+     */
+    branch: z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/).optional().catch(undefined),
 })
     .refine((space) => space.path[space.path.length - 1]?.id === space.id, {
     message: "a space's id is the last step of its path",

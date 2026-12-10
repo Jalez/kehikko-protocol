@@ -1690,7 +1690,7 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     folder: string;
     module: string;
     session: string;
-    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     program: string;
     lastActive: number;
     reason: string;
@@ -1700,7 +1700,7 @@ export declare const adoptionConversationSchema: z.ZodObject<{
     title: string;
     module: string;
     session: string;
-    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     program: string;
     lastActive: number;
     reason: string;
@@ -1818,7 +1818,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         folder: string;
         module: string;
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
         reason: string;
@@ -1828,7 +1828,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         title: string;
         module: string;
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
         reason: string;
@@ -1939,7 +1939,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         folder: string;
         module: string;
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
         reason: string;
@@ -1999,7 +1999,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         title: string;
         module: string;
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         program: string;
         lastActive: number;
         reason: string;
@@ -2226,15 +2226,15 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -2397,10 +2397,10 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
     text: string;
     until: string | null;
     about: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -2478,10 +2478,10 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
     text: string;
     until: string | null;
     about: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -2629,7 +2629,7 @@ export declare const inboxOverlapSchema: z.ZodObject<{
         module: string;
         session: string;
     };
-    kind: "space" | "ref" | "folder" | "branch";
+    kind: "branch" | "space" | "ref" | "folder";
 }, {
     at: string;
     with: {
@@ -2643,7 +2643,7 @@ export declare const inboxOverlapSchema: z.ZodObject<{
         session: string;
         name?: unknown;
     };
-    kind: "space" | "ref" | "folder" | "branch";
+    kind: "branch" | "space" | "ref" | "folder";
 }>;
 export type InboxOverlap = z.infer<typeof inboxOverlapSchema>;
 /** How many notices and overlaps an answer carries at most. */
@@ -2666,15 +2666,15 @@ export declare const inboxNoticesResult: z.ZodObject<{
             branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
         }, "strip", z.ZodTypeAny, {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         }, {
+            branch?: unknown;
             space?: unknown;
             refs?: unknown;
             paths?: unknown;
-            branch?: unknown;
         }>>>;
         to: z.ZodEffects<z.ZodObject<{
             project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -2837,10 +2837,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
         text: string;
         until: string | null;
         about: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -2918,10 +2918,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
         text: string;
         until: string | null;
         about: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -3067,7 +3067,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
             module: string;
             session: string;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }, {
         at: string;
         with: {
@@ -3081,7 +3081,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
             session: string;
             name?: unknown;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }>, "many">>;
     off: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -3102,10 +3102,10 @@ export declare const inboxNoticesResult: z.ZodObject<{
         text: string;
         until: string | null;
         about: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -3161,7 +3161,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
             module: string;
             session: string;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }[];
     off: {
         id: string;
@@ -3219,7 +3219,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
             session: string;
             name?: unknown;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }[] | undefined;
     off?: {
         id: string;
@@ -3285,15 +3285,15 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
         branch: z.ZodOptional<z.ZodString>;
         space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }>>;
     to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -3386,10 +3386,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     permanent: boolean;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -3407,10 +3407,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     text: string;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -3430,10 +3430,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     permanent: boolean;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -3451,10 +3451,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     text: string;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -3474,10 +3474,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     permanent: boolean;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -3495,10 +3495,10 @@ export declare const inboxNoticeWriteParams: z.ZodEffects<z.ZodEffects<z.ZodObje
     text: string;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;

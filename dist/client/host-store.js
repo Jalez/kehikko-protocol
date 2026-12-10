@@ -35,7 +35,7 @@ export const JSON_KEPT = {
     },
     write: (kept) => JSON.stringify(kept),
 };
-const STEADY = ['passage', 'location', 'address', 'containers', 'parts', 'selection', 'chosen', 'kehikko'];
+const STEADY = ['passage', 'location', 'address', 'addresses', 'containers', 'parts', 'selection', 'chosen', 'kehikko'];
 const NONE = [];
 const NO_CHOICE = {};
 const text = (value) => (typeof value === 'string' && value.trim() ? value : null);
@@ -68,6 +68,7 @@ export function hostFields(context, was, same = {}) {
         passage: context?.passage ?? null,
         location: context?.location ?? null,
         address: context?.address ?? null,
+        addresses: context?.addresses ?? NONE,
         containers: context?.containers ?? NONE,
         parts: context?.parts ?? NONE,
         selection: context?.selection ?? NONE,
@@ -481,6 +482,9 @@ export function hostStore(id, events = {}, options = {}) {
                 params.title = options.title;
             if (options.intent !== undefined)
                 params.intent = options.intent;
+            /* 2.166.0: a pane of its own. A host before it strips the field and opens the page in the one pane. */
+            if (options.slot !== undefined)
+                params.slot = options.slot;
             return live
                 .request('address.open', params)
                 .then((answer) => {

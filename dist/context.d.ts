@@ -604,6 +604,7 @@ export declare const contextSchema: z.ZodObject<{
         url: z.ZodEffects<z.ZodString, string, string>;
         title: z.ZodOptional<z.ZodString>;
         intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         by: z.ZodOptional<z.ZodString>;
         agent: z.ZodOptional<z.ZodLiteral<true>>;
         at: z.ZodOptional<z.ZodString>;
@@ -613,6 +614,7 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     }, {
         url: string;
@@ -620,8 +622,39 @@ export declare const contextSchema: z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     }>>>;
+    /**
+     * 2.166.0. The newest address per sender and slot on this kehikko, newest first, at most `ADDRESS_SLOTS_MOST`
+     * (`withSlotted`): the panes a module that shows pages keeps side by side, one per entry, each opened when its `at`
+     * is new. Addresses with no slot are not here (`address` is). `[]` from an older host and when none was handed over.
+     */
+    addresses: z.ZodDefault<z.ZodCatch<z.ZodArray<z.ZodObject<{
+        url: z.ZodEffects<z.ZodString, string, string>;
+        title: z.ZodOptional<z.ZodString>;
+        intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        by: z.ZodOptional<z.ZodString>;
+        agent: z.ZodOptional<z.ZodLiteral<true>>;
+        at: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }, {
+        url: string;
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        intent?: unknown;
+        slot?: unknown;
+        agent?: true | undefined;
+    }>, "many">>>;
     /**
      * 2.28.0. One thing a module asked to have shown on this kehikko (`view.goto { show }`), or null; see
      * `show.ts`. The host sends it only to a container on the kehikko the move ended on whose manifest
@@ -1022,6 +1055,7 @@ export declare const contextSchema: z.ZodObject<{
             name?: unknown;
         }>, "many">;
         picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         path: {
             id: string;
@@ -1029,6 +1063,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -1036,6 +1071,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>, {
         path: {
             id: string;
@@ -1043,6 +1079,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -1050,6 +1087,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>>>;
     /**
      * 2.136.0. How the open project's `.kehikot/` is laid out: `'tree'` once it mirrors the tree of spaces
@@ -1084,6 +1122,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     } | null;
     epic: string | null;
     parts: {
@@ -1114,6 +1153,7 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     } | null;
     pinned: boolean;
@@ -1146,6 +1186,15 @@ export declare const contextSchema: z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null;
+    addresses: {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }[];
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -1204,6 +1253,7 @@ export declare const contextSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     } | null | undefined;
     epic?: string | null | undefined;
     parts?: {
@@ -1237,6 +1287,7 @@ export declare const contextSchema: z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
     pinned?: boolean | undefined;
@@ -1270,6 +1321,7 @@ export declare const contextSchema: z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null | undefined;
+    addresses?: unknown;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;

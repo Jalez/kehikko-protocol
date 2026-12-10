@@ -64,6 +64,18 @@ export const webAddress = z.string().superRefine((value, ctx) => {
   if (why !== null) ctx.addIssue({ code: z.ZodIssueCode.custom, message: why })
 })
 
+/**
+ * 2.166.0. A slot: the sender's own name for one of the pages it shows at once (`view-1`, `settings`). A module that
+ * shows pages keeps one pane per slot, side by side, each its own page, so a sender with several views opens each in
+ * its own slot and they are seen, and used, together. The same slot again replaces that pane's page. A lowercase
+ * word with dashes, at most 30 characters. No slot is the one page every reader shows, as before.
+ */
+export const ADDRESS_SLOT = /^[a-z][a-z0-9-]{0,29}$/
+export const addressSlot = z.string().regex(ADDRESS_SLOT, 'a slot is a lowercase word with dashes, at most 30 characters')
+
+/** 2.166.0. How many addresses `context.addresses` carries at most: the newest per sender and slot. */
+export const ADDRESS_SLOTS_MOST = 8
+
 /** What a person reads the page as, when the sender knows: trimmed, at most `LIMITS.TITLE`. */
 const addressTitle = z.string().trim().min(1).max(LIMITS.TITLE)
 
@@ -77,6 +89,8 @@ export const sharedAddressSchema = z.object({
   url: webAddress,
   title: addressTitle.optional(),
   intent: z.enum(ADDRESS_INTENTS).catch('show'),
+  /** 2.166.0. The sender's slot for it (`ADDRESS_SLOT`); absent: the one page every reader shows. Dropped, not fatal, when it does not read. */
+  slot: addressSlot.optional().catch(undefined),
   by: z.string().regex(MODULE_ID).optional(),
   agent: z.literal(true).optional(),
   at: z.string().min(1).max(40).optional(),
@@ -108,4 +122,25 @@ export function addressLabel(address: Pick<SharedAddress, 'url' | 'title'>): str
   } catch {
     return address.url
   }
+}
+
+/**
+ * 2.166.0. Whose pane an address goes in: the sender (its module id, or `agent`) and its slot. Two addresses with the
+ * same key are the same pane, the newer replacing the older. An address with no slot has no pane of its own: `null`.
+ */
+export function slotKeyOf(address: Pick<SharedAddress, 'slot' | 'by' | 'agent'>): string | null {
+  if (address.slot === undefined) return null
+  return `${address.by ?? (address.agent ? 'agent' : 'unknown')}/${address.slot}`
+}
+
+/**
+ * 2.166.0. The newest address per sender and slot, newest first, at most `ADDRESS_SLOTS_MOST`: what a host carries
+ * in `context.addresses` after `next` was handed over on top of `was`. Addresses with no slot are left out (they are
+ * `context.address`). Pure; `at` orders them, a missing `at` sorting oldest.
+ */
+export function withSlotted(was: readonly SharedAddress[], next: SharedAddress): SharedAddress[] {
+  const key = slotKeyOf(next)
+  if (key === null) return [...was]
+  const rest = was.filter((one) => slotKeyOf(one) !== key)
+  return [next, ...rest].sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).slice(0, ADDRESS_SLOTS_MOST)
 }

@@ -124,7 +124,7 @@ export interface KeepViewOptions {
 }
 
 /** The fields of a standing that keep their identity while they say the same thing. */
-export type SteadyField = 'passage' | 'location' | 'address' | 'containers' | 'parts' | 'selection' | 'chosen' | 'kehikko'
+export type SteadyField = 'passage' | 'location' | 'address' | 'addresses' | 'containers' | 'parts' | 'selection' | 'chosen' | 'kehikko'
 
 /** A page's own rule for "the same", per field: `(was, now) => true` keeps the object it was. */
 export type Steadiness = { [Field in SteadyField]?: (was: HostFields[Field], now: HostFields[Field]) => boolean }
@@ -165,6 +165,11 @@ export interface HostFields {
    * moved. A module that shows pages opens it when `addressIsNews`.
    */
   address: SharedAddress | null
+  /**
+   * 2.166.0. The newest address per sender and slot on this kehikko (`context.addresses`), newest first: the panes a
+   * module that shows pages keeps side by side. `[]` from an older host. The same array while it says the same thing.
+   */
+  addresses: readonly SharedAddress[]
   containers: readonly CanvasContainer[]
   /** The parts of the open epic, with which are picked out. Empty is the whole epic. */
   parts: readonly EpicPart[]
@@ -262,7 +267,7 @@ export interface HostActions<Kept = unknown> {
    * answer `address.open` (`answers`), or it did not answer in the shape `addressOpenResult` says.
    * Never rejects. A page that gets `null` or `declined` may do what it did before, on the press.
    */
-  openAddress: (url: string, options?: { title?: string; intent?: AddressIntent }) => Promise<AddressOpenResult | null>
+  openAddress: (url: string, options?: { title?: string; intent?: AddressIntent; slot?: string }) => Promise<AddressOpenResult | null>
   /** Ask the host something. Rejects with `HostRefused`, always; safe before the greeting. Stable. */
   request: (method: string, params?: Record<string, unknown>, options?: AskOptions) => Promise<unknown>
   resize: (height: number) => void
@@ -298,7 +303,7 @@ export interface HostStore<Kept = unknown> extends HostActions<Kept> {
   connection: () => Connection | null
 }
 
-const STEADY: readonly SteadyField[] = ['passage', 'location', 'address', 'containers', 'parts', 'selection', 'chosen', 'kehikko']
+const STEADY: readonly SteadyField[] = ['passage', 'location', 'address', 'addresses', 'containers', 'parts', 'selection', 'chosen', 'kehikko']
 const NONE: readonly never[] = []
 const NO_CHOICE: FilterChoice = {}
 const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null)
@@ -330,6 +335,7 @@ export function hostFields(context: ModuleContext | null, was?: HostFields, same
     passage: context?.passage ?? null,
     location: context?.location ?? null,
     address: context?.address ?? null,
+    addresses: context?.addresses ?? NONE,
     containers: context?.containers ?? NONE,
     parts: context?.parts ?? NONE,
     selection: context?.selection ?? NONE,
@@ -700,6 +706,8 @@ export function hostStore<Kept = unknown>(
       const params: Record<string, unknown> = { url }
       if (options.title !== undefined) params.title = options.title
       if (options.intent !== undefined) params.intent = options.intent
+      /* 2.166.0: a pane of its own. A host before it strips the field and opens the page in the one pane. */
+      if (options.slot !== undefined) params.slot = options.slot
       return live
         .request('address.open', params)
         .then((answer) => {

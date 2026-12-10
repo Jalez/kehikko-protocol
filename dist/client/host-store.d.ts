@@ -82,7 +82,7 @@ export interface KeepViewOptions {
     events?: PointerTarget | null;
 }
 /** The fields of a standing that keep their identity while they say the same thing. */
-export type SteadyField = 'passage' | 'location' | 'address' | 'containers' | 'parts' | 'selection' | 'chosen' | 'kehikko';
+export type SteadyField = 'passage' | 'location' | 'address' | 'addresses' | 'containers' | 'parts' | 'selection' | 'chosen' | 'kehikko';
 /** A page's own rule for "the same", per field: `(was, now) => true` keeps the object it was. */
 export type Steadiness = {
     [Field in SteadyField]?: (was: HostFields[Field], now: HostFields[Field]) => boolean;
@@ -123,6 +123,11 @@ export interface HostFields {
      * moved. A module that shows pages opens it when `addressIsNews`.
      */
     address: SharedAddress | null;
+    /**
+     * 2.166.0. The newest address per sender and slot on this kehikko (`context.addresses`), newest first: the panes a
+     * module that shows pages keeps side by side. `[]` from an older host. The same array while it says the same thing.
+     */
+    addresses: readonly SharedAddress[];
     containers: readonly CanvasContainer[];
     /** The parts of the open epic, with which are picked out. Empty is the whole epic. */
     parts: readonly EpicPart[];
@@ -221,6 +226,7 @@ export interface HostActions<Kept = unknown> {
     openAddress: (url: string, options?: {
         title?: string;
         intent?: AddressIntent;
+        slot?: string;
     }) => Promise<AddressOpenResult | null>;
     /** Ask the host something. Rejects with `HostRefused`, always; safe before the greeting. Stable. */
     request: (method: string, params?: Record<string, unknown>, options?: AskOptions) => Promise<unknown>;

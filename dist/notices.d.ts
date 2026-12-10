@@ -81,15 +81,15 @@ export declare const noticeAboutSchema: z.ZodObject<{
     branch: z.ZodOptional<z.ZodString>;
     space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
+    branch?: string | undefined;
     space?: string[] | undefined;
     refs?: string[] | undefined;
     paths?: string[] | undefined;
-    branch?: string | undefined;
 }, {
+    branch?: string | undefined;
     space?: string[] | undefined;
     refs?: string[] | undefined;
     paths?: string[] | undefined;
-    branch?: string | undefined;
 }>;
 export type NoticeAbout = z.infer<typeof noticeAboutSchema>;
 /** Who a notice is for: the whole project (every session in it), or a place — a message's (`messagePlaceSchema`). Exactly one. */
@@ -214,15 +214,15 @@ export declare const noticeFields: {
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -366,15 +366,15 @@ export declare const aNotice: <T extends z.ZodRawShape>(more: T) => z.ZodEffects
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -516,15 +516,15 @@ export declare const aNotice: <T extends z.ZodRawShape>(more: T) => z.ZodEffects
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -666,15 +666,15 @@ export declare const aNotice: <T extends z.ZodRawShape>(more: T) => z.ZodEffects
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -816,15 +816,15 @@ export declare const aNotice: <T extends z.ZodRawShape>(more: T) => z.ZodEffects
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -966,15 +966,15 @@ export declare const aNotice: <T extends z.ZodRawShape>(more: T) => z.ZodEffects
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -1117,15 +1117,15 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         space: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: unknown;
         space?: unknown;
         refs?: unknown;
         paths?: unknown;
-        branch?: unknown;
     }>>>;
     to: z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -1261,10 +1261,10 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
     text: string;
     until: string | null;
     about: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -1328,10 +1328,10 @@ export declare const noticeSchema: z.ZodEffects<z.ZodObject<{
     text: string;
     until: string | null;
     about: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     };
     to: {
         project?: true | undefined;
@@ -1399,7 +1399,7 @@ export declare const endedNoticeSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+    why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
 }, {
     at: string;
     id: number;
@@ -1467,7 +1467,7 @@ export declare const overlapSchema: z.ZodObject<{
             space?: string[] | null | undefined;
         } | null;
     };
-    kind: "space" | "ref" | "folder" | "branch";
+    kind: "branch" | "space" | "ref" | "folder";
 }, {
     at: string;
     with: {
@@ -1476,7 +1476,7 @@ export declare const overlapSchema: z.ZodObject<{
         name?: unknown;
         place?: unknown;
     };
-    kind: "space" | "ref" | "folder" | "branch";
+    kind: "branch" | "space" | "ref" | "folder";
 }>;
 export type Overlap = z.infer<typeof overlapSchema>;
 /** What says an overlap is the same one: its kind, what is shared and the other session. */
@@ -1495,13 +1495,13 @@ export declare const workFactsSchema: z.ZodObject<{
     changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
 }, "strip", z.ZodTypeAny, {
     folder: string;
-    changed?: string[] | undefined;
     branch?: string | undefined;
+    changed?: string[] | undefined;
     checkout?: "main" | "linked" | undefined;
 }, {
     folder: string;
-    changed?: unknown;
     branch?: unknown;
+    changed?: unknown;
     checkout?: unknown;
 }>;
 export type WorkFacts = z.infer<typeof workFactsSchema>;
@@ -1534,13 +1534,13 @@ export declare const sessionFactsSchema: z.ZodObject<{
         changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
     }, "strip", z.ZodTypeAny, {
         folder: string;
-        changed?: string[] | undefined;
         branch?: string | undefined;
+        changed?: string[] | undefined;
         checkout?: "main" | "linked" | undefined;
     }, {
         folder: string;
-        changed?: unknown;
         branch?: unknown;
+        changed?: unknown;
         checkout?: unknown;
     }>, "many">>>;
     refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
@@ -1549,8 +1549,8 @@ export declare const sessionFactsSchema: z.ZodObject<{
     refs?: string[] | undefined;
     work?: {
         folder: string;
-        changed?: string[] | undefined;
         branch?: string | undefined;
+        changed?: string[] | undefined;
         checkout?: "main" | "linked" | undefined;
     }[] | undefined;
     working?: boolean | undefined;
@@ -1600,11 +1600,11 @@ export declare const noticeMetSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    by: "path" | "ref" | "branch";
+    by: "path" | "branch" | "ref";
 }, {
     at: string;
     id: number;
-    by: "path" | "ref" | "branch";
+    by: "path" | "branch" | "ref";
 }>;
 export type NoticeMet = z.infer<typeof noticeMetSchema>;
 /**
@@ -1630,10 +1630,10 @@ export declare const noticeBoardSchema: z.ZodObject<{
         text: string;
         until: string | null;
         about: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -1665,7 +1665,7 @@ export declare const noticeBoardSchema: z.ZodObject<{
     ended: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
         id: number;
-        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+        why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
     }[], unknown>;
     overlaps: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
@@ -1680,12 +1680,12 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }[], unknown>;
     met: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
         at: string;
         id: number;
-        by: "path" | "ref" | "branch";
+        by: "path" | "branch" | "ref";
     }[], unknown>;
 }, "strip", z.ZodTypeAny, {
     more: number;
@@ -1696,10 +1696,10 @@ export declare const noticeBoardSchema: z.ZodObject<{
         text: string;
         until: string | null;
         about: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         };
         to: {
             project?: true | undefined;
@@ -1740,17 +1740,17 @@ export declare const noticeBoardSchema: z.ZodObject<{
                 space?: string[] | null | undefined;
             } | null;
         };
-        kind: "space" | "ref" | "folder" | "branch";
+        kind: "branch" | "space" | "ref" | "folder";
     }[];
     ended: {
         at: string;
         id: number;
-        why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+        why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
     }[];
     met: {
         at: string;
         id: number;
-        by: "path" | "ref" | "branch";
+        by: "path" | "branch" | "ref";
     }[];
 }, {
     more?: unknown;
@@ -1816,15 +1816,15 @@ export declare const noticePostParams: z.ZodObject<{
         branch: z.ZodOptional<z.ZodString>;
         space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }, {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     }>>;
     to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
         project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -1914,10 +1914,10 @@ export declare const noticePostParams: z.ZodObject<{
     text: string;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;
@@ -1934,10 +1934,10 @@ export declare const noticePostParams: z.ZodObject<{
     text: string;
     id?: number | undefined;
     about?: {
+        branch?: string | undefined;
         space?: string[] | undefined;
         refs?: string[] | undefined;
         paths?: string[] | undefined;
-        branch?: string | undefined;
     } | undefined;
     to?: {
         project?: true | undefined;

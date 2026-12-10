@@ -12,7 +12,7 @@ import { settingKeySchema } from './settings.js';
  * `passageSchema` and `filterChoiceSchema` come from `wire.ts` so that both directions share one
  * definition; `wire.ts` imports nothing from here.
  */
-import { ADDRESS_INTENTS, DISPOSITIONS, LOCATION_INTENTS, codeLocationSchema, filterChoiceSchema, passageSchema, webAddress } from './wire.js';
+import { ADDRESS_INTENTS, addressSlot, DISPOSITIONS, LOCATION_INTENTS, codeLocationSchema, filterChoiceSchema, passageSchema, webAddress } from './wire.js';
 import { TRACKER_DETAILS, trackerColumnsResult, trackerImageResult, trackerReadingResult, trackerRefreshResult } from './tracker.js';
 import { PART_ID, partListSchema, partsSchema } from './parts.js';
 import { dispositionSchema } from './context.js';
@@ -584,6 +584,8 @@ export const methodParams = {
         url: webAddress,
         title: z.string().trim().min(1).max(LIMITS.TITLE).optional(),
         intent: z.enum(ADDRESS_INTENTS).optional(),
+        /** 2.166.0. Open it in this slot (`ADDRESS_SLOT`): its own pane, beside the sender's other slots. A host before 2.166.0 strips it. */
+        slot: addressSlot.optional(),
     }),
     /**
      * Ask the host to put this container's filters somewhere. A request: the host may refuse for any reason. A

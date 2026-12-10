@@ -2027,6 +2027,7 @@ export declare const helloSchema: z.ZodObject<{
             url: z.ZodEffects<z.ZodString, string, string>;
             title: z.ZodOptional<z.ZodString>;
             intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+            slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             by: z.ZodOptional<z.ZodString>;
             agent: z.ZodOptional<z.ZodLiteral<true>>;
             at: z.ZodOptional<z.ZodString>;
@@ -2036,6 +2037,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         }, {
             url: string;
@@ -2043,8 +2045,34 @@ export declare const helloSchema: z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         }>>>;
+        addresses: z.ZodDefault<z.ZodCatch<z.ZodArray<z.ZodObject<{
+            url: z.ZodEffects<z.ZodString, string, string>;
+            title: z.ZodOptional<z.ZodString>;
+            intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+            slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            by: z.ZodOptional<z.ZodString>;
+            agent: z.ZodOptional<z.ZodLiteral<true>>;
+            at: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }, {
+            url: string;
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            intent?: unknown;
+            slot?: unknown;
+            agent?: true | undefined;
+        }>, "many">>>;
         show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             subject: z.ZodString;
             id: z.ZodString;
@@ -2356,6 +2384,7 @@ export declare const helloSchema: z.ZodObject<{
                 name?: unknown;
             }>, "many">;
             picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             path: {
                 id: string;
@@ -2363,6 +2392,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         }, {
             path: {
                 id: string;
@@ -2370,6 +2400,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         }>, {
             path: {
                 id: string;
@@ -2377,6 +2408,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         }, {
             path: {
                 id: string;
@@ -2384,6 +2416,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         }>>>;
         storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
         agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
@@ -2404,6 +2437,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         } | null;
         epic: string | null;
         parts: {
@@ -2434,6 +2468,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -2466,6 +2501,15 @@ export declare const helloSchema: z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null;
+        addresses: {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }[];
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -2524,6 +2568,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         } | null | undefined;
         epic?: string | null | undefined;
         parts?: {
@@ -2557,6 +2602,7 @@ export declare const helloSchema: z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -2590,6 +2636,7 @@ export declare const helloSchema: z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
+        addresses?: unknown;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -2698,6 +2745,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         } | null;
         epic: string | null;
         parts: {
@@ -2728,6 +2776,7 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -2760,6 +2809,15 @@ export declare const helloSchema: z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null;
+        addresses: {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }[];
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -2831,6 +2889,7 @@ export declare const helloSchema: z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         } | null | undefined;
         epic?: string | null | undefined;
         parts?: {
@@ -2864,6 +2923,7 @@ export declare const helloSchema: z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -2897,6 +2957,7 @@ export declare const helloSchema: z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
+        addresses?: unknown;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -3122,6 +3183,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         url: z.ZodEffects<z.ZodString, string, string>;
         title: z.ZodOptional<z.ZodString>;
         intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         by: z.ZodOptional<z.ZodString>;
         agent: z.ZodOptional<z.ZodLiteral<true>>;
         at: z.ZodOptional<z.ZodString>;
@@ -3131,6 +3193,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     }, {
         url: string;
@@ -3138,8 +3201,34 @@ export declare const contextMessageSchema: z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     }>>>;
+    addresses: z.ZodDefault<z.ZodCatch<z.ZodArray<z.ZodObject<{
+        url: z.ZodEffects<z.ZodString, string, string>;
+        title: z.ZodOptional<z.ZodString>;
+        intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        by: z.ZodOptional<z.ZodString>;
+        agent: z.ZodOptional<z.ZodLiteral<true>>;
+        at: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }, {
+        url: string;
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        intent?: unknown;
+        slot?: unknown;
+        agent?: true | undefined;
+    }>, "many">>>;
     show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         subject: z.ZodString;
         id: z.ZodString;
@@ -3451,6 +3540,7 @@ export declare const contextMessageSchema: z.ZodObject<{
             name?: unknown;
         }>, "many">;
         picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         path: {
             id: string;
@@ -3458,6 +3548,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -3465,6 +3556,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>, {
         path: {
             id: string;
@@ -3472,6 +3564,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -3479,6 +3572,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>>>;
     storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
     agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
@@ -3503,6 +3597,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     } | null;
     epic: string | null;
     parts: {
@@ -3533,6 +3628,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     } | null;
     pinned: boolean;
@@ -3566,6 +3662,15 @@ export declare const contextMessageSchema: z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null;
+    addresses: {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }[];
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -3626,6 +3731,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     } | null | undefined;
     epic?: string | null | undefined;
     parts?: {
@@ -3659,6 +3765,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
     pinned?: boolean | undefined;
@@ -3692,6 +3799,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null | undefined;
+    addresses?: unknown;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;
@@ -4741,6 +4849,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             url: z.ZodEffects<z.ZodString, string, string>;
             title: z.ZodOptional<z.ZodString>;
             intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+            slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             by: z.ZodOptional<z.ZodString>;
             agent: z.ZodOptional<z.ZodLiteral<true>>;
             at: z.ZodOptional<z.ZodString>;
@@ -4750,6 +4859,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         }, {
             url: string;
@@ -4757,8 +4867,34 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         }>>>;
+        addresses: z.ZodDefault<z.ZodCatch<z.ZodArray<z.ZodObject<{
+            url: z.ZodEffects<z.ZodString, string, string>;
+            title: z.ZodOptional<z.ZodString>;
+            intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+            slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            by: z.ZodOptional<z.ZodString>;
+            agent: z.ZodOptional<z.ZodLiteral<true>>;
+            at: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }, {
+            url: string;
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            intent?: unknown;
+            slot?: unknown;
+            agent?: true | undefined;
+        }>, "many">>>;
         show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             subject: z.ZodString;
             id: z.ZodString;
@@ -5070,6 +5206,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
                 name?: unknown;
             }>, "many">;
             picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             path: {
                 id: string;
@@ -5077,6 +5214,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         }, {
             path: {
                 id: string;
@@ -5084,6 +5222,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         }>, {
             path: {
                 id: string;
@@ -5091,6 +5230,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         }, {
             path: {
                 id: string;
@@ -5098,6 +5238,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         }>>>;
         storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
         agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
@@ -5118,6 +5259,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         } | null;
         epic: string | null;
         parts: {
@@ -5148,6 +5290,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -5180,6 +5323,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null;
+        addresses: {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }[];
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -5238,6 +5390,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         } | null | undefined;
         epic?: string | null | undefined;
         parts?: {
@@ -5271,6 +5424,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -5304,6 +5458,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
+        addresses?: unknown;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -5412,6 +5567,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked: string[];
+            branch?: string | undefined;
         } | null;
         epic: string | null;
         parts: {
@@ -5442,6 +5598,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             title?: string | undefined;
+            slot?: string | undefined;
             agent?: true | undefined;
         } | null;
         pinned: boolean;
@@ -5474,6 +5631,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null;
+        addresses: {
+            url: string;
+            intent: "show";
+            at?: string | undefined;
+            by?: string | undefined;
+            title?: string | undefined;
+            slot?: string | undefined;
+            agent?: true | undefined;
+        }[];
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -5545,6 +5711,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             }[];
             id: string;
             picked?: string[] | undefined;
+            branch?: unknown;
         } | null | undefined;
         epic?: string | null | undefined;
         parts?: {
@@ -5578,6 +5745,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             by?: string | undefined;
             title?: string | undefined;
             intent?: unknown;
+            slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
         pinned?: boolean | undefined;
@@ -5611,6 +5779,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             endLine?: number | undefined;
             commit?: string | undefined;
         } | null | undefined;
+        addresses?: unknown;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -5830,6 +5999,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         url: z.ZodEffects<z.ZodString, string, string>;
         title: z.ZodOptional<z.ZodString>;
         intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         by: z.ZodOptional<z.ZodString>;
         agent: z.ZodOptional<z.ZodLiteral<true>>;
         at: z.ZodOptional<z.ZodString>;
@@ -5839,6 +6009,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     }, {
         url: string;
@@ -5846,8 +6017,34 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     }>>>;
+    addresses: z.ZodDefault<z.ZodCatch<z.ZodArray<z.ZodObject<{
+        url: z.ZodEffects<z.ZodString, string, string>;
+        title: z.ZodOptional<z.ZodString>;
+        intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+        slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        by: z.ZodOptional<z.ZodString>;
+        agent: z.ZodOptional<z.ZodLiteral<true>>;
+        at: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }, {
+        url: string;
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        intent?: unknown;
+        slot?: unknown;
+        agent?: true | undefined;
+    }>, "many">>>;
     show: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         subject: z.ZodString;
         id: z.ZodString;
@@ -6159,6 +6356,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             name?: unknown;
         }>, "many">;
         picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         path: {
             id: string;
@@ -6166,6 +6364,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -6173,6 +6372,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>, {
         path: {
             id: string;
@@ -6180,6 +6380,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     }, {
         path: {
             id: string;
@@ -6187,6 +6388,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     }>>>;
     storage: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["tree"]>>>>;
     agent: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodObject<{
@@ -6211,6 +6413,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked: string[];
+        branch?: string | undefined;
     } | null;
     epic: string | null;
     parts: {
@@ -6241,6 +6444,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         title?: string | undefined;
+        slot?: string | undefined;
         agent?: true | undefined;
     } | null;
     pinned: boolean;
@@ -6274,6 +6478,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null;
+    addresses: {
+        url: string;
+        intent: "show";
+        at?: string | undefined;
+        by?: string | undefined;
+        title?: string | undefined;
+        slot?: string | undefined;
+        agent?: true | undefined;
+    }[];
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -6334,6 +6547,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         }[];
         id: string;
         picked?: string[] | undefined;
+        branch?: unknown;
     } | null | undefined;
     epic?: string | null | undefined;
     parts?: {
@@ -6367,6 +6581,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         by?: string | undefined;
         title?: string | undefined;
         intent?: unknown;
+        slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
     pinned?: boolean | undefined;
@@ -6400,6 +6615,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         endLine?: number | undefined;
         commit?: string | undefined;
     } | null | undefined;
+    addresses?: unknown;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;

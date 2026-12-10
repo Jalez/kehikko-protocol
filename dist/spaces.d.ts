@@ -75,6 +75,12 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
         name?: unknown;
     }>, "many">;
     picked: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * 2.166.0. The branch this space works on: its worktree's branch in the project's repository, as the host made it
+     * (for its conversation's `my_worktree`, or at a start before that). Absent while the space has no worktree, at
+     * Root, in a project with no repository, and from an older host. Dropped, not fatal, when it does not read.
+     */
+    branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     path: {
         id: string;
@@ -82,6 +88,7 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     }[];
     id: string;
     picked: string[];
+    branch?: string | undefined;
 }, {
     path: {
         id: string;
@@ -89,6 +96,7 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     }[];
     id: string;
     picked?: string[] | undefined;
+    branch?: unknown;
 }>, {
     path: {
         id: string;
@@ -96,6 +104,7 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     }[];
     id: string;
     picked: string[];
+    branch?: string | undefined;
 }, {
     path: {
         id: string;
@@ -103,6 +112,7 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     }[];
     id: string;
     picked?: string[] | undefined;
+    branch?: unknown;
 }>;
 export type Space = z.infer<typeof spaceSchema>;
 /** One space of a tree, with the spaces it holds, in their order. */
