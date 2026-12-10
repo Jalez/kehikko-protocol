@@ -274,6 +274,7 @@ export {
   messageToolsFor,
   messageWaker,
   messageDelivery,
+  knockNames,
   DELIVERY_KEEP_MS,
   ASLEEP_EVERY_MS,
   DELIVERY_SAFETY_MS,

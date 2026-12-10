@@ -18,6 +18,8 @@ import {
   type MessagePlace,
   type MessageSendResult,
 } from '../agent-messages.js'
+import { createHash } from 'node:crypto'
+
 import { LIMITS } from '../limits.js'
 import { askHost, type AskedHost, type AskHostOptions } from './ask.js'
 
@@ -399,6 +401,17 @@ export const DELIVERY_SAFETY_MS = 5 * 60_000
  */
 export const DELIVERY_RETRY_MS = 10_000
 
+/**
+ * 2.162.0. The ids a host may name a delivery session by in a knock (`agentDeliverParams.sessions`): the id it keeps a
+ * conversation by — its module's id for it, at most `LIMITS.SHOW_ID` long — and, for one it knows only by its place
+ * token, that token's digest. The host's `sessionIdOf` is the same rule.
+ */
+export function knockNames(session: Pick<DeliverySession, 'key' | 'token'>): string[] {
+  const names = [session.key.slice(0, LIMITS.SHOW_ID)]
+  if (session.token) names.push(`t-${createHash('sha256').update(session.token).digest('base64url').slice(0, 16)}`)
+  return names
+}
+
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export const DELIVERY_KEEP_MS = 10 * 60_000
 
@@ -407,8 +420,12 @@ export interface MessageDelivery {
    * A KNOCK (2.103.0): the host says messages changed (the `agent.delivery` route calls this). Every
    * session is asked about now, then looked at as `look` does. Resolves to how many sessions were typed
    * into or resumed. Safe to call from the route, as every module does.
+   *
+   * 2.162.0: `sessions`, the knock's own (`agentDeliverParams.sessions`): only the sessions it names are asked about
+   * (`knockNames`); absent, every one, as before. Before it, one message to one session made the module ask the host
+   * about every session it runs — each ask a server-pass check back at the module.
    */
-  tick(): Promise<number>
+  tick(sessions?: readonly string[]): Promise<number>
   /**
    * One look of the timer: what `start` runs every `everyMs`. LOCAL — it lists the sessions and applies
    * what is already known (`settleMs`, an idle session that a message waits for) — and asks the host
@@ -465,8 +482,8 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
   >()
   let resumes: number[] = []
   let busy = false
-  /* A knock came while a look was running: every session is asked about in the next look. */
-  let knocked = false
+  /* A knock came while a look was running: the sessions it named (`true`: every one) are asked about in the next look. */
+  let knocked: Set<string> | boolean = false
   let timer: ReturnType<typeof setInterval> | null = null
 
   async function look(): Promise<number> {
@@ -490,7 +507,7 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
         let mem = memory.get(one.key)
         if (!mem) memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }))
         mem.seenAt = at
-        if (knock) mem.dirty = true
+        if (knock === true || (knock && knockNames(one).some((name) => knock.has(name)))) mem.dirty = true
         if (one.state === 'idle') mem.idleSince ??= at
         else mem.idleSince = null
         const armed = one.own && Boolean(one.token) && one.wake && !(one.state === 'asleep' && !resume)
@@ -593,9 +610,10 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
     return done
   }
 
-  /** A knock: every session is asked about in this look (or the next, when one is running). */
-  async function knock(): Promise<number> {
-    knocked = true
+  /** A knock: the sessions it names (none named: every one) are asked about in this look (or the next, when one is running). */
+  async function knock(sessions?: readonly string[]): Promise<number> {
+    if (sessions === undefined || knocked === true) knocked = true
+    else knocked = new Set([...(knocked || []), ...sessions])
     return look()
   }
 

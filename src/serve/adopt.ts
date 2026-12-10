@@ -2,7 +2,7 @@ import { launchHeaders, launchSecret } from './secret.js'
 import { randomBytes } from 'node:crypto'
 
 import { placeIssueSchema, type PlaceIssue } from '../door.js'
-import { agentDeliverParams, agentDeliverResult, type AgentDeliverResult } from '../services.js'
+import { agentDeliverParams, agentDeliverResult, type AgentDeliverParams, type AgentDeliverResult } from '../services.js'
 import type { Reply } from './doors.js'
 import { frameOrigins } from './origins.js'
 
@@ -73,17 +73,20 @@ export async function issuePlaceToken(
  * it to `deliver` (the module's own: wake its idle sessions in that project that have messages
  * waiting, and say how many), and answer `agentDeliverResult`. A knock grants nothing — what a session
  * may read is the host's to say when the module asks — so the route needs no ticket.
+ *
+ * 2.162.0: `deliver` is handed the whole knock too, so it can pass `knock.sessions` to `messageDelivery`'s `tick`
+ * and ask about those sessions alone.
  */
 export async function deliveryReply(
   method: string,
   body: unknown,
-  deliver: (project: string) => Promise<number | AgentDeliverResult>,
+  deliver: (project: string, knock: AgentDeliverParams) => Promise<number | AgentDeliverResult>,
 ): Promise<Reply> {
   if (method !== 'POST') return { status: 405, body: { ok: false, error: 'this door takes POST' } }
   const read = agentDeliverParams.safeParse(body)
   if (!read.success) return { status: 400, body: { ok: false, error: 'a knock is { project }: the project folder whose messages changed' } }
   try {
-    const done = await deliver(read.data.project)
+    const done = await deliver(read.data.project, read.data)
     const result = typeof done === 'number' ? { outcome: done > 0 ? 'delivered' : 'none', delivered: done } : done
     return { status: 200, body: agentDeliverResult.parse(result) }
   } catch (error) {

@@ -207,6 +207,12 @@ export declare const DELIVERY_SAFETY_MS: number;
  * Before it, a failed ask was made again at every look, every `WAKE_EVERY_MS`, for as long as the session was listed.
  */
 export declare const DELIVERY_RETRY_MS = 10000;
+/**
+ * 2.162.0. The ids a host may name a delivery session by in a knock (`agentDeliverParams.sessions`): the id it keeps a
+ * conversation by — its module's id for it, at most `LIMITS.SHOW_ID` long — and, for one it knows only by its place
+ * token, that token's digest. The host's `sessionIdOf` is the same rule.
+ */
+export declare function knockNames(session: Pick<DeliverySession, 'key' | 'token'>): string[];
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export declare const DELIVERY_KEEP_MS: number;
 export interface MessageDelivery {
@@ -214,8 +220,12 @@ export interface MessageDelivery {
      * A KNOCK (2.103.0): the host says messages changed (the `agent.delivery` route calls this). Every
      * session is asked about now, then looked at as `look` does. Resolves to how many sessions were typed
      * into or resumed. Safe to call from the route, as every module does.
+     *
+     * 2.162.0: `sessions`, the knock's own (`agentDeliverParams.sessions`): only the sessions it names are asked about
+     * (`knockNames`); absent, every one, as before. Before it, one message to one session made the module ask the host
+     * about every session it runs — each ask a server-pass check back at the module.
      */
-    tick(): Promise<number>;
+    tick(sessions?: readonly string[]): Promise<number>;
     /**
      * One look of the timer: what `start` runs every `everyMs`. LOCAL — it lists the sessions and applies
      * what is already known (`settleMs`, an idle session that a message waits for) — and asks the host

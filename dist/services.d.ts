@@ -1770,6 +1770,7 @@ export type AgentSetup = z.infer<typeof agentSetupSchema>;
  *   asks the host what each of its sessions may read (`messages.read`, under its own pass and the
  *   session's token), so the route grants nothing and reveals nothing: anyone may knock. Answers
  *   `agentDeliverResult`. The host knocks after a message is kept, at most once a second per project.
+ *   Since 2.162.0 a knock names the sessions it is for (`sessions`), so a module asks about those alone.
  * - `adopt`: one sentence for a conversation the host does not know, saying how it is placed with
  *   this module (`Type /kehikot-here in it.`). A host says it after `In <program>:` (`adoptWays`).
  */
@@ -1795,12 +1796,20 @@ export declare const agentDeliverParams: z.ZodObject<{
     project: z.ZodString;
     /** 2.114.0. The project's notice board changed (`notices.read`): what a live session is handed at its next hook may be old. Never a reason to type into or wake one. */
     notices: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    /**
+     * 2.162.0. The only sessions of this module a message was kept for, by the id the host names them by in a message's
+     * `to.session.session` (`knockNames`). Absent: any of them may have news (a message to a place, to a module, or a
+     * host older than 2.162.0); `[]`: none (a knock about the notice board alone). The module asks about these alone.
+     */
+    sessions: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
 }, "strip", z.ZodTypeAny, {
     project: string;
     notices?: boolean | undefined;
+    sessions?: string[] | undefined;
 }, {
     project: string;
     notices?: unknown;
+    sessions?: unknown;
 }>;
 export type AgentDeliverParams = z.infer<typeof agentDeliverParams>;
 /**

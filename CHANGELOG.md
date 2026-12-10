@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.162.0 — 2026-12-10
+
+Kind: feature
+
+A knock names the sessions it is for. The host's `agent.delivery` knock said only `{ project }`, so `messageDelivery` asked the host `messages.read` about every session the module runs: one message to one session, in a module with 19 sessions, was 19 asks and 19 server-pass checks back at the module, all with the same answer. **Additive**; `PROTOCOL` is still 2.
+
+- `agentDeliverParams.sessions`: the sessions of this module a message was kept for, by the id the host names them by (`to.session.session`). Absent: any of them (a message to a place or a module, or a host older than 2.162.0); `[]`: none.
+- `messageDelivery(...).tick(sessions?)`: asks about the sessions named and no other; with none named, every one, as before.
+- `knockNames(session)`: the ids a host may name a delivery session by: its key, at most `LIMITS.SHOW_ID` long, and, for a session known only by its place token, `t-` and the token's digest (the host's `sessionIdOf`).
+- `deliveryReply`'s `deliver(project, knock)` is also handed the whole knock, so a module passes `knock.sessions` to `tick`.
+
 ## 2.161.0 — 2026-12-10
 
 Kind: feature
