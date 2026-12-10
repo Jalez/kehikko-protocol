@@ -576,6 +576,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 folder?: string | undefined;
                 step?: {
@@ -583,7 +584,6 @@ export declare const SERVICE_OPS: {
                     epic: string;
                     module: string;
                 } | undefined;
-                branch?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -604,10 +604,10 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: unknown;
                 folder?: string | undefined;
                 step?: unknown;
-                branch?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -625,6 +625,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 folder?: string | undefined;
                 step?: {
@@ -632,7 +633,6 @@ export declare const SERVICE_OPS: {
                     epic: string;
                     module: string;
                 } | undefined;
-                branch?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -653,10 +653,10 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: unknown;
                 folder?: string | undefined;
                 step?: unknown;
-                branch?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -674,6 +674,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 folder?: string | undefined;
                 step?: {
@@ -681,7 +682,6 @@ export declare const SERVICE_OPS: {
                     epic: string;
                     module: string;
                 } | undefined;
-                branch?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -702,10 +702,10 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: unknown;
                 folder?: string | undefined;
                 step?: unknown;
-                branch?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {
@@ -723,6 +723,7 @@ export declare const SERVICE_OPS: {
                     space?: string[] | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 folder?: string | undefined;
                 step?: {
@@ -730,7 +731,6 @@ export declare const SERVICE_OPS: {
                     epic: string;
                     module: string;
                 } | undefined;
-                branch?: string | undefined;
                 asker?: {
                     module: string;
                     session?: string | undefined;
@@ -751,10 +751,10 @@ export declare const SERVICE_OPS: {
                     kehikko?: string | null | undefined;
                 } | null;
                 brief: string;
+                branch?: string | undefined;
                 space?: unknown;
                 folder?: string | undefined;
                 step?: unknown;
-                branch?: string | undefined;
                 asker?: unknown;
                 prepare?: true | undefined;
                 draft?: {

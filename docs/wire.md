@@ -1138,6 +1138,15 @@ again on every context. It is not, because `at` is new on each call: a
 consumer acts on a location whose `at` (or place, `samePlace`) it has not
 acted on, and leaves alone one it has. `by` lets a module ignore its own.
 
+#### `contextSchema.addresses`
+
+*2.166.0.* The newest address per sender and slot on this kehikko, newest
+first, at most `ADDRESS_SLOTS_MOST` (8), each in `sharedAddressSchema`'s shape
+with its `slot`. A module that shows pages keeps one pane per entry, side by
+side, and opens each when its `at` is new; it folds them to tabs only where its
+container is too narrow to show them together. Unslotted addresses are not
+here (`address` is). `[]` from an older host.
+
 #### `contextSchema.address`
 
 *2.16.0.* The last web address handed to this kehikko to be shown, or null.
@@ -1151,6 +1160,7 @@ The shape is `sharedAddressSchema` in `src/address.ts`:
   by?: string        // the module that asked: the host's fact
   agent?: true       // an agent asked, through the host's own door, rather than a module
   at?: string        // when, ISO 8601: the host's fact, new on every hand-over
+  slot?: string      // 2.166.0: the sender's pane for it (ADDRESS_SLOT); absent: the one page every reader shows
 }
 ```
 

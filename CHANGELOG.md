@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.166.0 — 2026-12-10
+
+Kind: feature
+
+Several pages at once, and the branch a space works on. **Additive**; `PROTOCOL` is still 2.
+
+- `address.open` takes `slot` (`ADDRESS_SLOT`: a lowercase word with dashes): open the page in a pane of its own, beside the sender's other slots, so several views of one app are seen and used together. The same slot again replaces that pane's page. `context.address` carries the slot; `context.addresses` is the newest address per sender and slot, newest first, at most `ADDRESS_SLOTS_MOST` (8) (`withSlotted`, `slotKeyOf`). A module that shows pages keeps one pane per entry. Without a slot, nothing changes. A host before 2.166.0 strips `slot` and sends no `addresses`.
+- `context.space.branch`: the branch the space works on, its worktree's branch in the project's repository (made for its conversation's `my_worktree`, or at a start before that). Absent while it has none, at Root, without a repository, and from an older host.
+
 ## 2.165.0 — 2026-12-10
 
 Kind: feature

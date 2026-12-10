@@ -884,14 +884,18 @@ export declare const methodParams: {
         url: z.ZodEffects<z.ZodString, string, string>;
         title: z.ZodOptional<z.ZodString>;
         intent: z.ZodOptional<z.ZodEnum<["show"]>>;
+        /** 2.166.0. Open it in this slot (`ADDRESS_SLOT`): its own pane, beside the sender's other slots. A host before 2.166.0 strips it. */
+        slot: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         url: string;
         title?: string | undefined;
         intent?: "show" | undefined;
+        slot?: string | undefined;
     }, {
         url: string;
         title?: string | undefined;
         intent?: "show" | undefined;
+        slot?: string | undefined;
     }>;
     /**
      * Ask the host to put this container's filters somewhere. A request: the host may refuse for any reason. A
@@ -2936,15 +2940,15 @@ export declare const methodParams: {
             branch: z.ZodOptional<z.ZodString>;
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         }, {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         }>>;
         to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
             project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -3037,10 +3041,10 @@ export declare const methodParams: {
         permanent: boolean;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3058,10 +3062,10 @@ export declare const methodParams: {
         text: string;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3081,10 +3085,10 @@ export declare const methodParams: {
         permanent: boolean;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3102,10 +3106,10 @@ export declare const methodParams: {
         text: string;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3125,10 +3129,10 @@ export declare const methodParams: {
         permanent: boolean;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3146,10 +3150,10 @@ export declare const methodParams: {
         text: string;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3199,15 +3203,15 @@ export declare const methodParams: {
             branch: z.ZodOptional<z.ZodString>;
             space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         }, "strip", z.ZodTypeAny, {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         }, {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         }>>;
         to: z.ZodOptional<z.ZodEffects<z.ZodObject<{
             project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -3297,10 +3301,10 @@ export declare const methodParams: {
         text: string;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;
@@ -3317,10 +3321,10 @@ export declare const methodParams: {
         text: string;
         id?: number | undefined;
         about?: {
+            branch?: string | undefined;
             space?: string[] | undefined;
             refs?: string[] | undefined;
             paths?: string[] | undefined;
-            branch?: string | undefined;
         } | undefined;
         to?: {
             project?: true | undefined;

@@ -6,7 +6,7 @@ import { EPIC_SLUG, MODULE_ID, PROJECT_ID } from './ids.js'
 import { partsSchema } from './parts.js'
 import { passageSchema } from './passage.js'
 import { sharedLocationSchema } from './location.js'
-import { sharedAddressSchema } from './address.js'
+import { ADDRESS_SLOTS_MOST, sharedAddressSchema } from './address.js'
 import { sharedShowSchema } from './show.js'
 import { filterChoiceSchema } from './filters.js'
 import { kehikkoSchema, ref } from './fragments.js'
@@ -159,6 +159,12 @@ export const contextSchema = z.object({
    * its `at` is new (`addressIsNews`); everybody else may ignore it. Null from an older host.
    */
   address: sharedAddressSchema.nullable().default(null),
+  /**
+   * 2.166.0. The newest address per sender and slot on this kehikko, newest first, at most `ADDRESS_SLOTS_MOST`
+   * (`withSlotted`): the panes a module that shows pages keeps side by side, one per entry, each opened when its `at`
+   * is new. Addresses with no slot are not here (`address` is). `[]` from an older host and when none was handed over.
+   */
+  addresses: z.array(sharedAddressSchema).max(ADDRESS_SLOTS_MOST).catch([]).default([]),
   /**
    * 2.28.0. One thing a module asked to have shown on this kehikko (`view.goto { show }`), or null; see
    * `show.ts`. The host sends it only to a container on the kehikko the move ended on whose manifest

@@ -972,6 +972,21 @@ const answer = await host.openAddress('https://example.com/design', { title: 'De
 // answered with addressOpenResult: { outcome: 'shown' | 'offered' | 'declined', why }
 ```
 
+##### Slots: several pages at once (2.166.0)
+
+`slot` (a lowercase word with dashes, `ADDRESS_SLOT`) puts the page in a pane of
+its own. A module that shows pages keeps one pane per sender and slot, side by
+side, each its own page that the person can use, so an app with several views
+(an app and its settings, a host and a module's page alone) is seen together.
+The same slot again replaces that pane's page. The host carries the newest
+address per sender and slot in `context.addresses` (`withSlotted`); a host
+before 2.166.0 strips `slot`, and the page opens in the one pane as before.
+
+```ts
+await host.openAddress('http://127.0.0.1:5281/', { title: 'App', slot: 'view-0' })
+await host.openAddress('http://127.0.0.1:5282/app', { title: 'Page alone', slot: 'view-1' })
+```
+
 ##### Why a method, and not the selection
 
 The selection carries tracker refs, and a module that shows pages follows it:

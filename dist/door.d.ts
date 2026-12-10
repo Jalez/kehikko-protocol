@@ -1142,10 +1142,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
             text: string;
             until: string | null;
             about: {
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 refs?: string[] | undefined;
                 paths?: string[] | undefined;
-                branch?: string | undefined;
             };
             to: {
                 project?: true | undefined;
@@ -1177,7 +1177,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         ended: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
             id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
         }[], unknown>;
         overlaps: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
@@ -1192,12 +1192,12 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "folder" | "branch";
+            kind: "branch" | "space" | "ref" | "folder";
         }[], unknown>;
         met: z.ZodEffects<z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodUnknown, "many">>>, {
             at: string;
             id: number;
-            by: "path" | "ref" | "branch";
+            by: "path" | "branch" | "ref";
         }[], unknown>;
     }, "strip", z.ZodTypeAny, {
         more: number;
@@ -1208,10 +1208,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
             text: string;
             until: string | null;
             about: {
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 refs?: string[] | undefined;
                 paths?: string[] | undefined;
-                branch?: string | undefined;
             };
             to: {
                 project?: true | undefined;
@@ -1252,17 +1252,17 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "folder" | "branch";
+            kind: "branch" | "space" | "ref" | "folder";
         }[];
         ended: {
             at: string;
             id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
         }[];
         met: {
             at: string;
             id: number;
-            by: "path" | "ref" | "branch";
+            by: "path" | "branch" | "ref";
         }[];
     }, {
         more?: unknown;
@@ -1353,10 +1353,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
             text: string;
             until: string | null;
             about: {
+                branch?: string | undefined;
                 space?: string[] | undefined;
                 refs?: string[] | undefined;
                 paths?: string[] | undefined;
-                branch?: string | undefined;
             };
             to: {
                 project?: true | undefined;
@@ -1397,17 +1397,17 @@ export declare const placeDoorsSchema: z.ZodObject<{
                     space?: string[] | null | undefined;
                 } | null;
             };
-            kind: "space" | "ref" | "folder" | "branch";
+            kind: "branch" | "space" | "ref" | "folder";
         }[];
         ended: {
             at: string;
             id: number;
-            why: "ref" | "module" | "person" | "other" | "session" | "branch" | "author" | "off" | "expired";
+            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
         }[];
         met: {
             at: string;
             id: number;
-            by: "path" | "ref" | "branch";
+            by: "path" | "branch" | "ref";
         }[];
     } | undefined;
     absent?: {
@@ -1492,13 +1492,13 @@ export declare const recordedPlaceResult: z.ZodObject<{
                 changed: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
             }, "strip", z.ZodTypeAny, {
                 folder: string;
-                changed?: string[] | undefined;
                 branch?: string | undefined;
+                changed?: string[] | undefined;
                 checkout?: "main" | "linked" | undefined;
             }, {
                 folder: string;
-                changed?: unknown;
                 branch?: unknown;
+                changed?: unknown;
                 checkout?: unknown;
             }>, "many">>>;
             refs: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">>>;
@@ -1507,8 +1507,8 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
-                changed?: string[] | undefined;
                 branch?: string | undefined;
+                changed?: string[] | undefined;
                 checkout?: "main" | "linked" | undefined;
             }[] | undefined;
             working?: boolean | undefined;
@@ -1556,8 +1556,8 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
-                changed?: string[] | undefined;
                 branch?: string | undefined;
+                changed?: string[] | undefined;
                 checkout?: "main" | "linked" | undefined;
             }[] | undefined;
             working?: boolean | undefined;
@@ -1596,8 +1596,8 @@ export declare const recordedPlaceResult: z.ZodObject<{
             refs?: string[] | undefined;
             work?: {
                 folder: string;
-                changed?: string[] | undefined;
                 branch?: string | undefined;
+                changed?: string[] | undefined;
                 checkout?: "main" | "linked" | undefined;
             }[] | undefined;
             working?: boolean | undefined;

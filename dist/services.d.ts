@@ -910,14 +910,14 @@ export declare const conversationsFindParams: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     refs: string[];
     project: string;
-    url?: string | undefined;
     branch?: string | undefined;
+    url?: string | undefined;
     repo?: string | undefined;
 }, {
     refs: string[];
     project: string;
-    url?: string | undefined;
     branch?: string | undefined;
+    url?: string | undefined;
     repo?: string | undefined;
 }>;
 export type ConversationsFindParams = z.infer<typeof conversationsFindParams>;
@@ -956,13 +956,13 @@ export declare const conversationCandidateSchema: z.ZodObject<{
         kehikko: string | null;
         space?: string[] | undefined;
     } | null;
-    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     lastActive: number;
     reason: string;
     running: boolean;
 }, {
     session: string;
-    match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+    match: "branch" | "folder" | "created" | "pushed" | "mentioned";
     title?: unknown;
     folder?: unknown;
     place?: unknown;
@@ -1006,13 +1006,13 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         lastActive: number;
         reason: string;
         running: boolean;
     }, {
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         title?: unknown;
         folder?: unknown;
         place?: unknown;
@@ -1031,7 +1031,7 @@ export declare const conversationsFindResult: z.ZodObject<{
             kehikko: string | null;
             space?: string[] | undefined;
         } | null;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         lastActive: number;
         reason: string;
         running: boolean;
@@ -1039,7 +1039,7 @@ export declare const conversationsFindResult: z.ZodObject<{
 }, {
     conversations: {
         session: string;
-        match: "folder" | "created" | "pushed" | "branch" | "mentioned";
+        match: "branch" | "folder" | "created" | "pushed" | "mentioned";
         title?: unknown;
         folder?: unknown;
         place?: unknown;
@@ -1433,6 +1433,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: string[] | undefined;
     folder?: string | undefined;
     step?: {
@@ -1440,7 +1441,6 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         epic: string;
         module: string;
     } | undefined;
-    branch?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1461,10 +1461,10 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: unknown;
     folder?: string | undefined;
     step?: unknown;
-    branch?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1482,6 +1482,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: string[] | undefined;
     folder?: string | undefined;
     step?: {
@@ -1489,7 +1490,6 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         epic: string;
         module: string;
     } | undefined;
-    branch?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1510,10 +1510,10 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: unknown;
     folder?: string | undefined;
     step?: unknown;
-    branch?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1531,6 +1531,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: string[] | undefined;
     folder?: string | undefined;
     step?: {
@@ -1538,7 +1539,6 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         epic: string;
         module: string;
     } | undefined;
-    branch?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1559,10 +1559,10 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: unknown;
     folder?: string | undefined;
     step?: unknown;
-    branch?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {
@@ -1580,6 +1580,7 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         space?: string[] | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: string[] | undefined;
     folder?: string | undefined;
     step?: {
@@ -1587,7 +1588,6 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         epic: string;
         module: string;
     } | undefined;
-    branch?: string | undefined;
     asker?: {
         module: string;
         session?: string | undefined;
@@ -1608,10 +1608,10 @@ export declare const agentTaskStartParams: z.ZodEffects<z.ZodEffects<z.ZodEffect
         kehikko?: string | null | undefined;
     } | null;
     brief: string;
+    branch?: string | undefined;
     space?: unknown;
     folder?: string | undefined;
     step?: unknown;
-    branch?: string | undefined;
     asker?: unknown;
     prepare?: true | undefined;
     draft?: {

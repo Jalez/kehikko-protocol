@@ -33,6 +33,16 @@ export declare function isWebAddress(value: unknown): value is string;
 /** A web address under the rules of `addressRefusal`, kept exactly as it was written. */
 export declare const webAddress: z.ZodEffects<z.ZodString, string, string>;
 /**
+ * 2.166.0. A slot: the sender's own name for one of the pages it shows at once (`view-1`, `settings`). A module that
+ * shows pages keeps one pane per slot, side by side, each its own page, so a sender with several views opens each in
+ * its own slot and they are seen, and used, together. The same slot again replaces that pane's page. A lowercase
+ * word with dashes, at most 30 characters. No slot is the one page every reader shows, as before.
+ */
+export declare const ADDRESS_SLOT: RegExp;
+export declare const addressSlot: z.ZodString;
+/** 2.166.0. How many addresses `context.addresses` carries at most: the newest per sender and slot. */
+export declare const ADDRESS_SLOTS_MOST = 8;
+/**
  * An address as the context carries it: the page, its title when the sender gave one, why
  * (`intent`), and — the host's own facts — which module asked (`by`), whether an agent asked through
  * the host's own door instead (`agent`), and when (`at`, ISO 8601, new on every hand-over). `at`
@@ -42,6 +52,8 @@ export declare const sharedAddressSchema: z.ZodObject<{
     url: z.ZodEffects<z.ZodString, string, string>;
     title: z.ZodOptional<z.ZodString>;
     intent: z.ZodCatch<z.ZodEnum<["show"]>>;
+    /** 2.166.0. The sender's slot for it (`ADDRESS_SLOT`); absent: the one page every reader shows. Dropped, not fatal, when it does not read. */
+    slot: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     by: z.ZodOptional<z.ZodString>;
     agent: z.ZodOptional<z.ZodLiteral<true>>;
     at: z.ZodOptional<z.ZodString>;
@@ -51,6 +63,7 @@ export declare const sharedAddressSchema: z.ZodObject<{
     at?: string | undefined;
     by?: string | undefined;
     title?: string | undefined;
+    slot?: string | undefined;
     agent?: true | undefined;
 }, {
     url: string;
@@ -58,6 +71,7 @@ export declare const sharedAddressSchema: z.ZodObject<{
     by?: string | undefined;
     title?: string | undefined;
     intent?: unknown;
+    slot?: unknown;
     agent?: true | undefined;
 }>;
 export type SharedAddress = z.infer<typeof sharedAddressSchema>;
@@ -72,3 +86,14 @@ export declare function addressIsNews(address: Pick<SharedAddress, 'url' | 'at'>
 } | null | undefined): boolean;
 /** The title when there is one, else the address's host and path, for a person to read. */
 export declare function addressLabel(address: Pick<SharedAddress, 'url' | 'title'>): string;
+/**
+ * 2.166.0. Whose pane an address goes in: the sender (its module id, or `agent`) and its slot. Two addresses with the
+ * same key are the same pane, the newer replacing the older. An address with no slot has no pane of its own: `null`.
+ */
+export declare function slotKeyOf(address: Pick<SharedAddress, 'slot' | 'by' | 'agent'>): string | null;
+/**
+ * 2.166.0. The newest address per sender and slot, newest first, at most `ADDRESS_SLOTS_MOST`: what a host carries
+ * in `context.addresses` after `next` was handed over on top of `was`. Addresses with no slot are left out (they are
+ * `context.address`). Pure; `at` orders them, a missing `at` sorting oldest.
+ */
+export declare function withSlotted(was: readonly SharedAddress[], next: SharedAddress): SharedAddress[];
