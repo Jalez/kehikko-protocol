@@ -15,6 +15,8 @@ these methods, and never through the files.
 | `spaces.create` (2.144.0) | `parts:set` | page (on the person's press) | `spacesCreateResult`: the new space's whole path; `space: []` makes a top-level space, any path a sub-space at any depth |
 | `spaces.sections` (2.158.0) | `parts:set` | page, server (naming its project) | `spacesSectionsResult`: one edit of a space's sections (`[]`: Root), and the sections after |
 | `spaces.describe` (2.159.0) | `parts:set` | page, server (naming its project) | `spacesDescribeResult`: a space's summary, at any depth, and the summary after |
+| `spaces.runs` (2.161.0) | `spaces:read` | page, server (naming its project) | `spacesRunsResult`: the runs spaces started at work, the starts waiting for a limit, and the limits, in a space and its subtree |
+| `spaces.unqueue` (2.161.0) | `spaces:links` | page only, on the person's press | `spacesUnqueueResult` |
 
 ## Whose an edit is
 
@@ -28,7 +30,9 @@ Where the call came from decides, never a field the caller sets (`spaceLinkCallR
   pace (per conversation and per project) and to `linkRefusal`, and refuses `keep` and `take-back` (the
   person's verdicts) and removing a link the person made (`spaceLinkOwnerRefusal`).
 
-`spaces.parent` is the person's alone: from a page, on their press. `[]` names the project itself, the root.
+`spaces.parent` and `spaces.unqueue` are the person's alone: from a page, on their press (`SPACE_PRESSED_METHODS`;
+`spacePressRefusal` is the one rule for both). Neither is in `SERVER_METHODS`, so an agent never asks them. `[]`
+names the project itself, the root.
 
 ## Following changes
 
@@ -95,6 +99,30 @@ is its one writer. Root is the project itself and has none.
 - Summaries have no owner: the person, any agent and any module may change one, from a page or a server, under
   `parts:set`. A change is announced with `CONTENT_SPACES`.
 - A conversation is told which of its sub-spaces have none (`missingSummaryLine`), so it gives each one.
+
+## Space runs (2.161.0)
+
+A space's conversation starts work in its sub-spaces (`start_in_space`); while the person's limits are full, a start
+waits in that conversation's queue (at most `ORCHESTRATION.QUEUED`, 10) and starts when a limit frees. The host keeps
+the runs, the queues and the limits. `spaces.runs { space? }` reads them for one space and its whole subtree
+(`inSubtree`), `[]` or absent for Root, the whole project — the same rule at every depth:
+
+- `runs`, oldest first: each run at work — `id` (the host's start), `space`, `title`, the agent `module` and its
+  `session` (null while it is still starting), `since`, and `by`.
+- `waiting`, by queue and place: each start waiting — `id`, `space`, `title`, `queue` (the space whose
+  conversation's queue it waits in), `place` (1 is next), `since` (when it was queued), `waits` (the full limit:
+  `at-work`, `starts-an-hour` or `depth`, with `count` of `of`), and `by`.
+- `limits`: the person's `atWork`, `startsAnHour` and `depth` as in force (`ORCHESTRATOR_SETTINGS`), and `queued`, how
+  many starts one queue holds.
+- `by` is who started or queued it: the person (`module` null), or a space's conversation — its agent `module`,
+  `session`, the `space` it is the conversation of, and `name`, the module's registered name.
+
+`spaces.unqueue { id }` cancels ONE waiting start, by the `id` `spaces.runs` gave it: `changed`, and whoever queued it
+is told; `unchanged` when it no longer waits (it started, or is gone); `declined` with `why`. It is the person's alone,
+from a page on their press (see [whose an edit is](#whose-an-edit-is)). A run at work is not cancelled here.
+
+A start queued, started, cancelled or refused, a run ending, and a limit changed are announced with `CONTENT_SPACES`;
+re-read on it, never on a timer (`NEWS_FOR_METHOD['spaces.runs']`).
 
 ## Walking the tree (2.135.0)
 

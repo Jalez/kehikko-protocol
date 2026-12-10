@@ -1504,6 +1504,9 @@ export {
   spacesCreateResult,
   spaceLinkCallRefusal,
   spaceLinkOwnerRefusal,
+  /* 2.161.0: the one rule for the methods only a page asks on the person's press. */
+  spacePressRefusal,
+  type SpacePressedMethod,
   type ParentMark,
   type SpaceLinkAct,
   type SpaceEditOutcome,
@@ -1560,6 +1563,31 @@ export {
   type SpacesDescribeParams,
   type SpacesDescribeResult,
 } from './space-summary.js'
+
+/* Space runs: the runs spaces started, at work and waiting, the limits, and the person's cancel of a waiting one (2.161.0). See `space-runs.ts`. */
+export {
+  SPACE_RUN_ID,
+  SPACE_RUN_LIMITS,
+  spaceRunBySchema,
+  spaceRunSchema,
+  spaceRunWaitsSchema,
+  spaceWaitingSchema,
+  spaceRunLimitsSchema,
+  spacesRunsParams,
+  spacesRunsResult,
+  spacesUnqueueParams,
+  spacesUnqueueResult,
+  type SpaceRunBy,
+  type SpaceRun,
+  type SpaceRunLimit,
+  type SpaceRunWaits,
+  type SpaceWaiting,
+  type SpaceRunLimits,
+  type SpacesRunsParams,
+  type SpacesRunsResult,
+  type SpacesUnqueueParams,
+  type SpacesUnqueueResult,
+} from './space-runs.js'
 
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js'

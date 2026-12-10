@@ -391,6 +391,8 @@ and a module that declares none gets none of the methods below.
 | `spaces.create` | `parts:set` |
 | `spaces.sections` | `parts:set` |
 | `spaces.describe` | `parts:set` |
+| `spaces.runs` | `spaces:read` |
+| `spaces.unqueue` | `spaces:links` |
 
 **`services.call` relays two operations (2.125.0)**, both under `services:call`: `agent.tasks.start` and
 `agent.tasks.stop`. A module may ask the host to stop a conversation THIS module started (named by `session` or
@@ -501,7 +503,9 @@ them with whose each is and the plans' order (`spaces.links`), and every space's
 (`spaces.parent`). A link edit from a page is the person's and needs their fresh press; from a server it is
 an agent's, for the conversation whose token it passes, and is signed, paced and refused as an agent's
 (`spaceLinkCallRefusal`). Apart from the reads because it writes what every conversation is told about how
-the work is arranged. See [the spaces' map](space-map.md).
+the work is arranged. See [the spaces' map](space-map.md). 2.161.0: `spaces:read` also reads the runs spaces
+started, at work and waiting, with the limits (`spaces.runs`); `spaces:links` also cancels one waiting start
+(`spaces.unqueue`), from a page on the person's press only (`spacePressRefusal`).
 
 #### `CAPABILITIES.traffic:read` and `CAPABILITIES.traffic:report`
 

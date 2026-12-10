@@ -204,15 +204,17 @@ export declare const CAPABILITIES: {
     /**
      * 2.132.0. Read the project's tree of spaces at any depth, the links between them with whose each is, and the state
      * each space is in (`spaces.tree`, `spaces.links`, `spaces.states`, `space-map.ts`). Reads; changes nothing.
+     * 2.161.0: and the runs spaces started, at work and waiting, with the limits (`spaces.runs`, `space-runs.ts`).
      */
-    readonly 'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, and the state each space is in.";
+    readonly 'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, the state each space is in, and the runs spaces started, at work and waiting.";
     /**
      * 2.132.0. Edit the links between spaces (`spaces.link`): from the module's page on the person's press, as theirs;
      * from its server for an agent's conversation that asks, signed as that agent's, held to the host's rules and pace,
      * and never removing a link the person made. And the person's switch of whether a parent space runs its sub-spaces
-     * (`spaces.parent`), on their press only.
+     * (`spaces.parent`), on their press only. 2.161.0: and the person's cancel of a waiting start (`spaces.unqueue`), on
+     * their press only.
      */
-    readonly 'spaces:links': "Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and switch whether a parent space runs its sub-spaces when you press to.";
+    readonly 'spaces:links': "Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and, when you press to, switch whether a parent space runs its sub-spaces or cancel a start waiting for a limit.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -368,6 +370,10 @@ export declare const METHODS: {
     readonly 'spaces.sections': "parts:set";
     /** A space's summary, from a page or a server: summaries have no owner (2.159.0, `space-summary.ts`). */
     readonly 'spaces.describe': "parts:set";
+    /** The runs spaces started, at work and waiting, and the limits (2.161.0, `space-runs.ts`): a read of the spaces, as `spaces.states`. */
+    readonly 'spaces.runs': "spaces:read";
+    /** The person's cancel of one waiting start, from a page on their press (2.161.0): as `spaces.parent`, the person's say over the spaces' running. */
+    readonly 'spaces.unqueue': "spaces:links";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3715,6 +3721,22 @@ export declare const methodParams: {
     }, {
         space: string[];
         summary: string;
+    }>;
+    /** 2.161.0. From a page or a server naming its project: the runs spaces started in `space` and below (`[]` or absent: Root); answered with `spacesRunsResult`. */
+    readonly 'spaces.runs': z.ZodObject<{
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        space?: string[] | undefined;
+    }, {
+        space?: string[] | undefined;
+    }>;
+    /** 2.161.0. From a page only, on the person's fresh press (`spacePressRefusal`): cancel one waiting start; answered with `spacesUnqueueResult`. */
+    readonly 'spaces.unqueue': z.ZodObject<{
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+    }, {
+        id: string;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */

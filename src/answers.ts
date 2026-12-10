@@ -98,6 +98,9 @@ export const ANSWERS_MORE_METHODS = [
   'spaces.sections',
   /* 2.159.0 */
   'spaces.describe',
+  /* 2.161.0 */
+  'spaces.runs',
+  'spaces.unqueue',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

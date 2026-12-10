@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.161.0 — 2026-12-10
+
+Kind: feature
+
+Space runs: the runs that spaces started, at work and waiting, for a module to draw (a "Space runs" section, a map's marks on queued and running spaces). Until now only the host's `read_orchestration` tool and the Inbox showed them. **Additive**; `PROTOCOL` is still 2.
+
+- `spaces.runs` under `spaces:read`, from a page or a server (naming its project): `{ space? }`, that space and its whole subtree, `[]` or absent for Root. Answered with `spacesRunsResult`: `runs` (each at work: `id`, `space`, `title`, the agent `module` and `session`, `since`, `by` who started it), `waiting` (each start waiting for a limit: `id`, `space`, `title`, `queue` whose queue, `place` in line, `since`, `waits` — the full limit, `at-work`, `starts-an-hour` or `depth`, with `count` of `of` — and `by`), and `limits` (the person's `atWork`, `startsAnHour`, `depth`, and `queued`, `ORCHESTRATION.QUEUED`). In `SERVER_METHODS`, `SERVER_PROJECT_METHODS` and `ANSWERS_MORE_METHODS`.
+- `spaces.unqueue` under `spaces:links`, from a page only, on the person's fresh press: `{ id }`, cancel one waiting start. Answered with `spacesUnqueueResult` (`changed`, `unchanged` when it no longer waits, `declined` with `why`). Not in `SERVER_METHODS`: never for an agent.
+- News: no new topic. `CONTENT_SPACES` moves whenever a start is queued, started, cancelled or refused, a run ends or a limit changes; `NEWS_FOR_METHOD['spaces.runs']` is it, so `check:polling` fails a module that re-asks on a timer.
+- `SPACE_PRESSED_METHODS` gains `spaces.unqueue`; `spacePressRefusal(from, method)` is the one rule for every method in it (`noPress` from a page without the press, the method's own words from a server; `SPACE_EDIT_SAYS.serverUnqueue`).
+- See [the spaces' map](docs/space-map.md#space-runs-21610).
+
 ## 2.160.1 — 2026-12-10
 
 Kind: fix

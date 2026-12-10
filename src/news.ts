@@ -33,6 +33,8 @@ export const NEWS_FOR_METHOD: Readonly<Record<string, string>> = {
   'spaces.tree': CONTENT_SPACES,
   'spaces.links': CONTENT_SPACES,
   'spaces.states': CONTENT_SPACES,
+  /* 2.161.0: the runs spaces started, at work and waiting. */
+  'spaces.runs': CONTENT_SPACES,
   'steps.list': CONTENT_STEPS,
   'steps.status': CONTENT_STEP_STATUS,
   'record.read': CONTENT_STEP_RECORD,

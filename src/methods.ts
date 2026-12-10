@@ -24,6 +24,7 @@ import { checkoutsListParams, checkoutsListResult } from './checkouts.js'
 import { spacesCreateParams, spacesCreateResult, spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js'
 import { spacesSectionsParams, spacesSectionsResult } from './space-sections.js'
 import { spacesDescribeParams, spacesDescribeResult } from './space-summary.js'
+import { spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueResult } from './space-runs.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -246,15 +247,17 @@ export const CAPABILITIES = {
   /**
    * 2.132.0. Read the project's tree of spaces at any depth, the links between them with whose each is, and the state
    * each space is in (`spaces.tree`, `spaces.links`, `spaces.states`, `space-map.ts`). Reads; changes nothing.
+   * 2.161.0: and the runs spaces started, at work and waiting, with the limits (`spaces.runs`, `space-runs.ts`).
    */
-  'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, and the state each space is in.",
+  'spaces:read': "Read your project's spaces at every depth, the links between them and whose each is, the state each space is in, and the runs spaces started, at work and waiting.",
   /**
    * 2.132.0. Edit the links between spaces (`spaces.link`): from the module's page on the person's press, as theirs;
    * from its server for an agent's conversation that asks, signed as that agent's, held to the host's rules and pace,
    * and never removing a link the person made. And the person's switch of whether a parent space runs its sub-spaces
-   * (`spaces.parent`), on their press only.
+   * (`spaces.parent`), on their press only. 2.161.0: and the person's cancel of a waiting start (`spaces.unqueue`), on
+   * their press only.
    */
-  'spaces:links': 'Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and switch whether a parent space runs its sub-spaces when you press to.',
+  'spaces:links': 'Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and, when you press to, switch whether a parent space runs its sub-spaces or cancel a start waiting for a limit.',
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -412,6 +415,10 @@ export const METHODS = {
   'spaces.sections': 'parts:set',
   /** A space's summary, from a page or a server: summaries have no owner (2.159.0, `space-summary.ts`). */
   'spaces.describe': 'parts:set',
+  /** The runs spaces started, at work and waiting, and the limits (2.161.0, `space-runs.ts`): a read of the spaces, as `spaces.states`. */
+  'spaces.runs': 'spaces:read',
+  /** The person's cancel of one waiting start, from a page on their press (2.161.0): as `spaces.parent`, the person's say over the spaces' running. */
+  'spaces.unqueue': 'spaces:links',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -892,6 +899,10 @@ export const methodParams = {
   'spaces.sections': spacesSectionsParams,
   /** 2.159.0. From a page or a server: a space's summary, at any depth; answered with `spacesDescribeResult`. */
   'spaces.describe': spacesDescribeParams,
+  /** 2.161.0. From a page or a server naming its project: the runs spaces started in `space` and below (`[]` or absent: Root); answered with `spacesRunsResult`. */
+  'spaces.runs': spacesRunsParams,
+  /** 2.161.0. From a page only, on the person's fresh press (`spacePressRefusal`): cancel one waiting start; answered with `spacesUnqueueResult`. */
+  'spaces.unqueue': spacesUnqueueParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1197,6 +1208,9 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'spaces.sections': spacesSectionsResult,
   /** 2.159.0: a space's summary (`space-summary.ts`). */
   'spaces.describe': spacesDescribeResult,
+  /** 2.161.0: space runs, at work and waiting, and the person's cancel of a waiting one (`space-runs.ts`). */
+  'spaces.runs': spacesRunsResult,
+  'spaces.unqueue': spacesUnqueueResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */
