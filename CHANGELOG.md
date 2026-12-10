@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.160.1 — 2026-12-10
+
+Kind: fix
+
+A refusal the host gives in a module's place is said in the host's words. When a module was busy for a moment, the host answered a page's request at the module's address with a plain-text "… is busy, not stopped." marked `x-kehikot-refusal`; `ask` read only JSON, so the page said "This app's own server answered 503." **Additive**; `PROTOCOL` is still 2.
+
+- `REFUSAL_HEADER` (`x-kehikot-refusal`), the header a host marks its own refusal with.
+- `ask`: a failed answer carrying it, whose body is not a JSON sentence, gives that body's text (trimmed, at most `LIMITS.REASON`) as its `error`. A module's own JSON `error` still wins; unmarked plain text is still not taken as a sentence.
+
 ## 2.160.0 — 2026-12-10
 
 Kind: feature
