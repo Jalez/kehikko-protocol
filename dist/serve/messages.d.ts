@@ -1,5 +1,5 @@
-import { type DeliveryState, type MessageToolDefinition, type MessagePlace } from '../agent-messages.js';
-import { type AskedHost, type AskHostOptions } from './ask.js';
+import { type DeliveryState, type MessageReadResult, type MessageToolDefinition, type MessagePlace } from '../agent-messages.js';
+import { askHost, type AskedHost, type AskHostOptions } from './ask.js';
 /**
  * 2.41.0. The thin adapter every module that runs agent sessions puts on its MCP door: `send_message`
  * and `read_messages`, answered by asking the host (`messages.send`, `messages.read` through
@@ -187,8 +187,17 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
     /** A burst is one delivery (`DeliveryCase.settleMs`). Default `WAKE_SETTLE_MS`. */
     settleMs?: number;
     now?: () => number;
-    /** Injected by the tests: `messages.read` for a token, `unread` or not. Default `askHost`. */
+    /** Injected by the tests: `messages.read` for a token, `unread` or not. Default `askHost`. Given, the due sessions are read one by one. */
     read?: (token: string, unread: boolean) => Promise<AskedHost<'messages.read'>>;
+    /** 2.163.0. Injected by the tests: what each token may read, as `messages.peek` answers it (null: not read). Default `messages.peek`, or each token's read from an older host. */
+    peek?: (tokens: readonly string[]) => Promise<ReadonlyMap<string, AskedHost<'messages.read'> | null>>;
+    /**
+     * 2.163.0. What the module keeps of a read for a session that counts nothing delivered, by its token: a module that
+     * wakes a session only for some messages (the person's own answer to its question) keeps those. Default: all of it.
+     */
+    filter?: (token: string, data: MessageReadResult) => MessageReadResult;
+    /** 2.163.0. The asking, for tests: `askHost`'s shape. Default `askHost`. */
+    asker?: typeof askHost;
     log?: (line: string) => void;
 }
 /** 2.48.0. How often an asleep session is asked about, at most, in ms, when nobody knocked. */
@@ -213,6 +222,13 @@ export declare const DELIVERY_RETRY_MS = 10000;
  * token, that token's digest. The host's `sessionIdOf` is the same rule.
  */
 export declare function knockNames(session: Pick<DeliverySession, 'key' | 'token'>): string[];
+/**
+ * 2.163.0. The name a knock gives a session by its place token: the one name both sides hold for EVERY armed session,
+ * whatever id each keeps it by (a module keys a session by its program's id, which can change once it settles; the host
+ * by the conversation it was told). A host names each token it holds for a session it knocks for, so the session is
+ * asked about at once and not at the safety interval. The same digest is a tokenless conversation's id at the host.
+ */
+export declare const tokenName: (token: string) => string;
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export declare const DELIVERY_KEEP_MS: number;
 export interface MessageDelivery {

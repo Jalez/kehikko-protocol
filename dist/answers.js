@@ -97,6 +97,8 @@ export const ANSWERS_MORE_METHODS = [
     /* 2.161.0 */
     'spaces.runs',
     'spaces.unqueue',
+    /* 2.163.0 */
+    'messages.peek',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

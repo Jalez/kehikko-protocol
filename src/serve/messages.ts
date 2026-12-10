@@ -13,6 +13,7 @@ import {
   sentText,
   wakeLine,
   wakeMessages,
+  type MessagePeekResult,
   type MessageReadResult,
   type MessageToolDefinition,
   type MessagePlace,
@@ -20,6 +21,7 @@ import {
 } from '../agent-messages.js'
 import { createHash } from 'node:crypto'
 
+import { hostTooOld } from '../fit.js'
 import { LIMITS } from '../limits.js'
 import { askHost, type AskedHost, type AskHostOptions } from './ask.js'
 
@@ -377,8 +379,17 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
   /** A burst is one delivery (`DeliveryCase.settleMs`). Default `WAKE_SETTLE_MS`. */
   settleMs?: number
   now?: () => number
-  /** Injected by the tests: `messages.read` for a token, `unread` or not. Default `askHost`. */
+  /** Injected by the tests: `messages.read` for a token, `unread` or not. Default `askHost`. Given, the due sessions are read one by one. */
   read?: (token: string, unread: boolean) => Promise<AskedHost<'messages.read'>>
+  /** 2.163.0. Injected by the tests: what each token may read, as `messages.peek` answers it (null: not read). Default `messages.peek`, or each token's read from an older host. */
+  peek?: (tokens: readonly string[]) => Promise<ReadonlyMap<string, AskedHost<'messages.read'> | null>>
+  /**
+   * 2.163.0. What the module keeps of a read for a session that counts nothing delivered, by its token: a module that
+   * wakes a session only for some messages (the person's own answer to its question) keeps those. Default: all of it.
+   */
+  filter?: (token: string, data: MessageReadResult) => MessageReadResult
+  /** 2.163.0. The asking, for tests: `askHost`'s shape. Default `askHost`. */
+  asker?: typeof askHost
   log?: (line: string) => void
 }
 
@@ -408,9 +419,17 @@ export const DELIVERY_RETRY_MS = 10_000
  */
 export function knockNames(session: Pick<DeliverySession, 'key' | 'token'>): string[] {
   const names = [session.key.slice(0, LIMITS.SHOW_ID)]
-  if (session.token) names.push(`t-${createHash('sha256').update(session.token).digest('base64url').slice(0, 16)}`)
+  if (session.token) names.push(tokenName(session.token))
   return names
 }
+
+/**
+ * 2.163.0. The name a knock gives a session by its place token: the one name both sides hold for EVERY armed session,
+ * whatever id each keeps it by (a module keys a session by its program's id, which can change once it settles; the host
+ * by the conversation it was told). A host names each token it holds for a session it knocks for, so the session is
+ * asked about at once and not at the safety interval. The same digest is a tokenless conversation's id at the host.
+ */
+export const tokenName = (token: string): string => `t-${createHash('sha256').update(token).digest('base64url').slice(0, 16)}`
 
 /** 2.48.0. Messages read for a session (so counted delivered) and not yet typed are kept this long while it is not listed, in ms. */
 export const DELIVERY_KEEP_MS = 10 * 60_000
@@ -466,11 +485,54 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
     settleMs = WAKE_SETTLE_MS,
     now = Date.now,
     read: readFor,
+    peek: peekFor,
+    filter = (_token: string, data: MessageReadResult) => data,
+    asker = askHost,
     log = () => {},
     ...ask
   } = options
+  /* 2.163.0: what the module keeps of a read that counts nothing delivered (`filter`), by the session's token. */
+  const filtered = (token: string, asked: AskedHost<'messages.read'>): AskedHost<'messages.read'> =>
+    asked.ok ? ({ ...asked, data: filter(token, asked.data as MessageReadResult) } as AskedHost<'messages.read'>) : asked
   const read =
-    readFor ?? ((token: string, unread: boolean) => askHost('messages.read', unread ? { token, unread: true, limit: DELIVER_MOST } : { token, limit: LIMITS.MESSAGES_READ }, ask))
+    readFor ??
+    (async (token: string, unread: boolean) => {
+      const asked = await asker('messages.read', unread ? { token, unread: true, limit: DELIVER_MOST } : { token, limit: LIMITS.MESSAGES_READ }, ask)
+      return unread ? asked : filtered(token, asked)
+    })
+  /** Each token read the old way, one question each: a failure is that token's alone. */
+  const readEach = async (tokens: readonly string[]): Promise<Map<string, AskedHost<'messages.read'> | null>> => {
+    const out = new Map<string, AskedHost<'messages.read'> | null>()
+    for (const token of tokens) out.set(token, await read(token, false).catch(() => null))
+    return out
+  }
+  /* A host older than 2.163.0 does not know `messages.peek`: found out once, then each token is read as before. */
+  let peeks = true
+  /**
+   * 2.163.0. What each due session may read, in ONE question (`messages.peek`) however many are due, behind ONE check
+   * of this server's pass. A module that reads its own way (`read`) is read token by token.
+   */
+  const peekAll =
+    peekFor ??
+    (async (tokens: readonly string[]): Promise<ReadonlyMap<string, AskedHost<'messages.read'> | null>> => {
+      if (readFor || !peeks || tokens.length === 1) return readEach(tokens)
+      const out = new Map<string, AskedHost<'messages.read'> | null>()
+      for (let at = 0; at < tokens.length; at += LIMITS.SESSION_MODULES) {
+        const some = tokens.slice(at, at + LIMITS.SESSION_MODULES)
+        const asked = await asker('messages.peek', { tokens: [...some], limit: LIMITS.MESSAGES_READ }, ask).catch(() => null)
+        if (asked && !asked.ok && (hostTooOld(asked) || asked.reason === 'unknown-method')) {
+          peeks = false
+          for (const [token, one] of await readEach(tokens.slice(at))) out.set(token, one)
+          return out
+        }
+        const reads = asked?.ok ? (asked.data as MessagePeekResult).reads : []
+        for (const token of some) {
+          const entry = reads.find((one) => one.token === token)
+          out.set(token, entry?.ok ? filtered(token, { ok: true, data: entry.data } as AskedHost<'messages.read'>) : null)
+        }
+      }
+      return out
+    })
   /* Per session: since when it is idle, what was read for it and not yet typed, when it was last resumed for a message, and when it was last listed. */
   interface Peek {
     waiting: number
@@ -502,6 +564,10 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
         memory.delete(key)
       }
       resumes = resumes.filter((at) => now() - at < RESUME_EVERY_MS)
+      /* First every session's standing, and which are due an ask; then ONE ask for all of them (2.163.0, `peekAll`). */
+      type Mem = NonNullable<ReturnType<typeof memory.get>>
+      const armedNow: { one: DeliverySession; mem: Mem }[] = []
+      const dueNow: { one: DeliverySession; mem: Mem }[] = []
       for (const one of listed) {
         const at = now()
         let mem = memory.get(one.key)
@@ -515,40 +581,44 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
         if (armed && !mem.armed) mem.dirty = true
         mem.armed = armed
         if (!armed) continue
-        /* What waits: what was read for it and not typed, or else the unread that may wake it. */
-        let waiting = mem.held.length
-        let newestAt = Number.NEGATIVE_INFINITY
-        if (!waiting) {
-          /* Ask the host only when something says there may be news: a knock, a new or newly armed session, the safety
-             interval, or the wait after a failed ask (`DELIVERY_RETRY_MS`, doubling). */
-          const retry = mem.failures > 0 && at - mem.peekedAt >= Math.min(safetyEveryMs, DELIVERY_RETRY_MS * 2 ** (mem.failures - 1))
-          const due = mem.dirty || retry || at - mem.peekedAt >= safetyEveryMs
-          if (due && !mem.dirty && one.state === 'asleep' && at - mem.peekedAt < asleepEveryMs) continue
-          if (due) {
-            mem.peekedAt = at
-            mem.dirty = false
-            let peeked: AskedHost<'messages.read'>
-            try {
-              peeked = await read(one.token!, false)
-            } catch {
-              mem.failures += 1
-              continue
-            }
-            if (!peeked.ok) {
-              mem.failures += 1
-              continue
-            }
-            mem.failures = 0
-            /* 2.122.0: who it is, its role with it, from the ask that found them. */
-            mem.you = (peeked.data as MessageReadResult).you ?? mem.you
-            const found = wakeMessages(peeked.data as MessageReadResult)
-            const sent = Date.parse(found.at(-1)?.at ?? '')
-            mem.peek = { waiting: found.length, newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY }
-          }
-          /* What the last ask found stands until the messages are read. */
-          waiting = mem.peek?.waiting ?? 0
-          newestAt = mem.peek?.newestAt ?? Number.NEGATIVE_INFINITY
+        /* What was read for it and not typed waits already: nothing to ask. */
+        if (mem.held.length) {
+          armedNow.push({ one, mem })
+          continue
         }
+        /* Ask the host only when something says there may be news: a knock, a new or newly armed session, the safety
+           interval, or the wait after a failed ask (`DELIVERY_RETRY_MS`, doubling). */
+        const retry = mem.failures > 0 && at - mem.peekedAt >= Math.min(safetyEveryMs, DELIVERY_RETRY_MS * 2 ** (mem.failures - 1))
+        const due = mem.dirty || retry || at - mem.peekedAt >= safetyEveryMs
+        if (due && !mem.dirty && one.state === 'asleep' && at - mem.peekedAt < asleepEveryMs) continue
+        armedNow.push({ one, mem })
+        if (!due) continue
+        mem.peekedAt = at
+        mem.dirty = false
+        dueNow.push({ one, mem })
+      }
+      const answers = dueNow.length ? await peekAll(dueNow.map(({ one }) => one.token!)).catch(() => new Map<string, null>()) : new Map<string, null>()
+      /* A session whose ask failed is decided nothing this look, as before 2.163.0. */
+      const failed = new Set<Mem>()
+      for (const { one, mem } of dueNow) {
+        const peeked = answers.get(one.token!) ?? null
+        if (!peeked?.ok) {
+          mem.failures += 1
+          failed.add(mem)
+          continue
+        }
+        mem.failures = 0
+        /* 2.122.0: who it is, its role with it, from the ask that found them. */
+        mem.you = (peeked.data as MessageReadResult).you ?? mem.you
+        const found = wakeMessages(peeked.data as MessageReadResult)
+        const sent = Date.parse(found.at(-1)?.at ?? '')
+        mem.peek = { waiting: found.length, newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY }
+      }
+      for (const { one, mem } of armedNow) {
+        if (failed.has(mem)) continue
+        /* What waits: what was read for it and not typed, or else what the last ask found, until the messages are read. */
+        const waiting = mem.held.length || (mem.peek?.waiting ?? 0)
+        const newestAt = mem.held.length ? Number.NEGATIVE_INFINITY : (mem.peek?.newestAt ?? Number.NEGATIVE_INFINITY)
         const decided = deliveryFor({
           own: one.own,
           token: true,

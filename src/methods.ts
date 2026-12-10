@@ -32,7 +32,7 @@ import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, i
 import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js'
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js'
 import { servicesCallParams, servicesCallResult } from './service-calls.js'
-import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js'
+import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messagePeekParams, messagePeekResult, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js'
 
 /**
  * The questions a module can ask, by name and by shape: capabilities, methods, each method's
@@ -419,6 +419,8 @@ export const METHODS = {
   'spaces.runs': 'spaces:read',
   /** The person's cancel of one waiting start, from a page on their press (2.161.0): as `spaces.parent`, the person's say over the spaces' running. */
   'spaces.unqueue': 'spaces:links',
+  /** Several of a module's sessions' reads in one question from its server, each as `messages.read` without `unread` (2.163.0). */
+  'messages.peek': 'agents:message',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -787,6 +789,8 @@ export const methodParams = {
   'messages.send': messageSendParams,
   /** 2.41.0. What the session `token` names may read, answered with `messageReadResult`. */
   'messages.read': messageReadParams,
+  /** 2.163.0. From a server: what each session `tokens` names may read, as `messages.read` without `unread`; answered with `messagePeekResult`. */
+  'messages.peek': messagePeekParams,
   /** 2.50.0. From a page: the messages to the asking module and the ones sent through it; answered with `messageMineResult`. */
   'messages.mine': messageMineParams,
   /** 2.50.0. From a page: the module's own message (`once` for an introduction); answered with `messageSendResult`. */
@@ -1157,6 +1161,7 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'dispositions.get': dispositionsGetResult,
   'messages.send': messageSendResult,
   'messages.read': messageReadResult,
+  'messages.peek': messagePeekResult,
   'messages.mine': messageMineResult,
   'messages.post': messageSendResult,
   'messages.notify': messageSendResult,

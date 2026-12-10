@@ -2132,6 +2132,1215 @@ export declare const messageReadResult: z.ZodObject<{
 }>;
 export type MessageReadResult = z.infer<typeof messageReadResult>;
 /**
+ * 2.163.0. `messages.peek`: what several of a module's sessions may read, in ONE question from its server — each
+ * token read as `messages.read` without `unread` reads it (nothing counted delivered, no cursor moved), the latest
+ * `limit` each. Before it, a module that listed its sessions (at start, a knock, the safety interval) asked
+ * `messages.read` once per session, and the host checked the module's pass behind every ask: 19 identical answers in a
+ * burst for 19 sessions. A token the host does not hold, or whose project it refuses, is said in its own entry; the
+ * others are still answered.
+ */
+export declare const messagePeekParams: z.ZodObject<{
+    tokens: z.ZodArray<z.ZodString, "many">;
+    limit: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    limit: number;
+    tokens: string[];
+}, {
+    tokens: string[];
+    limit?: number | undefined;
+}>;
+export type MessagePeekParams = z.infer<typeof messagePeekParams>;
+/** 2.163.0. One token's entry in `messages.peek`'s answer: its `messages.read` answer, or why it was not read. */
+export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObject<{
+    token: z.ZodString;
+    ok: z.ZodLiteral<true>;
+    data: z.ZodObject<{
+        messages: z.ZodArray<z.ZodObject<{
+            id: z.ZodNumber;
+            at: z.ZodString;
+            from: z.ZodObject<{
+                module: z.ZodString;
+                name: z.ZodCatch<z.ZodString>;
+                session: z.ZodNullable<z.ZodString>;
+                place: z.ZodObject<{
+                    epic: z.ZodNullable<z.ZodString>;
+                    parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                    kehikko: z.ZodNullable<z.ZodString>;
+                    /** 2.89.0. The sender's space by ids, when its record keeps one; absent from an older host. */
+                    space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+                }, "strip", z.ZodTypeAny, {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                }, {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                }>;
+                /**
+                 * 2.50.0. The HOST's fact that the person wrote it, through `module`'s page (`messages.say`): a
+                 * press in the host's own page, a module granted `messages:as-person` that the person allowed
+                 * (`PERSON_MESSAGES_SETTING`). `session` is null then. Never set by any call; false from a host
+                 * before 2.50.0.
+                 */
+                person: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+            }, "strip", z.ZodTypeAny, {
+                name: string;
+                module: string;
+                person: boolean;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+            }, {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                name?: unknown;
+                person?: unknown;
+            }>;
+            to: z.ZodEffects<z.ZodObject<{
+                project: z.ZodOptional<z.ZodLiteral<true>>;
+                place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+                    epic: z.ZodOptional<z.ZodString>;
+                    parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                    kehikko: z.ZodOptional<z.ZodString>;
+                    /**
+                     * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
+                     * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+                     */
+                    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                }, "strip", z.ZodTypeAny, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }>, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }>, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }>, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }, {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                }>>;
+                module: z.ZodOptional<z.ZodString>;
+                session: z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    session: z.ZodString;
+                }, "strip", z.ZodTypeAny, {
+                    module: string;
+                    session: string;
+                }, {
+                    module: string;
+                    session: string;
+                }>>;
+            }, "strip", z.ZodTypeAny, {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            }, {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            }>, {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            }, {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            }>;
+            thread: z.ZodCatch<z.ZodNullable<z.ZodString>>;
+            body: z.ZodString;
+            /** 2.50.0. What it is, by its sender's word; `note` from a host before 2.50.0. */
+            kind: z.ZodCatch<z.ZodDefault<z.ZodEnum<["question", "report", "note"]>>>;
+            /** 2.50.0. A question's choices; empty for anything else, and from a host before 2.50.0. */
+            choices: z.ZodCatch<z.ZodDefault<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
+            /** 2.50.0. The id of the message this one answers, or null. */
+            replyTo: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodNumber>>>;
+            /**
+             * 2.50.0. A module's once-only message (`messages.post` with `once`): the host hands each session at
+             * most ONE once-message from the same module, ever. False from a host before 2.50.0.
+             */
+            once: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+            /**
+             * 2.55.0. The question from the Inbox this message answers (an item's `question.text`), when it
+             * answers one that was not a message (`replyTo` says that). The host's fact; null otherwise, and from
+             * a host before 2.55.0.
+             */
+            answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+        }, "strip", z.ZodTypeAny, {
+            at: string;
+            id: number;
+            kind: "report" | "question" | "note";
+            body: string;
+            thread: string | null;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            choices: string[];
+            from: {
+                name: string;
+                module: string;
+                person: boolean;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+            };
+            replyTo: number | null;
+            once: boolean;
+            answers: string | null;
+        }, {
+            at: string;
+            id: number;
+            body: string;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            from: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                name?: unknown;
+                person?: unknown;
+            };
+            kind?: unknown;
+            thread?: unknown;
+            choices?: unknown;
+            replyTo?: unknown;
+            once?: unknown;
+            answers?: unknown;
+        }>, "many">;
+        unread: z.ZodDefault<z.ZodNumber>;
+        you: z.ZodDefault<z.ZodNullable<z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodNullable<z.ZodString>;
+            place: z.ZodObject<{
+                epic: z.ZodNullable<z.ZodString>;
+                parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                kehikko: z.ZodNullable<z.ZodString>;
+                /** 2.89.0. The sender's space by ids, when its record keeps one; absent from an older host. */
+                space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+            }, "strip", z.ZodTypeAny, {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            }, {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            }>;
+            /** 2.122.0. The role the host gave this session in its project (`SESSION_ROLES`): `orchestrator` changes how it is resumed (`deliveryFor`). Absent: none, or an older host. */
+            role: z.ZodCatch<z.ZodOptional<z.ZodEnum<["orchestrator"]>>>;
+        }, "strip", z.ZodTypeAny, {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            role?: "orchestrator" | undefined;
+        }, {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            role?: unknown;
+        }>>>;
+    }, "strip", z.ZodTypeAny, {
+        messages: {
+            at: string;
+            id: number;
+            kind: "report" | "question" | "note";
+            body: string;
+            thread: string | null;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            choices: string[];
+            from: {
+                name: string;
+                module: string;
+                person: boolean;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+            };
+            replyTo: number | null;
+            once: boolean;
+            answers: string | null;
+        }[];
+        unread: number;
+        you: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            role?: "orchestrator" | undefined;
+        } | null;
+    }, {
+        messages: {
+            at: string;
+            id: number;
+            body: string;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            from: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                name?: unknown;
+                person?: unknown;
+            };
+            kind?: unknown;
+            thread?: unknown;
+            choices?: unknown;
+            replyTo?: unknown;
+            once?: unknown;
+            answers?: unknown;
+        }[];
+        unread?: number | undefined;
+        you?: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            role?: unknown;
+        } | null | undefined;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    token: string;
+    ok: true;
+    data: {
+        messages: {
+            at: string;
+            id: number;
+            kind: "report" | "question" | "note";
+            body: string;
+            thread: string | null;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            choices: string[];
+            from: {
+                name: string;
+                module: string;
+                person: boolean;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+            };
+            replyTo: number | null;
+            once: boolean;
+            answers: string | null;
+        }[];
+        unread: number;
+        you: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                parts: string[];
+                kehikko: string | null;
+                space?: string[] | null | undefined;
+            };
+            role?: "orchestrator" | undefined;
+        } | null;
+    };
+}, {
+    token: string;
+    ok: true;
+    data: {
+        messages: {
+            at: string;
+            id: number;
+            body: string;
+            to: {
+                module?: string | undefined;
+                session?: {
+                    module: string;
+                    session: string;
+                } | undefined;
+                project?: true | undefined;
+                place?: {
+                    space?: string[] | undefined;
+                    epic?: string | undefined;
+                    parts?: string[] | undefined;
+                    kehikko?: string | undefined;
+                } | undefined;
+            };
+            from: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                name?: unknown;
+                person?: unknown;
+            };
+            kind?: unknown;
+            thread?: unknown;
+            choices?: unknown;
+            replyTo?: unknown;
+            once?: unknown;
+            answers?: unknown;
+        }[];
+        unread?: number | undefined;
+        you?: {
+            module: string;
+            session: string | null;
+            place: {
+                epic: string | null;
+                kehikko: string | null;
+                space?: unknown;
+                parts?: unknown;
+            };
+            role?: unknown;
+        } | null | undefined;
+    };
+}>, z.ZodObject<{
+    token: z.ZodString;
+    ok: z.ZodLiteral<false>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    token: string;
+    ok: false;
+}, {
+    token: string;
+    ok: false;
+    why?: string | undefined;
+}>]>;
+export type MessagePeekEntry = z.infer<typeof messagePeekEntry>;
+/** 2.163.0. `messages.peek`'s answer: one entry per token asked, in the order asked. */
+export declare const messagePeekResult: z.ZodObject<{
+    reads: z.ZodArray<z.ZodDiscriminatedUnion<"ok", [z.ZodObject<{
+        token: z.ZodString;
+        ok: z.ZodLiteral<true>;
+        data: z.ZodObject<{
+            messages: z.ZodArray<z.ZodObject<{
+                id: z.ZodNumber;
+                at: z.ZodString;
+                from: z.ZodObject<{
+                    module: z.ZodString;
+                    name: z.ZodCatch<z.ZodString>;
+                    session: z.ZodNullable<z.ZodString>;
+                    place: z.ZodObject<{
+                        epic: z.ZodNullable<z.ZodString>;
+                        parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                        kehikko: z.ZodNullable<z.ZodString>;
+                        /** 2.89.0. The sender's space by ids, when its record keeps one; absent from an older host. */
+                        space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+                    }, "strip", z.ZodTypeAny, {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    }, {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    }>;
+                    /**
+                     * 2.50.0. The HOST's fact that the person wrote it, through `module`'s page (`messages.say`): a
+                     * press in the host's own page, a module granted `messages:as-person` that the person allowed
+                     * (`PERSON_MESSAGES_SETTING`). `session` is null then. Never set by any call; false from a host
+                     * before 2.50.0.
+                     */
+                    person: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+                }, "strip", z.ZodTypeAny, {
+                    name: string;
+                    module: string;
+                    person: boolean;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    };
+                }, {
+                    module: string;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    };
+                    name?: unknown;
+                    person?: unknown;
+                }>;
+                to: z.ZodEffects<z.ZodObject<{
+                    project: z.ZodOptional<z.ZodLiteral<true>>;
+                    place: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodObject<{
+                        epic: z.ZodOptional<z.ZodString>;
+                        parts: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                        kehikko: z.ZodOptional<z.ZodString>;
+                        /**
+                         * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
+                         * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
+                         */
+                        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+                    }, "strip", z.ZodTypeAny, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }>, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }>, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }>, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }, {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    }>>;
+                    module: z.ZodOptional<z.ZodString>;
+                    session: z.ZodOptional<z.ZodObject<{
+                        module: z.ZodString;
+                        session: z.ZodString;
+                    }, "strip", z.ZodTypeAny, {
+                        module: string;
+                        session: string;
+                    }, {
+                        module: string;
+                        session: string;
+                    }>>;
+                }, "strip", z.ZodTypeAny, {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                }, {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                }>, {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                }, {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                }>;
+                thread: z.ZodCatch<z.ZodNullable<z.ZodString>>;
+                body: z.ZodString;
+                /** 2.50.0. What it is, by its sender's word; `note` from a host before 2.50.0. */
+                kind: z.ZodCatch<z.ZodDefault<z.ZodEnum<["question", "report", "note"]>>>;
+                /** 2.50.0. A question's choices; empty for anything else, and from a host before 2.50.0. */
+                choices: z.ZodCatch<z.ZodDefault<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
+                /** 2.50.0. The id of the message this one answers, or null. */
+                replyTo: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodNumber>>>;
+                /**
+                 * 2.50.0. A module's once-only message (`messages.post` with `once`): the host hands each session at
+                 * most ONE once-message from the same module, ever. False from a host before 2.50.0.
+                 */
+                once: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
+                /**
+                 * 2.55.0. The question from the Inbox this message answers (an item's `question.text`), when it
+                 * answers one that was not a message (`replyTo` says that). The host's fact; null otherwise, and from
+                 * a host before 2.55.0.
+                 */
+                answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+            }, "strip", z.ZodTypeAny, {
+                at: string;
+                id: number;
+                kind: "report" | "question" | "note";
+                body: string;
+                thread: string | null;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                choices: string[];
+                from: {
+                    name: string;
+                    module: string;
+                    person: boolean;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    };
+                };
+                replyTo: number | null;
+                once: boolean;
+                answers: string | null;
+            }, {
+                at: string;
+                id: number;
+                body: string;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                from: {
+                    module: string;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    };
+                    name?: unknown;
+                    person?: unknown;
+                };
+                kind?: unknown;
+                thread?: unknown;
+                choices?: unknown;
+                replyTo?: unknown;
+                once?: unknown;
+                answers?: unknown;
+            }>, "many">;
+            unread: z.ZodDefault<z.ZodNumber>;
+            you: z.ZodDefault<z.ZodNullable<z.ZodObject<{
+                module: z.ZodString;
+                session: z.ZodNullable<z.ZodString>;
+                place: z.ZodObject<{
+                    epic: z.ZodNullable<z.ZodString>;
+                    parts: z.ZodCatch<z.ZodArray<z.ZodString, "many">>;
+                    kehikko: z.ZodNullable<z.ZodString>;
+                    /** 2.89.0. The sender's space by ids, when its record keeps one; absent from an older host. */
+                    space: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodString, "many">>>>;
+                }, "strip", z.ZodTypeAny, {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                }, {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                }>;
+                /** 2.122.0. The role the host gave this session in its project (`SESSION_ROLES`): `orchestrator` changes how it is resumed (`deliveryFor`). Absent: none, or an older host. */
+                role: z.ZodCatch<z.ZodOptional<z.ZodEnum<["orchestrator"]>>>;
+            }, "strip", z.ZodTypeAny, {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                role?: "orchestrator" | undefined;
+            }, {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                role?: unknown;
+            }>>>;
+        }, "strip", z.ZodTypeAny, {
+            messages: {
+                at: string;
+                id: number;
+                kind: "report" | "question" | "note";
+                body: string;
+                thread: string | null;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                choices: string[];
+                from: {
+                    name: string;
+                    module: string;
+                    person: boolean;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    };
+                };
+                replyTo: number | null;
+                once: boolean;
+                answers: string | null;
+            }[];
+            unread: number;
+            you: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                role?: "orchestrator" | undefined;
+            } | null;
+        }, {
+            messages: {
+                at: string;
+                id: number;
+                body: string;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                from: {
+                    module: string;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    };
+                    name?: unknown;
+                    person?: unknown;
+                };
+                kind?: unknown;
+                thread?: unknown;
+                choices?: unknown;
+                replyTo?: unknown;
+                once?: unknown;
+                answers?: unknown;
+            }[];
+            unread?: number | undefined;
+            you?: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                role?: unknown;
+            } | null | undefined;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        token: string;
+        ok: true;
+        data: {
+            messages: {
+                at: string;
+                id: number;
+                kind: "report" | "question" | "note";
+                body: string;
+                thread: string | null;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                choices: string[];
+                from: {
+                    name: string;
+                    module: string;
+                    person: boolean;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    };
+                };
+                replyTo: number | null;
+                once: boolean;
+                answers: string | null;
+            }[];
+            unread: number;
+            you: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                role?: "orchestrator" | undefined;
+            } | null;
+        };
+    }, {
+        token: string;
+        ok: true;
+        data: {
+            messages: {
+                at: string;
+                id: number;
+                body: string;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                from: {
+                    module: string;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    };
+                    name?: unknown;
+                    person?: unknown;
+                };
+                kind?: unknown;
+                thread?: unknown;
+                choices?: unknown;
+                replyTo?: unknown;
+                once?: unknown;
+                answers?: unknown;
+            }[];
+            unread?: number | undefined;
+            you?: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                role?: unknown;
+            } | null | undefined;
+        };
+    }>, z.ZodObject<{
+        token: z.ZodString;
+        ok: z.ZodLiteral<false>;
+        why: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        why: string;
+        token: string;
+        ok: false;
+    }, {
+        token: string;
+        ok: false;
+        why?: string | undefined;
+    }>]>, "many">;
+}, "strip", z.ZodTypeAny, {
+    reads: ({
+        token: string;
+        ok: true;
+        data: {
+            messages: {
+                at: string;
+                id: number;
+                kind: "report" | "question" | "note";
+                body: string;
+                thread: string | null;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                choices: string[];
+                from: {
+                    name: string;
+                    module: string;
+                    person: boolean;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        parts: string[];
+                        kehikko: string | null;
+                        space?: string[] | null | undefined;
+                    };
+                };
+                replyTo: number | null;
+                once: boolean;
+                answers: string | null;
+            }[];
+            unread: number;
+            you: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    parts: string[];
+                    kehikko: string | null;
+                    space?: string[] | null | undefined;
+                };
+                role?: "orchestrator" | undefined;
+            } | null;
+        };
+    } | {
+        why: string;
+        token: string;
+        ok: false;
+    })[];
+}, {
+    reads: ({
+        token: string;
+        ok: true;
+        data: {
+            messages: {
+                at: string;
+                id: number;
+                body: string;
+                to: {
+                    module?: string | undefined;
+                    session?: {
+                        module: string;
+                        session: string;
+                    } | undefined;
+                    project?: true | undefined;
+                    place?: {
+                        space?: string[] | undefined;
+                        epic?: string | undefined;
+                        parts?: string[] | undefined;
+                        kehikko?: string | undefined;
+                    } | undefined;
+                };
+                from: {
+                    module: string;
+                    session: string | null;
+                    place: {
+                        epic: string | null;
+                        kehikko: string | null;
+                        space?: unknown;
+                        parts?: unknown;
+                    };
+                    name?: unknown;
+                    person?: unknown;
+                };
+                kind?: unknown;
+                thread?: unknown;
+                choices?: unknown;
+                replyTo?: unknown;
+                once?: unknown;
+                answers?: unknown;
+            }[];
+            unread?: number | undefined;
+            you?: {
+                module: string;
+                session: string | null;
+                place: {
+                    epic: string | null;
+                    kehikko: string | null;
+                    space?: unknown;
+                    parts?: unknown;
+                };
+                role?: unknown;
+            } | null | undefined;
+        };
+    } | {
+        token: string;
+        ok: false;
+        why?: string | undefined;
+    })[];
+}>;
+export type MessagePeekResult = z.infer<typeof messagePeekResult>;
+/**
  * 2.75.0. The first `most` UTF-16 units of `text`, never ending inside a surrogate pair: a character
  * outside the BMP (an emoji) cut in half would be written as U+FFFD, or refused by a strict encoder.
  */

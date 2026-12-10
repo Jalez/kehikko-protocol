@@ -55,8 +55,8 @@ export declare const trafficNoteSchema: z.ZodObject<{
     status: number | null;
     host: string;
     kind: string;
-    reason: string | null;
     ok: boolean | null;
+    reason: string | null;
     ms: number | null;
     cache?: "refused" | "hit" | "not-modified" | undefined;
     bytesIn?: number | undefined;
@@ -67,9 +67,9 @@ export declare const trafficNoteSchema: z.ZodObject<{
     host: string;
     kind: string;
     status?: number | null | undefined;
+    ok?: boolean | null | undefined;
     cache?: "refused" | "hit" | "not-modified" | undefined;
     reason?: string | null | undefined;
-    ok?: boolean | null | undefined;
     ms?: number | null | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
@@ -185,8 +185,8 @@ export declare const trafficCallSchema: z.ZodObject<{
     host: string;
     by: string;
     kind: string;
-    reason: string | null;
     ok: boolean | null;
+    reason: string | null;
     side: "seen" | "out" | "in";
     reported: "host" | "module" | "sampled";
     ms: number | null;
@@ -215,9 +215,9 @@ export declare const trafficCallSchema: z.ZodObject<{
     seq: number;
     via: "page" | "server" | "process";
     status?: number | null | undefined;
+    ok?: boolean | null | undefined;
     cache?: "refused" | "hit" | "not-modified" | undefined;
     reason?: string | null | undefined;
-    ok?: boolean | null | undefined;
     ms?: number | null | undefined;
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
@@ -1230,8 +1230,8 @@ export declare const trafficReadResult: z.ZodObject<{
         host: string;
         by: string;
         kind: string;
-        reason: string | null;
         ok: boolean | null;
+        reason: string | null;
         side: "seen" | "out" | "in";
         reported: "host" | "module" | "sampled";
         ms: number | null;
@@ -1260,9 +1260,9 @@ export declare const trafficReadResult: z.ZodObject<{
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
+        ok?: boolean | null | undefined;
         cache?: "refused" | "hit" | "not-modified" | undefined;
         reason?: string | null | undefined;
-        ok?: boolean | null | undefined;
         ms?: number | null | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;
@@ -1968,8 +1968,8 @@ export declare const trafficReadResult: z.ZodObject<{
         host: string;
         by: string;
         kind: string;
-        reason: string | null;
         ok: boolean | null;
+        reason: string | null;
         side: "seen" | "out" | "in";
         reported: "host" | "module" | "sampled";
         ms: number | null;
@@ -2103,9 +2103,9 @@ export declare const trafficReadResult: z.ZodObject<{
         seq: number;
         via: "page" | "server" | "process";
         status?: number | null | undefined;
+        ok?: boolean | null | undefined;
         cache?: "refused" | "hit" | "not-modified" | undefined;
         reason?: string | null | undefined;
-        ok?: boolean | null | undefined;
         ms?: number | null | undefined;
         bytesIn?: number | undefined;
         bytesOut?: number | undefined;

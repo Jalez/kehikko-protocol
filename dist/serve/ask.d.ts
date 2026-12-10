@@ -10,7 +10,7 @@ import type { SpacesLinkResult, SpacesLinksResult, SpacesStatesResult, SpacesTre
 import type { SpacesSectionsResult } from '../space-sections.js';
 import type { SpacesDescribeResult } from '../space-summary.js';
 import type { SpacesRunsResult } from '../space-runs.js';
-import type { MessageReadResult, MessageSendResult } from '../agent-messages.js';
+import type { MessagePeekResult, MessageReadResult, MessageSendResult } from '../agent-messages.js';
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js';
 import type { ServicesCallResult } from '../service-calls.js';
 import type { Reply } from './doors.js';
@@ -68,6 +68,8 @@ export interface ServerAnswers {
     'messages.send': MessageSendResult;
     /** 2.41.0. The messages a session may read. */
     'messages.read': MessageReadResult;
+    /** 2.163.0. What each of several sessions may read. */
+    'messages.peek': MessagePeekResult;
     /** 2.54.0. What became of a module's notice to the session that asked. */
     'messages.notify': MessageSendResult;
     /** 2.75.0. What became of a module's news to the sessions at a place. */
