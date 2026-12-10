@@ -374,6 +374,8 @@ export declare const METHODS: {
     readonly 'spaces.runs': "spaces:read";
     /** The person's cancel of one waiting start, from a page on their press (2.161.0): as `spaces.parent`, the person's say over the spaces' running. */
     readonly 'spaces.unqueue': "spaces:links";
+    /** Several of a module's sessions' reads in one question from its server, each as `messages.read` without `unread` (2.163.0). */
+    readonly 'messages.peek': "agents:message";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -1740,8 +1742,8 @@ export declare const methodParams: {
             status: number | null;
             host: string;
             kind: string;
-            reason: string | null;
             ok: boolean | null;
+            reason: string | null;
             ms: number | null;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
@@ -1752,9 +1754,9 @@ export declare const methodParams: {
             host: string;
             kind: string;
             status?: number | null | undefined;
+            ok?: boolean | null | undefined;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
-            ok?: boolean | null | undefined;
             ms?: number | null | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
@@ -1766,8 +1768,8 @@ export declare const methodParams: {
             status: number | null;
             host: string;
             kind: string;
-            reason: string | null;
             ok: boolean | null;
+            reason: string | null;
             ms: number | null;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             bytesIn?: number | undefined;
@@ -1780,9 +1782,9 @@ export declare const methodParams: {
             host: string;
             kind: string;
             status?: number | null | undefined;
+            ok?: boolean | null | undefined;
             cache?: "refused" | "hit" | "not-modified" | undefined;
             reason?: string | null | undefined;
-            ok?: boolean | null | undefined;
             ms?: number | null | undefined;
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
@@ -2029,6 +2031,17 @@ export declare const methodParams: {
         since?: number | undefined;
         limit?: number | undefined;
         unread?: boolean | undefined;
+    }>;
+    /** 2.163.0. From a server: what each session `tokens` names may read, as `messages.read` without `unread`; answered with `messagePeekResult`. */
+    readonly 'messages.peek': z.ZodObject<{
+        tokens: z.ZodArray<z.ZodString, "many">;
+        limit: z.ZodDefault<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        limit: number;
+        tokens: string[];
+    }, {
+        tokens: string[];
+        limit?: number | undefined;
     }>;
     /** 2.50.0. From a page: the messages to the asking module and the ones sent through it; answered with `messageMineResult`. */
     readonly 'messages.mine': z.ZodObject<{

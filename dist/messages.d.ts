@@ -3791,16 +3791,16 @@ export declare const responseSchema: z.ZodDiscriminatedUnion<"ok", [z.ZodObject<
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.response";
     id: string;
-    reason: "failed" | "unknown-module" | "unknown-method";
     ok: false;
+    reason: "failed" | "unknown-module" | "unknown-method";
     error: string;
     since?: string | undefined;
     declined?: "host-too-old" | undefined;
 }, {
     type: "kehikot.response";
     id: string;
-    reason: "failed" | "unknown-module" | "unknown-method";
     ok: false;
+    reason: "failed" | "unknown-module" | "unknown-method";
     since?: unknown;
     declined?: unknown;
     error?: string | undefined;
@@ -6469,16 +6469,16 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.response";
     id: string;
-    reason: "failed" | "unknown-module" | "unknown-method";
     ok: false;
+    reason: "failed" | "unknown-module" | "unknown-method";
     error: string;
     since?: string | undefined;
     declined?: "host-too-old" | undefined;
 }, {
     type: "kehikot.response";
     id: string;
-    reason: "failed" | "unknown-module" | "unknown-method";
     ok: false;
+    reason: "failed" | "unknown-module" | "unknown-method";
     since?: unknown;
     declined?: unknown;
     error?: string | undefined;

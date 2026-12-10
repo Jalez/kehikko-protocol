@@ -360,6 +360,33 @@ export const messageReadResult = z.object({
 })
 export type MessageReadResult = z.infer<typeof messageReadResult>
 
+/**
+ * 2.163.0. `messages.peek`: what several of a module's sessions may read, in ONE question from its server — each
+ * token read as `messages.read` without `unread` reads it (nothing counted delivered, no cursor moved), the latest
+ * `limit` each. Before it, a module that listed its sessions (at start, a knock, the safety interval) asked
+ * `messages.read` once per session, and the host checked the module's pass behind every ask: 19 identical answers in a
+ * burst for 19 sessions. A token the host does not hold, or whose project it refuses, is said in its own entry; the
+ * others are still answered.
+ */
+export const messagePeekParams = z.object({
+  tokens: z.array(token).min(1).max(LIMITS.SESSION_MODULES),
+  limit: z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
+})
+export type MessagePeekParams = z.infer<typeof messagePeekParams>
+
+/** 2.163.0. One token's entry in `messages.peek`'s answer: its `messages.read` answer, or why it was not read. */
+export const messagePeekEntry = z.discriminatedUnion('ok', [
+  z.object({ token, ok: z.literal(true), data: messageReadResult }),
+  z.object({ token, ok: z.literal(false), why: z.string().max(LIMITS.REASON).default('') }),
+])
+export type MessagePeekEntry = z.infer<typeof messagePeekEntry>
+
+/** 2.163.0. `messages.peek`'s answer: one entry per token asked, in the order asked. */
+export const messagePeekResult = z.object({
+  reads: z.array(messagePeekEntry).max(LIMITS.SESSION_MODULES),
+})
+export type MessagePeekResult = z.infer<typeof messagePeekResult>
+
 /* ------------------------------------------------------------------------ *
  * The words: one wording for every module, in the notes and in the tools
  * ------------------------------------------------------------------------ */

@@ -1240,17 +1240,17 @@ export declare const agentTasksSchema: z.ZodObject<{
     start: string;
     program: string;
     view: string;
+    reads?: string | undefined;
     stop?: string | undefined;
     takes?: string[] | undefined;
-    reads?: string | undefined;
 }, {
     name: string;
     start: string;
     program: string;
     view: string;
+    reads?: unknown;
     stop?: unknown;
     takes?: unknown;
-    reads?: unknown;
 }>;
 export type AgentTasks = z.infer<typeof agentTasksSchema>;
 /**
@@ -2379,17 +2379,17 @@ export declare const SERVICES: {
             start: string;
             program: string;
             view: string;
+            reads?: string | undefined;
             stop?: string | undefined;
             takes?: string[] | undefined;
-            reads?: string | undefined;
         }, {
             name: string;
             start: string;
             program: string;
             view: string;
+            reads?: unknown;
             stop?: unknown;
             takes?: unknown;
-            reads?: unknown;
         }>;
     };
     readonly 'agent.setup': {

@@ -55,7 +55,7 @@ export { SETTINGS_PATH, SETTINGS_PASS_PATH } from '../settings.js';
 export { askHost, hostAskUrls, mintServerPass, serverPassReply, spendServerPass, NO_HOST_TO_ASK, } from './ask.js';
 export { SERVER_ASK_PATH, SERVER_PASS_PATH, SERVER_METHODS } from '../server-ask.js';
 /* The message tools every module that runs agent sessions puts on its MCP door (2.41.0): a thin adapter over `askHost`. */
-export { answerMessageTool, forwarderRefuses, forgetMessageHosts, hostKeepsMessages, hostOnMessages, messageToolsFor, messageWaker, messageDelivery, knockNames, DELIVERY_KEEP_MS, ASLEEP_EVERY_MS, DELIVERY_SAFETY_MS, DELIVERY_RETRY_MS, WAKE_EVERY_MS, WAKE_SETTLE_MS, placeTeller, tellDigest, TELL_EVERY_MS, callToken, } from './messages.js';
+export { answerMessageTool, forwarderRefuses, forgetMessageHosts, hostKeepsMessages, hostOnMessages, messageToolsFor, messageWaker, messageDelivery, knockNames, tokenName, DELIVERY_KEEP_MS, ASLEEP_EVERY_MS, DELIVERY_SAFETY_MS, DELIVERY_RETRY_MS, WAKE_EVERY_MS, WAKE_SETTLE_MS, placeTeller, tellDigest, TELL_EVERY_MS, callToken, } from './messages.js';
 /* 2.124.0. Door tools that act on the caller's own step: listed only to a caller with one, resolved by its token, recorded on it. See `caller-step.ts`. */
 export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpace, recordSpaceChange, resolveCallerSpace } from './caller-step.js';
 export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf } from '../caller-step.js';

@@ -89,6 +89,7 @@ export const METHOD_SINCE = {
     'spaces.describe': '2.159.0',
     'spaces.runs': '2.161.0',
     'spaces.unqueue': '2.161.0',
+    'messages.peek': '2.163.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export const CAPABILITY_SINCE = {
@@ -168,6 +169,7 @@ export const SERVER_METHOD_SINCE = {
     'spaces.sections': '2.158.0',
     'spaces.describe': '2.159.0',
     'spaces.runs': '2.161.0',
+    'messages.peek': '2.163.0',
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that

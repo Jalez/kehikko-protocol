@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.163.0 — 2026-12-10
+
+Kind: feature
+
+Several sessions' reads in one question. A module that listed its sessions — at start, after a knock for every session, at the safety interval — asked the host `messages.read` once per session, and the host checked the module's server pass behind every ask: 19 sessions, 19 identical checks in a burst. And a knock could name a session by an id the module did not key it by, so that session waited for the safety interval. **Additive**; `PROTOCOL` is still 2.
+
+- `messages.peek` (`agents:message`, in `SERVER_METHODS`): `{ tokens, limit }`, up to `LIMITS.SESSION_MODULES` place tokens, each read as `messages.read` without `unread` reads it (nothing counted delivered, no cursor moved). Answered with `messagePeekResult`: one entry per token, `{ token, ok: true, data }` or `{ token, ok: false, why }`.
+- `messageDelivery` gathers every session due an ask in one look and asks `messages.peek` once; one due session is read with `messages.read`, as before. From a host older than 2.163.0 it finds that out once and reads each session.
+- `messageDelivery({ filter })`: what the module keeps of a read that counts nothing delivered, by the session's token (a session listed only for its question wakes only for the person's answer). `asker`: the asking, for tests.
+- `tokenName(token)`: the name a knock gives a session by its place token — `t-` and the token's digest, which `knockNames` already matched. Every armed session has a token, so a host that names each token it holds for a session reaches it whatever id the module keys it by.
+
 ## 2.162.0 — 2026-12-10
 
 Kind: feature

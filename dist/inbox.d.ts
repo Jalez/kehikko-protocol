@@ -1913,7 +1913,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         branch?: string | undefined;
         author?: string | undefined;
     } | null;
-    outcome: "declined" | "no-such-item" | "ok";
+    outcome: "declined" | "ok" | "no-such-item";
     agent: {
         name: string;
         module: string;
@@ -1963,7 +1963,7 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         module: string;
     }[] | undefined;
 }, {
-    outcome: "declined" | "no-such-item" | "ok";
+    outcome: "declined" | "ok" | "no-such-item";
     why?: string | undefined;
     spaces?: unknown[] | undefined;
     item?: {
