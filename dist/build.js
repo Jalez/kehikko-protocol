@@ -1,8 +1,14 @@
 import { z } from 'zod';
 /** This package's own version. A test holds it to `package.json`. */
-export const PACKAGE_VERSION = '2.160.0';
+export const PACKAGE_VERSION = '2.160.1';
 /** The response header a module's doors carry the build stamp in, on every answer. */
 export const BUILD_HEADER = 'x-module-build';
+/**
+ * The response header a host marks its own refusal with (2.160.1), on an answer it gives IN PLACE of
+ * a module's server — at a module's address while that module is busy, starting or not running. The
+ * body is one plain-text sentence saying which; `ask` says that sentence instead of a bare status.
+ */
+export const REFUSAL_HEADER = 'x-kehikot-refusal';
 /**
  * The response header a module's server says its START TOKEN in (2.60.0), on every answer of its
  * doors and of `run`: the token the host that started this process handed it in

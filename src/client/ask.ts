@@ -1,4 +1,5 @@
-import { BUILD_HEADER, buildStamp } from '../build.js'
+import { BUILD_HEADER, buildStamp, REFUSAL_HEADER } from '../build.js'
+import { LIMITS } from '../limits.js'
 import { TICKET_ELEMENT, TICKET_HEADER, TICKET_REFUSED } from '../page.js'
 import { pageBuild } from './build.js'
 import { rooted, withQuery, type Query } from './query.js'
@@ -156,8 +157,11 @@ export async function ask<T = unknown>(path: string, options: AskOptions = {}): 
   /* Read as text first: an empty body and a body that is not JSON are different answers. */
   let body: unknown = null
   let unreadable = false
+  /* The host's own sentence, when the host answered in the module's place (`REFUSAL_HEADER`). */
+  let hosts: string | null = null
   if (response.status !== 204) {
     const text = await response.text().catch(() => '')
+    if (response.headers.get(REFUSAL_HEADER) && text.trim()) hosts = text.trim().slice(0, LIMITS.REASON)
     if (text.trim()) {
       try {
         body = JSON.parse(text)
@@ -184,7 +188,7 @@ export async function ask<T = unknown>(path: string, options: AskOptions = {}): 
       ok: false,
       kind: 'refused',
       status: response.status,
-      error: sentence(body) ?? `This app’s own server answered ${response.status}.`,
+      error: sentence(body) ?? hosts ?? `This app’s own server answered ${response.status}.`,
       body,
     }
   }
