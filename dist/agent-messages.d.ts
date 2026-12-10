@@ -95,8 +95,8 @@ export type MessagePlace = z.infer<typeof messagePlaceSchema>;
 /**
  * Who a message is for: exactly one of the whole `project` (every agent session in it), a `place`
  * (every session there), a `module` (every session that module runs in the project), or one
- * `session`. Absent on `messages.send` means the project. Generic words only: a module is named by
- * its id, never by what agent it runs.
+ * `session`. Absent on `messages.send`, see `messageSendParams`: never the project (2.158.1). Generic
+ * words only: a module is named by its id, never by what agent it runs.
  */
 export declare const messageToSchema: z.ZodEffects<z.ZodObject<{
     project: z.ZodOptional<z.ZodLiteral<true>>;
@@ -504,9 +504,15 @@ export declare const agentMessageSchema: z.ZodObject<{
 export type AgentMessage = z.infer<typeof agentMessageSchema>;
 /**
  * `messages.send`'s params. `token` names the sending session; `body` is text, at most
- * `LIMITS.MESSAGE_BODY` characters, REFUSED rather than clipped; `to` absent is the project.
- * 2.50.0: `kind`, `choices` (only with `kind: 'question'`) and `replyTo`, each optional; a host
- * before 2.50.0 drops them and keeps the body.
+ * `LIMITS.MESSAGE_BODY` characters, REFUSED rather than clipped. 2.50.0: `kind`, `choices` (only
+ * with `kind: 'question'`) and `replyTo`, each optional; a host before 2.50.0 drops them and keeps
+ * the body.
+ *
+ * 2.158.1, `to` absent: with `replyTo`, the host sends it to the sender of the message it answers
+ * and to nobody else (that message's session, or the module that sent it when no session did; a
+ * session answering its own message, to that message's `to`). Without `replyTo`, the host declines
+ * it and says how to address one. The whole project is `to: { project: true }`, said on purpose. A
+ * host before 2.158.1 sent a message with no `to` to the whole project.
  */
 export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
     kind: z.ZodOptional<z.ZodEnum<["question", "report", "note"]>>;

@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.158.1 | 2026-12-10 | Words. `send_message`'s description: with `replyTo` and no `to`, an answer goes to the sender of the message it answers alone; with neither, it is refused; every session is `to: { "project": true }`. |
 | 2.158.0 | 2026-12-10 | Additive. A space's sections, at every depth: `spaces.tree` says each node's `sections` and `section`, and Root's `root.sections`; `spaces.sections` (`parts:set`, page or server) adds, renames, moves or removes one, or puts a child in one. `bySection` is the one grouping and `editSections` the one edit. See [the spaces' map](docs/space-map.md#sections-21580). |
 | 2.157.0 | 2026-12-10 | Additive, delivery. `messageDelivery` backs off a session whose `messages.read` failed: `DELIVERY_RETRY_MS` (10 s), doubling, at most `DELIVERY_SAFETY_MS`; a knock asks at once. Before, a refused session was asked at every look. |
 | 2.156.0 | 2026-12-10 | Additive, pure readers. `holdingsOfFolders`, `spokenOfFolders` and `plansOfFolders` read every module's top-level `parts.json` and `steps.json` from documents the caller passes in (`FolderDocument`), and `flatFolders` is the one folder rule; `readHoldings`, `holdingsSpoken` and `readPlans` are them over the disk. `familyOf` and `chainOf` take a rooted tree, as `nodeOf` does, so a caller roots it once. |
