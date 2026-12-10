@@ -2128,7 +2128,16 @@ export {
   type Space,
   type SpaceNode,
   type SpaceLike,
+  /* 2.160.0: a space also listed under other parents. See docs/space-parents.md. */
+  ALSO_UNDER_FIELD,
+  withoutEmptyAlsoUnder,
+  alsoUnderOf,
+  alsoListed,
+  spaceIdsById,
+  type AlsoListed,
 } from './spaces.js'
+/* 2.160.0: a space with more than one parent: one home, other parents that list it. See docs/space-parents.md. */
+export { parentsOf, placesOf, inAnySubtree, strictlyBelowAny, reaches, alsoParentsOf } from './space-parents.js'
 /* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js'
 export { placeSpaceDefaults } from './door.js'
@@ -2160,6 +2169,7 @@ export {
   type SubtreeNode,
   type Nested,
   type SpaceFamily,
+  type SpaceFamilyChild,
   type DoorSpace,
 } from './subtree.js'
 

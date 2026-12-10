@@ -65,12 +65,12 @@ describe('the version', () => {
 
 describe('familyOf', () => {
   test('a top-level space’s parent is Root, [] (2.137.0), and its direct sub-spaces in order', () => {
-    expect(familyOf(TREE, ['auth'])).toEqual({ parent: [], children: [{ id: 'login', name: 'Login' }, { id: 'session', name: 'Session' }] })
+    expect(familyOf(TREE, ['auth'])).toEqual({ parent: [], children: [{ id: 'login', name: 'Login', ids: ['auth', 'login'] }, { id: 'session', name: 'Session', ids: ['auth', 'session'] }] })
     expect(familyOf(TREE, ['billing'])).toEqual({ parent: [], children: [] })
   })
 
   test('a sub-space names its parent by path, and only its own children, never its grandchildren', () => {
-    expect(familyOf(TREE, ['auth', 'login'])).toEqual({ parent: [{ id: 'auth', name: 'Auth' }], children: [{ id: 'errors', name: 'Errors' }] })
+    expect(familyOf(TREE, ['auth', 'login'])).toEqual({ parent: [{ id: 'auth', name: 'Auth' }], children: [{ id: 'errors', name: 'Errors', ids: ['auth', 'login', 'errors'] }] })
     expect(familyOf(TREE, ['auth', 'login', 'errors'])).toEqual({
       parent: [{ id: 'auth', name: 'Auth' }, { id: 'login', name: 'Login' }],
       children: [],
@@ -81,7 +81,7 @@ describe('familyOf', () => {
     const family = familyOf(TREE, ['deep', 'd2', 'd3', 'd4', 'd5', 'd6'])
     expect(family?.parent?.map((step) => step.id)).toEqual(['deep', 'd2', 'd3', 'd4', 'd5'])
     expect(family?.children).toEqual([])
-    expect(familyOf(TREE, ['deep', 'd2', 'd3', 'd4', 'd5'])?.children).toEqual([{ id: 'd6', name: 'D6' }])
+    expect(familyOf(TREE, ['deep', 'd2', 'd3', 'd4', 'd5'])?.children).toEqual([{ id: 'd6', name: 'D6', ids: ['deep', 'd2', 'd3', 'd4', 'd5', 'd6'] }])
   })
 
   test('a missing id and a plan step with no space yet are null; Root has its own family (2.137.0)', () => {
@@ -89,7 +89,7 @@ describe('familyOf', () => {
     expect(familyOf(TREE, ['nope'])).toBeNull()
     /* A step's ghost (a plan step under Auth with no space of its own) is not in the tree: the host files it under Auth. */
     expect(familyOf(TREE, ['auth', 'step-4'])).toBeNull()
-    expect(familyOf(TREE, [])).toEqual({ parent: null, children: TREE.map((node) => ({ id: node.id, name: node.name })) })
+    expect(familyOf(TREE, [])).toEqual({ parent: null, children: TREE.map((node) => ({ id: node.id, name: node.name, ids: [node.id] })) })
   })
 })
 

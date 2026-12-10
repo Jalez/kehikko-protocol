@@ -20,7 +20,7 @@ describe('2.129.0 the root space', () => {
   })
 
   test('the root has no parent, and the top-level spaces are its sub-spaces', () => {
-    expect(rootFamily(TREE)).toEqual({ parent: null, children: [{ id: 'auth', name: 'Auth' }, { id: 'billing', name: 'Billing' }] })
+    expect(rootFamily(TREE)).toEqual({ parent: null, children: [{ id: 'auth', name: 'Auth', ids: ['auth'] }, { id: 'billing', name: 'Billing', ids: ['billing'] }] })
     expect(rootFamily([])).toEqual({ parent: null, children: [] })
     /* A top-level space's parent is the root: [] since 2.137.0 (null before), Root being a space like any other. */
     expect(familyOf(TREE, ['auth'])?.parent).toEqual([])

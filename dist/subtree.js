@@ -1,7 +1,7 @@
 import { LIMITS } from './limits.js';
 import { spaceFromEpicParts } from './compat.js';
 import { placeSpaceIds } from './instance.js';
-import { SPACE_ID, doorSpace, eachSpace, findSpace, mapSpaces, pickedOf, spaceIdsOf, spaceSaid } from './spaces.js';
+import { SPACE_ID, alsoListed, doorSpace, eachSpace, findSpace, pickedOf, spaceIdsOf, spaceSaid } from './spaces.js';
 import { KEHIKOT_DIR, TREE_MODULES, TREE_SPACES } from './project.js';
 /**
  * 2.137.0. A space's subtree: THE one rule every module and the host share for "a space shows what is specific to
@@ -25,27 +25,57 @@ import { KEHIKOT_DIR, TREE_MODULES, TREE_SPACES } from './project.js';
 export const ROOT_SPACE_NAME = 'Root';
 /** A space named by its ids, root first, with `[]` for Root (`spaces.ts`, where a place takes it too). */
 export { spaceRefSchema } from './spaces.js';
-/** The project's tree under its Root node: the one node every helper here starts from. Built by the one walk (`mapSpaces`). Pure. */
+/** How many nodes a rooted tree may hold, the spaces shown under their other parents included: a bound, far above any tree. */
+const ROOTED_MAX = LIMITS.SPACES * 4;
+/**
+ * The project's tree under its Root node: the one node every helper here starts from. Pure. 2.160.0: every space is
+ * also shown under each other parent it is listed under (`alsoListed`), with its whole subtree, marked `also`; a
+ * listing that would make a space its own ancestor (a hand-written file; a host refuses one) is not shown.
+ */
 export function rooted(tree) {
+    const listed = alsoListed(tree);
     const names = new Map();
     for (const { node, path } of eachSpace(tree))
         names.set(path.join('/'), node.name);
-    const children = mapSpaces(tree, (node, ids, made) => ({
-        id: node.id,
-        name: node.name,
-        ids,
-        path: ids.map((id, at) => ({ id, name: names.get(ids.slice(0, at + 1).join('/')) ?? '' })),
-        depth: ids.length,
-        children: made,
-    }));
+    const stepsOf = (ids) => ids.map((id, at) => ({ id, name: names.get(ids.slice(0, at + 1).join('/')) ?? '' }));
+    const others = new Map();
+    for (const [parent, list] of listed) {
+        for (const one of list) {
+            const key = one.ids.join('/');
+            others.set(key, [...(others.get(key) ?? []), stepsOf(parent.split('/'))]);
+        }
+    }
+    let made = 0;
+    /* `chain`: the home keys of the spaces from the top to here, so a listing never shows a space inside itself. */
+    const chain = [];
+    const make = (node, ids, depth, also) => {
+        made += 1;
+        const key = ids.join('/');
+        chain.push(key);
+        const children = node.children.map((child) => make(child, [...ids, child.id], depth + 1, false));
+        for (const one of listed.get(key) ?? []) {
+            if (made >= ROOTED_MAX || chain.includes(one.ids.join('/')))
+                continue;
+            children.push(make(one.node, one.ids, depth + 1, true));
+        }
+        chain.pop();
+        const alsoUnder = others.get(key);
+        return { id: node.id, name: node.name, ids, path: stepsOf(ids), depth, ...(also ? { also: true } : {}), ...(alsoUnder ? { alsoUnder } : {}), children };
+    };
+    const children = tree.map((node) => make(node, [node.id], 1, false));
     return { id: '', name: ROOT_SPACE_NAME, ids: [], path: [], depth: 0, children };
 }
+/** Whether `at` is read in `top`'s subtree: a space shown under another parent is read there only when its home is not in that subtree too. */
+const readIn = (at, top) => !at.also || !inSubtree(top.ids, at.ids);
+/** The tree rooted, unless it is already. */
+const rootedOf = (tree) => (Array.isArray(tree) ? rooted(tree) : tree);
 /**
  * The node of the space named by `space` (a space, a path of steps or ids; `null` or `[]` for Root), from a tree
- * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure.
+ * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure. 2.160.0: a path
+ * through a parent the space is also listed under finds it there (`also`); its `ids` are its home's either way.
  */
 export function nodeOf(tree, space) {
-    let node = Array.isArray(tree) ? rooted(tree) : tree;
+    let node = rootedOf(tree);
     for (const id of spaceIdsOf(space)) {
         node = node.children.find((child) => child.id === id) ?? null;
         if (!node)
@@ -60,28 +90,33 @@ export function relDepth(node, view) {
 /**
  * Every space of `node`'s subtree, the node itself first, pre-order in tree order: the order a view shows them.
  * `visit` is told each node and its depth under `node`; returning `false` skips that node's children. Pure.
+ * 2.160.0: a space listed under several parents of the subtree is visited once, at its home when that is in it.
  */
 export function walk(node, visit) {
     const go = (at) => {
         if (visit(at, relDepth(at, node)) === false)
             return;
         for (const child of at.children)
-            go(child);
+            if (readIn(child, node))
+                go(child);
     };
     go(node);
 }
 /** `walk` as a list: each space of the subtree with its depth under `node`, for a list rendering. Pure. */
 export function flatten(node) {
-    return [{ node, relDepth: 0 }, ...eachSpace(node.children).map((one) => ({ node: one.node, relDepth: relDepth(one.node, node) }))];
+    const out = [];
+    walk(node, (at, depth) => void out.push({ node: at, relDepth: depth }));
+    return out;
 }
 /**
  * THE roll-up: what a space shows for itself and everything under it. `own(node)` is what the space holds itself;
  * `combine(own, children, node)` is applied bottom-up, `children` being each child's rolled-up result in tree order.
  * The same at every depth, Root included: latest (max), counts (sum), state (all done ⇒ done; any failing ⇒
- * failing), refs (union) are each one `combine`. Pure.
+ * failing), refs (union) are each one `combine`. Pure. 2.160.0: each space counted once in `node`'s subtree (`walk`).
  */
 export function rollUp(node, own, combine) {
-    return combine(own(node), node.children.map((child) => rollUp(child, own, combine)), node);
+    const up = (at) => combine(own(at), at.children.filter((child) => readIn(child, node)).map(up), at);
+    return up(node);
 }
 /**
  * Everything the spaces of a subtree hold, in tree order, each value once: the union roll-up (a space's refs, the
@@ -107,7 +142,9 @@ export function unionOf(node, own, key = (value) => value) {
  * readers call it with a reader of each space's folder.
  */
 export function nest(node, own) {
-    return { node, own: own(node), children: node.children.map((child) => nest(child, own)) };
+    /* 2.160.0: each space once in `node`'s subtree, as `walk` reads it. */
+    const go = (at) => ({ node: at, own: own(at), children: at.children.filter((child) => readIn(child, node)).map(go) });
+    return go(node);
 }
 /**
  * THE RULE for "in this space or below": whether `candidate` is the space `view` names or any space under it, at any
@@ -154,8 +191,9 @@ export function familyOf(tree, ids) {
     if (!node)
         return null;
     return {
-        parent: node.depth === 0 ? null : node.path.slice(0, -1),
-        children: node.children.map((child) => ({ id: child.id, name: child.name })),
+        parent: node.ids.length === 0 ? null : node.path.slice(0, -1),
+        children: node.children.map((child) => ({ id: child.id, name: child.name, ids: [...child.ids], ...(child.also ? { also: true } : {}) })),
+        ...(node.alsoUnder ? { alsoUnder: node.alsoUnder.map((steps) => steps.map((step) => ({ ...step }))) } : {}),
     };
 }
 /** @deprecated 2.137.0: `familyOf(tree, [])`, Root being a space like any other. */

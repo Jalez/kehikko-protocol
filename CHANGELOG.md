@@ -11,6 +11,20 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.160.0 — 2026-12-10
+
+Kind: feature
+
+A space may belong to more than one parent (Jalez/kehikko#675). It keeps ONE home (its folder, worktree, `.kehikot` place, path of ids and the path tools print) and may be listed under other parents as the same space. **Additive**: a node with no `alsoUnder` reads exactly as before; `PROTOCOL` is still 2. See [a space with more than one parent](docs/space-parents.md).
+
+- `SpaceNode.alsoUnder` (optional): the ids of the other parents it is listed under. `spaceNodeSchema`, `spaceTreeSchema` and `spaceMapNodeSchema` (`spaces.tree`) carry it, read leniently (`ALSO_UNDER_FIELD`): ids only, once each, at most `LIMITS.SPACE_ALSO_UNDER` (8); the key is left out when there are none (`withoutEmptyAlsoUnder`). `alsoUnderOf(node)` reads it as `[]` when missing.
+- `alsoListed(tree)`: every listed space by its other parent's home path; a parent id counts only when it names exactly one space (`spaceIdsById`), not the space itself nor its home parent.
+- `rooted` shows a listed space under each other parent with its whole subtree, marked `also: true`, its `ids` and `path` the home's and `depth` where it is shown; every placement carries `alsoUnder` (the other parents' steps). A hand-written listing that would make a space its own ancestor is not shown.
+- `walk`, `flatten`, `rollUp`, `unionOf` and `nest` read each space once per subtree: a listed space under Support, its home alone at Root.
+- `familyOf`: each child says its home `ids` and `also` when its home is elsewhere (`SpaceFamilyChild`); `alsoUnder` lists the space's other parents.
+- `findSpace`, `spaceOf`, `nodeOf` and so `doorSpaceOf` take a path through any parent and answer with the home path.
+- `space-parents.ts`: `parentsOf` (home parent first), `placesOf`, `inAnySubtree`, `strictlyBelowAny`, `reaches` (the cycle rule: no space its own ancestor by any path), `alsoParentsOf`.
+
 ## 2.159.0 — 2026-12-10
 
 Kind: feature

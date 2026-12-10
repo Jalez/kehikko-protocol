@@ -5,7 +5,7 @@ import { LIMITS } from './limits.js'
 import { PLAN_ID } from './plan.js'
 import { childSectionSchema, spaceSectionsSchema, type SpaceSection } from './space-sections.js'
 import { spaceSummaryInput, spaceSummarySchema } from './space-summary.js'
-import { spaceIdsSchema, SPACE_ID, type SpaceNode } from './spaces.js'
+import { ALSO_UNDER_FIELD, spaceIdsSchema, SPACE_ID, withoutEmptyAlsoUnder, type SpaceNode } from './spaces.js'
 import { STEP_TURN_NAMES, type StepTurn } from './step-status.js'
 import { spaceRefSchema } from './subtree.js'
 import { spaceHoldsSchema } from './tree.js'
@@ -84,18 +84,23 @@ export interface SpaceMapNode extends SpaceNode {
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
  * and `section` (`space-sections.ts`), read leniently. 2.159.0: `summary` (`space-summary.ts`), read leniently: null
- * for a space that has none (one made before summaries) and from an older host.
+ * for a space that has none (one made before summaries) and from an older host. 2.160.0: `alsoUnder`, the ids of the
+ * other parents it is listed under (absent for none, and from an older host); the node stays at its home, and `rooted`
+ * shows it under each.
  */
 export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> = z.lazy(() =>
-  z.object({
-    id: z.string().regex(SPACE_ID),
-    name: z.string().max(LIMITS.TITLE).catch(''),
-    kehikko: kehikkoOrNull,
-    sections: spaceSectionsSchema,
-    section: childSectionSchema,
-    summary: spaceSummarySchema,
-    children: z.array(spaceMapNodeSchema).default([]),
-  }),
+  z
+    .object({
+      id: z.string().regex(SPACE_ID),
+      name: z.string().max(LIMITS.TITLE).catch(''),
+      ...ALSO_UNDER_FIELD,
+      kehikko: kehikkoOrNull,
+      sections: spaceSectionsSchema,
+      section: childSectionSchema,
+      summary: spaceSummarySchema,
+      children: z.array(spaceMapNodeSchema).default([]),
+    })
+    .transform(withoutEmptyAlsoUnder),
 )
 
 /**

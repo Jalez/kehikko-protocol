@@ -109,10 +109,49 @@ export type Space = z.infer<typeof spaceSchema>;
 export interface SpaceNode {
     id: string;
     name: string;
+    /**
+     * 2.160.0. The ids of the other parents this space is ALSO listed under, besides the one it is a child of here (its
+     * home). The same space in each, never a copy: its folder, worktree, ids and path stay the home's. Absent or `[]`:
+     * none, as every space was before. Read with `alsoUnderOf`; placed under each parent by `rooted` (`subtree.ts`).
+     */
+    alsoUnder?: string[];
     children: SpaceNode[];
 }
+/** 2.160.0. The `alsoUnder` field a node schema spreads in (`spaceMapNodeSchema` too); drop it when empty with `withoutEmptyAlsoUnder`. */
+export declare const ALSO_UNDER_FIELD: {
+    readonly alsoUnder: z.ZodEffects<z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodUnknown, "many">>>, string[] | undefined, unknown>;
+};
+/** 2.160.0. A parsed node without an `alsoUnder` key when it lists none, so a tree with no other parents reads as before. */
+export declare function withoutEmptyAlsoUnder<T extends {
+    alsoUnder?: string[] | undefined;
+}>(node: T): T;
 /** A space of a tree, recursively. Depth and size are held by `spaceTreeSchema`, not here. */
 export declare const spaceNodeSchema: z.ZodType<SpaceNode, z.ZodTypeDef, unknown>;
+/** 2.160.0. The ids of the other parents a space is listed under (`SpaceNode.alsoUnder`); `[]` when it says none. Pure. */
+export declare function alsoUnderOf(node: {
+    alsoUnder?: readonly unknown[] | null;
+} | null | undefined): string[];
+/** One space listed under a parent other than its home: its node, and its home path of ids. */
+export interface AlsoListed<N> {
+    node: N;
+    ids: string[];
+}
+/**
+ * 2.160.0. Every space listed under another parent (`alsoUnder`), by that parent's home path of ids joined with `/`,
+ * in tree order. A parent id counts only when it names exactly one space of the tree (ids a host makes are unique; two
+ * older parts may share one, and such an id names no parent), is not the space itself and is not its home parent.
+ * Root is no such parent: it holds every space already. Pure.
+ */
+export declare function alsoListed<N extends {
+    id: string;
+    alsoUnder?: readonly unknown[];
+    children: readonly N[];
+}>(tree: readonly N[]): Map<string, AlsoListed<N>[]>;
+/**
+ * 2.160.0. The home path of ids of the one space a parent id names, or null when it names none or several. What a
+ * host resolves an `alsoUnder` entry, or an `addParent`'s parent named by id, with. Pure.
+ */
+export declare function spaceIdsById(tree: readonly SpaceNode[], id: string): string[] | null;
 /**
  * A project's whole tree of spaces, top-level first, in order: at most `LIMITS.SPACES` spaces and
  * `LIMITS.SPACE_DEPTH` levels, and no two siblings sharing an id.
@@ -157,7 +196,8 @@ export declare function doorSpace(args: Record<string, unknown>): {
 /**
  * Which space of a tree a door argument names: its path, steps with names. A path must exist step by
  * step; one id must name exactly one space anywhere in the tree, else the answer says where it is
- * ambiguous and asks for the path. Pure.
+ * ambiguous and asks for the path. Pure. 2.160.0: a path may go through a parent a space is also listed
+ * under (`alsoUnder`): either path names the one space, and the answer is always its HOME path.
  */
 export declare function findSpace(tree: readonly SpaceNode[], asked: {
     ids: readonly string[];
@@ -178,6 +218,7 @@ export declare function spaceOf(tree: readonly SpaceNode[], ids: readonly string
  * 2.135.0. Every space of a tree, depth first, each with its path of ids from the top: the one walk of a tree of spaces,
  * the same at every depth, so a host and a module walk it alike rather than each with a copy. Works on any tree whose
  * nodes have an `id` and `children` of their own kind (`SpaceNode`, `SpaceMapNode`, a map's nodes). Pure.
+ * 2.160.0: each space once, at its home; `rooted` is the walk that shows a space under its other parents too.
  */
 export declare function eachSpace<N extends {
     id: string;
