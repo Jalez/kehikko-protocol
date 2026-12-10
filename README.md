@@ -227,6 +227,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.159.0 | 2026-12-10 | Additive. A space's summary, what it provides in at most 10 words (`LIMITS.SPACE_SUMMARY_WORDS`), at every depth: `spaces.tree` says each node's `summary` (null for none); `spaces.create` takes one, and a host declines a create without; `spaces.describe` (`parts:set`, page or server) changes one. `summaryRefusal` is the one check. See [the spaces' map](docs/space-map.md#summaries-21590). |
 | 2.158.1 | 2026-12-10 | Words. `send_message`'s description: with `replyTo` and no `to`, an answer goes to the sender of the message it answers alone; with neither, it is refused; every session is `to: { "project": true }`. |
 | 2.158.0 | 2026-12-10 | Additive. A space's sections, at every depth: `spaces.tree` says each node's `sections` and `section`, and Root's `root.sections`; `spaces.sections` (`parts:set`, page or server) adds, renames, moves or removes one, or puts a child in one. `bySection` is the one grouping and `editSections` the one edit. See [the spaces' map](docs/space-map.md#sections-21580). |
 | 2.157.0 | 2026-12-10 | Additive, delivery. `messageDelivery` backs off a session whose `messages.read` failed: `DELIVERY_RETRY_MS` (10 s), doubling, at most `DELIVERY_SAFETY_MS`; a knock asks at once. Before, a refused session was asked at every look. |

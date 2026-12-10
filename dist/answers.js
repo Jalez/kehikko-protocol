@@ -92,6 +92,8 @@ export const ANSWERS_MORE_METHODS = [
     'spaces.create',
     /* 2.158.0 */
     'spaces.sections',
+    /* 2.159.0 */
+    'spaces.describe',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

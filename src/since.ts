@@ -90,6 +90,7 @@ export const METHOD_SINCE = {
   'spaces.parent': '2.132.0',
   'spaces.create': '2.144.0',
   'spaces.sections': '2.158.0',
+  'spaces.describe': '2.159.0',
 } as const satisfies Record<Method, string>
 
 /** Each capability, and the version that added it: the oldest of its methods. */
@@ -169,6 +170,7 @@ export const SERVER_METHOD_SINCE = {
   'spaces.states': '2.132.0',
   'spaces.link': '2.132.0',
   'spaces.sections': '2.158.0',
+  'spaces.describe': '2.159.0',
 } as const satisfies Record<ServerMethod, string>
 
 /**

@@ -558,4 +558,8 @@ export declare const LIMITS: {
     readonly SPACE_PATH: 600;
     /** 2.158.0. How many sections one space may have (`space-sections.ts`): each is a column a person reads across. */
     readonly SPACE_SECTIONS: 32;
+    /** 2.159.0. How many words a space's summary may have (`space-summary.ts`): what the space provides, read on a map's node. */
+    readonly SPACE_SUMMARY_WORDS: 10;
+    /** 2.159.0. How long a space's summary may be, in characters: room for its words, a bound for the wire. */
+    readonly SPACE_SUMMARY: 160;
 };

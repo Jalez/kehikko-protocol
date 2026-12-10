@@ -23,6 +23,7 @@ import { recordAddParams, recordAddResult, recordReadParams, recordReadResult } 
 import { checkoutsListParams, checkoutsListResult } from './checkouts.js'
 import { spacesCreateParams, spacesCreateResult, spacesLinkParams, spacesLinkResult, spacesLinksParams, spacesLinksResult, spacesParentParams, spacesParentResult, spacesStatesParams, spacesStatesResult, spacesTreeParams, spacesTreeResult } from './space-map.js'
 import { spacesSectionsParams, spacesSectionsResult } from './space-sections.js'
+import { spacesDescribeParams, spacesDescribeResult } from './space-summary.js'
 import { pageWindowParams, pageWindowResult } from './page-window.js'
 import { gotoProject, showAskSchema } from './show.js'
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js'
@@ -144,10 +145,10 @@ export const CAPABILITIES = {
    * The host is the list's only writer and decides; a module offers the edit on a person's press.
    * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
    * every depth, under the one capability. 2.158.0: and `spaces.sections`, a space's sections and which one each of its
-   * children is in, at every depth.
+   * children is in, at every depth. 2.159.0: and `spaces.describe`, a space's summary, at every depth.
    */
   'parts:set':
-    'Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, or edit the sections a space groups its sub-spaces in. The host decides, and every module is told.',
+    'Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, edit the sections a space groups its sub-spaces in, or change a space’s summary. The host decides, and every module is told.',
   /**
    * Say what this module's things are doing NOW: working, needing the person, finished. A write into
    * the host's marks, read back by nobody else as data; the host draws it. See `activity.set` and
@@ -409,6 +410,8 @@ export const METHODS = {
   'spaces.create': 'parts:set',
   /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.158.0, `space-sections.ts`). */
   'spaces.sections': 'parts:set',
+  /** A space's summary, from a page or a server: summaries have no owner (2.159.0, `space-summary.ts`). */
+  'spaces.describe': 'parts:set',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -887,6 +890,8 @@ export const methodParams = {
   'spaces.create': spacesCreateParams,
   /** 2.158.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
   'spaces.sections': spacesSectionsParams,
+  /** 2.159.0. From a page or a server: a space's summary, at any depth; answered with `spacesDescribeResult`. */
+  'spaces.describe': spacesDescribeParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1190,6 +1195,8 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'spaces.create': spacesCreateResult,
   /** 2.158.0: a space's sections (`space-sections.ts`). */
   'spaces.sections': spacesSectionsResult,
+  /** 2.159.0: a space's summary (`space-summary.ts`). */
+  'spaces.describe': spacesDescribeResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */
