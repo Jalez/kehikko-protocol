@@ -42,7 +42,7 @@ const CHILDREN = [
 describe('spaces.sections, the method', () => {
   test('under parts:set, the tree’s edit; asked from a page or a server naming its project', () => {
     expect(METHODS['spaces.sections']).toBe('parts:set')
-    expect(METHOD_SINCE['spaces.sections']).toBe('2.157.0')
+    expect(METHOD_SINCE['spaces.sections']).toBe('2.158.0')
     expect(ANSWERS_MORE_METHODS as readonly string[]).toContain('spaces.sections')
     expect(SERVER_METHODS as readonly string[]).toContain('spaces.sections')
     expect(needsProject('spaces.sections')).toBe(true)

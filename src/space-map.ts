@@ -70,16 +70,16 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
 export interface SpaceMapNode extends SpaceNode {
   /** Always there once parsed (null when not said); optional (2.135.0) so a tree is easy to write by hand. */
   kehikko?: SpaceKehikko | null
-  /** 2.157.0. Its sections, in order (`space-sections.ts`); always there once parsed (`[]` from an older host). */
+  /** 2.158.0. Its sections, in order (`space-sections.ts`); always there once parsed (`[]` from an older host). */
   sections?: SpaceSection[]
-  /** 2.157.0. The id of the section of its parent it is in; null (always there once parsed) for none. */
+  /** 2.158.0. The id of the section of its parent it is in; null (always there once parsed) for none. */
   section?: string | null
   children: SpaceMapNode[]
 }
 
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
- * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.157.0: `sections`
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
  * and `section` (`space-sections.ts`), read leniently.
  */
 export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> = z.lazy(() =>
@@ -96,7 +96,7 @@ export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> 
 /**
  * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
  * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
- * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.157.0) and Root's sections,
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.158.0) and Root's sections,
  * which its top-level spaces' `section` names.
  */
 export const spacesTreeResult = z.object({

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 /**
- * 2.157.0. A space's sections: an ordered list of named groups its child spaces fall into, the same at every depth
+ * 2.158.0. A space's sections: an ordered list of named groups its child spaces fall into, the same at every depth
  * (Root's too). The HOST keeps them, with the tree, and is their one writer; `spaces.tree` carries them (`sections` on
  * each node, Root's in `root.sections`) and each child's `section`, the id of the section of its parent it is in.
  * A child that names none, or a section its parent no longer has, is in no section: it is listed before the first.

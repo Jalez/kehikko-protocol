@@ -105,7 +105,7 @@ export declare const CAPABILITIES: {
      * remove one. See `parts.set`. A write into the epic, read back by every module in `context.parts`.
      * The host is the list's only writer and decides; a module offers the edit on a person's press.
      * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
-     * every depth, under the one capability. 2.157.0: and `spaces.sections`, a space's sections and which one each of its
+     * every depth, under the one capability. 2.158.0: and `spaces.sections`, a space's sections and which one each of its
      * children is in, at every depth.
      */
     readonly 'parts:set': "Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, or edit the sections a space groups its sub-spaces in. The host decides, and every module is told.";
@@ -364,7 +364,7 @@ export declare const METHODS: {
     readonly 'spaces.parent': "spaces:links";
     /** A new space at any depth, from a page on the person's press (2.144.0): the tree's edit, as `parts.set` one level down. */
     readonly 'spaces.create': "parts:set";
-    /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.157.0, `space-sections.ts`). */
+    /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.158.0, `space-sections.ts`). */
     readonly 'spaces.sections': "parts:set";
 };
 export type Method = keyof typeof METHODS;
@@ -3626,7 +3626,7 @@ export declare const methodParams: {
         space: string[];
         after?: string | null | undefined;
     }>;
-    /** 2.157.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
+    /** 2.158.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
     readonly 'spaces.sections': z.ZodDiscriminatedUnion<"act", [z.ZodObject<{
         act: z.ZodLiteral<"add">;
         space: z.ZodArray<z.ZodString, "many">;

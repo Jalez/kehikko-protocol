@@ -138,7 +138,7 @@ export const CAPABILITIES = {
      * remove one. See `parts.set`. A write into the epic, read back by every module in `context.parts`.
      * The host is the list's only writer and decides; a module offers the edit on a person's press.
      * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
-     * every depth, under the one capability. 2.157.0: and `spaces.sections`, a space's sections and which one each of its
+     * every depth, under the one capability. 2.158.0: and `spaces.sections`, a space's sections and which one each of its
      * children is in, at every depth.
      */
     'parts:set': 'Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, or edit the sections a space groups its sub-spaces in. The host decides, and every module is told.',
@@ -396,7 +396,7 @@ export const METHODS = {
     'spaces.parent': 'spaces:links',
     /** A new space at any depth, from a page on the person's press (2.144.0): the tree's edit, as `parts.set` one level down. */
     'spaces.create': 'parts:set',
-    /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.157.0, `space-sections.ts`). */
+    /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.158.0, `space-sections.ts`). */
     'spaces.sections': 'parts:set',
 };
 export const METHOD_NAMES = Object.keys(METHODS);
@@ -858,7 +858,7 @@ export const methodParams = {
     'spaces.parent': spacesParentParams,
     /** 2.144.0. From a page, on the person's press: a new space in `space` (`[]`: Root), at any depth; answered with `spacesCreateResult`. */
     'spaces.create': spacesCreateParams,
-    /** 2.157.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
+    /** 2.158.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
     'spaces.sections': spacesSectionsParams,
 };
 /* ------------------------------------------------------------------------ *
@@ -1108,7 +1108,7 @@ export const methodResults = {
     'spaces.parent': spacesParentResult,
     /** 2.144.0: a new space at any depth (`space-map.ts`). */
     'spaces.create': spacesCreateResult,
-    /** 2.157.0: a space's sections (`space-sections.ts`). */
+    /** 2.158.0: a space's sections (`space-sections.ts`). */
     'spaces.sections': spacesSectionsResult,
 };
 /** The schema for one method's answer, or nothing — which means unspecified. */

@@ -13,7 +13,7 @@ these methods, and never through the files.
 | `spaces.link` | `spaces:links` | page (the person's), server (an agent's, `token`) | `spacesLinkResult` |
 | `spaces.parent` | `spaces:links` | page only | `spacesParentResult` |
 | `spaces.create` (2.144.0) | `parts:set` | page (on the person's press) | `spacesCreateResult`: the new space's whole path; `space: []` makes a top-level space, any path a sub-space at any depth |
-| `spaces.sections` (2.157.0) | `parts:set` | page, server (naming its project) | `spacesSectionsResult`: one edit of a space's sections (`[]`: Root), and the sections after |
+| `spaces.sections` (2.158.0) | `parts:set` | page, server (naming its project) | `spacesSectionsResult`: one edit of a space's sections (`[]`: Root), and the sections after |
 
 ## Whose an edit is
 
@@ -60,7 +60,7 @@ A module's door that takes a `project` argument the way the host's own door does
 it with `resolveDoorProject` (`/serve`), which asks the host's `GET /host/project-named` for anything that is not an
 absolute folder. See [serving](serving.md#a-project-by-its-name-or-id-21340).
 
-## Sections (2.157.0)
+## Sections (2.158.0)
 
 A space may group its sub-spaces in sections: an ordered list of named groups, the same at every depth, Root's
 too. A map draws them as columns, a list as headings. The host keeps them with the tree and is their one writer.

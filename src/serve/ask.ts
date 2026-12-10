@@ -104,7 +104,7 @@ export interface ServerAnswers {
   'spaces.states': SpacesStatesResult
   /** 2.132.0. An agent's edit of the links, for the conversation `token` names. */
   'spaces.link': SpacesLinkResult
-  /** 2.157.0. What came of an edit of a space's sections. */
+  /** 2.158.0. What came of an edit of a space's sections. */
   'spaces.sections': SpacesSectionsResult
   /** 2.21.0. The epic's parts, with what the modules hold. */
   'parts.get': PartsGetResult

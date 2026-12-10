@@ -1525,7 +1525,7 @@ export {
   type SpaceStepRow,
 } from './space-map.js'
 
-/* A space's sections, which group its sub-spaces, at every depth (2.157.0). See `space-sections.ts`. */
+/* A space's sections, which group its sub-spaces, at every depth (2.158.0). See `space-sections.ts`. */
 export {
   SPACE_SECTION_ID,
   SPACE_SECTION_ACTS,
