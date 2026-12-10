@@ -580,4 +580,6 @@ export const LIMITS = {
      * under the 1024 characters macOS allows a whole path, leaving room for the project's own folder and a module's files.
      */
     SPACE_PATH: 600,
+    /** 2.158.0. How many sections one space may have (`space-sections.ts`): each is a column a person reads across. */
+    SPACE_SECTIONS: 32,
 };

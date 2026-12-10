@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { MODULE_ID } from './ids.js'
 import { LIMITS } from './limits.js'
 import { PLAN_ID } from './plan.js'
+import { childSectionSchema, spaceSectionsSchema, type SpaceSection } from './space-sections.js'
 import { spaceIdsSchema, SPACE_ID, type SpaceNode } from './spaces.js'
 import { STEP_TURN_NAMES, type StepTurn } from './step-status.js'
 import { spaceRefSchema } from './subtree.js'
@@ -69,18 +70,25 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
 export interface SpaceMapNode extends SpaceNode {
   /** Always there once parsed (null when not said); optional (2.135.0) so a tree is easy to write by hand. */
   kehikko?: SpaceKehikko | null
+  /** 2.158.0. Its sections, in order (`space-sections.ts`); always there once parsed (`[]` from an older host). */
+  sections?: SpaceSection[]
+  /** 2.158.0. The id of the section of its parent it is in; null (always there once parsed) for none. */
+  section?: string | null
   children: SpaceMapNode[]
 }
 
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
- * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say.
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
+ * and `section` (`space-sections.ts`), read leniently.
  */
 export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> = z.lazy(() =>
   z.object({
     id: z.string().regex(SPACE_ID),
     name: z.string().max(LIMITS.TITLE).catch(''),
     kehikko: kehikkoOrNull,
+    sections: spaceSectionsSchema,
+    section: childSectionSchema,
     children: z.array(spaceMapNodeSchema).default([]),
   }),
 )
@@ -88,12 +96,13 @@ export const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown> 
 /**
  * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
  * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
- * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own.
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.158.0) and Root's sections,
+ * which its top-level spaces' `section` names.
  */
 export const spacesTreeResult = z.object({
   tree: z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
   finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
-  root: z.object({ kehikko: kehikkoOrNull }).default({ kehikko: null }),
+  root: z.object({ kehikko: kehikkoOrNull, sections: spaceSectionsSchema }).default({ kehikko: null, sections: [] }),
   /**
    * 2.136.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
    * the rest): what a module moving its epic-keyed data into the tree reads with `spaceOfHeld`. `[]` from an older host.

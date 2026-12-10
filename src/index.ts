@@ -1525,6 +1525,27 @@ export {
   type SpaceStepRow,
 } from './space-map.js'
 
+/* A space's sections, which group its sub-spaces, at every depth (2.158.0). See `space-sections.ts`. */
+export {
+  SPACE_SECTION_ID,
+  SPACE_SECTION_ACTS,
+  spaceSectionSchema,
+  spaceSectionsSchema,
+  childSectionSchema,
+  sectionsRead,
+  sectionIdFor,
+  sectionOf,
+  bySection,
+  editSections,
+  spacesSectionsParams,
+  spacesSectionsResult,
+  type SpaceSection,
+  type SpaceSectionAct,
+  type SectionGroup,
+  type SpacesSectionsParams,
+  type SpacesSectionsResult,
+} from './space-sections.js'
+
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js'
 

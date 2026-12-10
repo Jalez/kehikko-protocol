@@ -13,6 +13,7 @@ these methods, and never through the files.
 | `spaces.link` | `spaces:links` | page (the person's), server (an agent's, `token`) | `spacesLinkResult` |
 | `spaces.parent` | `spaces:links` | page only | `spacesParentResult` |
 | `spaces.create` (2.144.0) | `parts:set` | page (on the person's press) | `spacesCreateResult`: the new space's whole path; `space: []` makes a top-level space, any path a sub-space at any depth |
+| `spaces.sections` (2.158.0) | `parts:set` | page, server (naming its project) | `spacesSectionsResult`: one edit of a space's sections (`[]`: Root), and the sections after |
 
 ## Whose an edit is
 
@@ -58,6 +59,25 @@ person reads it), `state` and `why`. A step with no space is what a map draws as
 A module's door that takes a `project` argument the way the host's own door does — folder, name or id — resolves
 it with `resolveDoorProject` (`/serve`), which asks the host's `GET /host/project-named` for anything that is not an
 absolute folder. See [serving](serving.md#a-project-by-its-name-or-id-21340).
+
+## Sections (2.158.0)
+
+A space may group its sub-spaces in sections: an ordered list of named groups, the same at every depth, Root's
+too. A map draws them as columns, a list as headings. The host keeps them with the tree and is their one writer.
+
+- `spaces.tree` carries each node's `sections` (`[{ id, name }]`, in order) and `section`, the id of the section
+  of its parent it is in (null for none); Root's sections are `root.sections`. Both read leniently: `[]` and null
+  from an older host.
+- A child in no section, or naming a section its parent no longer has, is in none. `bySection(children,
+  sections)` is THE grouping: the children in none first, then each section in order (an empty one too, so a
+  child can be dropped into it). Group with it, never with a copy.
+- `spaces.sections` makes one edit: `add` (`name`, `after`: null for first, absent for last; the host makes the
+  id with `sectionIdFor`, kept through renames), `rename`, `move` (`after`), `remove` (its children are left in
+  none), and `place` (child `child` of `space` into `section`, null for none). `editSections` is the edit itself,
+  pure, so a host and a test do the same thing.
+- Sections have no owner. The parent space's conversation usually sets them, but the person, any agent and any
+  module may change them, from a page or a server, under `parts:set`. A change is announced with
+  `CONTENT_SPACES`.
 
 ## Walking the tree (2.135.0)
 

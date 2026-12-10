@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.158.0 — 2026-12-10
+
+Kind: feature
+
+A space's sections: an ordered list of named groups its sub-spaces fall into, at every depth (Root's too), kept by the host. **Additive**; `PROTOCOL` is still 2.
+
+- `spaces.tree`: each node says its `sections` (`[{ id, name }]`, in order) and `section`, the id of its parent's section it is in (null for none); `root.sections` is Root's. Read leniently (`spaceSectionsSchema`, `childSectionSchema`): `[]` and null from an older host. `SpaceMapNode` gains both as optional fields.
+- `spaces.sections` under `parts:set`, from a page or a server (naming its project; sections have no owner): one edit of the sections of `space` (`[]`: Root) — `add` (`name`, `after`), `rename`, `move`, `remove` (its children are left in none) or `place` (a child into a section, or none). Answered with `spacesSectionsResult`. In `SERVER_METHODS`, `SERVER_PROJECT_METHODS` and `ANSWERS_MORE_METHODS`.
+- `space-sections.ts`: `SPACE_SECTION_ID`, `spaceSectionSchema`, `sectionsRead`, `sectionIdFor` (a section's id from its first name, unique in the space), `sectionOf`, `bySection` (THE grouping of a space's children by section: the ones in none first, then each section in order) and `editSections` (the edit itself, pure, for the host and tests). `LIMITS.SPACE_SECTIONS` (32).
+- See [the spaces' map](docs/space-map.md#sections-21580).
+
 ## 2.157.0 — 2026-12-10
 
 Kind: feature

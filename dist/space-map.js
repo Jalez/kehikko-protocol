@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { PLAN_ID } from './plan.js';
+import { childSectionSchema, spaceSectionsSchema } from './space-sections.js';
 import { spaceIdsSchema, SPACE_ID } from './spaces.js';
 import { STEP_TURN_NAMES } from './step-status.js';
 import { spaceRefSchema } from './subtree.js';
@@ -56,23 +57,27 @@ export const spaceKehikkoSchema = z.object({
 const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).transform((one) => one ?? null);
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
- * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say.
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
+ * and `section` (`space-sections.ts`), read leniently.
  */
 export const spaceMapNodeSchema = z.lazy(() => z.object({
     id: z.string().regex(SPACE_ID),
     name: z.string().max(LIMITS.TITLE).catch(''),
     kehikko: kehikkoOrNull,
+    sections: spaceSectionsSchema,
+    section: childSectionSchema,
     children: z.array(spaceMapNodeSchema).default([]),
 }));
 /**
  * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
  * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
- * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own.
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.158.0) and Root's sections,
+ * which its top-level spaces' `section` names.
  */
 export const spacesTreeResult = z.object({
     tree: z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
     finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
-    root: z.object({ kehikko: kehikkoOrNull }).default({ kehikko: null }),
+    root: z.object({ kehikko: kehikkoOrNull, sections: spaceSectionsSchema }).default({ kehikko: null, sections: [] }),
     /**
      * 2.136.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
      * the rest): what a module moving its epic-keyed data into the tree reads with `spaceOfHeld`. `[]` from an older host.

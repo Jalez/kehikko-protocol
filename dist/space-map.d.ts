@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { type SpaceSection } from './space-sections.js';
 import { type SpaceNode } from './spaces.js';
 /**
  * 2.132.0. The spaces' map, read and edited by a module: the project's tree of spaces at any depth, the links between
@@ -55,17 +56,23 @@ export type SpaceKehikko = z.infer<typeof spaceKehikkoSchema>;
 export interface SpaceMapNode extends SpaceNode {
     /** Always there once parsed (null when not said); optional (2.135.0) so a tree is easy to write by hand. */
     kehikko?: SpaceKehikko | null;
+    /** 2.158.0. Its sections, in order (`space-sections.ts`); always there once parsed (`[]` from an older host). */
+    sections?: SpaceSection[];
+    /** 2.158.0. The id of the section of its parent it is in; null (always there once parsed) for none. */
+    section?: string | null;
     children: SpaceMapNode[];
 }
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
- * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say.
+ * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
+ * and `section` (`space-sections.ts`), read leniently.
  */
 export declare const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>;
 /**
  * The project's tree of spaces, top-level first, in order, at every depth (`spaceMapNodeSchema`; the root is the
  * project itself and no entry), and the spaces the person finished, by path (a space under a finished one is finished
- * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own.
+ * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.158.0) and Root's sections,
+ * which its top-level spaces' `section` names.
  */
 export declare const spacesTreeResult: z.ZodObject<{
     tree: z.ZodArray<z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>, "many">;
@@ -92,6 +99,10 @@ export declare const spacesTreeResult: z.ZodObject<{
             own: boolean;
             id?: number | undefined;
         } | null, unknown>;
+        sections: z.ZodEffects<z.ZodUnknown, {
+            id: string;
+            name: string;
+        }[], unknown>;
     }, "strip", z.ZodTypeAny, {
         kehikko: {
             name: string;
@@ -99,8 +110,13 @@ export declare const spacesTreeResult: z.ZodObject<{
             own: boolean;
             id?: number | undefined;
         } | null;
+        sections: {
+            id: string;
+            name: string;
+        }[];
     }, {
         kehikko?: unknown;
+        sections?: unknown;
     }>>;
     /**
      * 2.136.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
@@ -133,6 +149,10 @@ export declare const spacesTreeResult: z.ZodObject<{
             own: boolean;
             id?: number | undefined;
         } | null;
+        sections: {
+            id: string;
+            name: string;
+        }[];
     };
     finished: string[][];
 }, {
@@ -144,6 +164,7 @@ export declare const spacesTreeResult: z.ZodObject<{
     }[] | undefined;
     root?: {
         kehikko?: unknown;
+        sections?: unknown;
     } | undefined;
     finished?: string[][] | undefined;
 }>;
