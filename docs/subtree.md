@@ -53,7 +53,7 @@ at its `relDepth`. Writing stays per space: a module writes only the space it is
   `null` only for Root) and the direct children. `familyOf(tree, [])` is Root's family; `rootFamily` is a
   deprecated alias.
 
-2.159.0: a space may be listed under parents besides its home (`alsoUnder`). `rooted` shows it under each, marked
+2.160.0: a space may be listed under parents besides its home (`alsoUnder`). `rooted` shows it under each, marked
 `also`, with its home ids; the walks above read each space once per subtree; `inAnySubtree`, `strictlyBelowAny`,
 `parentsOf` and `reaches` count every parent. See [a space with more than one parent](space-parents.md).
 

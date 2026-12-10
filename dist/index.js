@@ -114,6 +114,8 @@ spacesCreateParams, spacesCreateResult, spaceLinkCallRefusal, spaceLinkOwnerRefu
 spaceKehikkoSchema, spaceMapNodeSchema, spaceStepRowSchema, } from './space-map.js';
 /* A space's sections, which group its sub-spaces, at every depth (2.158.0). See `space-sections.ts`. */
 export { SPACE_SECTION_ID, SPACE_SECTION_ACTS, spaceSectionSchema, spaceSectionsSchema, childSectionSchema, sectionsRead, sectionIdFor, sectionOf, bySection, editSections, spacesSectionsParams, spacesSectionsResult, } from './space-sections.js';
+/* A space's summary: what it provides, in at most LIMITS.SPACE_SUMMARY_WORDS words, at every depth (2.159.0). See `space-summary.ts`. */
+export { summaryWords, summaryText, summaryRefusal, summaryRead, spaceSummarySchema, spaceSummaryInput, missingSummaryLine, spacesDescribeParams, spacesDescribeResult, } from './space-summary.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
@@ -156,9 +158,9 @@ inboxAsksSchema, INBOX_GO_TO_LABEL, INBOX_ANSWERED_THERE, INBOX_ITEMS_MAX, inbox
 export { SPACE_ID, spaceStepSchema, spacePathSchema, spaceIdsSchema, spaceSchema, eachSpace, mapSpaces, spaceNodeSchema, spaceTreeSchema, spaceIdsOf, 
 /* 2.144.0: the children picked in a space. */
 pickedOf, spaceSaid, spaceWords, spaceIdFor, DOOR_SPACE_ARGUMENT, doorSpace, findSpace, spaceAt, spaceOf, nodeAt, placeSpace, spaceRefPathSchema, 
-/* 2.159.0: a space also listed under other parents. See docs/space-parents.md. */
+/* 2.160.0: a space also listed under other parents. See docs/space-parents.md. */
 ALSO_UNDER_FIELD, withoutEmptyAlsoUnder, alsoUnderOf, alsoListed, spaceIdsById, } from './spaces.js';
-/* 2.159.0: a space with more than one parent: one home, other parents that list it. See docs/space-parents.md. */
+/* 2.160.0: a space with more than one parent: one home, other parents that list it. See docs/space-parents.md. */
 export { parentsOf, placesOf, inAnySubtree, strictlyBelowAny, reaches, alsoParentsOf } from './space-parents.js';
 /* 2.142.0: a place may name Root (`space: []`). */
 export { placeIsRoot } from './fragments.js';

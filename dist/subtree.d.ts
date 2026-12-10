@@ -33,32 +33,32 @@ export interface SubtreeNode {
     path: SpaceStep[];
     /**
      * How deep it is in the project: Root 0, a top-level space 1. `relDepth` gives the depth under a viewed space.
-     * 2.159.0: how deep it is where it is SHOWN, which under a parent it is also listed under is that parent's depth + 1.
+     * 2.160.0: how deep it is where it is SHOWN, which under a parent it is also listed under is that parent's depth + 1.
      */
     depth: number;
     /**
-     * 2.159.0. Shown here as a sub-space of a parent it is ALSO listed under (`SpaceNode.alsoUnder`), not at its home:
+     * 2.160.0. Shown here as a sub-space of a parent it is ALSO listed under (`SpaceNode.alsoUnder`), not at its home:
      * `ids` and `path` are its home's, the one space. Absent at its home and on everything under it.
      */
     also?: true;
-    /** 2.159.0. The other parents it is listed under, each by its home steps, on every place it is shown; absent for none. */
+    /** 2.160.0. The other parents it is listed under, each by its home steps, on every place it is shown; absent for none. */
     alsoUnder?: SpaceStep[][];
     /**
-     * The spaces it holds, in order: its own, then (2.159.0) those listed under it from their homes elsewhere, each
+     * The spaces it holds, in order: its own, then (2.160.0) those listed under it from their homes elsewhere, each
      * marked `also`. A space is shown under every parent it has; `walk`, `flatten`, `rollUp`, `unionOf` and `nest` read
      * each space once per subtree all the same.
      */
     children: SubtreeNode[];
 }
 /**
- * The project's tree under its Root node: the one node every helper here starts from. Pure. 2.159.0: every space is
+ * The project's tree under its Root node: the one node every helper here starts from. Pure. 2.160.0: every space is
  * also shown under each other parent it is listed under (`alsoListed`), with its whole subtree, marked `also`; a
  * listing that would make a space its own ancestor (a hand-written file; a host refuses one) is not shown.
  */
 export declare function rooted(tree: readonly SpaceNode[]): SubtreeNode;
 /**
  * The node of the space named by `space` (a space, a path of steps or ids; `null` or `[]` for Root), from a tree
- * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure. 2.159.0: a path
+ * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure. 2.160.0: a path
  * through a parent the space is also listed under finds it there (`also`); its `ids` are its home's either way.
  */
 export declare function nodeOf(tree: readonly SpaceNode[] | SubtreeNode, space: SpaceLike | null | undefined): SubtreeNode | null;
@@ -67,7 +67,7 @@ export declare function relDepth(node: Pick<SubtreeNode, 'depth'>, view: Pick<Su
 /**
  * Every space of `node`'s subtree, the node itself first, pre-order in tree order: the order a view shows them.
  * `visit` is told each node and its depth under `node`; returning `false` skips that node's children. Pure.
- * 2.159.0: a space listed under several parents of the subtree is visited once, at its home when that is in it.
+ * 2.160.0: a space listed under several parents of the subtree is visited once, at its home when that is in it.
  */
 export declare function walk(node: SubtreeNode, visit: (node: SubtreeNode, relDepth: number) => void | false): void;
 /** `walk` as a list: each space of the subtree with its depth under `node`, for a list rendering. Pure. */
@@ -79,7 +79,7 @@ export declare function flatten(node: SubtreeNode): {
  * THE roll-up: what a space shows for itself and everything under it. `own(node)` is what the space holds itself;
  * `combine(own, children, node)` is applied bottom-up, `children` being each child's rolled-up result in tree order.
  * The same at every depth, Root included: latest (max), counts (sum), state (all done ⇒ done; any failing ⇒
- * failing), refs (union) are each one `combine`. Pure. 2.159.0: each space counted once in `node`'s subtree (`walk`).
+ * failing), refs (union) are each one `combine`. Pure. 2.160.0: each space counted once in `node`'s subtree (`walk`).
  */
 export declare function rollUp<Own, Rolled>(node: SubtreeNode, own: (node: SubtreeNode) => Own, combine: (own: Own, children: Rolled[], node: SubtreeNode) => Rolled): Rolled;
 /**
@@ -115,17 +115,17 @@ export declare function sameSpace(a: SpaceLike | null | undefined, b: SpaceLike 
 export declare function strictlyBelow(view: SpaceLike | null | undefined, candidate: SpaceLike | null | undefined): boolean;
 /** 2.128.0. A space's family in its tree: the path of its parent space, and its direct sub-spaces, in order. */
 export interface SpaceFamily {
-    /** The parent's steps: `[]` when the parent is Root (a top-level space); null only for Root, which has no parent. 2.159.0: its HOME parent. */
+    /** The parent's steps: `[]` when the parent is Root (a top-level space); null only for Root, which has no parent. 2.160.0: its HOME parent. */
     parent: SpaceStep[] | null;
     /**
-     * Its sub-spaces, in order. 2.159.0: its own, then those listed under it from their homes elsewhere (`also`); each
+     * Its sub-spaces, in order. 2.160.0: its own, then those listed under it from their homes elsewhere (`also`); each
      * says its home path of ids (`ids`), which is the one to pass on, place by or key by.
      */
     children: SpaceFamilyChild[];
-    /** 2.159.0. The other parents it is listed under, each by its home steps; absent for none. */
+    /** 2.160.0. The other parents it is listed under, each by its home steps; absent for none. */
     alsoUnder?: SpaceStep[][];
 }
-/** 2.159.0. One sub-space of a family: its id and name, its home path of ids, and `also` when its home is elsewhere. */
+/** 2.160.0. One sub-space of a family: its id and name, its home path of ids, and `also` when its home is elsewhere. */
 export interface SpaceFamilyChild extends SpaceStep {
     ids: string[];
     also?: true;

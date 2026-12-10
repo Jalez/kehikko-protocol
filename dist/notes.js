@@ -338,7 +338,7 @@ export function spacesWorkLine(host) {
     const [start] = PARENT_TOOL_NAMES;
     return ('Work through the tree, the same at Root and at every depth. Down — delegate: when work fits one of this space’s sub-spaces, it goes to that sub-space’s conversation '
         + `(start it there with ${start}, or tell its live conversation) rather than being done here or by your own subagents, so it has the context for just that task; `
-        + `when no sub-space fits and the work is substantial, create one with edit_space on the ${host} MCP server (a short name for what it is for, under this space) and start the work there; do small glue between them yourself. `
+        + `when no sub-space fits and the work is substantial, create one with edit_space on the ${host} MCP server (a short name for what it is for and a summary of what it provides in at most ${LIMITS.SPACE_SUMMARY_WORDS} words, under this space) and start the work there; do small glue between them yourself. `
         + 'Up — report: when you finish, are blocked or need a decision, tell your parent space’s conversation what was done, what is left and what is needed, and let it work that through with the person. '
         + 'Only a conversation with no parent conversation — Root, or a space whose parent has none live — asks the person directly. my_place says who your parent and sub-spaces are, and how to reach them.');
 }

@@ -33,7 +33,7 @@ import {
 } from '../src/index.js'
 
 /**
- * 2.159.0: a space with more than one parent. The case from Jalez/kehikko#675: Tool requests lives in Catalog › Tools
+ * 2.160.0: a space with more than one parent. The case from Jalez/kehikko#675: Tool requests lives in Catalog › Tools
  * (its home) and is also listed under Support; the rule is checked at Root, at the top and deeper alike.
  */
 const TREE: SpaceNode[] = [

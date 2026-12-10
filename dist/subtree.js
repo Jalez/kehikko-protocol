@@ -28,7 +28,7 @@ export { spaceRefSchema } from './spaces.js';
 /** How many nodes a rooted tree may hold, the spaces shown under their other parents included: a bound, far above any tree. */
 const ROOTED_MAX = LIMITS.SPACES * 4;
 /**
- * The project's tree under its Root node: the one node every helper here starts from. Pure. 2.159.0: every space is
+ * The project's tree under its Root node: the one node every helper here starts from. Pure. 2.160.0: every space is
  * also shown under each other parent it is listed under (`alsoListed`), with its whole subtree, marked `also`; a
  * listing that would make a space its own ancestor (a hand-written file; a host refuses one) is not shown.
  */
@@ -71,7 +71,7 @@ const readIn = (at, top) => !at.also || !inSubtree(top.ids, at.ids);
 const rootedOf = (tree) => (Array.isArray(tree) ? rooted(tree) : tree);
 /**
  * The node of the space named by `space` (a space, a path of steps or ids; `null` or `[]` for Root), from a tree
- * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure. 2.159.0: a path
+ * (`spaces.tree`) or a rooted one. Null when the tree has no such space: it moved or was removed. Pure. 2.160.0: a path
  * through a parent the space is also listed under finds it there (`also`); its `ids` are its home's either way.
  */
 export function nodeOf(tree, space) {
@@ -90,7 +90,7 @@ export function relDepth(node, view) {
 /**
  * Every space of `node`'s subtree, the node itself first, pre-order in tree order: the order a view shows them.
  * `visit` is told each node and its depth under `node`; returning `false` skips that node's children. Pure.
- * 2.159.0: a space listed under several parents of the subtree is visited once, at its home when that is in it.
+ * 2.160.0: a space listed under several parents of the subtree is visited once, at its home when that is in it.
  */
 export function walk(node, visit) {
     const go = (at) => {
@@ -112,7 +112,7 @@ export function flatten(node) {
  * THE roll-up: what a space shows for itself and everything under it. `own(node)` is what the space holds itself;
  * `combine(own, children, node)` is applied bottom-up, `children` being each child's rolled-up result in tree order.
  * The same at every depth, Root included: latest (max), counts (sum), state (all done ⇒ done; any failing ⇒
- * failing), refs (union) are each one `combine`. Pure. 2.159.0: each space counted once in `node`'s subtree (`walk`).
+ * failing), refs (union) are each one `combine`. Pure. 2.160.0: each space counted once in `node`'s subtree (`walk`).
  */
 export function rollUp(node, own, combine) {
     const up = (at) => combine(own(at), at.children.filter((child) => readIn(child, node)).map(up), at);
@@ -142,7 +142,7 @@ export function unionOf(node, own, key = (value) => value) {
  * readers call it with a reader of each space's folder.
  */
 export function nest(node, own) {
-    /* 2.159.0: each space once in `node`'s subtree, as `walk` reads it. */
+    /* 2.160.0: each space once in `node`'s subtree, as `walk` reads it. */
     const go = (at) => ({ node: at, own: own(at), children: at.children.filter((child) => readIn(child, node)).map(go) });
     return go(node);
 }

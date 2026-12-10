@@ -1,4 +1,4 @@
-# A space with more than one parent (2.159.0)
+# A space with more than one parent (2.160.0)
 
 Some work belongs to two parts of a project at once: a "Tool requests" space is part of the support portal and just
 as much part of the tool catalog. A space therefore has **one home** and may be **listed under other parents**.
@@ -11,7 +11,7 @@ as much part of the tool catalog. A space therefore has **one home** and may be 
 
 `alsoUnder` is additive: absent (or `[]`) is a space with one parent, as every space was before; a parse leaves the
 key out when there are none (`withoutEmptyAlsoUnder`), so a tree with no other parents reads exactly as it did. A
-host before 2.159.0 strips it and shows the space at its home only; a module before it reads the tree it always read.
+host before 2.160.0 strips it and shows the space at its home only; a module before it reads the tree it always read.
 At most `LIMITS.SPACE_ALSO_UNDER` (8) per space; ids only, read leniently (`alsoUnderOf`).
 
 A parent id counts only when it names exactly one space of the tree, is not the space itself and is not its home

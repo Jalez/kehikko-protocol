@@ -8,6 +8,7 @@ import type { RecordAddResult, RecordReadResult } from '../step-record.js';
 import type { CheckoutsListResult } from '../checkouts.js';
 import type { SpacesLinkResult, SpacesLinksResult, SpacesStatesResult, SpacesTreeResult } from '../space-map.js';
 import type { SpacesSectionsResult } from '../space-sections.js';
+import type { SpacesDescribeResult } from '../space-summary.js';
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js';
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js';
 import type { ServicesCallResult } from '../service-calls.js';
@@ -54,6 +55,8 @@ export interface ServerAnswers {
     'spaces.link': SpacesLinkResult;
     /** 2.158.0. What came of an edit of a space's sections. */
     'spaces.sections': SpacesSectionsResult;
+    /** 2.159.0. What came of an edit of a space's summary. */
+    'spaces.describe': SpacesDescribeResult;
     /** 2.21.0. The epic's parts, with what the modules hold. */
     'parts.get': PartsGetResult;
     /** 2.21.0. The project's dispositions. */

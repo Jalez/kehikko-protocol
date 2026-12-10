@@ -1,7 +1,7 @@
 import { type SpaceLike, type SpaceNode, type SpaceStep } from './spaces.js';
 import { type SubtreeNode } from './subtree.js';
 /**
- * 2.159.0. A space with more than one parent (docs/space-parents.md).
+ * 2.160.0. A space with more than one parent (docs/space-parents.md).
  *
  * A space has ONE home: the parent it is a child of in the tree. Its folder and worktree, its `.kehikot` place, its
  * path of ids and the path tools print are the home's. It may also be listed under other parents

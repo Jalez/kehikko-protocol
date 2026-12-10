@@ -534,7 +534,7 @@ export declare const LIMITS: {
     /** 2.89.0. How many spaces one tree (`spaceTreeSchema`) may hold in all, at every depth. */
     readonly SPACES: 2000;
     /**
-     * 2.159.0. How many parents one space may be listed under besides its home (`alsoUnder`, `space-parents.ts`). A
+     * 2.160.0. How many parents one space may be listed under besides its home (`alsoUnder`, `space-parents.ts`). A
      * space lives in one home; these are the other parents that show it as a sub-space. More are refused.
      */
     readonly SPACE_ALSO_UNDER: 8;
@@ -563,4 +563,8 @@ export declare const LIMITS: {
     readonly SPACE_PATH: 600;
     /** 2.158.0. How many sections one space may have (`space-sections.ts`): each is a column a person reads across. */
     readonly SPACE_SECTIONS: 32;
+    /** 2.159.0. How many words a space's summary may have (`space-summary.ts`): what the space provides, read on a map's node. */
+    readonly SPACE_SUMMARY_WORDS: 10;
+    /** 2.159.0. How long a space's summary may be, in characters: room for its words, a bound for the wire. */
+    readonly SPACE_SUMMARY: 160;
 };

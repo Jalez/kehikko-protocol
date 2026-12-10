@@ -14,6 +14,7 @@ these methods, and never through the files.
 | `spaces.parent` | `spaces:links` | page only | `spacesParentResult` |
 | `spaces.create` (2.144.0) | `parts:set` | page (on the person's press) | `spacesCreateResult`: the new space's whole path; `space: []` makes a top-level space, any path a sub-space at any depth |
 | `spaces.sections` (2.158.0) | `parts:set` | page, server (naming its project) | `spacesSectionsResult`: one edit of a space's sections (`[]`: Root), and the sections after |
+| `spaces.describe` (2.159.0) | `parts:set` | page, server (naming its project) | `spacesDescribeResult`: a space's summary, at any depth, and the summary after |
 
 ## Whose an edit is
 
@@ -78,6 +79,22 @@ too. A map draws them as columns, a list as headings. The host keeps them with t
 - Sections have no owner. The parent space's conversation usually sets them, but the person, any agent and any
   module may change them, from a page or a server, under `parts:set`. A change is announced with
   `CONTENT_SPACES`.
+
+## Summaries (2.159.0)
+
+Every space says what it provides in a summary of at most `LIMITS.SPACE_SUMMARY_WORDS` (10) words, the same at
+every depth. A map shows it on the space's node, a list beside its name. The host keeps it in the space's record and
+is its one writer. Root is the project itself and has none.
+
+- `spaces.tree` carries each node's `summary`, null for a space that has none: one made before summaries, or from
+  an older host. Read leniently (`spaceSummarySchema`).
+- A new space is made with one. `spaces.create` takes `summary`; it is optional on the wire so an older module's
+  call still parses, but a host from 2.159.0 declines a create without one. `summaryRefusal` is THE check, for every
+  way in and for a page's form: missing, empty, or longer than the limit, it says why in words naming the limit.
+- `spaces.describe { space, summary }` changes one, at any depth.
+- Summaries have no owner: the person, any agent and any module may change one, from a page or a server, under
+  `parts:set`. A change is announced with `CONTENT_SPACES`.
+- A conversation is told which of its sub-spaces have none (`missingSummaryLine`), so it gives each one.
 
 ## Walking the tree (2.135.0)
 
