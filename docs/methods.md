@@ -390,6 +390,7 @@ and a module that declares none gets none of the methods below.
 | `spaces.parent` | `spaces:links` |
 | `spaces.create` | `parts:set` |
 | `spaces.sections` | `parts:set` |
+| `spaces.describe` | `parts:set` |
 
 **`services.call` relays two operations (2.125.0)**, both under `services:call`: `agent.tasks.start` and
 `agent.tasks.stop`. A module may ask the host to stop a conversation THIS module started (named by `session` or

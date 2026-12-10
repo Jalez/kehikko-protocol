@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.159.0 — 2026-12-10
+
+Kind: feature
+
+A space's summary: what the space provides, in at most 10 words, at every depth, kept by the host and shown on a map's node. **Additive**; `PROTOCOL` is still 2.
+
+- `spaces.tree`: each node says its `summary`, null for a space that has none (one made before summaries) and from an older host. Read leniently (`spaceSummarySchema`). `SpaceMapNode` gains it as an optional field.
+- `spaces.create` takes `summary`. Optional on the wire, so an older module's call still parses, but a host from 2.159.0 declines a create without one: every new space has a summary.
+- `spaces.describe` under `parts:set`, from a page or a server (naming its project; summaries have no owner): `{ space, summary }`, the summary of a space at any depth. Answered with `spacesDescribeResult`. In `SERVER_METHODS`, `SERVER_PROJECT_METHODS` and `ANSWERS_MORE_METHODS`.
+- `space-summary.ts`: `LIMITS.SPACE_SUMMARY_WORDS` (10) and `LIMITS.SPACE_SUMMARY` (160 characters); `summaryWords`, `summaryText`, `summaryRefusal` (THE check: why a summary cannot be taken, in words saying the limit, or null), `summaryRead`, `spaceSummaryInput` (an edit's summary, held to `summaryRefusal`) and `missingSummaryLine` (the sub-spaces with no summary, said to their parent's conversation).
+- `spacesWorkLine` asks a new sub-space for a summary as well as a name.
+- See [the spaces' map](docs/space-map.md#summaries-21590).
+
 ## 2.158.0 — 2026-12-10
 
 Kind: feature

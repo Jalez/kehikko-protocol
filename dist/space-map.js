@@ -3,6 +3,7 @@ import { MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { PLAN_ID } from './plan.js';
 import { childSectionSchema, spaceSectionsSchema } from './space-sections.js';
+import { spaceSummaryInput, spaceSummarySchema } from './space-summary.js';
 import { spaceIdsSchema, SPACE_ID } from './spaces.js';
 import { STEP_TURN_NAMES } from './step-status.js';
 import { spaceRefSchema } from './subtree.js';
@@ -58,7 +59,8 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
- * and `section` (`space-sections.ts`), read leniently.
+ * and `section` (`space-sections.ts`), read leniently. 2.159.0: `summary` (`space-summary.ts`), read leniently: null
+ * for a space that has none (one made before summaries) and from an older host.
  */
 export const spaceMapNodeSchema = z.lazy(() => z.object({
     id: z.string().regex(SPACE_ID),
@@ -66,6 +68,7 @@ export const spaceMapNodeSchema = z.lazy(() => z.object({
     kehikko: kehikkoOrNull,
     sections: spaceSectionsSchema,
     section: childSectionSchema,
+    summary: spaceSummarySchema,
     children: z.array(spaceMapNodeSchema).default([]),
 }));
 /**
@@ -280,11 +283,16 @@ export const SPACE_PRESSED_METHODS = ['spaces.parent'];
  * first, absent for last. The HOST makes the new space's id (`spaceIdFor`) and its folder, and is the tree's only
  * writer; a module asks, from its page, on the person's press. Under `parts:set`, the capability for edits of the tree
  * (`parts.set` is the same edit one level down, kept for older modules).
+ *
+ * 2.159.0: `summary`, what the new space provides in at most `LIMITS.SPACE_SUMMARY_WORDS` words (`space-summary.ts`).
+ * Optional on the wire, so a module built before it still parses, but a host from 2.159.0 declines a create without
+ * one, saying `summaryRefusal`'s words: every new space has a summary.
  */
 export const spacesCreateParams = z.object({
     space: spaceOrRoot,
     name: z.string().trim().min(1).max(LIMITS.TITLE),
     after: z.string().regex(SPACE_ID).nullable().optional(),
+    summary: spaceSummaryInput.optional(),
 });
 /**
  * What came of a `spaces.create`. `changed`: the space is made and `space` is its whole path of ids (the parent's,

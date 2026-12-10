@@ -114,6 +114,8 @@ spacesCreateParams, spacesCreateResult, spaceLinkCallRefusal, spaceLinkOwnerRefu
 spaceKehikkoSchema, spaceMapNodeSchema, spaceStepRowSchema, } from './space-map.js';
 /* A space's sections, which group its sub-spaces, at every depth (2.158.0). See `space-sections.ts`. */
 export { SPACE_SECTION_ID, SPACE_SECTION_ACTS, spaceSectionSchema, spaceSectionsSchema, childSectionSchema, sectionsRead, sectionIdFor, sectionOf, bySection, editSections, spacesSectionsParams, spacesSectionsResult, } from './space-sections.js';
+/* A space's summary: what it provides, in at most LIMITS.SPACE_SUMMARY_WORDS words, at every depth (2.159.0). See `space-summary.ts`. */
+export { summaryWords, summaryText, summaryRefusal, summaryRead, spaceSummarySchema, spaceSummaryInput, missingSummaryLine, spacesDescribeParams, spacesDescribeResult, } from './space-summary.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */

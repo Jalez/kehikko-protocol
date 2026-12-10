@@ -60,12 +60,15 @@ export interface SpaceMapNode extends SpaceNode {
     sections?: SpaceSection[];
     /** 2.158.0. The id of the section of its parent it is in; null (always there once parsed) for none. */
     section?: string | null;
+    /** 2.159.0. What it provides, in at most `LIMITS.SPACE_SUMMARY_WORDS` words (`space-summary.ts`); null (always there once parsed) for none. */
+    summary?: string | null;
     children: SpaceMapNode[];
 }
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
- * and `section` (`space-sections.ts`), read leniently.
+ * and `section` (`space-sections.ts`), read leniently. 2.159.0: `summary` (`space-summary.ts`), read leniently: null
+ * for a space that has none (one made before summaries) and from an older host.
  */
 export declare const spaceMapNodeSchema: z.ZodType<SpaceMapNode, z.ZodTypeDef, unknown>;
 /**
@@ -714,19 +717,26 @@ export declare const SPACE_PRESSED_METHODS: readonly ["spaces.parent"];
  * first, absent for last. The HOST makes the new space's id (`spaceIdFor`) and its folder, and is the tree's only
  * writer; a module asks, from its page, on the person's press. Under `parts:set`, the capability for edits of the tree
  * (`parts.set` is the same edit one level down, kept for older modules).
+ *
+ * 2.159.0: `summary`, what the new space provides in at most `LIMITS.SPACE_SUMMARY_WORDS` words (`space-summary.ts`).
+ * Optional on the wire, so a module built before it still parses, but a host from 2.159.0 declines a create without
+ * one, saying `summaryRefusal`'s words: every new space has a summary.
  */
 export declare const spacesCreateParams: z.ZodObject<{
     space: z.ZodArray<z.ZodString, "many">;
     name: z.ZodString;
     after: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    summary: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     space: string[];
     after?: string | null | undefined;
+    summary?: string | undefined;
 }, {
     name: string;
     space: string[];
     after?: string | null | undefined;
+    summary?: string | undefined;
 }>;
 /**
  * What came of a `spaces.create`. `changed`: the space is made and `space` is its whole path of ids (the parent's,

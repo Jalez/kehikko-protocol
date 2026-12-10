@@ -106,9 +106,9 @@ export declare const CAPABILITIES: {
      * The host is the list's only writer and decides; a module offers the edit on a person's press.
      * 2.144.0: and `spaces.create`, a new space at any depth (Root's top level included): the same edit of the tree at
      * every depth, under the one capability. 2.158.0: and `spaces.sections`, a space's sections and which one each of its
-     * children is in, at every depth.
+     * children is in, at every depth. 2.159.0: and `spaces.describe`, a space's summary, at every depth.
      */
-    readonly 'parts:set': "Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, or edit the sections a space groups its sub-spaces in. The host decides, and every module is told.";
+    readonly 'parts:set': "Ask the host to add a space at any depth, add, rename, move or remove a part of an epic, edit the sections a space groups its sub-spaces in, or change a space’s summary. The host decides, and every module is told.";
     /**
      * Say what this module's things are doing NOW: working, needing the person, finished. A write into
      * the host's marks, read back by nobody else as data; the host draws it. See `activity.set` and
@@ -366,6 +366,8 @@ export declare const METHODS: {
     readonly 'spaces.create': "parts:set";
     /** A space's sections and which one each child is in, from a page or a server: sections have no owner (2.158.0, `space-sections.ts`). */
     readonly 'spaces.sections': "parts:set";
+    /** A space's summary, from a page or a server: summaries have no owner (2.159.0, `space-summary.ts`). */
+    readonly 'spaces.describe': "parts:set";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3617,14 +3619,17 @@ export declare const methodParams: {
         space: z.ZodArray<z.ZodString, "many">;
         name: z.ZodString;
         after: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        summary: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
     }, "strip", z.ZodTypeAny, {
         name: string;
         space: string[];
         after?: string | null | undefined;
+        summary?: string | undefined;
     }, {
         name: string;
         space: string[];
         after?: string | null | undefined;
+        summary?: string | undefined;
     }>;
     /** 2.158.0. From a page or a server: one edit of a space's sections (`[]`: Root) at any depth; answered with `spacesSectionsResult`. */
     readonly 'spaces.sections': z.ZodDiscriminatedUnion<"act", [z.ZodObject<{
@@ -3700,6 +3705,17 @@ export declare const methodParams: {
         section: string | null;
         child: string;
     }>]>;
+    /** 2.159.0. From a page or a server: a space's summary, at any depth; answered with `spacesDescribeResult`. */
+    readonly 'spaces.describe': z.ZodObject<{
+        space: z.ZodArray<z.ZodString, "many">;
+        summary: z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>;
+    }, "strip", z.ZodTypeAny, {
+        space: string[];
+        summary: string;
+    }, {
+        space: string[];
+        summary: string;
+    }>;
 };
 /** The params one method takes, as a caller must construct them. */
 export type MethodParams<M extends Method> = z.input<(typeof methodParams)[M]>;

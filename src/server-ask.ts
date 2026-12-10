@@ -82,6 +82,8 @@ export const SERVER_METHODS = [
   'spaces.link',
   /* 2.158.0: an edit of a space's sections, which have no owner: about one project, so it names it. */
   'spaces.sections',
+  /* 2.159.0: a space's summary, which has no owner: about one project, so it names it. */
+  'spaces.describe',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -111,6 +113,7 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'spaces.links',
   'spaces.states',
   'spaces.sections',
+  'spaces.describe',
 ]
 
 /** Whether a question with this method has to name its project. */
