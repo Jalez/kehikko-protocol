@@ -25,6 +25,8 @@ export declare const WORK_KINDS: readonly ["test", "typecheck", "build", "instal
 export type WorkKind = (typeof WORK_KINDS)[number];
 /** Where the command goes in a run line. */
 export declare const WORK_COMMAND = "{command}";
+/** Where what a leased dev server is goes in a lease line, shell-quoted: optional (`{label}`). */
+export declare const WORK_LABEL = "{label}";
 /**
  * 2.86.0. What a work queue wants handed to it, for one kind of work: a consumer that watches processes
  * flags a run of that kind started outside the queue only when the rule holds (`wantsQueued`).
@@ -81,6 +83,9 @@ export interface WorkWant {
  *   (`workWantSchema`). A kind not listed is not wanted: a consumer does not flag it. With no `wants` at
  *   all, every kind in `run` is wanted under the defaults (`WORK_WANT_DEFAULTS`). Read it with
  *   `workWant` and judge a run with `wantsQueued`; never by your own numbers.
+ * - `lease` (2.165.0): the shell line that runs a dev server in one of its leased slots (`leaseLine`): `{command}`
+ *   where the command goes, `{label}` where what it is goes; the port is in `PORT`; ending the line releases
+ *   the slot. With no `lease`, it leases nothing to a consumer.
  * - `hold` (2.110.0): where the host asks it to hold an app restart behind the runs ahead of it
  *   (`workHoldParams`, POST, answered with `workHoldResult`). When the hold's turn comes it tells the host
  *   with `restart.release` `{ token, go: true }`, or `go: false` when the person cancelled it in the queue.
@@ -169,6 +174,7 @@ export declare const workQueueSchema: z.ZodObject<{
         } | undefined;
     }>>;
     hold: z.ZodOptional<z.ZodLazy<z.ZodEffects<z.ZodString, string, string>>>;
+    lease: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     run: {
@@ -204,6 +210,7 @@ export declare const workQueueSchema: z.ZodObject<{
     cli?: string | undefined;
     direct?: string | undefined;
     hold?: string | undefined;
+    lease?: string | undefined;
 }, {
     name: string;
     run: {
@@ -239,6 +246,7 @@ export declare const workQueueSchema: z.ZodObject<{
     direct?: string | undefined;
     marks?: string[] | undefined;
     hold?: string | undefined;
+    lease?: string | undefined;
 }>;
 export type WorkQueue = z.infer<typeof workQueueSchema>;
 /** 2.110.0. The host's own word for one held restart: what `restart.release` gives back. */
@@ -2012,6 +2020,7 @@ export declare const SERVICES: {
                 } | undefined;
             }>>;
             hold: z.ZodOptional<z.ZodLazy<z.ZodEffects<z.ZodString, string, string>>>;
+            lease: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
             run: {
@@ -2047,6 +2056,7 @@ export declare const SERVICES: {
             cli?: string | undefined;
             direct?: string | undefined;
             hold?: string | undefined;
+            lease?: string | undefined;
         }, {
             name: string;
             run: {
@@ -2082,6 +2092,7 @@ export declare const SERVICES: {
             direct?: string | undefined;
             marks?: string[] | undefined;
             hold?: string | undefined;
+            lease?: string | undefined;
         }>;
     };
     readonly 'document.proposals': {

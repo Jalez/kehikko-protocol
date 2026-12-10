@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.165.0 | 2026-12-10 | Additive. Trying a branch ([docs/try.md](docs/try.md)): `SCRATCH_LOCATIONS`, `scratchEnv`, `scratchFolders` (every place a host, a module or an agent CLI keeps state, pointed under one scratch folder, without the host wiring and tokens); `TRY_RECIPE_FILE` and `tryRecipeSchema` (an app's `.kehikot/try/recipe.json`: install, processes with their port variable, views, data, `within`); `work.queue`'s `lease` line. |
 | 2.164.0 | 2026-12-10 | Additive. `ORCHESTRATOR_SETTINGS`: at work at once up to 100 (was 10), starts an hour up to 300 (was 30); defaults unchanged. |
 | 2.163.0 | 2026-12-10 | Additive. `messages.peek` (`agents:message`, server): what several sessions may read, in one question behind one pass check; `messageDelivery` asks it for every session due at once (falls back to `messages.read` per session on an older host), with the module's `filter`. `tokenName(token)`: the name a knock gives a session by its place token, which every armed session has. |
 | 2.162.0 | 2026-12-10 | Additive. A knock names its sessions: `agentDeliverParams.sessions`, and `messageDelivery`'s `tick(sessions)` asks the host about those alone (`knockNames`); `deliveryReply` hands `deliver` the whole knock. |
