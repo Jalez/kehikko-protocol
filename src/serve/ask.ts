@@ -23,6 +23,7 @@ import type { CheckoutsListResult } from '../checkouts.js'
 import type { SpacesLinkResult, SpacesLinksResult, SpacesStatesResult, SpacesTreeResult } from '../space-map.js'
 import type { SpacesSectionsResult } from '../space-sections.js'
 import type { SpacesDescribeResult } from '../space-summary.js'
+import type { SpacesRunsResult } from '../space-runs.js'
 import type { MessageReadResult, MessageSendResult } from '../agent-messages.js'
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js'
 import type { ServicesCallResult } from '../service-calls.js'
@@ -109,6 +110,8 @@ export interface ServerAnswers {
   'spaces.sections': SpacesSectionsResult
   /** 2.159.0. What came of an edit of a space's summary. */
   'spaces.describe': SpacesDescribeResult
+  /** 2.161.0. The runs spaces started, at work and waiting, and the limits. */
+  'spaces.runs': SpacesRunsResult
   /** 2.21.0. The epic's parts, with what the modules hold. */
   'parts.get': PartsGetResult
   /** 2.21.0. The project's dispositions. */

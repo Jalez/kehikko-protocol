@@ -85,6 +85,8 @@ export declare const METHOD_SINCE: {
     readonly 'spaces.create': "2.144.0";
     readonly 'spaces.sections': "2.158.0";
     readonly 'spaces.describe': "2.159.0";
+    readonly 'spaces.runs': "2.161.0";
+    readonly 'spaces.unqueue': "2.161.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export declare const CAPABILITY_SINCE: {
@@ -163,6 +165,7 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'spaces.link': "2.132.0";
     readonly 'spaces.sections': "2.158.0";
     readonly 'spaces.describe': "2.159.0";
+    readonly 'spaces.runs': "2.161.0";
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -462,6 +465,8 @@ export declare const SINCE: {
         readonly 'spaces.create': "2.144.0";
         readonly 'spaces.sections': "2.158.0";
         readonly 'spaces.describe': "2.159.0";
+        readonly 'spaces.runs': "2.161.0";
+        readonly 'spaces.unqueue': "2.161.0";
     };
     readonly capabilities: {
         readonly 'epics:read': "0.25.0";
@@ -538,6 +543,7 @@ export declare const SINCE: {
         readonly 'spaces.link': "2.132.0";
         readonly 'spaces.sections': "2.158.0";
         readonly 'spaces.describe': "2.159.0";
+        readonly 'spaces.runs': "2.161.0";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "1.1.0";

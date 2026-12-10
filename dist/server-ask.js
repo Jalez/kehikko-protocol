@@ -79,6 +79,8 @@ export const SERVER_METHODS = [
     'spaces.sections',
     /* 2.159.0: a space's summary, which has no owner: about one project, so it names it. */
     'spaces.describe',
+    /* 2.161.0: the runs spaces started, at work and waiting: a read of one project, so it names it. Its cancel (`spaces.unqueue`) is a page's only. */
+    'spaces.runs',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are
@@ -107,6 +109,7 @@ export const SERVER_PROJECT_METHODS = [
     'spaces.states',
     'spaces.sections',
     'spaces.describe',
+    'spaces.runs',
 ];
 /** Whether a question with this method has to name its project. */
 export const needsProject = (method) => SERVER_PROJECT_METHODS.includes(method);

@@ -2113,6 +2113,7 @@ export declare const trafficReadResult: z.ZodObject<{
     }[];
     newest: number;
     oldest: number;
+    limits?: unknown;
     gap?: boolean | undefined;
     budgets?: {
         name: string;
@@ -2140,7 +2141,6 @@ export declare const trafficReadResult: z.ZodObject<{
             bytesOut?: number | undefined;
         }[] | undefined;
     } | null | undefined;
-    limits?: unknown;
 }>;
 export type TrafficReadResult = z.infer<typeof trafficReadResult>;
 /** `traffic.note`'s answer: `taken` with how many rows were written, or `declined` with a sentence. */

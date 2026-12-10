@@ -84,6 +84,8 @@ export const SERVER_METHODS = [
   'spaces.sections',
   /* 2.159.0: a space's summary, which has no owner: about one project, so it names it. */
   'spaces.describe',
+  /* 2.161.0: the runs spaces started, at work and waiting: a read of one project, so it names it. Its cancel (`spaces.unqueue`) is a page's only. */
+  'spaces.runs',
 ] as const
 export type ServerMethod = (typeof SERVER_METHODS)[number]
 
@@ -114,6 +116,7 @@ export const SERVER_PROJECT_METHODS: readonly ServerMethod[] = [
   'spaces.states',
   'spaces.sections',
   'spaces.describe',
+  'spaces.runs',
 ]
 
 /** Whether a question with this method has to name its project. */

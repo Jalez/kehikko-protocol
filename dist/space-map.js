@@ -30,9 +30,10 @@ import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-
  * anything these answer with `CONTENT_SPACES` in `context.content`.
  */
 /**
- * The `source` in `context.content` when what `spaces.tree`, `spaces.links` or `spaces.states` answer may have changed:
- * a space made, renamed, moved, removed or finished, a link changed, a parent switched or watched, a conversation in a
- * space waiting, working or finishing. `epic` null (any epic). Follow it with `contentStamp(content, { sources:
+ * The `source` in `context.content` when what `spaces.tree`, `spaces.links`, `spaces.states` or (2.161.0) `spaces.runs`
+ * answer may have changed: a space made, renamed, moved, removed or finished, a link changed, a parent switched or
+ * watched, a conversation in a space waiting, working or finishing, a start queued, started, cancelled or refused, a
+ * run ending, a limit changed. `epic` null (any epic). Follow it with `contentStamp(content, { sources:
  * [CONTENT_SPACES] })` and re-read on a difference rather than poll.
  */
 export const CONTENT_SPACES = 'spaces';
@@ -236,6 +237,8 @@ export const SPACE_EDIT_SAYS = {
     personsLink: 'That link is the person’s; only they remove it.',
     notAgents: 'That link is yours already.',
     serverParent: 'Nothing was changed: whether a parent space runs its sub-spaces is the person’s switch, in the page.',
+    /** 2.161.0. */
+    serverUnqueue: 'Nothing was cancelled: cancelling a waiting start is the person’s, by their press in the page.',
 };
 /**
  * THE RULE for who may ask an edit, before any link is looked at: null when the call may go on (and is then the
@@ -279,8 +282,25 @@ export const spacesParentResult = z
     mark: z.enum(PARENT_MARKS).nullable().default(null),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
-/** The methods of the spaces' map that only a page asks, and only on the person's fresh press. */
-export const SPACE_PRESSED_METHODS = ['spaces.parent'];
+/**
+ * The methods of the spaces' map that only a page asks, and only on the person's fresh press: never in
+ * `SERVER_METHODS`, so never for an agent. 2.161.0: and `spaces.unqueue`, the person's cancel of a waiting start.
+ */
+export const SPACE_PRESSED_METHODS = ['spaces.parent', 'spaces.unqueue'];
+const PRESSED_SERVER_SAYS = {
+    'spaces.parent': SPACE_EDIT_SAYS.serverParent,
+    'spaces.unqueue': SPACE_EDIT_SAYS.serverUnqueue,
+};
+/**
+ * 2.161.0. THE RULE for a method of `SPACE_PRESSED_METHODS`, the same for each: null when the call may go on (a page,
+ * on the person's fresh press), else the words it is declined with — `noPress` for a page without the press, the
+ * method's own words for a server (an agent's, which never may). Pure.
+ */
+export function spacePressRefusal(from, method) {
+    if (from.kind === 'server')
+        return PRESSED_SERVER_SAYS[method];
+    return from.pressed ? null : SPACE_EDIT_SAYS.noPress;
+}
 /* ---------------------------------------------------------------- spaces.create (2.144.0) */
 /**
  * 2.144.0. `spaces.create`: a new space, called `name`, made IN the space `space` — `[]` is Root, so a top-level space

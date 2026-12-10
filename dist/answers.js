@@ -94,6 +94,9 @@ export const ANSWERS_MORE_METHODS = [
     'spaces.sections',
     /* 2.159.0 */
     'spaces.describe',
+    /* 2.161.0 */
+    'spaces.runs',
+    'spaces.unqueue',
 ];
 const inAnswers = new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

@@ -22,9 +22,10 @@ import { type SpaceNode } from './spaces.js';
  * anything these answer with `CONTENT_SPACES` in `context.content`.
  */
 /**
- * The `source` in `context.content` when what `spaces.tree`, `spaces.links` or `spaces.states` answer may have changed:
- * a space made, renamed, moved, removed or finished, a link changed, a parent switched or watched, a conversation in a
- * space waiting, working or finishing. `epic` null (any epic). Follow it with `contentStamp(content, { sources:
+ * The `source` in `context.content` when what `spaces.tree`, `spaces.links`, `spaces.states` or (2.161.0) `spaces.runs`
+ * answer may have changed: a space made, renamed, moved, removed or finished, a link changed, a parent switched or
+ * watched, a conversation in a space waiting, working or finishing, a start queued, started, cancelled or refused, a
+ * run ending, a limit changed. `epic` null (any epic). Follow it with `contentStamp(content, { sources:
  * [CONTENT_SPACES] })` and re-read on a difference rather than poll.
  */
 export declare const CONTENT_SPACES = "spaces";
@@ -655,6 +656,8 @@ export declare const SPACE_EDIT_SAYS: {
     readonly personsLink: "That link is the person’s; only they remove it.";
     readonly notAgents: "That link is yours already.";
     readonly serverParent: "Nothing was changed: whether a parent space runs its sub-spaces is the person’s switch, in the page.";
+    /** 2.161.0. */
+    readonly serverUnqueue: "Nothing was cancelled: cancelling a waiting start is the person’s, by their press in the page.";
 };
 /** Where a `spaces.link` call came from, as the host knows it: a page (and whether the person pressed just before), or a server (and whether the token names a conversation it knows). */
 export type SpaceEditFrom = {
@@ -711,8 +714,18 @@ export declare const spacesParentResult: z.ZodEffects<z.ZodObject<{
     mark?: "off" | "stopped" | "on" | null | undefined;
 }>;
 export type SpacesParentResult = z.infer<typeof spacesParentResult>;
-/** The methods of the spaces' map that only a page asks, and only on the person's fresh press. */
-export declare const SPACE_PRESSED_METHODS: readonly ["spaces.parent"];
+/**
+ * The methods of the spaces' map that only a page asks, and only on the person's fresh press: never in
+ * `SERVER_METHODS`, so never for an agent. 2.161.0: and `spaces.unqueue`, the person's cancel of a waiting start.
+ */
+export declare const SPACE_PRESSED_METHODS: readonly ["spaces.parent", "spaces.unqueue"];
+export type SpacePressedMethod = (typeof SPACE_PRESSED_METHODS)[number];
+/**
+ * 2.161.0. THE RULE for a method of `SPACE_PRESSED_METHODS`, the same for each: null when the call may go on (a page,
+ * on the person's fresh press), else the words it is declined with — `noPress` for a page without the press, the
+ * method's own words for a server (an agent's, which never may). Pure.
+ */
+export declare function spacePressRefusal(from: SpaceEditFrom, method: SpacePressedMethod): string | null;
 /**
  * 2.144.0. `spaces.create`: a new space, called `name`, made IN the space `space` — `[]` is Root, so a top-level space
  * — at any depth, by the one rule `edit_space`'s create follows. `after`: the sibling it goes right after, `null` for

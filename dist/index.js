@@ -110,12 +110,16 @@ export { FULL_COMMIT_SHA, CHECKOUTS_MAX, CHECKOUT_DEFAULTS, CHECKOUT_REMOVE_WHYS
 export { CONTENT_SPACES, PARENT_MARKS, SPACE_LINK_ACTS, AGENT_LINK_ACTS, SPACE_EDIT_OUTCOMES, SPACE_EDIT_SAYS, SPACE_PRESSED_METHODS, spacesTreeParams, spacesTreeResult, spacesLinksParams, spacesLinksResult, spaceEdgeSchema, spacesStatesParams, spacesStatesResult, spaceStateRowSchema, spacesLinkParams, spacesLinkResult, spacesParentParams, spacesParentResult, 
 /* 2.144.0: a new space at any depth. */
 spacesCreateParams, spacesCreateResult, spaceLinkCallRefusal, spaceLinkOwnerRefusal, 
+/* 2.161.0: the one rule for the methods only a page asks on the person's press. */
+spacePressRefusal, 
 /* 2.134.0: each space's kehikko, and the plans' steps started or not. */
 spaceKehikkoSchema, spaceMapNodeSchema, spaceStepRowSchema, } from './space-map.js';
 /* A space's sections, which group its sub-spaces, at every depth (2.158.0). See `space-sections.ts`. */
 export { SPACE_SECTION_ID, SPACE_SECTION_ACTS, spaceSectionSchema, spaceSectionsSchema, childSectionSchema, sectionsRead, sectionIdFor, sectionOf, bySection, editSections, spacesSectionsParams, spacesSectionsResult, } from './space-sections.js';
 /* A space's summary: what it provides, in at most LIMITS.SPACE_SUMMARY_WORDS words, at every depth (2.159.0). See `space-summary.ts`. */
 export { summaryWords, summaryText, summaryRefusal, summaryRead, spaceSummarySchema, spaceSummaryInput, missingSummaryLine, spacesDescribeParams, spacesDescribeResult, } from './space-summary.js';
+/* Space runs: the runs spaces started, at work and waiting, the limits, and the person's cancel of a waiting one (2.161.0). See `space-runs.ts`. */
+export { SPACE_RUN_ID, SPACE_RUN_LIMITS, spaceRunBySchema, spaceRunSchema, spaceRunWaitsSchema, spaceWaitingSchema, spaceRunLimitsSchema, spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueResult, } from './space-runs.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */
