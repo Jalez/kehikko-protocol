@@ -24,7 +24,8 @@ agent's setup. A location a host adds belongs in this list (and in the host's `t
 ## The recipe
 
 `.kehikot/try/recipe.json` (`TRY_RECIPE_FILE`) in the app's own repository, committed, so it travels
-with the branch: a pull request that changes how the app starts carries its own recipe. Read with
+with the branch; or, for a repository that ignores `.kehikot/` as a whole, `kehikot.try.json` at its root
+(`TRY_RECIPE_FILES`, 2.169.0, read in that order): a pull request that changes how the app starts carries its own recipe. Read with
 `tryRecipeSchema`:
 
 ```json
@@ -48,6 +49,10 @@ with the branch: a pull request that changes how the app starts carries its own 
   that answers once the process is up. Every process runs on scratch (`scratchEnv`).
 - `views`: the pages that show the app, by process and path. None: the first process at `/`.
 - `data`: variables naming the app's own data folders, each pointed at a folder of that name under the scratch.
+- `cache` (2.169.0): variables naming a build cache (`TURBO_CACHE_DIR`), each pointed at a folder shared by every try
+  of the repository, like the package manager's cache: a second try does not rebuild the first's work.
+- `files` (2.169.0): files a person needs to find (first-run admin credentials), each a `name` and a `path` under
+  `{scratch}/` or `{root}/`. A starter shows one only on the person's press.
 - `within`: for an app only seen inside another (a Kehikot module inside a host), that app's repository and
   ref (default `main`). It is started first from its own recipe on the same scratch, and its processes are
   `within.<name>` in placeholders and views:

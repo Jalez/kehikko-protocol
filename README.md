@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.169.0 | 2026-12-11 | Additive. The try recipe: `kehikot.try.json` at the root as a second committed place (`TRY_RECIPE_FILES`), `cache` (shared build caches), `files` (named files a person is shown); `KEHIKOT_TRY_DIR` in `SCRATCH_LOCATIONS`. |
 | 2.167.0 | 2026-12-11 | Additive. `resolveDoorProject` answers `reason: 'no-host'` (`DOOR_PROJECT_SAYS.noHost`) when no host answered, instead of "not a project". |
 | 2.166.0 | 2026-12-10 | Additive. `address.open { slot }` and `context.addresses` (the newest per sender and slot, at most 8: `withSlotted`, `slotKeyOf`): several pages at once, one pane per slot. `context.space.branch`: the branch the space works on. |
 | 2.165.0 | 2026-12-10 | Additive. Trying a branch ([docs/try.md](docs/try.md)): `SCRATCH_LOCATIONS`, `scratchEnv`, `scratchFolders` (every place a host, a module or an agent CLI keeps state, pointed under one scratch folder, without the host wiring and tokens); `TRY_RECIPE_FILE` and `tryRecipeSchema` (an app's `.kehikot/try/recipe.json`: install, processes with their port variable, views, data, `within`); `work.queue`'s `lease` line. |

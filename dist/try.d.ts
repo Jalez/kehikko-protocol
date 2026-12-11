@@ -60,6 +60,12 @@ export declare function scratchEnv(root: string, from?: Readonly<Record<string, 
 export declare function scratchFolders(root: string): string[];
 /** Where an app's repository keeps its recipe, from its root. Committed, so it travels with the branch. */
 export declare const TRY_RECIPE_FILE = ".kehikot/try/recipe.json";
+/**
+ * 2.169.0. Every place an app's repository may commit its recipe, in the order a reader looks: the module folder,
+ * then `kehikot.try.json` at the root, for a repository that ignores `.kehikot/` as a whole. The first that is there
+ * is the recipe; a reader does not merge them.
+ */
+export declare const TRY_RECIPE_FILES: readonly [".kehikot/try/recipe.json", "kehikot.try.json"];
 /** The recipe's own version. A reader refuses one it does not know rather than guessing. */
 export declare const TRY_RECIPE_VERSION = 1;
 /** How many of each a recipe may have. */
@@ -69,6 +75,8 @@ export declare const TRY_LIMITS: {
     readonly VIEWS: 8;
     readonly ENV: 16;
     readonly DATA: 8;
+    readonly CACHE: 4;
+    readonly FILES: 8;
     readonly NAME: 30;
     readonly VIEW_NAME: 40;
     readonly PATH: 200;
@@ -152,6 +160,18 @@ export declare const tryWithinSchema: z.ZodObject<{
     ref?: string | undefined;
 }>;
 export type TryWithin = z.infer<typeof tryWithinSchema>;
+/** 2.169.0. A file of the app's a person may be shown: its name, and its path from `{scratch}/` or `{root}/`, no `..`. */
+export declare const tryFileSchema: z.ZodObject<{
+    name: z.ZodString;
+    path: z.ZodEffects<z.ZodString, string, string>;
+}, "strip", z.ZodTypeAny, {
+    path: string;
+    name: string;
+}, {
+    path: string;
+    name: string;
+}>;
+export type TryFile = z.infer<typeof tryFileSchema>;
 /**
  * `.kehikot/try/recipe.json`: how this app is installed and started, and which pages show it.
  *
@@ -200,6 +220,26 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         path?: string | undefined;
     }>, "many">>;
     data: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * 2.169.0. Variables naming a build cache the app keeps (`TURBO_CACHE_DIR`), each pointed at a folder the starter
+     * shares between every try of this repository, as the package manager's cache is shared: a second try does not
+     * rebuild what the first built. Never on scratch.
+     */
+    cache: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /**
+     * 2.169.0. Files the app writes that a person needs to find (first-run admin credentials, a log): what to call
+     * each and where it is, under `{scratch}` or `{root}`. A starter offers to show each, on the person's press only.
+     */
+    files: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        path: z.ZodEffects<z.ZodString, string, string>;
+    }, "strip", z.ZodTypeAny, {
+        path: string;
+        name: string;
+    }, {
+        path: string;
+        name: string;
+    }>, "many">>;
     within: z.ZodOptional<z.ZodObject<{
         repo: z.ZodString;
         ref: z.ZodDefault<z.ZodString>;
@@ -211,8 +251,13 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         ref?: string | undefined;
     }>>;
 }, "strip", z.ZodTypeAny, {
+    files: {
+        path: string;
+        name: string;
+    }[];
     data: string[];
     install: string[];
+    cache: string[];
     version: 1;
     processes: {
         name: string;
@@ -239,8 +284,13 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         ready?: string | undefined;
         port?: string | undefined;
     }[];
+    files?: {
+        path: string;
+        name: string;
+    }[] | undefined;
     data?: string[] | undefined;
     install?: string[] | undefined;
+    cache?: string[] | undefined;
     views?: {
         name: string;
         process: string;
@@ -251,8 +301,13 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         ref?: string | undefined;
     } | undefined;
 }>, {
+    files: {
+        path: string;
+        name: string;
+    }[];
     data: string[];
     install: string[];
+    cache: string[];
     version: 1;
     processes: {
         name: string;
@@ -279,8 +334,13 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         ready?: string | undefined;
         port?: string | undefined;
     }[];
+    files?: {
+        path: string;
+        name: string;
+    }[] | undefined;
     data?: string[] | undefined;
     install?: string[] | undefined;
+    cache?: string[] | undefined;
     views?: {
         name: string;
         process: string;
