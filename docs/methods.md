@@ -375,6 +375,8 @@ and a module that declares none gets none of the methods below.
 | `inbox.noticeWrite` | `inbox:person` |
 | `inbox.noticeReply` | `inbox:person` |
 | `inbox.noticeUse` | `inbox:person` |
+| `inbox.adoptMany` | `inbox:person` |
+| `inbox.untrackMany` | `inbox:person` |
 | `notices.post` | `agents:message` |
 | `notices.end` | `agents:message` |
 | `notices.read` | `agents:message` |

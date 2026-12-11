@@ -88,6 +88,8 @@ export declare const METHOD_SINCE: {
     readonly 'spaces.runs': "2.161.0";
     readonly 'spaces.unqueue': "2.161.0";
     readonly 'messages.peek': "2.163.0";
+    readonly 'inbox.adoptMany': "2.172.0";
+    readonly 'inbox.untrackMany': "2.172.0";
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export declare const CAPABILITY_SINCE: {
@@ -470,6 +472,8 @@ export declare const SINCE: {
         readonly 'spaces.runs': "2.161.0";
         readonly 'spaces.unqueue': "2.161.0";
         readonly 'messages.peek': "2.163.0";
+        readonly 'inbox.adoptMany': "2.172.0";
+        readonly 'inbox.untrackMany': "2.172.0";
     };
     readonly capabilities: {
         readonly 'epics:read': "0.25.0";

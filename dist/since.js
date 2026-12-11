@@ -90,6 +90,8 @@ export const METHOD_SINCE = {
     'spaces.runs': '2.161.0',
     'spaces.unqueue': '2.161.0',
     'messages.peek': '2.163.0',
+    'inbox.adoptMany': '2.172.0',
+    'inbox.untrackMany': '2.172.0',
 };
 /** Each capability, and the version that added it: the oldest of its methods. */
 export const CAPABILITY_SINCE = {

@@ -48,7 +48,7 @@ describe('the methods', () => {
       expect(METHODS[method]).toBe('inbox:person')
       expect(methodParams[method]).toBeDefined()
       expect(resultSchemaFor(method)).toBeDefined()
-      expect(['2.79.0', '2.88.0', '2.114.0']).toContain(METHOD_SINCE[method])
+      expect(['2.79.0', '2.88.0', '2.114.0', '2.172.0']).toContain(METHOD_SINCE[method])
     }
   })
 

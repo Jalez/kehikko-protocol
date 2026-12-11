@@ -240,14 +240,14 @@ export declare const trafficBudgetSchema: z.ZodObject<{
     name: string;
     note: string;
     limit: number;
-    used: number;
     left: number;
+    used: number;
     resets: number | null;
 }, {
     name: string;
     limit: number;
-    used: number;
     left: number;
+    used: number;
     resets: number | null;
     note?: string | undefined;
 }>;
@@ -616,14 +616,14 @@ export declare const trafficLimitsSchema: z.ZodObject<{
             name: string;
             note: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
         }, {
             name: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
             note?: string | undefined;
         }>>>;
@@ -661,8 +661,8 @@ export declare const trafficLimitsSchema: z.ZodObject<{
             name: string;
             note: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
         } | null;
     }, {
@@ -698,8 +698,8 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         anonymous?: {
             name: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
             note?: string | undefined;
         } | null | undefined;
@@ -938,8 +938,8 @@ export declare const trafficLimitsSchema: z.ZodObject<{
             name: string;
             note: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
         } | null;
     } | undefined;
@@ -1008,8 +1008,8 @@ export declare const trafficLimitsSchema: z.ZodObject<{
         anonymous?: {
             name: string;
             limit: number;
-            used: number;
             left: number;
+            used: number;
             resets: number | null;
             note?: string | undefined;
         } | null | undefined;
@@ -1285,14 +1285,14 @@ export declare const trafficReadResult: z.ZodObject<{
         name: string;
         note: string;
         limit: number;
-        used: number;
         left: number;
+        used: number;
         resets: number | null;
     }, {
         name: string;
         limit: number;
-        used: number;
         left: number;
+        used: number;
         resets: number | null;
         note?: string | undefined;
     }>, "many">>;
@@ -1528,14 +1528,14 @@ export declare const trafficReadResult: z.ZodObject<{
                 name: string;
                 note: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
             }, {
                 name: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
                 note?: string | undefined;
             }>>>;
@@ -1573,8 +1573,8 @@ export declare const trafficReadResult: z.ZodObject<{
                 name: string;
                 note: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
             } | null;
         }, {
@@ -1610,8 +1610,8 @@ export declare const trafficReadResult: z.ZodObject<{
             anonymous?: {
                 name: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
                 note?: string | undefined;
             } | null | undefined;
@@ -1850,8 +1850,8 @@ export declare const trafficReadResult: z.ZodObject<{
                 name: string;
                 note: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
             } | null;
         } | undefined;
@@ -1920,8 +1920,8 @@ export declare const trafficReadResult: z.ZodObject<{
             anonymous?: {
                 name: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
                 note?: string | undefined;
             } | null | undefined;
@@ -1995,8 +1995,8 @@ export declare const trafficReadResult: z.ZodObject<{
         name: string;
         note: string;
         limit: number;
-        used: number;
         left: number;
+        used: number;
         resets: number | null;
     }[];
     processes: {
@@ -2052,8 +2052,8 @@ export declare const trafficReadResult: z.ZodObject<{
                 name: string;
                 note: string;
                 limit: number;
-                used: number;
                 left: number;
+                used: number;
                 resets: number | null;
             } | null;
         } | undefined;
@@ -2118,8 +2118,8 @@ export declare const trafficReadResult: z.ZodObject<{
     budgets?: {
         name: string;
         limit: number;
-        used: number;
         left: number;
+        used: number;
         resets: number | null;
         note?: string | undefined;
     }[] | undefined;
