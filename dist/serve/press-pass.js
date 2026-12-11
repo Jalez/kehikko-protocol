@@ -1,7 +1,7 @@
 import { PRESS_PASS, PRESS_PASS_PATH, pressPassResult } from '../press-pass.js';
 import { askedHosts } from './host-door.js';
 /**
- * 2.170.0. Ask the host whether a press pass is one it minted for the person's own press (`press-pass.ts`). Spends
+ * 2.171.0. Ask the host whether a press pass is one it minted for the person's own press (`press-pass.ts`). Spends
  * it: a second ask says no. Null when no host answered; `{ person: false }` for a pass that is not one, or not good.
  * Node-only, like the rest of `/serve`.
  */

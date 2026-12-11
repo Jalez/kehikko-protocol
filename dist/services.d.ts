@@ -28,16 +28,16 @@ export declare const WORK_COMMAND = "{command}";
 /** Where what a leased dev server is goes in a lease line, shell-quoted: optional (`{label}`). */
 export declare const WORK_LABEL = "{label}";
 /**
- * 2.170.0. Where how many ports one lease holds goes in a lease line (`{ports}`, a number from 1 to
+ * 2.171.0. Where how many ports one lease holds goes in a lease line (`{ports}`, a number from 1 to
  * `LEASE_PORTS_MOST`): a consumer that runs several processes for one thing (a try's processes) takes ONE lease with
  * all their ports. The command then has them all: `PORT` the first, `PORTS` every one, space-separated, in order, and
  * `PORT_1` … `PORT_<n>`. A line without it leases one port.
  */
 export declare const WORK_PORTS = "{ports}";
-/** 2.170.0. How many ports one lease may hold. */
+/** 2.171.0. How many ports one lease may hold. */
 export declare const LEASE_PORTS_MOST = 8;
 /**
- * 2.170.0. Where a lease line says the lease is a person's own press (`{person}`), filled with the provider's flag
+ * 2.171.0. Where a lease line says the lease is a person's own press (`{person}`), filled with the provider's flag
  * and the host's pass for that press (`press.pass`, `press-pass.ts`), or with nothing: a lease the person asked for (a
  * module's button they pressed) is shown as theirs and not held to the limit the provider keeps for agents. The
  * provider asks the host whether the pass is the person's (`vouchPressPass`) and refuses the flag without one: a
@@ -45,7 +45,7 @@ export declare const LEASE_PORTS_MOST = 8;
  */
 export declare const WORK_PERSON = "{person}";
 /**
- * 2.170.0. A lease line with its places filled: the command and label shell-quoted by the caller (`quote`), the ports
+ * 2.171.0. A lease line with its places filled: the command and label shell-quoted by the caller (`quote`), the ports
  * as a number, and `{person}` as the provider's `personFlag` followed by the host's pass for the person's press, else
  * nothing. Pure.
  */
@@ -115,7 +115,7 @@ export interface WorkWant {
  *   `workWant` and judge a run with `wantsQueued`; never by your own numbers.
  * - `lease` (2.165.0): the shell line that runs a dev server in one of its leased slots (`leaseLine`): `{command}`
  *   where the command goes, `{label}` where what it is goes; the port is in `PORT`; ending the line releases
- *   the slot. With no `lease`, it leases nothing to a consumer. 2.170.0: `{ports}` (`WORK_PORTS`) where how many
+ *   the slot. With no `lease`, it leases nothing to a consumer. 2.171.0: `{ports}` (`WORK_PORTS`) where how many
  *   ports the one lease holds goes, and `{person}` (`WORK_PERSON`) where `personFlag` goes on a person's own press;
  *   fill it with `leaseLineFor`. A line without `{ports}` leases one port per line.
  * - `hold` (2.110.0): where the host asks it to hold an app restart behind the runs ahead of it
@@ -208,7 +208,7 @@ export declare const workQueueSchema: z.ZodObject<{
     hold: z.ZodOptional<z.ZodLazy<z.ZodEffects<z.ZodString, string, string>>>;
     lease: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
     /**
-     * 2.170.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
+     * 2.171.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
      * place for it, and every lease counts as an agent's.
      */
     personFlag: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
@@ -2061,7 +2061,7 @@ export declare const SERVICES: {
             hold: z.ZodOptional<z.ZodLazy<z.ZodEffects<z.ZodString, string, string>>>;
             lease: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;
             /**
-             * 2.170.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
+             * 2.171.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
              * place for it, and every lease counts as an agent's.
              */
             personFlag: z.ZodOptional<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>>;

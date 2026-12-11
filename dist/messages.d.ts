@@ -1806,7 +1806,7 @@ export declare const pressSchema: z.ZodObject<{
      */
     text: z.ZodOptional<z.ZodString>;
     /**
-     * 2.170.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
+     * 2.171.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
      * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
      * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
      */
@@ -6835,7 +6835,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
      */
     text: z.ZodOptional<z.ZodString>;
     /**
-     * 2.170.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
+     * 2.171.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
      * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
      * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
      */

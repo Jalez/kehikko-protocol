@@ -394,5 +394,5 @@ export { checkToolCall, checkNotices } from './tools.js'
 
 /* A module's own clean-up when a person uninstalls it (2.108.0). See `uninstall.ts`. */
 export { runUninstall, removeOwned, type UninstallOutcome, type UninstallStep } from './uninstall.js'
-/* 2.170.0: a person's press, proven by the host (`press-pass.ts`). */
+/* 2.171.0: a person's press, proven by the host (`press-pass.ts`). */
 export { vouchPressPass } from './press-pass.js'

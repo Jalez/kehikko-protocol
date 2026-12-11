@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test'
 
 import { LEASE_PORTS_MOST, leaseLineFor, workQueueSchema } from '../src/index.js'
 
-/** 2.170.0: one lease holds several ports, and a person's own press is marked as theirs (Jalez/kehikko#779). */
+/** 2.171.0: one lease holds several ports, and a person's own press is marked as theirs (Jalez/kehikko#779). */
 const quote = (word: string) => `'${word}'`
 const line = "'/q/kehikot-queue' lease dev --label {label} --ports {ports} {person} -- sh -c {command}"
 
-describe('2.170.0 lease ports and the person’s press', () => {
+describe('2.171.0 lease ports and the person’s press', () => {
   test('a queue says its person flag beside a line that has the place for it', () => {
     const queue = workQueueSchema.parse({ name: 'Queue', run: { test: 'q run -- {command}' }, lease: line, personFlag: '--person' })
     expect(queue.personFlag).toBe('--person')
@@ -27,7 +27,7 @@ describe('2.170.0 lease ports and the person’s press', () => {
   })
 })
 
-describe('2.170.0 a person’s press, proven by the host', () => {
+describe('2.171.0 a person’s press, proven by the host', () => {
   test('a press may carry the host’s pass; a malformed one is refused', async () => {
     const { pressSchema } = await import('../src/index.js')
     const press = { type: 'kehikot.press', protocol: 2, id: 'p1', item: 'try' }

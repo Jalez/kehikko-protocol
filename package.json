@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.170.0",
+  "version": "2.171.0",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -94,6 +94,7 @@
     "kehikot-check-door": "./bin/check-door.ts",
     "kehikot-check-rows": "./bin/check-rows.ts",
     "kehikot-check-notes": "./bin/check-notes.ts",
+    "kehikot-check-release-notes": "./bin/check-release-notes.ts",
     "kehikot-check-door-config": "./bin/check-door-config.ts",
     "kehikot-check-agent": "./bin/check-agent.ts",
     "kehikot-check-serving": "./bin/check-serving.ts",
@@ -131,6 +132,7 @@
     "check:door": "bun run bin/check-door.ts",
     "check:rows": "bun run bin/check-rows.ts",
     "check:notes": "bun run bin/check-notes.ts",
+    "check:release-notes": "bun run bin/check-release-notes.ts",
     "check:door-config": "bun run bin/check-door-config.ts",
     "check:agent": "bun run bin/check-agent.ts",
     "check:serving": "bun run bin/check-serving.ts",

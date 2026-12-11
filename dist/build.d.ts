@@ -1,6 +1,6 @@
 import { z } from 'zod';
 /** This package's own version. A test holds it to `package.json`. */
-export declare const PACKAGE_VERSION = "2.170.0";
+export declare const PACKAGE_VERSION = "2.171.0";
 /** The response header a module's doors carry the build stamp in, on every answer. */
 export declare const BUILD_HEADER = "x-module-build";
 /**

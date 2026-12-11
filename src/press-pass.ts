@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { MODULE_ID } from './ids.js'
 
 /**
- * 2.170.0. A person's press, proven (Jalez/kehikko#779). A module may need a third party to believe that the person,
+ * 2.171.0. A person's press, proven (Jalez/kehikko#779). A module may need a third party to believe that the person,
  * not an agent, asked for something — a work queue marking a dev-server lease as the person's, outside the limit it
  * keeps for agents. A claim is not proof: an agent's shell can type any flag, and a module's page ticket is readable
  * by any program on this machine. Only the host knows a click came from its own page.
