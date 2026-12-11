@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { LIMITS } from './limits.js'
 import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js'
-import { kehikkoSchema } from './fragments.js'
+import { kehikkoSchema, ref } from './fragments.js'
 import { placeSpace, spaceNodeSchema, spaceRefPathSchema } from './spaces.js'
 import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js'
 import { ACTIVITY_PRIORITIES, ACTIVITY_STATES } from './activity.js'
@@ -46,11 +46,14 @@ export const PERSON_METHODS = [
   'inbox.noticeWrite',
   'inbox.noticeReply',
   'inbox.noticeUse',
+  /* 2.172.0: several refs adopted into one space, or no longer tracked, as one act with one Undo. */
+  'inbox.adoptMany',
+  'inbox.untrackMany',
 ] as const
 export type PersonMethod = (typeof PERSON_METHODS)[number]
 
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
-export const PRESSED_METHODS: readonly PersonMethod[] = ['inbox.act', 'inbox.answer', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo', 'inbox.noticeAct', 'inbox.noticeWrite', 'inbox.noticeReply', 'inbox.noticeUse']
+export const PRESSED_METHODS: readonly PersonMethod[] = ['inbox.act', 'inbox.answer', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo', 'inbox.noticeAct', 'inbox.noticeWrite', 'inbox.noticeReply', 'inbox.noticeUse', 'inbox.adoptMany', 'inbox.untrackMany']
 
 /** Whether an act is taken only on the person's fresh press: every one but `seen`. */
 export const actNeedsPress = (method: string, params: unknown): boolean =>
@@ -610,9 +613,70 @@ export type InboxAdoptWithResult = z.infer<typeof inboxAdoptWithResult>
 /** `inbox.untrack`: tell nothing more about this item's ref in this project (undone in the host's settings, or `inbox.undo`). */
 export const inboxUntrackParams = inboxItemKeyParams
 export const inboxUntrackResult = inboxActResult
-/** `inbox.undo`: take back the last adopt or untrack of this item. */
+/** `inbox.undo`: take back the last adopt or untrack of this item; of a batch act's item (2.172.0), the whole act. */
 export const inboxUndoParams = inboxItemKeyParams
 export const inboxUndoResult = inboxActResult
+
+/*
+ * 2.172.0. Batch acts: several refs at once, as ONE Inbox act with ONE Undo (Jalez/kehikko#792). A page names the
+ * refs it holds — everything a filtered list shows, say — up to `LIMITS.BATCH_REFS`, not through the canvas
+ * selection (`LIMITS.REFS`).
+ *
+ * - `inbox.adoptMany`: file every ref in one space (`epic`, `parts`, `space` as `inbox.adopt`). A ref another space
+ *   already files is MOVED: its old space's claim is dropped and it is filed in the new one. A ref already filed
+ *   there is left as it is.
+ * - `inbox.untrackMany`: tell nothing more about each ref in this project, as `inbox.untrack` does one.
+ *
+ * Both are the person's, from a page on their fresh press, as every Inbox act: never a server's, never an agent's.
+ * One press backs one act. The host records the act as one Inbox item and names it in the answer (`act`):
+ * `inbox.undo` of that item takes the whole act back, each ref to where it was before. A host that cannot
+ * declines the act whole and changes nothing; a ref it could not act on is in `left`, with why.
+ */
+
+/** The refs one batch names: at least one, each once, at most `LIMITS.BATCH_REFS`. */
+const batchRefs = z
+  .array(ref)
+  .min(1)
+  .max(LIMITS.BATCH_REFS)
+  .refine((refs) => new Set(refs).size === refs.length, { message: 'A batch names each ref once.' })
+
+/** `inbox.adoptMany`: the refs, and the space to file them in. On the person's press only. */
+export const inboxAdoptManyParams = z
+  .object({
+    refs: batchRefs,
+    epic: epicSlug,
+    parts: z.array(partId).max(LIMITS.PARTS).default([]),
+    /** The space at any depth, by ids, with the `epic` it is in (its first id), as `inbox.adopt`'s. */
+    space: placeSpace.optional(),
+    project: inboxProject.optional(),
+  })
+  .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] })
+export type InboxAdoptManyParams = z.infer<typeof inboxAdoptManyParams>
+
+/** `inbox.untrackMany`: the refs to tell nothing more about. On the person's press only. */
+export const inboxUntrackManyParams = z.object({ refs: batchRefs, project: inboxProject.optional() })
+export type InboxUntrackManyParams = z.infer<typeof inboxUntrackManyParams>
+
+/** What a batch act did: one act, its Undo, and the refs it left. */
+export const inboxBatchResult = z.object({
+  /** `done`: the act was taken (some refs may be in `left`); `declined`: nothing changed, `why` says why. */
+  outcome: z.enum(['done', 'declined']),
+  /** How many refs it changed. */
+  changed: z.number().int().min(0).default(0),
+  /** The Inbox item the act is: `inbox.undo` of it takes the whole act back. Null when nothing changed. */
+  act: inboxKeySchema.nullable().default(null),
+  /** What it did, in one line (the act's item says the same). */
+  said: z.string().max(LIMITS.REASON).default(''),
+  /** The refs it did not act on, each with why. */
+  left: z
+    .array(z.object({ ref, why: z.string().max(LIMITS.REASON) }))
+    .max(LIMITS.BATCH_REFS)
+    .default([]),
+  why: z.string().max(LIMITS.REASON).default(''),
+})
+export type InboxBatchResult = z.infer<typeof inboxBatchResult>
+export const inboxAdoptManyResult = inboxBatchResult
+export const inboxUntrackManyResult = inboxBatchResult
 
 /* ---------------------------------------------------------------- the notice board (2.114.0) */
 

@@ -320,6 +320,11 @@ export declare const LIMITS: {
     readonly ACTIVITY_ITEMS: 64;
     /** The id of one activity item (1.5.0): a session id, a run id. */
     readonly ACTIVITY_ID: 128;
+    /**
+     * 2.172.0. How many refs one batch Inbox act may name (`inbox.adoptMany`, `inbox.untrackMany`). Its own bound, apart
+     * from `REFS`: a batch is a list the page holds (everything a filtered list shows), not the canvas selection.
+     */
+    readonly BATCH_REFS: 500;
     /** An activity item's label (1.5.0), in characters: a line a person reads. */
     readonly ACTIVITY_LABEL: 120;
     /** An activity item's detail (1.5.0), in characters: a tooltip. */

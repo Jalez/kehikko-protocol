@@ -28,7 +28,7 @@ import { spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueR
 import { pageWindowParams, pageWindowResult } from './page-window.js';
 import { gotoProject, showAskSchema } from './show.js';
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js';
-import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult } from './inbox.js';
+import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult, inboxAdoptManyParams, inboxAdoptManyResult, inboxUntrackManyParams, inboxUntrackManyResult } from './inbox.js';
 import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js';
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js';
 import { servicesCallParams, servicesCallResult } from './service-calls.js';
@@ -410,6 +410,10 @@ export const METHODS = {
     'spaces.unqueue': 'spaces:links',
     /** Several of a module's sessions' reads in one question from its server, each as `messages.read` without `unread` (2.163.0). */
     'messages.peek': 'agents:message',
+    /** Several refs filed in one space, moved from another where one files them, as one act with one Undo (2.172.0). */
+    'inbox.adoptMany': 'inbox:person',
+    /** Several refs no longer tracked, as one act with one Undo (2.172.0). */
+    'inbox.untrackMany': 'inbox:person',
 };
 export const METHOD_NAMES = Object.keys(METHODS);
 /**
@@ -882,6 +886,10 @@ export const methodParams = {
     'spaces.runs': spacesRunsParams,
     /** 2.161.0. From a page only, on the person's fresh press (`spacePressRefusal`): cancel one waiting start; answered with `spacesUnqueueResult`. */
     'spaces.unqueue': spacesUnqueueParams,
+    /** 2.172.0. From a page only, on the person's press: answered with `inboxAdoptManyResult`. */
+    'inbox.adoptMany': inboxAdoptManyParams,
+    /** 2.172.0. From a page only, on the person's press: answered with `inboxUntrackManyResult`. */
+    'inbox.untrackMany': inboxUntrackManyParams,
 };
 /* ------------------------------------------------------------------------ *
  * The answers that are outcomes rather than material
@@ -1138,6 +1146,9 @@ export const methodResults = {
     /** 2.161.0: space runs, at work and waiting, and the person's cancel of a waiting one (`space-runs.ts`). */
     'spaces.runs': spacesRunsResult,
     'spaces.unqueue': spacesUnqueueResult,
+    /** 2.172.0: batch Inbox acts, one act with one Undo (`inbox.ts`). */
+    'inbox.adoptMany': inboxAdoptManyResult,
+    'inbox.untrackMany': inboxUntrackManyResult,
 };
 /** The schema for one method's answer, or nothing — which means unspecified. */
 export function resultSchemaFor(method) {

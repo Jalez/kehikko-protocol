@@ -23,7 +23,9 @@ All of them are page methods: asked through the frame (`ask`), answered by the h
 | `inbox.adopt` (2.88.0) | `{ module, id, epic, parts?, project? }` | `inboxAdoptResult` |
 | `inbox.adoptWith` (2.88.0) | `{ module, id, project? }` | `inboxAdoptWithResult` |
 | `inbox.untrack` (2.88.0) | `{ module, id, project? }` | `inboxUntrackResult` |
-| `inbox.undo` (2.88.0) | `{ module, id, project? }` | `inboxUndoResult` |
+| `inbox.undo` (2.88.0) | `{ module, id, project? }` | `inboxUndoResult`; of a batch act's item (2.172.0), the whole act |
+| `inbox.adoptMany` (2.172.0) | `{ refs, epic, parts?, space?, project? }` | `inboxBatchResult`: `changed`, `act`, `said`, `left` |
+| `inbox.untrackMany` (2.172.0) | `{ refs, project? }` | `inboxBatchResult` |
 | `inbox.notices`, `inbox.noticeAct`, `inbox.noticeWrite`, `inbox.noticeReply`, `inbox.noticeUse` (2.114.0) | see [notices](notices.md) | the project's notice board |
 
 Every string in an answer is text. A page never renders a label, a place or a question as markup or
@@ -130,6 +132,22 @@ offer:
   module…** — `inbox.adoptWith` opens the host's module list. The picker stays a secondary choice.
 - **Don't track this**: `inbox.untrack`. The host tells nothing more about that ref in this project.
 - **Undo**: `inbox.undo`, after either, while the item's `after.undo` says it can.
+
+### Several at once (2.172.0)
+
+A page that holds a list — every reference a filtered list shows — acts on all of it in one press:
+**Move to <space>** is `inbox.adoptMany`, **Don't track these** is `inbox.untrackMany`. Each names its own
+refs, up to `LIMITS.BATCH_REFS` (500), never through the canvas selection, whose `LIMITS.REFS` (32) is
+for what is picked out, not for what is acted on.
+
+- `inbox.adoptMany` files every ref in one space. A ref another space files is **moved**: that space's
+  claim is dropped and the ref is filed in the new one. A ref already filed there is left as it is.
+- `inbox.untrackMany` tells nothing more about each ref, as `inbox.untrack` does one.
+- The act is **one** Inbox item, named in the answer (`act`); its `inbox.undo` puts every ref back where
+  it was before — in its old space, unfiled, or tracked again. One press is one act: a press already spent
+  on an act does not back a second one.
+- A host that cannot do it declines it whole and changes nothing; a ref it could not act on is in `left`
+  with why, and the rest are done.
 
 On `inbox.adopt` the host writes the ref into the epic (and parts) through its one writer of epics, and
 brings along every conversation that confidently worked on it (`created`, `pushed`, `branch`:

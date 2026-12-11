@@ -17,7 +17,7 @@ import { z } from 'zod';
  * only to a frame whose manifest declares `inbox:person`. Design notes: docs/inbox.md.
  */
 /** The methods only a module's page may ask, and only for the person. None is a server method. */
-export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo", "inbox.notices", "inbox.noticeAct", "inbox.noticeWrite", "inbox.noticeReply", "inbox.noticeUse"];
+export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo", "inbox.notices", "inbox.noticeAct", "inbox.noticeWrite", "inbox.noticeReply", "inbox.noticeUse", "inbox.adoptMany", "inbox.untrackMany"];
 export type PersonMethod = (typeof PERSON_METHODS)[number];
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
 export declare const PRESSED_METHODS: readonly PersonMethod[];
@@ -2168,7 +2168,7 @@ export declare const inboxUntrackResult: z.ZodObject<{
     why?: string | undefined;
     changed?: number | undefined;
 }>;
-/** `inbox.undo`: take back the last adopt or untrack of this item. */
+/** `inbox.undo`: take back the last adopt or untrack of this item; of a batch act's item (2.172.0), the whole act. */
 export declare const inboxUndoParams: z.ZodObject<{
     module: z.ZodString;
     id: z.ZodString;
@@ -2194,6 +2194,225 @@ export declare const inboxUndoResult: z.ZodObject<{
     outcome: "done" | "declined";
     why?: string | undefined;
     changed?: number | undefined;
+}>;
+/** `inbox.adoptMany`: the refs, and the space to file them in. On the person's press only. */
+export declare const inboxAdoptManyParams: z.ZodEffects<z.ZodObject<{
+    refs: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+    epic: z.ZodString;
+    parts: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /** The space at any depth, by ids, with the `epic` it is in (its first id), as `inbox.adopt`'s. */
+    space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    epic: string;
+    parts: string[];
+    refs: string[];
+    space?: string[] | undefined;
+    project?: number | undefined;
+}, {
+    epic: string;
+    refs: string[];
+    space?: string[] | undefined;
+    parts?: string[] | undefined;
+    project?: number | undefined;
+}>, {
+    epic: string;
+    parts: string[];
+    refs: string[];
+    space?: string[] | undefined;
+    project?: number | undefined;
+}, {
+    epic: string;
+    refs: string[];
+    space?: string[] | undefined;
+    parts?: string[] | undefined;
+    project?: number | undefined;
+}>;
+export type InboxAdoptManyParams = z.infer<typeof inboxAdoptManyParams>;
+/** `inbox.untrackMany`: the refs to tell nothing more about. On the person's press only. */
+export declare const inboxUntrackManyParams: z.ZodObject<{
+    refs: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    refs: string[];
+    project?: number | undefined;
+}, {
+    refs: string[];
+    project?: number | undefined;
+}>;
+export type InboxUntrackManyParams = z.infer<typeof inboxUntrackManyParams>;
+/** What a batch act did: one act, its Undo, and the refs it left. */
+export declare const inboxBatchResult: z.ZodObject<{
+    /** `done`: the act was taken (some refs may be in `left`); `declined`: nothing changed, `why` says why. */
+    outcome: z.ZodEnum<["done", "declined"]>;
+    /** How many refs it changed. */
+    changed: z.ZodDefault<z.ZodNumber>;
+    /** The Inbox item the act is: `inbox.undo` of it takes the whole act back. Null when nothing changed. */
+    act: z.ZodDefault<z.ZodNullable<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+    }>>>;
+    /** What it did, in one line (the act's item says the same). */
+    said: z.ZodDefault<z.ZodString>;
+    /** The refs it did not act on, each with why. */
+    left: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        ref: z.ZodString;
+        why: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        why: string;
+        ref: string;
+    }, {
+        why: string;
+        ref: string;
+    }>, "many">>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    act: {
+        id: string;
+        module: string;
+    } | null;
+    outcome: "done" | "declined";
+    said: string;
+    changed: number;
+    left: {
+        why: string;
+        ref: string;
+    }[];
+}, {
+    outcome: "done" | "declined";
+    why?: string | undefined;
+    act?: {
+        id: string;
+        module: string;
+    } | null | undefined;
+    said?: string | undefined;
+    changed?: number | undefined;
+    left?: {
+        why: string;
+        ref: string;
+    }[] | undefined;
+}>;
+export type InboxBatchResult = z.infer<typeof inboxBatchResult>;
+export declare const inboxAdoptManyResult: z.ZodObject<{
+    /** `done`: the act was taken (some refs may be in `left`); `declined`: nothing changed, `why` says why. */
+    outcome: z.ZodEnum<["done", "declined"]>;
+    /** How many refs it changed. */
+    changed: z.ZodDefault<z.ZodNumber>;
+    /** The Inbox item the act is: `inbox.undo` of it takes the whole act back. Null when nothing changed. */
+    act: z.ZodDefault<z.ZodNullable<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+    }>>>;
+    /** What it did, in one line (the act's item says the same). */
+    said: z.ZodDefault<z.ZodString>;
+    /** The refs it did not act on, each with why. */
+    left: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        ref: z.ZodString;
+        why: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        why: string;
+        ref: string;
+    }, {
+        why: string;
+        ref: string;
+    }>, "many">>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    act: {
+        id: string;
+        module: string;
+    } | null;
+    outcome: "done" | "declined";
+    said: string;
+    changed: number;
+    left: {
+        why: string;
+        ref: string;
+    }[];
+}, {
+    outcome: "done" | "declined";
+    why?: string | undefined;
+    act?: {
+        id: string;
+        module: string;
+    } | null | undefined;
+    said?: string | undefined;
+    changed?: number | undefined;
+    left?: {
+        why: string;
+        ref: string;
+    }[] | undefined;
+}>;
+export declare const inboxUntrackManyResult: z.ZodObject<{
+    /** `done`: the act was taken (some refs may be in `left`); `declined`: nothing changed, `why` says why. */
+    outcome: z.ZodEnum<["done", "declined"]>;
+    /** How many refs it changed. */
+    changed: z.ZodDefault<z.ZodNumber>;
+    /** The Inbox item the act is: `inbox.undo` of it takes the whole act back. Null when nothing changed. */
+    act: z.ZodDefault<z.ZodNullable<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+    }>>>;
+    /** What it did, in one line (the act's item says the same). */
+    said: z.ZodDefault<z.ZodString>;
+    /** The refs it did not act on, each with why. */
+    left: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        ref: z.ZodString;
+        why: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        why: string;
+        ref: string;
+    }, {
+        why: string;
+        ref: string;
+    }>, "many">>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    act: {
+        id: string;
+        module: string;
+    } | null;
+    outcome: "done" | "declined";
+    said: string;
+    changed: number;
+    left: {
+        why: string;
+        ref: string;
+    }[];
+}, {
+    outcome: "done" | "declined";
+    why?: string | undefined;
+    act?: {
+        id: string;
+        module: string;
+    } | null | undefined;
+    said?: string | undefined;
+    changed?: number | undefined;
+    left?: {
+        why: string;
+        ref: string;
+    }[] | undefined;
 }>;
 /**
  * 2.114.0. The project's notice board (`notices.ts`), as the Inbox's page shows it. Reading needs no

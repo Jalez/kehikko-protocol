@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.172.0 — 2026-12-11
+
+Kind: feature
+
+Several references moved to a space, or no longer tracked, in one press with one Undo (Jalez/kehikko#792). **Additive**; `PROTOCOL` is still 2.
+
+- `inbox.adoptMany` (`inboxAdoptManyParams`: `refs`, `epic`, `parts`, `space`, `project`) files every ref in one space; a ref another space files is moved, its old claim dropped. `inbox.untrackMany` (`inboxUntrackManyParams`: `refs`, `project`) tells nothing more about each. Both under `inbox:person`, in `PERSON_METHODS` and `PRESSED_METHODS` (the person's fresh press in the frame, never a server's or an agent's), in `ANSWERS_MORE_METHODS`.
+- `LIMITS.BATCH_REFS` (500): a batch's own bound, apart from `LIMITS.REFS` (32), which stays the selection's. A page names the refs it holds, not the canvas selection.
+- `inboxBatchResult` (`inboxAdoptManyResult`, `inboxUntrackManyResult`): `outcome`, `changed`, `act` — the one Inbox item the act is, whose `inbox.undo` puts every ref back where it was — `said`, `left` (refs not acted on, with why) and `why`.
+
 ## 2.171.0 — 2026-12-11
 
 Kind: feature

@@ -376,6 +376,10 @@ export declare const METHODS: {
     readonly 'spaces.unqueue': "spaces:links";
     /** Several of a module's sessions' reads in one question from its server, each as `messages.read` without `unread` (2.163.0). */
     readonly 'messages.peek': "agents:message";
+    /** Several refs filed in one space, moved from another where one files them, as one act with one Undo (2.172.0). */
+    readonly 'inbox.adoptMany': "inbox:person";
+    /** Several refs no longer tracked, as one act with one Undo (2.172.0). */
+    readonly 'inbox.untrackMany': "inbox:person";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3757,6 +3761,49 @@ export declare const methodParams: {
         id: string;
     }, {
         id: string;
+    }>;
+    /** 2.172.0. From a page only, on the person's press: answered with `inboxAdoptManyResult`. */
+    readonly 'inbox.adoptMany': z.ZodEffects<z.ZodObject<{
+        refs: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+        epic: z.ZodString;
+        parts: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        epic: string;
+        parts: string[];
+        refs: string[];
+        space?: string[] | undefined;
+        project?: number | undefined;
+    }, {
+        epic: string;
+        refs: string[];
+        space?: string[] | undefined;
+        parts?: string[] | undefined;
+        project?: number | undefined;
+    }>, {
+        epic: string;
+        parts: string[];
+        refs: string[];
+        space?: string[] | undefined;
+        project?: number | undefined;
+    }, {
+        epic: string;
+        refs: string[];
+        space?: string[] | undefined;
+        parts?: string[] | undefined;
+        project?: number | undefined;
+    }>;
+    /** 2.172.0. From a page only, on the person's press: answered with `inboxUntrackManyResult`. */
+    readonly 'inbox.untrackMany': z.ZodObject<{
+        refs: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        refs: string[];
+        project?: number | undefined;
+    }, {
+        refs: string[];
+        project?: number | undefined;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */
