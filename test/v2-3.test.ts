@@ -113,15 +113,15 @@ describe('resolveDoorProject', () => {
     const fetch = host({ '/old': { ok: true, project: false, movedTo: '/new' }, '/new': { ok: true, project: true, id: ID } })
     expect(await resolveDoorProject('/old', { env, fetch })).toMatchObject({ ok: false, reason: 'moved' })
   })
-  test('an unrelated folder, and no host, are not projects', async () => {
+  test('an unrelated folder is not a project; with no host, it is said that nobody answered (2.167.0)', async () => {
     expect(await resolveDoorProject('/x', { env, fetch: host({}) })).toEqual({ ok: false, reason: 'not-project', why: '/x is not a project open in Kehikot.' })
     const down = (async () => {
       throw new Error('ECONNREFUSED')
     }) as never
-    expect(await resolveDoorProject('/p', { env, fetch: down })).toEqual({ ok: false, reason: 'not-project', why: '/p is not a project open in Kehikot.' })
+    expect(await resolveDoorProject('/p', { env, fetch: down })).toMatchObject({ ok: false, reason: 'no-host' })
     expect(await resolveDoorProject('/p', { env: { KEHIKOT_ORIGINS: 'tauri://localhost' }, fetch: host({ '/p': { ok: true, project: true } }) })).toMatchObject({
       ok: false,
-      reason: 'not-project',
+      reason: 'no-host',
     })
   })
   test('no project named', async () => {

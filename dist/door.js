@@ -63,7 +63,10 @@ export function doorContext(args, before = DOOR_ARGUMENTS_BEFORE) {
  *
  * - `moved(to)`: the folder was a project and the project is now elsewhere, and the door would not
  *   follow it (the new path did not answer as the same project).
- * - `notProject(path)`: the host does not hold the folder (or no host answered).
+ * - `notProject(path)`: the host said it does not hold the folder.
+ * - `noHost(path)` (2.167.0): no Kehikot host answered whether it does — it may be busy or restarting — so
+ *   nothing was done, and the call can be made again. Before 2.167.0 this said `notProject`, which read as
+ *   "not a project" for a project the host does hold (Jalez/kehikko#769).
  * - `unnamed`: the call named no project.
  * - `followed(from, to)`: the line a door ADDS to an answer after it followed a move, so the agent
  *   uses the new path from then on.
@@ -71,6 +74,7 @@ export function doorContext(args, before = DOOR_ARGUMENTS_BEFORE) {
 export const DOOR_PROJECT_SAYS = {
     moved: (to) => `That folder was moved to ${to}; use that path.`,
     notProject: (path) => `${path} is not a project open in Kehikot.`,
+    noHost: (path) => `Kehikot did not answer whether ${path} is a project (it may be busy or restarting), so nothing was done. Try again in a moment; if it keeps happening, Kehikot may need a restart.`,
     unnamed: 'Name the project: `project` is its absolute folder.',
     followed: (from, to) => `The project at ${from} has moved to ${to}; this answer is about ${to}. Use that path from now on.`,
 };
