@@ -54,6 +54,29 @@ It prints a GitHub annotation at each line it refuses (`::error file=…,line=�
 words. The release gate every module's workflow uses (Jalez/kehikko-desktop's `notes-gate`) and the host's pull
 request check run it.
 
+It also warns at a fix whose words say something new ("can now", "adds", "introduces"): a feature filed as a fix gets a
+patch version instead of a minor one and is listed under Fixed instead of New.
+
+## The version follows the kind (semver)
+
+Every Kehikot release — the app, this protocol, every module — takes its version from the largest kind of change in
+it, by one rule (`bumpFor`, `SEMVER_RULE`):
+
+| Kind | While 0.x | From 1.0 |
+|---|---|---|
+| `breaking` | minor (0.7.100 → 0.8.0) | major (1.64.2 → 2.0.0) |
+| `feature` | minor (0.7.100 → 0.8.0) | minor (1.64.2 → 1.65.0) |
+| `fix` | patch (0.7.100 → 0.7.101) | patch (1.64.2 → 1.64.3) |
+| `none` | no release | no release |
+
+```sh
+kehikot-check-release-notes --next 0.7.100 --kind feature              # 0.8.0
+kehikot-check-release-notes --next 1.64.0 --kind fix --to 1.64.1      # checks a pull request's bump
+```
+
+Jalez/kehikko-desktop's version check (every module's and this protocol's CI) and the app's automatic release use
+this function.
+
 ## Notes written before this format
 
 `parseReleaseNote` still reads them: a bullet with no bold lead has no headline, and its whole text is its detail.

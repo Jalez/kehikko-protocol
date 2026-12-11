@@ -16,6 +16,9 @@ A version is an annotated `vX.Y.Z` tag on `main`; consumers install the tag
    `Kind: breaking` (something removed or changed incompatibly; `PROTOCOL`
    moves) → next major; `Kind: feature` (additive) → next minor;
    `Kind: fix` → next patch. A CI- or docs-only change bumps nothing.
+   The rule is `bumpFor` in `src/release-notes.ts`, the one every Kehikot
+   release follows (while 0.x a breaking change or a feature moves the minor);
+   change it there and nowhere else (docs/release-notes.md).
 2. Merge. On the push to `main`, `.github/workflows/ci.yml` runs its checks and
    then the `tag` job (`Jalez/kehikko-desktop/.github/actions/tag-on-merge`,
    with `changelog: CHANGELOG.md`): when the version is newer than every `v*`

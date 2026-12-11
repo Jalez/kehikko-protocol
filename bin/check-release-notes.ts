@@ -7,17 +7,39 @@
  *   kehikot-check-release-notes --all notes/0.1.90.md     the app's notes: any number of changes
  *   kehikot-check-release-notes --kind feature --line "**Space runs chart.** Each space's runs…"
  *                                                          a pull request's one line
+ *   kehikot-check-release-notes --next 0.7.100 --kind feature              prints 0.8.0
+ *   kehikot-check-release-notes --next 1.64.0 --kind fix --to 1.64.1      checks a bump (semver, `bumpFor`)
  *
  * Prints GitHub annotations (`::error file=…,line=…::…`, `::warning …`) and a summary; exits 1 on a failure.
  */
 import { readFileSync } from 'node:fs'
 
-import { checkNoteLine, checkReleaseNote, type NoteKind } from '../src/release-notes.ts'
+import { bumpFor, checkNoteLine, checkReleaseNote, checkVersion, kindHint, parseVersion, splitChange, versionText, type NoteKind } from '../src/release-notes.ts'
 
 const args = process.argv.slice(2)
 const value = (flag: string) => {
   const at = args.indexOf(flag)
   return at >= 0 ? args[at + 1] : undefined
+}
+const KINDS: readonly string[] = ['breaking', 'feature', 'fix']
+
+/* The version rule (`bumpFor`): --next <version> --kind K prints the next version; adding --to <version> checks it. */
+const from = value('--next')
+if (from !== undefined) {
+  const kind = value('--kind')
+  const v = parseVersion(from)
+  if (!kind || !KINDS.includes(kind) || !v) {
+    console.log('::error::Usage: --next X.Y.Z --kind breaking|feature|fix [--to X.Y.Z]')
+    process.exit(1)
+  }
+  const to = value('--to')
+  if (to === undefined) {
+    console.log(versionText(bumpFor(v, kind as NoteKind)))
+    process.exit(0)
+  }
+  const wrong = checkVersion(from, to, kind as NoteKind)
+  console.log(wrong ? `::error title=Version::${wrong}` : `${to} is the ${kind} after ${from}.`)
+  process.exit(wrong ? 1 : 0)
 }
 
 const line = value('--line')
@@ -29,6 +51,8 @@ if (line !== undefined) {
   }
   const failures = checkNoteLine(line, kind)
   for (const message of failures) console.log(`::error title=Release note::${message}`)
+  const hint = kindHint({ kind, ...splitChange(line.replace(/^\s*[-*+]\s+/, '')) })
+  if (hint) console.log(`::warning title=Release note::${hint}`)
   console.log(failures.length ? `The release note line does not read at a glance.` : 'The release note line reads at a glance.')
   process.exit(failures.length ? 1 : 0)
 }
