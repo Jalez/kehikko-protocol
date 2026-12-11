@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.171.0 | 2026-12-11 | Additive. A `work.queue` lease line may hold several ports in one lease (`{ports}`, `WORK_PORTS`, `PORTS`/`PORT_n` in the command) and mark a person’s own press (`{person}`, `personFlag`) with the host’s one-time pass for it (`press.pass`, `PRESS_PASS_PATH`, `vouchPressPass`); `leaseLineFor`. |
 | 2.170.0 | 2026-12-11 | Additive. The release-note format ([docs/release-notes.md](docs/release-notes.md)): `parseReleaseNote`, `checkReleaseNote`, `checkNoteLine` (each change a bold headline of at most 6 words, aiming at 4, under its kind; the detail optional) and `kehikot-check-release-notes`. |
 | 2.169.0 | 2026-12-11 | Additive. The try recipe: `kehikot.try.json` at the root as a second committed place (`TRY_RECIPE_FILES`), `cache` (shared build caches), `files` (named files a person is shown); `KEHIKOT_TRY_DIR` in `SCRATCH_LOCATIONS`. |
 | 2.167.0 | 2026-12-11 | Additive. `resolveDoorProject` answers `reason: 'no-host'` (`DOOR_PROJECT_SAYS.noHost`) when no host answered, instead of "not a project". |

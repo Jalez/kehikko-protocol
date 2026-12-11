@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PRESS_PASS } from './press-pass.js'
 import { MESSAGE, MESSAGE_PREFIX, PROTOCOL, type MessageType } from './constants.js'
 import { LIMITS } from './limits.js'
 import { compareVersions } from './since.js'
@@ -162,6 +163,12 @@ export const pressSchema = z.object({
    * built before 2.46.0 strips it, and could not have declared a field.
    */
   text: z.string().max(LIMITS.FOOTER_INPUT).optional(),
+  /**
+   * 2.171.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
+   * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
+   * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
+   */
+  pass: z.string().regex(PRESS_PASS).optional(),
 })
 export type Press = z.infer<typeof pressSchema>
 

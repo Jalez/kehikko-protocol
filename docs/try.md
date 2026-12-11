@@ -75,3 +75,8 @@ A work queue that leases dev-server slots says how in its `work.queue` descripto
 with `{command}` (and optionally `{label}`) where the consumer puts the shell-quoted command. The command
 runs with the leased port in `PORT`; the line lasts as long as the server, and ending it releases the slot.
 A starter reads it with `services.find { service: 'work.queue' }` and never names the queue.
+
+2.170.0: a line may carry `{ports}` (how many ports one lease holds; the command gets `PORT`, `PORTS` and
+`PORT_1` … `PORT_<n>`) and `{person}` (filled with the descriptor's `personFlag` on the person's own press, so
+the lease is theirs and not held to the provider's limit for agents). A try then takes ONE lease for all its
+processes. Fill a line with `leaseLineFor`.
