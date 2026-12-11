@@ -1578,6 +1578,10 @@ export {
 
 /* Space runs: the runs spaces started, at work and waiting, the limits, and the person's cancel of a waiting one (2.161.0). See `space-runs.ts`. */
 export {
+  CONTENT_SPACES_EVERYWHERE,
+  SPACE_RUNS_PROJECTS_MOST,
+  spaceRunsProjectSchema,
+  type SpaceRunsProject,
   SPACE_RUN_ID,
   SPACE_RUN_LIMITS,
   spaceRunBySchema,
