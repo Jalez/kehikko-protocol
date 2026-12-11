@@ -371,19 +371,19 @@ export declare const spaceStateRowSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     space: string[];
     why: string;
+    turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     state: string;
     parent: "off" | "stopped" | "on" | null;
     finished: boolean;
-    turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     watched: number;
     turnWhy: string;
 }, {
     space: string[];
     state: string;
     why?: string | undefined;
+    turn?: unknown;
     parent?: "off" | "stopped" | "on" | null | undefined;
     finished?: boolean | undefined;
-    turn?: unknown;
     watched?: number | undefined;
     turnWhy?: unknown;
 }>;
@@ -451,19 +451,19 @@ export declare const spacesStatesResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         space: string[];
         why: string;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
-        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
         turnWhy: string;
     }, {
         space: string[];
         state: string;
         why?: string | undefined;
+        turn?: unknown;
         parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
-        turn?: unknown;
         watched?: number | undefined;
         turnWhy?: unknown;
     }>, "many">;
@@ -529,10 +529,10 @@ export declare const spacesStatesResult: z.ZodObject<{
     states: {
         space: string[];
         why: string;
+        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
-        turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         watched: number;
         turnWhy: string;
     }[];
@@ -541,9 +541,9 @@ export declare const spacesStatesResult: z.ZodObject<{
         space: string[];
         state: string;
         why?: string | undefined;
+        turn?: unknown;
         parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
-        turn?: unknown;
         watched?: number | undefined;
         turnWhy?: unknown;
     }[];

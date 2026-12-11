@@ -321,8 +321,15 @@ function factLine(fact) {
             return `- a limit was freed: ${plural(count(fact.queued), 'start')} of yours wait.`;
         case 'taken-back':
             return `- the person took back your ${enumWord(fact.actKind, ORCHESTRATOR_ACTS, 'start')} ${idWord(fact.act)}; do not do it again.`;
-        case 'child-finished':
-            return `- ${digestName(fact.from, 'the conversation')} ${idWord(fact.session)} in your sub-space ${where} finished its turn.`;
+        case 'child-finished': {
+            const who = `- ${digestName(fact.from, 'the conversation')} ${idWord(fact.session)} in your sub-space ${where}`;
+            const turns = typeof fact.turns === 'number' && Number.isInteger(fact.turns) ? fact.turns : 1;
+            if (turns < 2)
+                return `${who} finished its turn.`;
+            const at = typeof fact.since === 'string' ? Date.parse(fact.since) : NaN;
+            const since = Number.isFinite(at) ? ` since ${new Date(at).toISOString().slice(11, 16)} UTC` : '';
+            return `${who} finished ${plural(Math.min(turns, 999), 'turn')} without progress${since}; it may be blocked.`;
+        }
         case 'child-waits':
             return `- your sub-space ${where} ${WAITS_WORDS[enumWord(fact.waits, RUN_WAITS, 'someone')]}; work it out with the person.`;
         case 'child-report':
