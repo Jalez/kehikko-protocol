@@ -119,7 +119,7 @@ export { SPACE_SECTION_ID, SPACE_SECTION_ACTS, spaceSectionSchema, spaceSections
 /* A space's summary: what it provides, in at most LIMITS.SPACE_SUMMARY_WORDS words, at every depth (2.159.0). See `space-summary.ts`. */
 export { summaryWords, summaryText, summaryRefusal, summaryRead, spaceSummarySchema, spaceSummaryInput, missingSummaryLine, spacesDescribeParams, spacesDescribeResult, } from './space-summary.js';
 /* Space runs: the runs spaces started, at work and waiting, the limits, and the person's cancel of a waiting one (2.161.0). See `space-runs.ts`. */
-export { SPACE_RUN_ID, SPACE_RUN_LIMITS, spaceRunBySchema, spaceRunSchema, spaceRunWaitsSchema, spaceWaitingSchema, spaceRunLimitsSchema, spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueResult, } from './space-runs.js';
+export { CONTENT_SPACES_EVERYWHERE, SPACE_RUNS_PROJECTS_MOST, spaceRunsProjectSchema, SPACE_RUN_ID, SPACE_RUN_LIMITS, spaceRunBySchema, spaceRunSchema, spaceRunWaitsSchema, spaceWaitingSchema, spaceRunLimitsSchema, spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueResult, } from './space-runs.js';
 /* What a host says it answers, in the greeting's two fields (2.118.0): more than 64 methods, without breaking a released module. */
 export { ANSWERS_METHODS, ANSWERS_MORE_METHODS, answersMoreSchema, readAnswers, splitAnswers } from './answers.js';
 /* A page shown in a window of its own, on the person's press and their yes, every time (2.117.0). */

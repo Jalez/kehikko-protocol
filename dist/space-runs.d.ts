@@ -12,7 +12,19 @@ import { z } from 'zod';
  *
  * The host announces a change of anything `spaces.runs` answers with `CONTENT_SPACES` in `context.content`: a start
  * queued, started, cancelled or refused, a run ending, a limit changed.
+ *
+ * 2.168.0, every project at once: `spaces.runs { everywhere: true }` answers the runs of every project the host knows,
+ * each run and waiting start marked with its `project`, and `projects` with each one's name and limits (the limits are
+ * a project's own). Its news is `CONTENT_SPACES_EVERYWHERE`, which the host moves in the context of whatever project
+ * is open whenever any project's runs change: a machine-wide view follows that, never a timer.
  */
+/**
+ * 2.168.0. The `source` in `context.content` when what `spaces.runs { everywhere: true }` answers may have changed: a
+ * start queued, started, cancelled or refused, a run ending or a limit changed in ANY project the host knows. The host
+ * moves it in every project's content, so a module showing every project's runs hears it whichever project is open.
+ * `epic` null. Follow it with `contentStamp(content, { sources: [CONTENT_SPACES_EVERYWHERE] })`.
+ */
+export declare const CONTENT_SPACES_EVERYWHERE = "spaces-everywhere";
 /** The id of a run at work (the host's start) or of a waiting start (its place in a queue), as the host makes it and takes it back. */
 export declare const SPACE_RUN_ID: RegExp;
 /**
@@ -64,6 +76,8 @@ export declare const spaceRunSchema: z.ZodObject<{
         module?: string | null | undefined;
         session?: string | null | undefined;
     }>>;
+    /** 2.168.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
+    project: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     space: string[];
@@ -77,6 +91,7 @@ export declare const spaceRunSchema: z.ZodObject<{
     module: string;
     session: string | null;
     since: string;
+    project?: string | undefined;
 }, {
     id: string;
     space: string[];
@@ -90,6 +105,7 @@ export declare const spaceRunSchema: z.ZodObject<{
     } | undefined;
     title?: unknown;
     session?: string | null | undefined;
+    project?: string | undefined;
 }>;
 export type SpaceRun = z.infer<typeof spaceRunSchema>;
 /**
@@ -154,6 +170,8 @@ export declare const spaceWaitingSchema: z.ZodObject<{
         module?: string | null | undefined;
         session?: string | null | undefined;
     }>>;
+    /** 2.168.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
+    project: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     space: string[];
@@ -172,6 +190,7 @@ export declare const spaceWaitingSchema: z.ZodObject<{
         of: number;
     };
     queue: string[];
+    project?: string | undefined;
 }, {
     id: string;
     space: string[];
@@ -190,6 +209,7 @@ export declare const spaceWaitingSchema: z.ZodObject<{
         session?: string | null | undefined;
     } | undefined;
     title?: unknown;
+    project?: string | undefined;
 }>;
 export type SpaceWaiting = z.infer<typeof spaceWaitingSchema>;
 /** The person's limits as they are in force (`ORCHESTRATOR_SETTINGS`), and how many starts a queue holds at most (`ORCHESTRATION.QUEUED`). */
@@ -210,16 +230,69 @@ export declare const spaceRunLimitsSchema: z.ZodObject<{
     queued: number;
 }>;
 export type SpaceRunLimits = z.infer<typeof spaceRunLimitsSchema>;
-/** `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. */
+/** 2.168.0. How many projects a machine-wide answer lists at most. */
+export declare const SPACE_RUNS_PROJECTS_MOST = 200;
+/** 2.168.0. One project of a machine-wide answer: its permanent id, its name as the host shows it, and its own limits. */
+export declare const spaceRunsProjectSchema: z.ZodObject<{
+    id: z.ZodString;
+    name: z.ZodCatch<z.ZodString>;
+    limits: z.ZodObject<{
+        atWork: z.ZodNumber;
+        startsAnHour: z.ZodNumber;
+        depth: z.ZodNumber;
+        queued: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        depth: number;
+        atWork: number;
+        startsAnHour: number;
+        queued: number;
+    }, {
+        depth: number;
+        atWork: number;
+        startsAnHour: number;
+        queued: number;
+    }>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    name: string;
+    limits: {
+        depth: number;
+        atWork: number;
+        startsAnHour: number;
+        queued: number;
+    };
+}, {
+    id: string;
+    limits: {
+        depth: number;
+        atWork: number;
+        startsAnHour: number;
+        queued: number;
+    };
+    name?: unknown;
+}>;
+export type SpaceRunsProject = z.infer<typeof spaceRunsProjectSchema>;
+/**
+ * `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. 2.168.0:
+ * `everywhere: true` asks for every project the host knows instead, whole (`space` is then not read). A host before
+ * 2.168.0 strips it and answers the open project's, without `projects`: tell the two apart by `projects`.
+ */
 export declare const spacesRunsParams: z.ZodObject<{
     space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    everywhere: z.ZodOptional<z.ZodLiteral<true>>;
 }, "strip", z.ZodTypeAny, {
     space?: string[] | undefined;
+    everywhere?: true | undefined;
 }, {
     space?: string[] | undefined;
+    everywhere?: true | undefined;
 }>;
 export type SpacesRunsParams = z.infer<typeof spacesRunsParams>;
-/** The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. */
+/**
+ * The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. 2.168.0, asked
+ * `everywhere`: every project's runs and waiting starts, each marked with its `project`; `projects`, each project with
+ * runs or waiting starts by name with its own limits; and `limits`, the open project's (or the defaults with none open).
+ */
 export declare const spacesRunsResult: z.ZodObject<{
     runs: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -244,6 +317,8 @@ export declare const spacesRunsResult: z.ZodObject<{
             module?: string | null | undefined;
             session?: string | null | undefined;
         }>>;
+        /** 2.168.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
+        project: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         space: string[];
@@ -257,6 +332,7 @@ export declare const spacesRunsResult: z.ZodObject<{
         module: string;
         session: string | null;
         since: string;
+        project?: string | undefined;
     }, {
         id: string;
         space: string[];
@@ -270,6 +346,7 @@ export declare const spacesRunsResult: z.ZodObject<{
         } | undefined;
         title?: unknown;
         session?: string | null | undefined;
+        project?: string | undefined;
     }>, "many">;
     waiting: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -307,6 +384,8 @@ export declare const spacesRunsResult: z.ZodObject<{
             module?: string | null | undefined;
             session?: string | null | undefined;
         }>>;
+        /** 2.168.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
+        project: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         space: string[];
@@ -325,6 +404,7 @@ export declare const spacesRunsResult: z.ZodObject<{
             of: number;
         };
         queue: string[];
+        project?: string | undefined;
     }, {
         id: string;
         space: string[];
@@ -343,6 +423,7 @@ export declare const spacesRunsResult: z.ZodObject<{
             session?: string | null | undefined;
         } | undefined;
         title?: unknown;
+        project?: string | undefined;
     }>, "many">;
     limits: z.ZodObject<{
         atWork: z.ZodNumber;
@@ -360,6 +441,44 @@ export declare const spacesRunsResult: z.ZodObject<{
         startsAnHour: number;
         queued: number;
     }>;
+    projects: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodCatch<z.ZodString>;
+        limits: z.ZodObject<{
+            atWork: z.ZodNumber;
+            startsAnHour: z.ZodNumber;
+            depth: z.ZodNumber;
+            queued: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        }, {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        name: string;
+        limits: {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        };
+    }, {
+        id: string;
+        limits: {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        };
+        name?: unknown;
+    }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     waiting: {
         id: string;
@@ -379,6 +498,7 @@ export declare const spacesRunsResult: z.ZodObject<{
             of: number;
         };
         queue: string[];
+        project?: string | undefined;
     }[];
     runs: {
         id: string;
@@ -393,6 +513,7 @@ export declare const spacesRunsResult: z.ZodObject<{
         module: string;
         session: string | null;
         since: string;
+        project?: string | undefined;
     }[];
     limits: {
         depth: number;
@@ -400,6 +521,16 @@ export declare const spacesRunsResult: z.ZodObject<{
         startsAnHour: number;
         queued: number;
     };
+    projects?: {
+        id: string;
+        name: string;
+        limits: {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        };
+    }[] | undefined;
 }, {
     waiting: {
         id: string;
@@ -419,6 +550,7 @@ export declare const spacesRunsResult: z.ZodObject<{
             session?: string | null | undefined;
         } | undefined;
         title?: unknown;
+        project?: string | undefined;
     }[];
     runs: {
         id: string;
@@ -433,6 +565,7 @@ export declare const spacesRunsResult: z.ZodObject<{
         } | undefined;
         title?: unknown;
         session?: string | null | undefined;
+        project?: string | undefined;
     }[];
     limits: {
         depth: number;
@@ -440,6 +573,16 @@ export declare const spacesRunsResult: z.ZodObject<{
         startsAnHour: number;
         queued: number;
     };
+    projects?: {
+        id: string;
+        limits: {
+            depth: number;
+            atWork: number;
+            startsAnHour: number;
+            queued: number;
+        };
+        name?: unknown;
+    }[] | undefined;
 }>;
 export type SpacesRunsResult = z.infer<typeof spacesRunsResult>;
 /** `spaces.unqueue`: the person's cancel of ONE waiting start, by the `id` `spaces.runs` gave it. A run at work is not a waiting start. */

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { MODULE_ID } from './ids.js'
+import { MODULE_ID, PROJECT_ID } from './ids.js'
 import { LIMITS } from './limits.js'
 import { ORCHESTRATION, ORCHESTRATOR_SETTINGS } from './orchestrator.js'
 import { SPACE_EDIT_OUTCOMES } from './space-map.js'
@@ -19,7 +19,23 @@ import { spaceIdsSchema, spaceRefSchema } from './spaces.js'
  *
  * The host announces a change of anything `spaces.runs` answers with `CONTENT_SPACES` in `context.content`: a start
  * queued, started, cancelled or refused, a run ending, a limit changed.
+ *
+ * 2.168.0, every project at once: `spaces.runs { everywhere: true }` answers the runs of every project the host knows,
+ * each run and waiting start marked with its `project`, and `projects` with each one's name and limits (the limits are
+ * a project's own). Its news is `CONTENT_SPACES_EVERYWHERE`, which the host moves in the context of whatever project
+ * is open whenever any project's runs change: a machine-wide view follows that, never a timer.
  */
+
+/**
+ * 2.168.0. The `source` in `context.content` when what `spaces.runs { everywhere: true }` answers may have changed: a
+ * start queued, started, cancelled or refused, a run ending or a limit changed in ANY project the host knows. The host
+ * moves it in every project's content, so a module showing every project's runs hears it whichever project is open.
+ * `epic` null. Follow it with `contentStamp(content, { sources: [CONTENT_SPACES_EVERYWHERE] })`.
+ */
+export const CONTENT_SPACES_EVERYWHERE = 'spaces-everywhere'
+
+/** A project's permanent id (`PROJECT_ID`), as `context.projectId` says it: what a run of a machine-wide answer is marked with. */
+const projectId = z.string().regex(PROJECT_ID)
 
 /** The id of a run at work (the host's start) or of a waiting start (its place in a queue), as the host makes it and takes it back. */
 export const SPACE_RUN_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -56,6 +72,8 @@ export const spaceRunSchema = z.object({
   session: sessionId.nullable().default(null),
   since: at,
   by: spaceRunBySchema.default({}),
+  /** 2.168.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
+  project: projectId.optional(),
 })
 export type SpaceRun = z.infer<typeof spaceRunSchema>
 
@@ -88,6 +106,8 @@ export const spaceWaitingSchema = z.object({
   since: at,
   waits: spaceRunWaitsSchema,
   by: spaceRunBySchema.default({}),
+  /** 2.168.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
+  project: projectId.optional(),
 })
 export type SpaceWaiting = z.infer<typeof spaceWaitingSchema>
 
@@ -103,17 +123,37 @@ export type SpaceRunLimits = z.infer<typeof spaceRunLimitsSchema>
 /** How many runs or waiting starts one answer lists at most: every limit's most, many times over. */
 const RUNS_MOST = 1_000
 
+/** 2.168.0. How many projects a machine-wide answer lists at most. */
+export const SPACE_RUNS_PROJECTS_MOST = 200
+
+/** 2.168.0. One project of a machine-wide answer: its permanent id, its name as the host shows it, and its own limits. */
+export const spaceRunsProjectSchema = z.object({
+  id: projectId,
+  name: z.string().max(LIMITS.NAME).catch(''),
+  limits: spaceRunLimitsSchema,
+})
+export type SpaceRunsProject = z.infer<typeof spaceRunsProjectSchema>
+
 /* ---------------------------------------------------------------- spaces.runs */
 
-/** `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. */
-export const spacesRunsParams = z.object({ space: spaceRefSchema.optional() })
+/**
+ * `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. 2.168.0:
+ * `everywhere: true` asks for every project the host knows instead, whole (`space` is then not read). A host before
+ * 2.168.0 strips it and answers the open project's, without `projects`: tell the two apart by `projects`.
+ */
+export const spacesRunsParams = z.object({ space: spaceRefSchema.optional(), everywhere: z.literal(true).optional() })
 export type SpacesRunsParams = z.infer<typeof spacesRunsParams>
 
-/** The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. */
+/**
+ * The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. 2.168.0, asked
+ * `everywhere`: every project's runs and waiting starts, each marked with its `project`; `projects`, each project with
+ * runs or waiting starts by name with its own limits; and `limits`, the open project's (or the defaults with none open).
+ */
 export const spacesRunsResult = z.object({
   runs: z.array(spaceRunSchema).max(RUNS_MOST),
   waiting: z.array(spaceWaitingSchema).max(RUNS_MOST),
   limits: spaceRunLimitsSchema,
+  projects: z.array(spaceRunsProjectSchema).max(SPACE_RUNS_PROJECTS_MOST).optional(),
 })
 export type SpacesRunsResult = z.infer<typeof spacesRunsResult>
 

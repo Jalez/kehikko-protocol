@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.168.0 — 2026-12-11
+
+Kind: feature
+
+Space runs for every project at once, so a machine-wide view (Queue's, beside its machine-wide charts) can show them. **Additive**; `PROTOCOL` is still 2.
+
+- `spaces.runs { everywhere: true }`: the runs and waiting starts of every project the host knows, each marked with its `project` (`PROJECT_ID`, as `context.projectId`), and `projects`: each project with runs or waiting starts, by `id` and `name`, with its own `limits` (`spaceRunsProjectSchema`, at most `SPACE_RUNS_PROJECTS_MOST`). `limits` stays the open project's. A host before 2.168.0 strips `everywhere` and answers the open project's, without `projects`.
+- `CONTENT_SPACES_EVERYWHERE` (`spaces-everywhere`): moved in the context of whatever project is open whenever any project's runs change, so a machine-wide reader re-reads on it, never on a timer.
+
+
 ## 2.167.0 — 2026-12-11
 
 Kind: feature
