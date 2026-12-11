@@ -488,6 +488,13 @@ export interface DigestFact {
     queued?: number;
     /** 2.128.0. The conversation (its session id) a `child-*` fact is about. */
     session?: string;
+    /**
+     * 2.173.0. On a `child-finished` fact: how many turns that conversation finished with nothing new (the same words each
+     * time), and when the first of them did (an instant). The host tells such turns once (Jalez/kehikko#794); 2 or more says
+     * "finished N turns without progress since …". Absent, or 1: "finished its turn", as before.
+     */
+    turns?: number;
+    since?: string;
 }
 /** 2.122.0. What a digest is made of: the wake's number, the facts, and the orchestrator's budget and open business. */
 export interface DigestInput {

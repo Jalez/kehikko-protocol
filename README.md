@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.173.0 | 2026-12-11 | Additive. `DigestFact.turns`/`since` on `child-finished`: "finished N turns without progress since …". |
 | 2.172.0 | 2026-12-11 | Additive. Batch Inbox acts, one act with one Undo (Jalez/kehikko#792): `inbox.adoptMany` files several refs in one space, moving them from another, and `inbox.untrackMany` stops tracking several; each names its own refs up to `LIMITS.BATCH_REFS` (500); `inboxBatchResult` names the act for `inbox.undo`. |
 | 2.171.0 | 2026-12-11 | Additive. A `work.queue` lease line may hold several ports in one lease (`{ports}`, `WORK_PORTS`, `PORTS`/`PORT_n` in the command) and mark a person’s own press (`{person}`, `personFlag`) with the host’s one-time pass for it (`press.pass`, `PRESS_PASS_PATH`, `vouchPressPass`); `leaseLineFor`. |
 | 2.170.0 | 2026-12-11 | Additive. The release-note format ([docs/release-notes.md](docs/release-notes.md)): `parseReleaseNote`, `checkReleaseNote`, `checkNoteLine` (each change a bold headline of at most 6 words, aiming at 4, under its kind; the detail optional) and `kehikot-check-release-notes`. |

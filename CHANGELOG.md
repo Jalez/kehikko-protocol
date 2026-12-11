@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.173.0 — 2026-12-11
+
+Kind: feature
+
+A parent hears repeated empty turns of a sub-space as one line. **Additive**; `PROTOCOL` is still 2.
+
+- `DigestFact.turns` and `since` on a `child-finished` fact: how many turns that conversation finished with nothing new, and when the first did. `parentDigest` says "finished N turns without progress since HH:MM UTC; it may be blocked." for 2 or more, and "finished its turn" otherwise (Jalez/kehikko#794). A host before 2.173.0 sends neither.
+
 ## 2.172.0 — 2026-12-11
 
 Kind: feature
