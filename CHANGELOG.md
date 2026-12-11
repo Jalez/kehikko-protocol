@@ -11,14 +11,23 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
-## 2.167.0 — 2026-12-11
+## 2.168.0 — 2026-12-11
 
 Kind: feature
 
 Space runs for every project at once, so a machine-wide view (Queue's, beside its machine-wide charts) can show them. **Additive**; `PROTOCOL` is still 2.
 
-- `spaces.runs { everywhere: true }`: the runs and waiting starts of every project the host knows, each marked with its `project` (`PROJECT_ID`, as `context.projectId`), and `projects`: each project with runs or waiting starts, by `id` and `name`, with its own `limits` (`spaceRunsProjectSchema`, at most `SPACE_RUNS_PROJECTS_MOST`). `limits` stays the open project's. A host before 2.167.0 strips `everywhere` and answers the open project's, without `projects`.
+- `spaces.runs { everywhere: true }`: the runs and waiting starts of every project the host knows, each marked with its `project` (`PROJECT_ID`, as `context.projectId`), and `projects`: each project with runs or waiting starts, by `id` and `name`, with its own `limits` (`spaceRunsProjectSchema`, at most `SPACE_RUNS_PROJECTS_MOST`). `limits` stays the open project's. A host before 2.168.0 strips `everywhere` and answers the open project's, without `projects`.
 - `CONTENT_SPACES_EVERYWHERE` (`spaces-everywhere`): moved in the context of whatever project is open whenever any project's runs change, so a machine-wide reader re-reads on it, never on a timer.
+
+
+## 2.167.0 — 2026-12-11
+
+Kind: feature
+
+A door says when Kehikot did not answer, not that a project is not one. **Additive**; `PROTOCOL` is still 2.
+
+- `resolveDoorProject` answers `reason: 'no-host'` with `DOOR_PROJECT_SAYS.noHost(path)` when no Kehikot host answered whether the folder (or the name) is a project — it may be busy or restarting — instead of `not-project` and "is not a project open in Kehikot", which an agent read as the project being gone (Jalez/kehikko#769). The words say nothing was done and to try again. A host that does answer "no" is still `not-project`. A module that switches on `reason` and knows no `no-host` treats it as any refusal.
 
 ## 2.166.0 — 2026-12-10
 

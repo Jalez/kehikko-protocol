@@ -124,7 +124,7 @@ from a page on their press (see [whose an edit is](#whose-an-edit-is)). A run at
 A start queued, started, cancelled or refused, a run ending, and a limit changed are announced with `CONTENT_SPACES`;
 re-read on it, never on a timer (`NEWS_FOR_METHOD['spaces.runs']`).
 
-2.167.0: `spaces.runs { everywhere: true }` answers every project the host knows at once: each run and waiting start
+2.168.0: `spaces.runs { everywhere: true }` answers every project the host knows at once: each run and waiting start
 carries its `project` (the permanent id), and `projects` lists each project with runs or waiting starts, by name, with
 its own `limits` (limits are a project's, never the machine's). Its news is `CONTENT_SPACES_EVERYWHERE`, which the host
 moves in the context of whatever project is open whenever any project's runs change.

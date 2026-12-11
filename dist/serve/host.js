@@ -210,6 +210,9 @@ export async function hostProjectNamed(named, options = {}) {
         const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
         try {
             const response = await asked(url, { headers: launchHeaders(), signal: control.signal });
+            /* A host before 2.134.0 has no such route: it answered, and holds no project by that name. */
+            if (response.status === 404 && !no)
+                no = { project: false };
             if (!response.ok)
                 continue;
             const read = projectNamedResult.safeParse(await response.json());
@@ -249,11 +252,16 @@ export async function resolveDoorProject(input, options = {}) {
         const byName = await hostProjectNamed(named, options);
         if (byName.project)
             return { ok: true, path: byName.path, ...(byName.id ? { id: byName.id } : {}), ...(byName.name ? { name: byName.name } : {}) };
-        return { ok: false, reason: 'not-project', why: byName.why && byName.why !== NO_HOST_ANSWERED ? byName.why : DOOR_PROJECT_SAYS.notProject(named) };
+        /* 2.167.0: nobody answered is not "not a project" (Jalez/kehikko#769). */
+        if (byName.why === NO_HOST_ANSWERED)
+            return { ok: false, reason: 'no-host', why: DOOR_PROJECT_SAYS.noHost(named) };
+        return { ok: false, reason: 'not-project', why: byName.why ? byName.why : DOOR_PROJECT_SAYS.notProject(named) };
     }
     const first = await hostProject(named, options);
     if (first.project)
         return { ok: true, path: first.path, ...(first.id ? { id: first.id } : {}) };
+    if (!first.movedTo && first.why === NO_HOST_ANSWERED)
+        return { ok: false, reason: 'no-host', why: DOOR_PROJECT_SAYS.noHost(named) };
     if (!first.movedTo)
         return { ok: false, reason: 'not-project', why: DOOR_PROJECT_SAYS.notProject(named) };
     const refuse = { ok: false, reason: 'moved', why: DOOR_PROJECT_SAYS.moved(first.movedTo), movedTo: first.movedTo };

@@ -3742,10 +3742,13 @@ export declare const methodParams: {
     /** 2.161.0. From a page or a server naming its project: the runs spaces started in `space` and below (`[]` or absent: Root); answered with `spacesRunsResult`. */
     readonly 'spaces.runs': z.ZodObject<{
         space: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        everywhere: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
         space?: string[] | undefined;
+        everywhere?: true | undefined;
     }, {
         space?: string[] | undefined;
+        everywhere?: true | undefined;
     }>;
     /** 2.161.0. From a page only, on the person's fresh press (`spacePressRefusal`): cancel one waiting start; answered with `spacesUnqueueResult`. */
     readonly 'spaces.unqueue': z.ZodObject<{
@@ -3928,8 +3931,8 @@ export declare const activitySetResult: z.ZodObject<{
 }, {
     outcome: "declined" | "taken";
     why?: string | undefined;
-    taken?: number | undefined;
     projects?: boolean | undefined;
+    taken?: number | undefined;
     roots?: boolean | undefined;
 }>;
 export type ActivitySetResult = z.infer<typeof activitySetResult>;

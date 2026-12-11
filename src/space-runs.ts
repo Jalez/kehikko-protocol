@@ -20,14 +20,14 @@ import { spaceIdsSchema, spaceRefSchema } from './spaces.js'
  * The host announces a change of anything `spaces.runs` answers with `CONTENT_SPACES` in `context.content`: a start
  * queued, started, cancelled or refused, a run ending, a limit changed.
  *
- * 2.167.0, every project at once: `spaces.runs { everywhere: true }` answers the runs of every project the host knows,
+ * 2.168.0, every project at once: `spaces.runs { everywhere: true }` answers the runs of every project the host knows,
  * each run and waiting start marked with its `project`, and `projects` with each one's name and limits (the limits are
  * a project's own). Its news is `CONTENT_SPACES_EVERYWHERE`, which the host moves in the context of whatever project
  * is open whenever any project's runs change: a machine-wide view follows that, never a timer.
  */
 
 /**
- * 2.167.0. The `source` in `context.content` when what `spaces.runs { everywhere: true }` answers may have changed: a
+ * 2.168.0. The `source` in `context.content` when what `spaces.runs { everywhere: true }` answers may have changed: a
  * start queued, started, cancelled or refused, a run ending or a limit changed in ANY project the host knows. The host
  * moves it in every project's content, so a module showing every project's runs hears it whichever project is open.
  * `epic` null. Follow it with `contentStamp(content, { sources: [CONTENT_SPACES_EVERYWHERE] })`.
@@ -72,7 +72,7 @@ export const spaceRunSchema = z.object({
   session: sessionId.nullable().default(null),
   since: at,
   by: spaceRunBySchema.default({}),
-  /** 2.167.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
+  /** 2.168.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
   project: projectId.optional(),
 })
 export type SpaceRun = z.infer<typeof spaceRunSchema>
@@ -106,7 +106,7 @@ export const spaceWaitingSchema = z.object({
   since: at,
   waits: spaceRunWaitsSchema,
   by: spaceRunBySchema.default({}),
-  /** 2.167.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
+  /** 2.168.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
   project: projectId.optional(),
 })
 export type SpaceWaiting = z.infer<typeof spaceWaitingSchema>
@@ -123,10 +123,10 @@ export type SpaceRunLimits = z.infer<typeof spaceRunLimitsSchema>
 /** How many runs or waiting starts one answer lists at most: every limit's most, many times over. */
 const RUNS_MOST = 1_000
 
-/** 2.167.0. How many projects a machine-wide answer lists at most. */
+/** 2.168.0. How many projects a machine-wide answer lists at most. */
 export const SPACE_RUNS_PROJECTS_MOST = 200
 
-/** 2.167.0. One project of a machine-wide answer: its permanent id, its name as the host shows it, and its own limits. */
+/** 2.168.0. One project of a machine-wide answer: its permanent id, its name as the host shows it, and its own limits. */
 export const spaceRunsProjectSchema = z.object({
   id: projectId,
   name: z.string().max(LIMITS.NAME).catch(''),
@@ -137,15 +137,15 @@ export type SpaceRunsProject = z.infer<typeof spaceRunsProjectSchema>
 /* ---------------------------------------------------------------- spaces.runs */
 
 /**
- * `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. 2.167.0:
+ * `spaces.runs`: the runs of one space and its whole subtree; `[]` or absent is Root, the whole project. 2.168.0:
  * `everywhere: true` asks for every project the host knows instead, whole (`space` is then not read). A host before
- * 2.167.0 strips it and answers the open project's, without `projects`: tell the two apart by `projects`.
+ * 2.168.0 strips it and answers the open project's, without `projects`: tell the two apart by `projects`.
  */
 export const spacesRunsParams = z.object({ space: spaceRefSchema.optional(), everywhere: z.literal(true).optional() })
 export type SpacesRunsParams = z.infer<typeof spacesRunsParams>
 
 /**
- * The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. 2.167.0, asked
+ * The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. 2.168.0, asked
  * `everywhere`: every project's runs and waiting starts, each marked with its `project`; `projects`, each project with
  * runs or waiting starts by name with its own limits; and `limits`, the open project's (or the defaults with none open).
  */

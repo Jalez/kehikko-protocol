@@ -1,52 +1,37 @@
 import { describe, expect, test } from 'bun:test'
 
-import { CONTENT_SPACES, CONTENT_SPACES_EVERYWHERE, MODULE_ID, NEWS_FOR_METHOD, SPACE_RUNS_PROJECTS_MOST, contentStamp, methodParams, resultSchemaFor, spacesRunsParams, spacesRunsResult } from '../src/index.ts'
+import { DOOR_PROJECT_SAYS } from '../src/door.js'
+import { forgetHostProjects, resolveDoorProject } from '../src/serve/index.js'
 
 /*
- * 2.167.0: Space runs for every project at once. `spaces.runs { everywhere: true }` answers the runs of every project the
- * host knows, each marked with its project, and `projects` with each one's name and own limits; its news is
- * `CONTENT_SPACES_EVERYWHERE`, moved in whatever project's context is open.
+ * 2.167.0: a door says when no Kehikot host answered whether a folder is a project, instead of "not a project open in
+ * Kehikot" — which an agent read as the project being gone, mid-session, for one the host holds (Jalez/kehikko#769).
  */
 
-const SINCE = '2026-12-11T09:00:00.000Z'
-const limits = { atWork: 3, startsAnHour: 20, depth: 3, queued: 10 }
+const env = { KEHIKOT_HOST: 'http://127.0.0.1:4170' }
+const down = (async () => {
+  throw new Error('ECONNREFUSED')
+}) as unknown as typeof fetch
+const no = (async () => Response.json({ ok: true, project: false })) as unknown as typeof fetch
+const busy = (async () => new Response('busy', { status: 503 })) as unknown as typeof fetch
 
-describe('spaces.runs, everywhere', () => {
-  test('the params take everywhere: true, and nothing else for it', () => {
-    expect(spacesRunsParams.parse({ everywhere: true })).toEqual({ everywhere: true })
-    expect(spacesRunsParams.parse({})).toEqual({})
-    expect(spacesRunsParams.safeParse({ everywhere: false }).success).toBe(false)
-    expect(methodParams['spaces.runs'].parse({ everywhere: true })).toEqual({ everywhere: true })
+describe('a door whose host did not answer', () => {
+  test('a folder: no-host, in words that say nothing was done and to try again — never "not a project"', async () => {
+    forgetHostProjects()
+    for (const fetch of [down, busy]) {
+      const said = await resolveDoorProject({ project: '/Users/me/work/app' }, { env, fetch })
+      expect(said).toEqual({ ok: false, reason: 'no-host', why: DOOR_PROJECT_SAYS.noHost('/Users/me/work/app') })
+      expect(said.ok ? '' : said.why).not.toContain('is not a project')
+      expect(said.ok ? '' : said.why).toContain('Try again')
+    }
   })
 
-  test('every run and waiting start marked with its project; projects with names and their own limits', () => {
-    const answer = spacesRunsResult.parse({
-      runs: [{ id: 'r1', space: ['auth'], title: 'Login', module: 'kehikot.claude', session: 's1', since: SINCE, project: 'project-alpha' }],
-      waiting: [{ id: 'q2', space: ['docs'], title: 'Guide', queue: [], place: 1, since: SINCE, waits: { limit: 'at-work', count: 2, of: 2 }, project: 'project-beta' }],
-      limits,
-      projects: [
-        { id: 'project-alpha', name: 'Alpha', limits },
-        { id: 'project-beta', name: 'Beta', limits: { ...limits, atWork: 2 } },
-      ],
-    })
-    expect(answer.runs[0]!.project).toBe('project-alpha')
-    expect(answer.waiting[0]!.project).toBe('project-beta')
-    expect(answer.projects!.map((one) => [one.name, one.limits.atWork])).toEqual([['Alpha', 3], ['Beta', 2]])
-    expect(resultSchemaFor('spaces.runs')?.safeParse(answer).success).toBe(true)
-    expect(spacesRunsResult.safeParse({ ...answer, runs: [{ ...answer.runs[0], project: 'Not An Id' }] }).success).toBe(false)
-    expect(SPACE_RUNS_PROJECTS_MOST).toBe(200)
+  test('a name: the same', async () => {
+    expect(await resolveDoorProject({ project: 'app' }, { env, fetch: down })).toEqual({ ok: false, reason: 'no-host', why: DOOR_PROJECT_SAYS.noHost('app') })
   })
 
-  test('one project’s answer is as before: no project marks, no projects', () => {
-    const one = spacesRunsResult.parse({ runs: [], waiting: [], limits })
-    expect(one.projects).toBeUndefined()
-  })
-
-  test('its news is a source of its own, a word as the host’s other sources are; the method still names CONTENT_SPACES for one project', () => {
-    expect(CONTENT_SPACES_EVERYWHERE).toBe('spaces-everywhere')
-    expect(MODULE_ID.test(CONTENT_SPACES_EVERYWHERE)).toBe(true)
-    expect(NEWS_FOR_METHOD['spaces.runs']).toBe(CONTENT_SPACES)
-    const content = [{ source: CONTENT_SPACES_EVERYWHERE, epic: null, at: SINCE }]
-    expect(contentStamp(content, { sources: [CONTENT_SPACES_EVERYWHERE] })).not.toBe(contentStamp([], { sources: [CONTENT_SPACES_EVERYWHERE] }))
+  test('a host that answers "no" still says not a project', async () => {
+    forgetHostProjects()
+    expect(await resolveDoorProject({ project: '/Users/me/elsewhere' }, { env, fetch: no })).toEqual({ ok: false, reason: 'not-project', why: DOOR_PROJECT_SAYS.notProject('/Users/me/elsewhere') })
   })
 })
