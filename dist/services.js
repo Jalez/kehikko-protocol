@@ -42,6 +42,33 @@ const runLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK
 /** Where what a leased dev server is goes in a lease line, shell-quoted: optional (`{label}`). */
 export const WORK_LABEL = '{label}';
 /**
+ * 2.170.0. Where how many ports one lease holds goes in a lease line (`{ports}`, a number from 1 to
+ * `LEASE_PORTS_MOST`): a consumer that runs several processes for one thing (a try's processes) takes ONE lease with
+ * all their ports. The command then has them all: `PORT` the first, `PORTS` every one, space-separated, in order, and
+ * `PORT_1` … `PORT_<n>`. A line without it leases one port.
+ */
+export const WORK_PORTS = '{ports}';
+/** 2.170.0. How many ports one lease may hold. */
+export const LEASE_PORTS_MOST = 8;
+/**
+ * 2.170.0. Where a lease line says the lease is a person's own press (`{person}`), filled with the provider's flag
+ * for it or with nothing: a lease the person asked for (a module's button they pressed) is shown as theirs and not
+ * held to the limit the provider keeps for agents. A consumer fills it only from the person's own press.
+ */
+export const WORK_PERSON = '{person}';
+/**
+ * 2.170.0. A lease line with its places filled: the command and label shell-quoted by the caller (`quote`), the ports
+ * as a number, and `{person}` as the provider's `personFlag` on a person's press, else nothing. Pure.
+ */
+export function leaseLineFor(line, fill) {
+    const ports = Math.max(1, Math.min(LEASE_PORTS_MOST, Math.floor(fill.ports ?? 1)));
+    return line
+        .replace(WORK_PORTS, String(ports))
+        .replace(WORK_PERSON, fill.person && fill.personFlag ? fill.personFlag : '')
+        .replace(WORK_LABEL, fill.quote(fill.label))
+        .replace(WORK_COMMAND, fill.quote(fill.command));
+}
+/**
  * 2.165.0. A lease line: a shell line that runs a dev server in one of the provider's leased slots, `{command}`
  * where the command goes and, when it takes one, `{label}` where a person's words for it go (both shell-quoted
  * by the consumer). Started from the folder the server runs in; the command runs with the leased port in `PORT`
@@ -88,7 +115,9 @@ export const WORK_WANT_DEFAULTS = { minCpu: 80, sustainedSeconds: 20, wholeSuite
  *   `workWant` and judge a run with `wantsQueued`; never by your own numbers.
  * - `lease` (2.165.0): the shell line that runs a dev server in one of its leased slots (`leaseLine`): `{command}`
  *   where the command goes, `{label}` where what it is goes; the port is in `PORT`; ending the line releases
- *   the slot. With no `lease`, it leases nothing to a consumer.
+ *   the slot. With no `lease`, it leases nothing to a consumer. 2.170.0: `{ports}` (`WORK_PORTS`) where how many
+ *   ports the one lease holds goes, and `{person}` (`WORK_PERSON`) where `personFlag` goes on a person's own press;
+ *   fill it with `leaseLineFor`. A line without `{ports}` leases one port per line.
  * - `hold` (2.110.0): where the host asks it to hold an app restart behind the runs ahead of it
  *   (`workHoldParams`, POST, answered with `workHoldResult`). When the hold's turn comes it tells the host
  *   with `restart.release` `{ token, go: true }`, or `go: false` when the person cancelled it in the queue.
@@ -106,6 +135,11 @@ export const workQueueSchema = z.object({
     wants: z.object(Object.fromEntries(WORK_KINDS.map((kind) => [kind, workWantSchema.optional()]))).optional(),
     hold: z.lazy(() => servicePath).optional(),
     lease: leaseLine.optional(),
+    /**
+     * 2.170.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
+     * place for it, and every lease counts as an agent's.
+     */
+    personFlag: oneLine(40).refine((flag) => /^--?[a-z][a-z-]*$/.test(flag), { message: 'a flag, like --person' }).optional(),
 });
 /** 2.110.0. The host's own word for one held restart: what `restart.release` gives back. */
 export const restartToken = z.string().regex(/^[A-Za-z0-9_-]{16,128}$/, 'a restart token is 16 to 128 letters, digits, - or _');

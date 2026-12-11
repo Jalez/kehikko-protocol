@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.170.0 — 2026-12-11
+
+Kind: feature
+
+One lease for a try's processes, and the person's press marked as theirs (Jalez/kehikko#779): a three-process try no longer takes three of the agents' dev-server slots. **Additive**; `PROTOCOL` is still 2.
+
+- A `work.queue` lease line may carry `{ports}` (`WORK_PORTS`): how many ports the one lease holds, 1 to `LEASE_PORTS_MOST` (8). The command has `PORT` (the first), `PORTS` (all, space-separated, in order) and `PORT_1` … `PORT_<n>`.
+- It may carry `{person}` (`WORK_PERSON`), filled with the descriptor's `personFlag` on a person's own press: the lease is shown as theirs and not held to the provider's limit for agents.
+- `leaseLineFor(line, fill)`: a lease line with its places filled.
+
 ## 2.169.0 — 2026-12-11
 
 Kind: feature
