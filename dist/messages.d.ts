@@ -1805,6 +1805,12 @@ export declare const pressSchema: z.ZodObject<{
      * built before 2.46.0 strips it, and could not have declared a field.
      */
     text: z.ZodOptional<z.ZodString>;
+    /**
+     * 2.170.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
+     * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
+     * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
+     */
+    pass: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.press";
     id: string;
@@ -1813,6 +1819,7 @@ export declare const pressSchema: z.ZodObject<{
     value?: string | boolean | undefined;
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
+    pass?: string | undefined;
     carried?: "copy" | "open" | undefined;
 }, {
     type: "kehikot.press";
@@ -1822,6 +1829,7 @@ export declare const pressSchema: z.ZodObject<{
     value?: string | boolean | undefined;
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
+    pass?: string | undefined;
     carried?: "copy" | "open" | undefined;
 }>;
 export type Press = z.infer<typeof pressSchema>;
@@ -6826,6 +6834,12 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
      * built before 2.46.0 strips it, and could not have declared a field.
      */
     text: z.ZodOptional<z.ZodString>;
+    /**
+     * 2.170.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
+     * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
+     * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
+     */
+    pass: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.press";
     id: string;
@@ -6834,6 +6848,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     value?: string | boolean | undefined;
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
+    pass?: string | undefined;
     carried?: "copy" | "open" | undefined;
 }, {
     type: "kehikot.press";
@@ -6843,6 +6858,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     value?: string | boolean | undefined;
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
+    pass?: string | undefined;
     carried?: "copy" | "open" | undefined;
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.opened">;

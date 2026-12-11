@@ -2435,3 +2435,4 @@ export {
   viewsOf,
   fillPlaceholders,
 } from './try.js'
+export { PRESS_PASS, PRESS_PASS_PATH, PRESS_PASS_MS, pressPassSchema, pressPassResult, type PressPassResult } from './press-pass.js'

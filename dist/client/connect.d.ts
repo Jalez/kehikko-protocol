@@ -156,7 +156,7 @@ export interface HostEvents {
      * submitted with Enter arrives here too, with `text` (what was typed). Do it, declare the header again, and return
      * nothing — or return the sentence saying why not. `connect` answers the host exactly once.
      */
-    onPress?: (press: Pick<Press, 'item' | 'value' | 'place' | 'carried' | 'text'>) => PressAnswer | Promise<PressAnswer>;
+    onPress?: (press: Pick<Press, 'item' | 'value' | 'place' | 'carried' | 'text' | 'pass'>) => PressAnswer | Promise<PressAnswer>;
     /**
      * The person opened one of this module's Inbox items (2.35.0): pressed it in the Inbox, on a
      * toast or with Next, and the host has gone to its place. `item` is the id the module reported.

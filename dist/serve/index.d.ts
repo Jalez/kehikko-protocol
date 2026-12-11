@@ -54,3 +54,4 @@ export { taskFolder, TASK_FOLDER_SAYS, type TaskFolder, type TaskFolderRefusal }
 export { workFactsOf } from './work.js';
 export { checkToolCall, checkNotices } from './tools.js';
 export { runUninstall, removeOwned, type UninstallOutcome, type UninstallStep } from './uninstall.js';
+export { vouchPressPass } from './press-pass.js';

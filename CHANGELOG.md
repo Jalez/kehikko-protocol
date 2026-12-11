@@ -19,7 +19,8 @@ One lease for a try's processes, and the person's press marked as theirs (Jalez/
 
 - A `work.queue` lease line may carry `{ports}` (`WORK_PORTS`): how many ports the one lease holds, 1 to `LEASE_PORTS_MOST` (8). The command has `PORT` (the first), `PORTS` (all, space-separated, in order) and `PORT_1` … `PORT_<n>`.
 - It may carry `{person}` (`WORK_PERSON`), filled with the descriptor's `personFlag` on a person's own press: the lease is shown as theirs and not held to the provider's limit for agents.
-- `leaseLineFor(line, fill)`: a lease line with its places filled.
+- `leaseLineFor(line, fill)`: a lease line with its places filled; `{person}` becomes the flag followed by the host's pass for the person's press (`personPass`), never the flag alone.
+- A person's press, proven: a host relaying a press of a module's run item from the person's own click (never an agent's `press_item`) sends a one-time pass with it (`press.pass`, `PRESS_PASS`). A third party asks the host at `PRESS_PASS_PATH` (`GET /host/press-pass?pass=…` → `pressPassResult`: `person`, and the `module` and `item` it was minted for), once, within `PRESS_PASS_MS` (30 min). `vouchPressPass` in `/serve` asks it. A flag alone proves nothing: an agent's shell can type any flag, and a module's page ticket is readable by any program on this machine.
 
 ## 2.169.0 — 2026-12-11
 

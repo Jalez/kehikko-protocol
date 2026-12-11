@@ -38,19 +38,22 @@ export declare const WORK_PORTS = "{ports}";
 export declare const LEASE_PORTS_MOST = 8;
 /**
  * 2.170.0. Where a lease line says the lease is a person's own press (`{person}`), filled with the provider's flag
- * for it or with nothing: a lease the person asked for (a module's button they pressed) is shown as theirs and not
- * held to the limit the provider keeps for agents. A consumer fills it only from the person's own press.
+ * and the host's pass for that press (`press.pass`, `press-pass.ts`), or with nothing: a lease the person asked for (a
+ * module's button they pressed) is shown as theirs and not held to the limit the provider keeps for agents. The
+ * provider asks the host whether the pass is the person's (`vouchPressPass`) and refuses the flag without one: a
+ * flag alone proves nothing.
  */
 export declare const WORK_PERSON = "{person}";
 /**
  * 2.170.0. A lease line with its places filled: the command and label shell-quoted by the caller (`quote`), the ports
- * as a number, and `{person}` as the provider's `personFlag` on a person's press, else nothing. Pure.
+ * as a number, and `{person}` as the provider's `personFlag` followed by the host's pass for the person's press, else
+ * nothing. Pure.
  */
 export declare function leaseLineFor(line: string, fill: {
     command: string;
     label: string;
     ports?: number;
-    person?: boolean;
+    personPass?: string | null;
     personFlag?: string;
     quote: (word: string) => string;
 }): string;
