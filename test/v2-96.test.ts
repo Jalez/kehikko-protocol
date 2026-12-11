@@ -62,7 +62,7 @@ describe('2.96.0 — one key for a conversation however it started', () => {
     }) as unknown as typeof globalThis.fetch
     const said = await answerMessageTool('send_message', { body: 'hi', [PLACE_TOKEN_ARG]: TOKEN }, { module: 'kehikot.claude', token: null, env: { KEHIKOT_ORIGINS: 'http://127.0.0.1:1' }, fetch })
     expect(said).toEqual({ text: 'Sent (message #3).', isError: false })
-    expect(asked).toEqual([{ token: TOKEN, body: 'hi' }])
+    expect(asked).toEqual([{ token: TOKEN, body: 'hi', key: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/) }])
   })
 
   test('agent.delivery: a known service, its words, and the knock’s answer', async () => {

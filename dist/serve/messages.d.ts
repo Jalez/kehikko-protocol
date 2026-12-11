@@ -1,5 +1,7 @@
 import { type DeliveryState, type MessageReadResult, type MessageToolDefinition, type MessagePlace } from '../agent-messages.js';
 import { askHost, type AskedHost, type AskHostOptions } from './ask.js';
+/** 2.174.0. How long a forwarder waits before asking the host once more after no host answered a `messages.send`. */
+export declare const SEND_AGAIN_MS = 1000;
 /**
  * 2.41.0. The thin adapter every module that runs agent sessions puts on its MCP door: `send_message`
  * and `read_messages`, answered by asking the host (`messages.send`, `messages.read` through

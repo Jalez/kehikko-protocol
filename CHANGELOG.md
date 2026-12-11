@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.174.0 — 2026-12-11
+
+Kind: feature
+
+A message has a key of its own, so sending it again after a failed call never sends it twice. **Additive**; `PROTOCOL` is still 2.
+
+- `messages.send` takes `key` (`MESSAGE_KEY`: 8 to 64 letters, digits, `-` or `_`). A host keeps what a sending session's key became; the same key again is not sent a second time, and `messageSendResult.repeated` is true with the message's `id`. `sentText` then says "Already sent as message #N, with this key; not sent again." A host before 2.174.0 drops the key and sends as before (Jalez/kehikko#795).
+- `send_message` lists `key`. A module's forwarder (`answerMessageTool`) passes the agent's key, or makes one when the agent gave none, and asks the host once more, a second later, when no host answered (`SEND_AGAIN_MS`): with the key, never a message twice.
+
 ## 2.173.0 — 2026-12-11
 
 Kind: feature

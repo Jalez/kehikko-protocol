@@ -229,7 +229,7 @@ describe('the adapter', () => {
     answer = () => ({ ok: true, data: { outcome: 'sent', id: 7, why: '' } })
     const said = await answerMessageTool('send_message', { body: 'hi', to: { project: true }, thread: 't' }, { ...options, token: TOKEN })
     expect(said).toEqual({ text: 'Sent (message #7).', isError: false })
-    expect(asked[0]).toEqual({ method: 'messages.send', params: { token: TOKEN, body: 'hi', to: { project: true }, thread: 't' } })
+    expect(asked[0]).toEqual({ method: 'messages.send', params: { token: TOKEN, body: 'hi', to: { project: true }, thread: 't', key: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/) } })
     /* 2.139.0: an argument it does not take is refused, nothing sent — `project` names the door that takes it. */
     asked = []
     const refused = await answerMessageTool('send_message', { body: 'hi', extra: 1, project: '/p' }, { ...options, token: TOKEN })

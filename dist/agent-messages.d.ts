@@ -3,6 +3,13 @@ import { type SessionRole } from './orchestrator.js';
 /** A thread's name: a short word a sender picks (`auth-refactor`), so replies can be read together. */
 export declare const MESSAGE_THREAD: RegExp;
 /**
+ * 2.174.0. A message's own key (Jalez/kehikko#795): 8 to 64 letters, digits, `-` or `_`, new for each message. A host
+ * keeps what a sending session's key became; the same key again from it is not sent a second time, and the answer
+ * says it was sent (`messageSendResult.repeated`). So a call that failed on its way back (a reset, a timeout) is safe
+ * to make again.
+ */
+export declare const MESSAGE_KEY: RegExp;
+/**
  * 2.50.0. What a message is, by its sender's word: `question` (it waits for an answer, and may offer
  * `choices`), `report` (what the sender is working on, how it stands: nothing to answer), or `note`
  * (anything else; what a message without a kind is). A label for the reader, never a command.
@@ -637,9 +644,12 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
         } | undefined;
     }>>;
     thread: z.ZodOptional<z.ZodString>;
+    /** 2.174.0. The message's own key (`MESSAGE_KEY`). A host before 2.174.0 drops it and sends as before. */
+    key: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     body: string;
     token: string;
+    key?: string | undefined;
     kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
     to?: {
@@ -661,6 +671,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
 }, {
     body: string;
     token: string;
+    key?: string | undefined;
     kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
     to?: {
@@ -682,6 +693,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
 }>, {
     body: string;
     token: string;
+    key?: string | undefined;
     kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
     to?: {
@@ -703,6 +715,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
 }, {
     body: string;
     token: string;
+    key?: string | undefined;
     kind?: "report" | "question" | "note" | undefined;
     thread?: string | undefined;
     to?: {
@@ -1708,14 +1721,18 @@ export declare const messageSendResult: z.ZodObject<{
     outcome: z.ZodEnum<["sent", "declined"]>;
     id: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
     why: z.ZodDefault<z.ZodString>;
+    /** 2.174.0. `sent` with a key this session used already: the message it became, not sent again. */
+    repeated: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
 }, "strip", z.ZodTypeAny, {
     id: number | null;
     why: string;
     outcome: "sent" | "declined";
+    repeated?: boolean | undefined;
 }, {
     outcome: "sent" | "declined";
     id?: number | null | undefined;
     why?: string | undefined;
+    repeated?: unknown;
 }>;
 export type MessageSendResult = z.infer<typeof messageSendResult>;
 /**

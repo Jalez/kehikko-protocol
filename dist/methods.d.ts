@@ -1935,9 +1935,11 @@ export declare const methodParams: {
             } | undefined;
         }>>;
         thread: z.ZodOptional<z.ZodString>;
+        key: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
         to?: {
@@ -1959,6 +1961,7 @@ export declare const methodParams: {
     }, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
         to?: {
@@ -1980,6 +1983,7 @@ export declare const methodParams: {
     }>, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
         to?: {
@@ -2001,6 +2005,7 @@ export declare const methodParams: {
     }, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "question" | "note" | undefined;
         thread?: string | undefined;
         to?: {
