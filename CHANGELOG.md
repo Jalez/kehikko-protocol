@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.169.0 — 2026-12-11
+
+Kind: feature
+
+The try recipe, from a real try on a large monorepo (Jalez/kehikko#773). **Additive**; `PROTOCOL` is still 2.
+
+- `TRY_RECIPE_FILES`: a recipe may also be committed as `kehikot.try.json` at the repository's root, for a repository that ignores `.kehikot/` as a whole. `.kehikot/try/recipe.json` is read first; they are not merged.
+- `tryRecipeSchema.cache`: variables naming a build cache (`TURBO_CACHE_DIR`), each pointed at a folder shared by every try of the repository, so a second try does not rebuild the first's work.
+- `tryRecipeSchema.files` (`tryFileSchema`): files the app writes that a person needs to find (first-run credentials), named, under `{scratch}/` or `{root}/`, shown only on the person's press.
+- `KEHIKOT_TRY_DIR` joins `SCRATCH_LOCATIONS`: Try it's own machine-level store (step timings, shared build caches, per-person recipes).
+
 ## 2.168.0 — 2026-12-11
 
 Kind: feature

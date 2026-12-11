@@ -43,6 +43,7 @@ export const SCRATCH_LOCATIONS = [
     { variable: 'KEHIKOT_BROWSER_PROFILE', at: 'kehikot/browser-profile', kind: 'folder', says: 'A browser module’s profile: its logins.' },
     { variable: 'KEHIKOT_KEYS_DIR', at: 'kehikot/keys', kind: 'folder', says: 'Keys a host keeps.' },
     { variable: 'KEHIKOT_FACTORY_DIR', at: 'kehikot/factory', kind: 'folder', says: 'A build pipeline’s jobs.' },
+    { variable: 'KEHIKOT_TRY_DIR', at: 'kehikot/try', kind: 'folder', says: 'Try it’s own machine-level store: step timings, shared build caches, per-person recipes.' },
     { variable: 'KEHIKOT_LAYOUTS_DIR', at: 'kehikot/layouts', kind: 'folder', says: 'Kehikko layouts a host keeps.' },
 ];
 /**
@@ -109,6 +110,12 @@ export function scratchFolders(root) {
 /* ---------------------------------------------------------------- the recipe */
 /** Where an app's repository keeps its recipe, from its root. Committed, so it travels with the branch. */
 export const TRY_RECIPE_FILE = '.kehikot/try/recipe.json';
+/**
+ * 2.169.0. Every place an app's repository may commit its recipe, in the order a reader looks: the module folder,
+ * then `kehikot.try.json` at the root, for a repository that ignores `.kehikot/` as a whole. The first that is there
+ * is the recipe; a reader does not merge them.
+ */
+export const TRY_RECIPE_FILES = [TRY_RECIPE_FILE, 'kehikot.try.json'];
 /** The recipe's own version. A reader refuses one it does not know rather than guessing. */
 export const TRY_RECIPE_VERSION = 1;
 /** How many of each a recipe may have. */
@@ -118,6 +125,8 @@ export const TRY_LIMITS = {
     VIEWS: 8,
     ENV: 16,
     DATA: 8,
+    CACHE: 4,
+    FILES: 8,
     NAME: 30,
     VIEW_NAME: 40,
     PATH: 200,
@@ -196,6 +205,15 @@ export const tryWithinSchema = z.object({
     ref: z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/, 'a branch name').default('main'),
 });
 const unique = (names) => new Set(names).size === names.length;
+/** 2.169.0. A file of the app's a person may be shown: its name, and its path from `{scratch}/` or `{root}/`, no `..`. */
+export const tryFileSchema = z.object({
+    name: z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
+    path: z
+        .string()
+        .max(TRY_LIMITS.PATH)
+        .regex(/^\{(scratch|root)\}\/[^\u0000-\u001f\u007f]+$/, 'a path that starts {scratch}/ or {root}/')
+        .refine((path) => !path.split('/').includes('..'), { message: 'no .. in a path' }),
+});
 /**
  * `.kehikot/try/recipe.json`: how this app is installed and started, and which pages show it.
  *
@@ -215,6 +233,17 @@ export const tryRecipeSchema = z
     processes: z.array(tryProcessSchema).min(1).max(TRY_LIMITS.PROCESSES),
     views: z.array(tryViewSchema).max(TRY_LIMITS.VIEWS).default([]),
     data: z.array(envName).max(TRY_LIMITS.DATA).default([]),
+    /**
+     * 2.169.0. Variables naming a build cache the app keeps (`TURBO_CACHE_DIR`), each pointed at a folder the starter
+     * shares between every try of this repository, as the package manager's cache is shared: a second try does not
+     * rebuild what the first built. Never on scratch.
+     */
+    cache: z.array(envName).max(TRY_LIMITS.CACHE).default([]),
+    /**
+     * 2.169.0. Files the app writes that a person needs to find (first-run admin credentials, a log): what to call
+     * each and where it is, under `{scratch}` or `{root}`. A starter offers to show each, on the person's press only.
+     */
+    files: z.array(tryFileSchema).max(TRY_LIMITS.FILES).default([]),
     within: tryWithinSchema.optional(),
 })
     .superRefine((recipe, ctx) => {
