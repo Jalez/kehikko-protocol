@@ -168,7 +168,7 @@ export type DoorProject = {
     movedFrom?: string;
 } | {
     ok: false;
-    reason: 'unnamed' | 'not-project' | 'moved';
+    reason: 'unnamed' | 'not-project' | 'moved' | 'no-host';
     why: string;
     movedTo?: string;
 };

@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.167.0 — 2026-12-11
+
+Kind: feature
+
+A door says when Kehikot did not answer, not that a project is not one. **Additive**; `PROTOCOL` is still 2.
+
+- `resolveDoorProject` answers `reason: 'no-host'` with `DOOR_PROJECT_SAYS.noHost(path)` when no Kehikot host answered whether the folder (or the name) is a project — it may be busy or restarting — instead of `not-project` and "is not a project open in Kehikot", which an agent read as the project being gone (Jalez/kehikko#769). The words say nothing was done and to try again. A host that does answer "no" is still `not-project`. A module that switches on `reason` and knows no `no-host` treats it as any refusal.
+
 ## 2.166.0 — 2026-12-10
 
 Kind: feature

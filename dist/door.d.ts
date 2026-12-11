@@ -40,7 +40,10 @@ export declare function doorContext(args: Record<string, unknown>, before?: Part
  *
  * - `moved(to)`: the folder was a project and the project is now elsewhere, and the door would not
  *   follow it (the new path did not answer as the same project).
- * - `notProject(path)`: the host does not hold the folder (or no host answered).
+ * - `notProject(path)`: the host said it does not hold the folder.
+ * - `noHost(path)` (2.167.0): no Kehikot host answered whether it does — it may be busy or restarting — so
+ *   nothing was done, and the call can be made again. Before 2.167.0 this said `notProject`, which read as
+ *   "not a project" for a project the host does hold (Jalez/kehikko#769).
  * - `unnamed`: the call named no project.
  * - `followed(from, to)`: the line a door ADDS to an answer after it followed a move, so the agent
  *   uses the new path from then on.
@@ -48,6 +51,7 @@ export declare function doorContext(args: Record<string, unknown>, before?: Part
 export declare const DOOR_PROJECT_SAYS: {
     readonly moved: (to: string) => string;
     readonly notProject: (path: string) => string;
+    readonly noHost: (path: string) => string;
     readonly unnamed: "Name the project: `project` is its absolute folder.";
     readonly followed: (from: string, to: string) => string;
 };
