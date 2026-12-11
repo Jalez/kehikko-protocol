@@ -736,6 +736,23 @@ export {
 /* What a release changed for agents, read from its notes' "For agents" section (2.62.0). See `agent-changes.ts`. */
 export { FOR_AGENTS, forAgentsOf, withoutForAgents, notesVersion, agentChangesFrom } from './agent-changes.js'
 
+/* The release-note format: each change a headline of a few words under its kind, the detail optional (2.170.0). See `release-notes.ts`. */
+export {
+  NOTE_GROUPS,
+  HEADLINE_WORDS,
+  NOTE_DETAIL_MOST,
+  NOTE_CHANGES_MOST,
+  headlineWords,
+  splitChange,
+  parseReleaseNote,
+  checkReleaseNote,
+  changeFailures,
+  checkNoteLine,
+  type NoteKind,
+  type NoteChange,
+  type NoteCheck,
+} from './release-notes.js'
+
 /* How an agent session's turn ended, one rule for every agent module (2.55.0), and the reminder after a stall (2.56.0). See `turns.ts`. */
 export {
   TURN_KINDS,
