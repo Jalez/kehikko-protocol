@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch.
 
+## 2.170.0 — 2026-12-11
+
+Kind: feature
+
+The release-note format, said once for Kehikot and every module ([docs/release-notes.md](docs/release-notes.md)): each change a headline of a few words a person takes in at a glance, grouped by kind, the detail optional. **Additive**; `PROTOCOL` is still 2.
+
+- `parseReleaseNote`, `splitChange` (`NoteChange`: kind, headline, detail, line): a notes text read into its changes — a bullet opening with a bold headline, under `#### Breaking`, `#### New` or `#### Fixed` (`NOTE_GROUPS`), or sharing the file's `Kind:` line. A bullet written before this format has no headline and keeps its text as the detail.
+- `checkReleaseNote`, `checkNoteLine`, `changeFailures`: the rules, line by line — a headline of at most `HEADLINE_WORDS.most` (6) words, warned past `.aim` (4); a kind; a detail of at most `NOTE_DETAIL_MOST` (240) characters; 1 to `NOTE_CHANGES_MOST` (5) changes in a module release.
+- `kehikot-check-release-notes`: the check for a notes file (`--all` for the app's, which gathers many pull requests) or a pull request's one line (`--line … --kind …`), printing GitHub annotations at the line.
+
 ## 2.169.0 — 2026-12-11
 
 Kind: feature
