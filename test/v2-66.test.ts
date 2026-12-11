@@ -90,7 +90,7 @@ describe('the door lists the tools for its token', () => {
     expect(asked.length).toBe(before)
     const refused = await answerMessageTool('send_message', { body: 'hi' }, { ...options, token: TOKEN })
     expect(refused).toEqual({ text: 'Not sent: That token is not one this host holds.', isError: true })
-    expect(asked.at(-1)).toEqual({ token: TOKEN, body: 'hi' })
+    expect(asked.at(-1)).toEqual({ token: TOKEN, body: 'hi', key: expect.stringMatching(/^[A-Za-z0-9_-]{22}$/) })
   })
 })
 

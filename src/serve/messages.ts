@@ -3,6 +3,7 @@ import {
   RESUME_EVERY_MS,
   deliveryFor,
   isMessageTool,
+  MESSAGE_KEY,
   typedMessages,
   type AgentMessage,
   type DeliveryState,
@@ -19,11 +20,14 @@ import {
   type MessagePlace,
   type MessageSendResult,
 } from '../agent-messages.js'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 import { hostTooOld } from '../fit.js'
 import { LIMITS } from '../limits.js'
-import { askHost, type AskedHost, type AskHostOptions } from './ask.js'
+import { NO_HOST_TO_ASK, askHost, type AskedHost, type AskHostOptions } from './ask.js'
+
+/** 2.174.0. How long a forwarder waits before asking the host once more after no host answered a `messages.send`. */
+export const SEND_AGAIN_MS = 1_000
 
 /**
  * 2.41.0. The thin adapter every module that runs agent sessions puts on its MCP door: `send_message`
@@ -124,7 +128,7 @@ const PLACE_TOKEN_SHAPE = /^[A-Za-z0-9_-]{22,64}$/
 
 /** The arguments a module's forwarder passes on, each tool's; any other is refused (2.139.0). */
 const FORWARDED: Record<'send_message' | 'read_messages', readonly string[]> = {
-  send_message: ['body', 'to', 'thread', 'kind', 'choices', 'replyTo', PLACE_TOKEN_ARG],
+  send_message: ['body', 'to', 'thread', 'kind', 'choices', 'replyTo', 'key', PLACE_TOKEN_ARG],
   read_messages: ['unread', 'since', 'thread', 'limit', PLACE_TOKEN_ARG],
 }
 
@@ -178,7 +182,14 @@ export async function answerMessageTool(name: string, args: Record<string, unkno
     if (given.thread !== undefined) params.thread = given.thread
     /* 2.50.0: what it is, a question's choices, and what it answers. A host before 2.50.0 drops them. */
     for (const key of ['kind', 'choices', 'replyTo'] as const) if (given[key] !== undefined) params[key] = given[key]
-    const sent = await askHost('messages.send', params, rest)
+    /* 2.174.0: the message's own key, the agent's or one made here, so this forwarder may ask again after a failed ask
+       without the message going twice (#795). */
+    params.key = typeof given.key === 'string' && MESSAGE_KEY.test(given.key) ? given.key : randomBytes(16).toString('base64url')
+    let sent = await askHost('messages.send', params, rest)
+    if (!sent.ok && sent.why === NO_HOST_TO_ASK) {
+      await new Promise((done) => setTimeout(done, SEND_AGAIN_MS))
+      sent = await askHost('messages.send', params, rest)
+    }
     if (!sent.ok) return { text: `Not sent: ${sent.why}`, isError: true }
     return { text: sentText(sent.data), isError: sent.data.outcome !== 'sent' }
   }

@@ -20,6 +20,13 @@ const TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
 /** A thread's name: a short word a sender picks (`auth-refactor`), so replies can be read together. */
 export const MESSAGE_THREAD = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 /**
+ * 2.174.0. A message's own key (Jalez/kehikko#795): 8 to 64 letters, digits, `-` or `_`, new for each message. A host
+ * keeps what a sending session's key became; the same key again from it is not sent a second time, and the answer
+ * says it was sent (`messageSendResult.repeated`). So a call that failed on its way back (a reset, a timeout) is safe
+ * to make again.
+ */
+export const MESSAGE_KEY = /^[A-Za-z0-9_-]{8,64}$/;
+/**
  * 2.50.0. What a message is, by its sender's word: `question` (it waits for an answer, and may offer
  * `choices`), `report` (what the sender is working on, how it stands: nothing to answer), or `note`
  * (anything else; what a message without a kind is). A label for the reader, never a command.
@@ -174,6 +181,8 @@ export const messageSendParams = z
     body: z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
     to: messageToSchema.optional(),
     thread: z.string().regex(MESSAGE_THREAD).optional(),
+    /** 2.174.0. The message's own key (`MESSAGE_KEY`). A host before 2.174.0 drops it and sends as before. */
+    key: z.string().regex(MESSAGE_KEY, 'key is 8 to 64 letters, digits, - or _').optional(),
     ...structured,
 })
     .superRefine(choicesNeedAQuestion);
@@ -301,6 +310,8 @@ export const messageSendResult = z.object({
     outcome: z.enum(MESSAGE_SEND_OUTCOMES),
     id: z.number().int().min(1).nullable().default(null),
     why: z.string().max(LIMITS.REASON).default(''),
+    /** 2.174.0. `sent` with a key this session used already: the message it became, not sent again. */
+    repeated: z.boolean().optional().catch(undefined),
 });
 /**
  * `messages.read`'s answer: the messages, oldest first; how many are still unread for this session
@@ -634,6 +645,10 @@ export function messageTools(act = false, options = {}) {
                         minimum: 1,
                         description: 'The id (#n) of the message this answers. With to left out, the answer goes only to that message’s sender (answering your own message, to its audience); to widen it, give to.',
                     },
+                    key: {
+                        type: 'string',
+                        description: 'Optional: a key of your own for this message (8 to 64 letters, digits, - or _), new for each message. If a call fails on its way back (the connection reset, a timeout), call again with the same key: a message already sent is not sent twice, and the answer says it was sent and as which message.',
+                    },
                 },
                 required: ['body'],
             },
@@ -737,6 +752,8 @@ export function readMessagesText(read, act = false) {
 }
 /** What `send_message` says. */
 export function sentText(result) {
+    if (result.outcome === 'sent' && result.repeated)
+        return `Already sent as message #${result.id}, with this key; not sent again.`;
     return result.outcome === 'sent' ? `Sent (message #${result.id}).` : `Not sent: ${result.why || 'Kehikot declined it.'}`;
 }
 /* ------------------------------------------------------------------------ *
