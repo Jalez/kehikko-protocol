@@ -9,7 +9,17 @@ label on a commit rather than a published artifact. See [PACKAGING.md](PACKAGING
 
 After 2.78.0, every entry's first line under its heading is its kind, and the version follows it
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
-next patch.
+next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
+
+## 2.175.0 — 2026-12-11
+
+Kind: feature
+
+- **One version rule.** `bumpFor`, `checkVersion`, `largestKind`, `parseVersion`, `versionText` and `SEMVER_RULE`
+  in `release-notes.ts`: while 0.x, breaking or feature → minor and fix → patch; from 1.0, breaking → major,
+  feature → minor, fix → patch. `kehikot-check-release-notes --next X.Y.Z --kind K [--to X.Y.Z]` prints or checks it.
+- **Features filed as fixes.** `kindHint`: the check warns at a fix whose words say something new ("can now",
+  "adds"), since it then gets a patch and is listed under Fixed.
 
 ## 2.174.0 — 2026-12-11
 

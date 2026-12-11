@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { checkNoteLine, checkReleaseNote, headlineWords, parseReleaseNote, splitChange } from '../src/release-notes.ts'
+import { bumpFor, checkNoteLine, checkReleaseNote, checkVersion, headlineWords, kindHint, largestKind, parseReleaseNote, parseVersion, splitChange, versionText } from '../src/release-notes.ts'
 
 /* The release-note format (`src/release-notes.ts`, docs/release-notes.md): each change a bold headline of a few words under its kind. */
 
@@ -99,5 +99,41 @@ describe('kehikot-check-release-notes', () => {
     expect(bad.stdout.toString()).toContain(`::error file=${join(dir, 'long.md')},line=3::`)
     expect(run('--kind', 'feature', '--line', '**Space runs chart.**').exitCode).toBe(0)
     expect(run('--kind', 'feature', '--line', 'no headline here').exitCode).toBe(1)
+    expect(run('--kind', 'fix', '--line', '**Modules in open chats.** A conversation can now use a new module.').stdout.toString()).toContain('::warning title=Release note::Filed as a fix')
+    expect(run('--next', '0.7.100', '--kind', 'feature').stdout.toString().trim()).toBe('0.8.0')
+    expect(run('--next', '1.64.0', '--kind', 'fix', '--to', '1.64.1').exitCode).toBe(0)
+    const wrong = run('--next', '0.7.100', '--kind', 'feature', '--to', '0.7.101')
+    expect(wrong.exitCode).toBe(1)
+    expect(wrong.stdout.toString()).toContain('the version is 0.8.0, not 0.7.101')
+  })
+})
+
+describe('the version follows the kind (semver)', () => {
+  test('while 0.x a breaking change or a feature moves the minor, a fix the patch', () => {
+    expect(bumpFor([0, 7, 100], 'feature')).toEqual([0, 8, 0])
+    expect(bumpFor([0, 7, 100], 'breaking')).toEqual([0, 8, 0])
+    expect(bumpFor([0, 7, 100], 'fix')).toEqual([0, 7, 101])
+  })
+
+  test('from 1.0: breaking → major, feature → minor, fix → patch', () => {
+    expect(bumpFor([1, 64, 2], 'breaking')).toEqual([2, 0, 0])
+    expect(bumpFor([1, 64, 2], 'feature')).toEqual([1, 65, 0])
+    expect(bumpFor([1, 64, 2], 'fix')).toEqual([1, 64, 3])
+  })
+
+  test('a release of several kinds bumps for the largest; a bump is checked against the rule', () => {
+    expect(largestKind(['fix', 'feature', 'fix'])).toBe('feature')
+    expect(largestKind([])).toBeNull()
+    expect(checkVersion('v1.64.0', '1.64.1', 'fix')).toBeNull()
+    expect(checkVersion('1.64.0', '1.64.1', 'feature')).toContain('the version is 1.65.0, not 1.64.1')
+    expect(checkVersion('1.64', '1.64.1', 'fix')).toContain('is not a version')
+    expect(versionText(parseVersion('v2.3.4')!)).toBe('2.3.4')
+  })
+
+  test('a fix that says something new is worth a second look', () => {
+    expect(kindHint({ kind: 'fix', headline: 'Modules in open chats.', detail: 'An open conversation can now use them.' })).toContain('Kind: feature')
+    expect(kindHint({ kind: 'fix', headline: 'Held port on restart.', detail: 'Freed when Kehikot restarts.' })).toBeNull()
+    expect(kindHint({ kind: 'feature', headline: 'New chart.', detail: '' })).toBeNull()
+    expect(checkReleaseNote('Kind: fix\n\n- **Adds a chart.**').warnings.map((one) => one.line)).toEqual([3])
   })
 })

@@ -86,6 +86,32 @@ export interface NoteCheck {
 export declare function checkReleaseNote(markdown: string, options?: {
     most?: number;
 }): NoteCheck;
+/**
+ * A fix whose words say something new: likely a feature filed as a fix, which the version (a patch instead of a
+ * minor) and the release page (under Fixed instead of New) then get wrong. A warning: only the author knows.
+ */
+export declare function kindHint(change: Pick<NoteChange, 'kind' | 'headline' | 'detail'>): string | null;
+/** A version: `[major, minor, patch]`. */
+export type Version = readonly [number, number, number];
+/** `1.2.3` or `v1.2.3`, else null. */
+export declare function parseVersion(text: string): Version | null;
+export declare const versionText: (v: Version) => string;
+/**
+ * The version a change asks for after `v`: semver, the one rule every Kehikot release follows (the app, the
+ * protocol, every module), and every gate that picks or checks a version uses this function.
+ *
+ *   while 0.x: breaking or feature → minor (0.7.100 → 0.8.0); fix → patch
+ *   from 1.0:  breaking → major; feature → minor; fix → patch
+ *
+ * `none` is not a release and asks for no version.
+ */
+export declare function bumpFor(v: Version, kind: NoteKind): Version;
+/** The rule above, in words, for messages. */
+export declare const SEMVER_RULE = "while 0.x: breaking or feature \u2192 minor, fix \u2192 patch; from 1.0: breaking \u2192 major, feature \u2192 minor, fix \u2192 patch";
+/** The largest of several kinds (`breaking` > `feature` > `fix`): the one a release of them all bumps for. Null for none. */
+export declare function largestKind(kinds: readonly NoteKind[]): NoteKind | null;
+/** Whether `to` is exactly the version `kind` asks for after `from`: null when it is, else what to say. */
+export declare function checkVersion(from: string, to: string, kind: NoteKind): string | null;
 /** What is wrong with one change. */
 export declare function changeFailures(change: Pick<NoteChange, 'kind' | 'headline' | 'detail'>): string[];
 /** A pull request's one release-note line, checked as a change of the kind its `Kind:` line gives. */

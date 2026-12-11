@@ -44,7 +44,9 @@ export { AGENT_SAYS_MAX, NOTES_MOST, agentSaysSchema, agentSaysOf, absentSaysOf,
 /* What a release changed for agents, read from its notes' "For agents" section (2.62.0). See `agent-changes.ts`. */
 export { FOR_AGENTS, forAgentsOf, withoutForAgents, notesVersion, agentChangesFrom } from './agent-changes.js';
 /* The release-note format: each change a headline of a few words under its kind, the detail optional (2.170.0). See `release-notes.ts`. */
-export { NOTE_GROUPS, HEADLINE_WORDS, NOTE_DETAIL_MOST, NOTE_CHANGES_MOST, headlineWords, splitChange, parseReleaseNote, checkReleaseNote, changeFailures, checkNoteLine, } from './release-notes.js';
+export { NOTE_GROUPS, HEADLINE_WORDS, NOTE_DETAIL_MOST, NOTE_CHANGES_MOST, headlineWords, splitChange, parseReleaseNote, checkReleaseNote, changeFailures, checkNoteLine, kindHint, 
+/* The version rule every release follows (2.175.0). */
+bumpFor, checkVersion, largestKind, parseVersion, versionText, SEMVER_RULE, } from './release-notes.js';
 /* How an agent session's turn ended, one rule for every agent module (2.55.0), and the reminder after a stall (2.56.0). See `turns.ts`. */
 export { TURN_KINDS, TURN_EVENTS, RESEARCH_COMPLETE_EVENT, DECISION_EVENT, REFUSED_EVENT, STALLED_EVENT, TELL_FINISHED_TOOL, REFUSAL_CHOICES, turnQuestion, refusalEnd, tellFinishedTool, readTellFinished, toldReply, refusalOf, refusalWords, turnEnd, stopBlockReason, TURN_REMINDER, TURN_REMINDER_DELAY_MS, TURN_REMINDER_OWN_MS, REMIND_TURN_SETTING, remindsTurnEnd, shouldRemind, turnReminder, } from './turns.js';
 /* 2.58.0: an agent module drawn as a tile when its box is small. See `tile.ts`. */

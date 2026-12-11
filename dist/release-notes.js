@@ -125,8 +125,65 @@ export function checkReleaseNote(markdown, options = {}) {
         if (words > HEADLINE_WORDS.aim && words <= HEADLINE_WORDS.most) {
             warnings.push({ line: change.line, message: `"${change.headline}" is ${words} words; ${HEADLINE_WORDS.aim} or fewer reads at a glance.` });
         }
+        const hint = kindHint(change);
+        if (hint)
+            warnings.push({ line: change.line, message: hint });
     }
     return { failures, warnings, changes };
+}
+/* Words that say a person can do or see something they could not before. */
+const READS_NEW = /\b(can now|now can|now lets|now offers|adds?|added|introduc\w*)\b/i;
+/**
+ * A fix whose words say something new: likely a feature filed as a fix, which the version (a patch instead of a
+ * minor) and the release page (under Fixed instead of New) then get wrong. A warning: only the author knows.
+ */
+export function kindHint(change) {
+    if (change.kind !== 'fix')
+        return null;
+    const said = `${change.headline ?? ''} ${change.detail}`;
+    const words = READS_NEW.exec(said);
+    return words ? `Filed as a fix, but it says "${words[0]}": if a person can now do or see something new, it is \`Kind: feature\` (a minor version, listed under New).` : null;
+}
+/** `1.2.3` or `v1.2.3`, else null. */
+export function parseVersion(text) {
+    const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(text.trim());
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+export const versionText = (v) => `${v[0]}.${v[1]}.${v[2]}`;
+/**
+ * The version a change asks for after `v`: semver, the one rule every Kehikot release follows (the app, the
+ * protocol, every module), and every gate that picks or checks a version uses this function.
+ *
+ *   while 0.x: breaking or feature → minor (0.7.100 → 0.8.0); fix → patch
+ *   from 1.0:  breaking → major; feature → minor; fix → patch
+ *
+ * `none` is not a release and asks for no version.
+ */
+export function bumpFor(v, kind) {
+    if (v[0] === 0)
+        return kind === 'fix' ? [0, v[1], v[2] + 1] : [0, v[1] + 1, 0];
+    if (kind === 'breaking')
+        return [v[0] + 1, 0, 0];
+    if (kind === 'feature')
+        return [v[0], v[1] + 1, 0];
+    return [v[0], v[1], v[2] + 1];
+}
+/** The rule above, in words, for messages. */
+export const SEMVER_RULE = 'while 0.x: breaking or feature → minor, fix → patch; from 1.0: breaking → major, feature → minor, fix → patch';
+/** The largest of several kinds (`breaking` > `feature` > `fix`): the one a release of them all bumps for. Null for none. */
+export function largestKind(kinds) {
+    const order = ['fix', 'feature', 'breaking'];
+    const best = Math.max(-1, ...kinds.map((kind) => order.indexOf(kind)));
+    return best < 0 ? null : order[best];
+}
+/** Whether `to` is exactly the version `kind` asks for after `from`: null when it is, else what to say. */
+export function checkVersion(from, to, kind) {
+    const before = parseVersion(from);
+    const after = parseVersion(to);
+    if (!before || !after)
+        return `"${!before ? from : to}" is not a version (X.Y.Z).`;
+    const want = versionText(bumpFor(before, kind));
+    return versionText(after) === want ? null : `Kind: ${kind}, so after ${versionText(before)} the version is ${want}, not ${versionText(after)} (${SEMVER_RULE}).`;
 }
 /** What is wrong with one change. */
 export function changeFailures(change) {
