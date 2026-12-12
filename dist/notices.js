@@ -93,30 +93,30 @@ export function noticePathOk(text) {
         return false;
     return segments.some((one) => /[^*]/.test(one));
 }
-const noticePath = z.string().refine(noticePathOk, 'a notice’s path is relative to the project (src/auth/**), with no .. and not wildcards alone');
+const noticePath = /*#__PURE__*/ z.string().refine(noticePathOk, 'a notice’s path is relative to the project (src/auth/**), with no .. and not wildcards alone');
 const plainWord = /^[^\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+$/;
-const noticeRef = ref.refine((one) => plainWord.test(one), 'a ref is one word: o/r#12, !5');
-const noticeBranch = z.string().min(1).max(NOTICE_LIMITS.BRANCH).regex(plainWord, 'a branch name is one word');
+const noticeRef = /*#__PURE__*/ ref.refine((one) => plainWord.test(one), 'a ref is one word: o/r#12, !5');
+const noticeBranch = /*#__PURE__*/ z.string().min(1).max(NOTICE_LIMITS.BRANCH).regex(plainWord, 'a branch name is one word');
 /** What a notice is about, each part optional: path patterns in the project, tracker refs (`o/r#12`, `!5`), a branch, a space by its path of ids. */
-export const noticeAboutSchema = z.object({
-    paths: z.array(noticePath).max(NOTICE_LIMITS.PATHS).optional(),
-    refs: z.array(noticeRef).max(NOTICE_LIMITS.REFS).optional(),
-    branch: noticeBranch.optional(),
-    space: placeSpace.optional(),
+export const noticeAboutSchema = /*#__PURE__*/ z.object({
+    paths: /*#__PURE__*/ z.array(noticePath).max(NOTICE_LIMITS.PATHS).optional(),
+    refs: /*#__PURE__*/ z.array(noticeRef).max(NOTICE_LIMITS.REFS).optional(),
+    branch: /*#__PURE__*/ noticeBranch.optional(),
+    space: /*#__PURE__*/ placeSpace.optional(),
 });
 /** The same, read: a part that does not parse is dropped and the notice kept. */
-const noticeAboutRead = z
+const noticeAboutRead = /*#__PURE__*/ z
     .object({
-    paths: noticeAboutSchema.shape.paths.catch(undefined),
-    refs: noticeAboutSchema.shape.refs.catch(undefined),
-    branch: noticeAboutSchema.shape.branch.catch(undefined),
-    space: noticeAboutSchema.shape.space.catch(undefined),
+    paths: /*#__PURE__*/ noticeAboutSchema.shape.paths.catch(undefined),
+    refs: /*#__PURE__*/ noticeAboutSchema.shape.refs.catch(undefined),
+    branch: /*#__PURE__*/ noticeAboutSchema.shape.branch.catch(undefined),
+    space: /*#__PURE__*/ noticeAboutSchema.shape.space.catch(undefined),
 })
     .default({})
     .catch({});
 /** Who a notice is for: the whole project (every session in it), or a place — a message's (`messagePlaceSchema`). Exactly one. */
-export const noticeToSchema = z
-    .object({ project: z.literal(true).optional(), place: messagePlaceSchema.optional() })
+export const noticeToSchema = /*#__PURE__*/ z
+    .object({ project: /*#__PURE__*/ z.literal(true).optional(), place: /*#__PURE__*/ messagePlaceSchema.optional() })
     .refine((to) => (to.project === undefined) !== (to.place === undefined), { message: 'a notice is for the project or for one place' });
 /**
  * Text that looks like a credential: a private key, or a token in a well-known spelling. A post with one
@@ -140,13 +140,13 @@ const SECRETS = [
 ];
 export const NOTICE_SECRET_SAYS = 'That text looks like it holds a key or a token, so it was not posted: every session here could read it. Say it without.';
 /** A notice's text: ONE line (line breaks, control, bidi and zero-width characters become a space, so the person reads exactly what agents do), bounded. */
-const oneLineText = z
+const oneLineText = /*#__PURE__*/ z
     .string()
     .max(NOTICE_LIMITS.TEXT * 4)
     .transform((text) => flat(text, NOTICE_LIMITS.TEXT * 4))
-    .pipe(z.string().min(1, 'a notice says something').max(NOTICE_LIMITS.TEXT));
+    .pipe(/*#__PURE__*/ z.string().min(1, 'a notice says something').max(NOTICE_LIMITS.TEXT));
 /** A notice's text as it is posted: `oneLineText`, and refused when it looks like a credential. */
-export const noticeTextSchema = oneLineText.refine((text) => !holdsSecret(text), NOTICE_SECRET_SAYS);
+export const noticeTextSchema = /*#__PURE__*/ oneLineText.refine((text) => !holdsSecret(text), NOTICE_SECRET_SAYS);
 /** Why a notice ended. `other`: one this version does not know. */
 export const NOTICE_ENDS = ['author', 'person', 'expired', 'ref', 'branch', 'session', 'module', 'off', 'other'];
 export const NOTICE_END_SAYS = {
@@ -175,28 +175,28 @@ export const NOTICE_END_SAYS = {
  *   ended. Absent: nothing is known against it. Said in words, never by colour alone.
  */
 export const noticeFields = {
-    id: z.number().int().min(1),
-    rev: z.number().int().min(1).default(1),
-    at: z.string().min(1).max(40),
-    until: z.string().min(1).max(40).nullable(),
+    id: /*#__PURE__*/ z.number().int().min(1),
+    rev: /*#__PURE__*/ z.number().int().min(1).default(1),
+    at: /*#__PURE__*/ z.string().min(1).max(40),
+    until: /*#__PURE__*/ z.string().min(1).max(40).nullable(),
     text: oneLineText,
     about: noticeAboutRead,
     to: noticeToSchema,
     from: agentMessageSchema.shape.from,
-    permanent: z.boolean().default(false),
-    wants: z.literal('permanent').optional().catch(undefined),
-    stale: z.literal(true).optional().catch(undefined),
+    permanent: /*#__PURE__*/ z.boolean().default(false),
+    wants: /*#__PURE__*/ z.literal('permanent').optional().catch(undefined),
+    stale: /*#__PURE__*/ z.literal(true).optional().catch(undefined),
 };
 const endsOrIsPermanent = (notice) => (notice.until === null) === notice.permanent;
 const ENDS_SAYS = { message: 'a temporary notice says when it ends, and a permanent one does not', path: ['until'] };
 /** Holds `noticeFields` (and what a schema adds to them) to the one rule across fields. */
 export const aNotice = (more) => z.object({ ...noticeFields, ...more }).refine((one) => endsOrIsPermanent(one), ENDS_SAYS);
-export const noticeSchema = z.object(noticeFields).refine(endsOrIsPermanent, ENDS_SAYS);
+export const noticeSchema = /*#__PURE__*/ z.object(noticeFields).refine(endsOrIsPermanent, ENDS_SAYS);
 /** A notice that ended lately: enough to say so to a session that was told it. */
-export const endedNoticeSchema = z.object({
-    id: z.number().int().min(1),
-    at: z.string().min(1).max(40),
-    why: z.enum(NOTICE_ENDS).catch('other'),
+export const endedNoticeSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.number().int().min(1),
+    at: /*#__PURE__*/ z.string().min(1).max(40),
+    why: /*#__PURE__*/ z.enum(NOTICE_ENDS).catch('other'),
 });
 /* ---------------------------------------------------------------- overlaps */
 /** What two live sessions can share: the same space, linked worktree, branch or ref. */
@@ -206,10 +206,10 @@ export const OVERLAP_KINDS = ['space', 'folder', 'branch', 'ref'];
  * facts (`overlapsOf`); nobody wrote it, it is never a notice and is never stored. `at` is what they
  * share, in words (a path, a branch, a ref, a space's path of ids).
  */
-export const overlapSchema = z.object({
-    kind: z.enum(OVERLAP_KINDS),
-    at: z.string().min(1).max(1024),
-    with: agentSessionRefSchema.extend({ name: z.string().max(80).catch(''), place: messageFromPlaceSchema.nullable().default(null).catch(null) }),
+export const overlapSchema = /*#__PURE__*/ z.object({
+    kind: /*#__PURE__*/ z.enum(OVERLAP_KINDS),
+    at: /*#__PURE__*/ z.string().min(1).max(1024),
+    with: /*#__PURE__*/ agentSessionRefSchema.extend({ name: /*#__PURE__*/ z.string().max(80).catch(''), place: /*#__PURE__*/ messageFromPlaceSchema.nullable().default(null).catch(null) }),
 });
 /** What says an overlap is the same one: its kind, what is shared and the other session. */
 export const overlapKey = (one) => JSON.stringify([one.kind, one.at, one.with.module, one.with.session]);
@@ -220,11 +220,11 @@ export const overlapKey = (one) => JSON.stringify([one.kind, one.at, one.with.mo
  * committed on this branch and not on its base — relative to the PROJECT (`projectPathOf`). Whose
  * changes they are git does not say.
  */
-export const workFactsSchema = z.object({
-    folder: z.string().min(1).max(1024).refine((path) => plainPath(path) !== null),
-    checkout: z.enum(['main', 'linked']).optional().catch(undefined),
-    branch: noticeBranch.optional().catch(undefined),
-    changed: z.array(z.string().min(1).max(1024)).max(NOTICE_LIMITS.CHANGED).optional().catch(undefined),
+export const workFactsSchema = /*#__PURE__*/ z.object({
+    folder: /*#__PURE__*/ z.string().min(1).max(1024).refine((path) => plainPath(path) !== null),
+    checkout: /*#__PURE__*/ z.enum(['main', 'linked']).optional().catch(undefined),
+    branch: /*#__PURE__*/ noticeBranch.optional().catch(undefined),
+    changed: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(1024)).max(NOTICE_LIMITS.CHANGED).optional().catch(undefined),
 });
 /**
  * 2.117.0. What a conversation waits for the PERSON for, now: leave to do something its program asked leave
@@ -243,13 +243,13 @@ export const SESSION_WAITS = ['permission', 'answer', 'decision'];
  * it made or pushed (`confidentMatch`). `warned`: the notices an edit of its was warned about already
  * (`BoardTold.warned`), so the host does not say them again.
  */
-export const sessionFactsSchema = z.object({
-    running: z.boolean().optional().catch(undefined),
-    working: z.boolean().optional().catch(undefined),
-    waits: z.enum(SESSION_WAITS).optional().catch(undefined),
-    work: z.array(workFactsSchema).max(NOTICE_LIMITS.WORK).optional().catch(undefined),
-    refs: z.array(noticeRef).max(NOTICE_LIMITS.REFS).optional().catch(undefined),
-    warned: z.array(z.number().int().min(1)).max(NOTICE_LIMITS.WARNED).optional().catch(undefined),
+export const sessionFactsSchema = /*#__PURE__*/ z.object({
+    running: /*#__PURE__*/ z.boolean().optional().catch(undefined),
+    working: /*#__PURE__*/ z.boolean().optional().catch(undefined),
+    waits: /*#__PURE__*/ z.enum(SESSION_WAITS).optional().catch(undefined),
+    work: /*#__PURE__*/ z.array(workFactsSchema).max(NOTICE_LIMITS.WORK).optional().catch(undefined),
+    refs: /*#__PURE__*/ z.array(noticeRef).max(NOTICE_LIMITS.REFS).optional().catch(undefined),
+    warned: /*#__PURE__*/ z.array(/*#__PURE__*/ z.number().int().min(1)).max(NOTICE_LIMITS.WARNED).optional().catch(undefined),
 });
 /** A place's space, to compare: its ids and the children picked in it; `null` for no space. */
 function spaceKey(place) {
@@ -297,7 +297,7 @@ export function overlapsOf(you, others, options = {}) {
 /** What of a conversation's work met a notice: a changed file, the branch, or a change it made. */
 export const MET_KINDS = ['path', 'branch', 'ref'];
 /** A notice a conversation's work met: `id` the notice's, `at` the path, branch or ref. */
-export const noticeMetSchema = z.object({ id: z.number().int().min(1), by: z.enum(MET_KINDS), at: z.string().min(1).max(1024) });
+export const noticeMetSchema = /*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.number().int().min(1), by: /*#__PURE__*/ z.enum(MET_KINDS), at: /*#__PURE__*/ z.string().min(1).max(1024) });
 /**
  * THE BASE RULE of the warning (2.114.0), for every agent program alike: which notices a conversation's
  * work meets NOW, from the facts every agent module reports. Not its own notices, not ones not for it, and
@@ -343,13 +343,13 @@ const kept = (schema, most) => z
  * `met` that the host did not say to it as a message (`metMessage`). `rev` changes whenever any of it does. A host hands the same board again and again: what was told is the module's to keep
  * (`NotesTold.board`).
  */
-export const noticeBoardSchema = z.object({
-    rev: z.number().int().min(0).default(0).catch(0),
-    notices: kept(noticeSchema, NOTICE_LIMITS.BOARD),
-    more: z.number().int().min(0).default(0).catch(0),
-    ended: kept(endedNoticeSchema, NOTICE_LIMITS.BOARD_ENDED),
-    overlaps: kept(overlapSchema, NOTICE_LIMITS.BOARD_OVERLAPS),
-    met: kept(noticeMetSchema, NOTICE_LIMITS.BOARD),
+export const noticeBoardSchema = /*#__PURE__*/ z.object({
+    rev: /*#__PURE__*/ z.number().int().min(0).default(0).catch(0),
+    notices: /*#__PURE__*/ kept(noticeSchema, NOTICE_LIMITS.BOARD),
+    more: /*#__PURE__*/ z.number().int().min(0).default(0).catch(0),
+    ended: /*#__PURE__*/ kept(endedNoticeSchema, NOTICE_LIMITS.BOARD_ENDED),
+    overlaps: /*#__PURE__*/ kept(overlapSchema, NOTICE_LIMITS.BOARD_OVERLAPS),
+    met: /*#__PURE__*/ kept(noticeMetSchema, NOTICE_LIMITS.BOARD),
 });
 /**
  * THE RULE for who a notice is said to: not its own session; every session in the project, or the ones at
@@ -400,7 +400,7 @@ export function noticeEndsNow(notice, facts) {
     return facts.moduleGone === true ? 'module' : null;
 }
 /* ---------------------------------------------------------------- posting */
-const minutes = z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIMITS.MINUTES_MOST);
+const minutes = /*#__PURE__*/ z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIMITS.MINUTES_MOST);
 /**
  * What a notice is posted with, by a session (`post_notice`) or a module's server (`notices.post`, which
  * names its project). `to` absent: the project. `minutes` absent: 8 hours; more than 7 days is refused.
@@ -408,34 +408,34 @@ const minutes = z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIM
  * instead of posting one, whole — only the poster's own, open and not kept (a kept one is the person's,
  * and frozen as they read it).
  */
-export const noticePostParams = z.object({
+export const noticePostParams = /*#__PURE__*/ z.object({
     text: noticeTextSchema,
-    about: noticeAboutSchema.optional(),
-    to: noticeToSchema.optional(),
-    minutes: minutes.optional(),
-    wants: z.literal('permanent').optional(),
-    id: z.number().int().min(1).optional(),
+    about: /*#__PURE__*/ noticeAboutSchema.optional(),
+    to: /*#__PURE__*/ noticeToSchema.optional(),
+    minutes: /*#__PURE__*/ minutes.optional(),
+    wants: /*#__PURE__*/ z.literal('permanent').optional(),
+    id: /*#__PURE__*/ z.number().int().min(1).optional(),
 });
 /** `posted`: the board holds it, under `id`, until `until`. `declined`: it does not, and why. Both `ok: true`. */
-export const noticePostResult = z.object({
-    outcome: z.enum(['posted', 'declined']),
-    id: z.number().int().min(1).nullable().default(null),
-    until: z.string().max(40).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const noticePostResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['posted', 'declined']),
+    id: /*#__PURE__*/ z.number().int().min(1).nullable().default(null),
+    until: /*#__PURE__*/ z.string().max(40).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** Take down a notice: the poster's own, not kept. */
-export const noticeEndParams = z.object({ id: z.number().int().min(1) });
-export const noticeEndResult = z.object({
-    outcome: z.enum(['ended', 'declined', 'no-such-notice']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const noticeEndParams = /*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.number().int().min(1) });
+export const noticeEndResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['ended', 'declined', 'no-such-notice']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * `notices.read`, from the server of the module that runs a session: the board for the session `token`
  * names, in the token's project (it names none), to say to it between its prompts. Answered with
  * `noticeBoardSchema`. A host answers an empty board while the person has the module's notices off.
  */
-export const noticeReadParams = z.object({
-    token: z.string().regex(new RegExp(PLACE_TOKEN_PROPERTY.pattern), 'token is the session’s place token (the kehikot-place on its door’s URL)'),
+export const noticeReadParams = /*#__PURE__*/ z.object({
+    token: /*#__PURE__*/ z.string().regex(/*#__PURE__*/ new RegExp(PLACE_TOKEN_PROPERTY.pattern), 'token is the session’s place token (the kehikot-place on its door’s URL)'),
 });
 /* ------------------------------------------------------------------------ *
  * The words

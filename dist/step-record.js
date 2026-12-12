@@ -28,10 +28,10 @@ export const RECORD_KINDS = {
     link: 'An issue or a change linked to the step, by its ref.',
     state: 'The step was started, set aside, taken up again or closed.',
 };
-export const RECORD_KIND_NAMES = Object.keys(RECORD_KINDS);
-const moduleId = z.string().regex(MODULE_ID);
-const instant = z.string().datetime({ offset: true });
-const session = z.string().trim().min(1).max(LIMITS.TITLE);
+export const RECORD_KIND_NAMES = /*#__PURE__*/ Object.keys(RECORD_KINDS);
+const moduleId = /*#__PURE__*/ z.string().regex(MODULE_ID);
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
+const session = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE);
 /** A place token's spelling, as `PLACE_TOKEN` in door.ts says it: spelled here so the record imports no door (methods.ts imports this file). */
 const PLACE_TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
 /** No control characters, no line breaks, nothing unseen: one line, as it is read. */
@@ -44,54 +44,54 @@ const plain = (most) => z
     .max(most)
     .refine((text) => plainWords(text) === text, { message: 'plain text, as it is read' });
 /** A row's id, and a take back's op: what a host or a module mints, URL-safe. */
-export const RECORD_ID = new RegExp(`^[A-Za-z0-9_.:-]{1,${LIMITS.RECORD_ID}}$`);
+export const RECORD_ID = /*#__PURE__*/ new RegExp(`^[A-Za-z0-9_.:-]{1,${LIMITS.RECORD_ID}}$`);
 /**
  * Who added a row. `module`: the module that added it, as the HOST stamps it (the caller of `record.add`; the
  * host's own id for its own rows). `session`: the conversation it was in — from the caller's place token when
  * the call carried one, else the module's word. `person`: the words or the act are the person's (what they said
  * in the conversation, a note they wrote in the module's page), as the module says.
  */
-export const recordBySchema = z.object({
+export const recordBySchema = /*#__PURE__*/ z.object({
     module: moduleId,
-    session: session.optional().catch(undefined),
-    person: z.literal(true).optional().catch(undefined),
+    session: /*#__PURE__*/ session.optional().catch(undefined),
+    person: /*#__PURE__*/ z.literal(true).optional().catch(undefined),
 });
 /**
  * How a `changed` row is taken back: the `op` the module that made the change minted for it, handed back to
  * that module when the person presses Take back (Jalez/kehikko-protocol#181). Opaque to everyone else.
  */
-export const takeBackSchema = z.object({ op: z.string().regex(RECORD_ID) });
+export const takeBackSchema = /*#__PURE__*/ z.object({ op: /*#__PURE__*/ z.string().regex(RECORD_ID) });
 /**
  * One row, as the host keeps it and `record.read` answers it. `text` is one line; `more` what a reader unfolds
  * under it; `ref` the tracker ref a `link` row names; `takeBack` on a `changed` row that can be taken back.
  * Read leniently: an optional field that does not parse is dropped, never the row.
  */
-export const recordRowSchema = z.object({
-    id: z.string().regex(RECORD_ID),
+export const recordRowSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(RECORD_ID),
     at: instant,
     by: recordBySchema,
-    kind: z.enum(RECORD_KIND_NAMES),
-    text: line(LIMITS.RECORD_TEXT),
-    more: plain(LIMITS.RECORD_MORE).optional().catch(undefined),
-    ref: line(LIMITS.REF).optional().catch(undefined),
-    takeBack: takeBackSchema.optional().catch(undefined),
+    kind: /*#__PURE__*/ z.enum(RECORD_KIND_NAMES),
+    text: /*#__PURE__*/ line(LIMITS.RECORD_TEXT),
+    more: /*#__PURE__*/ plain(LIMITS.RECORD_MORE).optional().catch(undefined),
+    ref: /*#__PURE__*/ line(LIMITS.REF).optional().catch(undefined),
+    takeBack: /*#__PURE__*/ takeBackSchema.optional().catch(undefined),
 });
 /**
  * What a module writes into a row: everything but what the host stamps (`id`, `at`, `by.module`). Strict, as a
  * write is: text that is not one line is refused, never cut. A `link` names its `ref`; only a `changed` row has
  * a `takeBack`.
  */
-export const recordEntrySchema = z
+export const recordEntrySchema = /*#__PURE__*/ z
     .object({
-    kind: z.enum(RECORD_KIND_NAMES),
-    text: line(LIMITS.RECORD_TEXT),
-    more: plain(LIMITS.RECORD_MORE).optional(),
-    ref: line(LIMITS.REF).optional(),
-    takeBack: takeBackSchema.optional(),
+    kind: /*#__PURE__*/ z.enum(RECORD_KIND_NAMES),
+    text: /*#__PURE__*/ line(LIMITS.RECORD_TEXT),
+    more: /*#__PURE__*/ plain(LIMITS.RECORD_MORE).optional(),
+    ref: /*#__PURE__*/ line(LIMITS.REF).optional(),
+    takeBack: /*#__PURE__*/ takeBackSchema.optional(),
     /** The conversation it was in, in the module's word. A `token` beside it wins. */
-    session: session.optional(),
+    session: /*#__PURE__*/ session.optional(),
     /** The words are the person's. */
-    person: z.literal(true).optional(),
+    person: /*#__PURE__*/ z.literal(true).optional(),
 })
     .refine((entry) => entry.kind !== 'link' || entry.ref !== undefined, { message: 'a link row names its ref', path: ['ref'] })
     .refine((entry) => entry.takeBack === undefined || entry.kind === 'changed', { message: 'only a changed row is taken back', path: ['takeBack'] });
@@ -105,12 +105,12 @@ const NAMES_ONE = 'name the space whose record it is (or, older, the step): exac
  * (`caller-step.ts`). 2.138.0: with `space`, only when the token's conversation was started in that space or one
  * above it — a parent's acts in its children are rows on the children's records (`caller-space`). A server names its project; a page's is the one it is framed in.
  */
-export const recordAddParams = z
+export const recordAddParams = /*#__PURE__*/ z
     .object({
     /** 2.138.0. The space whose record it is, at any depth (`[]` is Root). `step` is its older spelling. */
-    space: spaceRefSchema.optional(),
-    step: taskStepSchema.optional(),
-    token: z.string().regex(PLACE_TOKEN).optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional(),
+    step: /*#__PURE__*/ taskStepSchema.optional(),
+    token: /*#__PURE__*/ z.string().regex(PLACE_TOKEN).optional(),
 })
     .refine(namesOne, { message: NAMES_ONE, path: ['space'] })
     .and(recordEntrySchema);
@@ -120,27 +120,27 @@ export const recordAddParams = z
  * issue — and `why` says so in words.
  */
 export const RECORD_ADD_OUTCOMES = ['added', 'unknown', 'declined'];
-export const recordAddResult = z.object({
-    outcome: z.enum(RECORD_ADD_OUTCOMES),
-    id: z.string().regex(RECORD_ID).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const recordAddResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(RECORD_ADD_OUTCOMES),
+    id: /*#__PURE__*/ z.string().regex(RECORD_ID).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** `record.read`'s params: the step, and `since` — only the rows added after that instant (a row's `at`). */
-export const recordReadParams = z
-    .object({ space: spaceRefSchema.optional(), step: taskStepSchema.optional(), since: instant.optional() })
+export const recordReadParams = /*#__PURE__*/ z
+    .object({ space: /*#__PURE__*/ spaceRefSchema.optional(), step: /*#__PURE__*/ taskStepSchema.optional(), since: /*#__PURE__*/ instant.optional() })
     .refine(namesOne, { message: NAMES_ONE, path: ['space'] });
 /**
  * `record.read`'s answer: the rows, oldest first, at most `LIMITS.RECORD_READ`; `more` when there are later
  * ones (read again with `since` the last row's `at`). Read one row at a time: a row a reader cannot read (a kind
  * a later version added) is left out, never the answer. A step with no rows yet is `{ rows: [], more: false }`.
  */
-export const recordReadResult = z
+export const recordReadResult = /*#__PURE__*/ z
     .object({
-    rows: z
-        .array(z.unknown())
+    rows: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.unknown())
         .catch([])
         .transform((list) => list.flatMap((entry) => { const read = recordRowSchema.safeParse(entry); return read.success ? [read.data] : []; }).slice(0, LIMITS.RECORD_READ)),
-    more: z.boolean().catch(false).default(false),
+    more: /*#__PURE__*/ z.boolean().catch(false).default(false),
 })
     .passthrough();
 /* ------------------------------------------------------------------------ *

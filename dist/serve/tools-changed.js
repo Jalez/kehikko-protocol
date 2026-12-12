@@ -21,7 +21,7 @@ export const TOOLS_LIST_CHANGED = 'notifications/tools/list_changed';
 export const MAX_TOOL_STREAMS = 64;
 /** How soon an agent is asked to reconnect after the stream drops (the SSE `retry` field), in ms. */
 export const TOOLS_RETRY_MS = 1000;
-const HUB = Symbol.for('kehikot-module-protocol.tools-changed');
+const HUB = /*#__PURE__*/ Symbol.for('kehikot-module-protocol.tools-changed');
 function hub() {
     const holder = globalThis;
     let one = holder[HUB];

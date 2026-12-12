@@ -21,11 +21,11 @@ import { agentSessionRefSchema, messageChoicesSchema } from './agent-messages.js
  * `replyTo` (ignored), and a `to` naming another module's session (a relay's), which a host from
  * 2.120.0 neither files under that session nor answers.
  */
-export const activityQuestionSchema = z.object({
-    text: z.string().trim().min(1).max(LIMITS.ACTIVITY_QUESTION),
-    choices: messageChoicesSchema.optional(),
+export const activityQuestionSchema = /*#__PURE__*/ z.object({
+    text: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.ACTIVITY_QUESTION),
+    choices: /*#__PURE__*/ messageChoicesSchema.optional(),
     to: agentSessionRefSchema,
-    replyTo: z.number().int().min(1).optional(),
+    replyTo: /*#__PURE__*/ z.number().int().min(1).optional(),
 });
 /**
  * 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox".
@@ -79,14 +79,14 @@ export const SOUND_KEY = /^[a-z][a-z0-9]*$/;
  * (`EVENT_SOUNDS`: `answer`). Optional; absent, or a key the host does not have, plays the kind's.
  * One that does not parse is dropped and the event kept. A host before 2.33.0 strips it.
  */
-export const inboxEventSchema = z.object({
-    id: z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes'),
-    says: z.string().trim().min(1).max(LIMITS.EVENT_SAYS),
-    state: z.enum(ACTIVITY_STATES),
-    sound: z.string().max(LIMITS.SOUND_KEY).regex(SOUND_KEY).optional().catch(undefined),
+export const inboxEventSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes'),
+    says: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.EVENT_SAYS),
+    state: /*#__PURE__*/ z.enum(ACTIVITY_STATES),
+    sound: /*#__PURE__*/ z.string().max(LIMITS.SOUND_KEY).regex(SOUND_KEY).optional().catch(undefined),
 });
 /** A manifest's events: bounded, no id twice. */
-export const inboxEventsSchema = z
+export const inboxEventsSchema = /*#__PURE__*/ z
     .array(inboxEventSchema)
     .max(LIMITS.EVENTS)
     .refine((events) => new Set(events.map((one) => one.id)).size === events.length, {
@@ -111,37 +111,37 @@ export function declaredEvent(declared, item) {
     const found = declared.find((one) => one.id === item.event);
     return found && found.state === item.state ? found : null;
 }
-export const activityItemSchema = z.object({
+export const activityItemSchema = /*#__PURE__*/ z.object({
     /** Stable and unique within the module: the same thing keeps its id for as long as it exists. */
-    id: z.string().min(1).max(LIMITS.ACTIVITY_ID),
-    state: z.enum(ACTIVITY_STATES),
+    id: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_ID),
+    state: /*#__PURE__*/ z.enum(ACTIVITY_STATES),
     /** A short line a person recognises the thing by. REFUSED, not clipped, when longer. */
-    label: z.string().max(LIMITS.ACTIVITY_LABEL),
+    label: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_LABEL),
     /** Where the thing belongs; the shape `kehikot.notifications@1` and `view.goto` use. Absent: the project. */
-    place: placeSchema.optional(),
+    place: /*#__PURE__*/ placeSchema.optional(),
     /** Milliseconds since the epoch at which the thing entered `state`. Lets a host decide "seen". */
-    since: z.number().int().min(0).optional(),
+    since: /*#__PURE__*/ z.number().int().min(0).optional(),
     /** A sentence for a tooltip: "waiting for a permission". */
-    detail: z.string().max(LIMITS.ACTIVITY_DETAIL).optional(),
+    detail: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_DETAIL).optional(),
     /** 1.7.0. The module's own sense of how pressing it is; absent is `normal`. A 1.6.0 host strips it. */
-    priority: z.enum(ACTIVITY_PRIORITIES).optional(),
+    priority: /*#__PURE__*/ z.enum(ACTIVITY_PRIORITIES).optional(),
     /** 1.7.0. Tracker refs (`gh#12`, `!7`) the item concerns, at most `LIMITS.ACTIVITY_REFS`. */
-    refs: z.array(ref).max(LIMITS.ACTIVITY_REFS).optional(),
+    refs: /*#__PURE__*/ z.array(ref).max(LIMITS.ACTIVITY_REFS).optional(),
     /** 1.7.0. A key a host may fold repeats under ("3 tests failed"); grouping is the host's display choice. */
-    group: z.string().min(1).max(LIMITS.ACTIVITY_GROUP).optional(),
+    group: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_GROUP).optional(),
     /**
      * 1.8.0. The absolute folder of the project the item belongs to, for a module whose things span
      * projects (an agent session runs in one, and is reported from a page framed in another). Absent:
      * the project the host has open. Sent only to a host that said it files by it (`activitySetResult.projects`);
      * a 1.7.0 host strips it and would file the item under the open project.
      */
-    project: z.string().min(1).max(LIMITS.ACTIVITY_PROJECT).refine((path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path), { message: 'an activity item’s project is an absolute folder' }).optional(),
+    project: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_PROJECT).refine((path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path), { message: 'an activity item’s project is an absolute folder' }).optional(),
     /**
      * 2.1.0. The same project's `PROJECT_ID` (`context.projectId` there), only beside `project`. A host
      * that knows the id files the item by it, ahead of the path; otherwise by `project`. A 2.0.0 host
      * strips it and files by `project`, which is why the path is required with it.
      */
-    projectId: z.string().regex(PROJECT_ID).optional(),
+    projectId: /*#__PURE__*/ z.string().regex(PROJECT_ID).optional(),
     /**
      * 2.31.0. Which of the module's declared Inbox events this item is (`events`): a finished
      * thing that is "Research complete", say. A host names the item by the event's `says` and may play
@@ -149,13 +149,13 @@ export const activityItemSchema = z.object({
      * ignored and the item is an ordinary item of its state (`declaredEvent`). A host before 2.31.0
      * strips it. An item is still one of the states: an event names a case, it is not a new state.
      */
-    event: z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes').optional(),
+    event: /*#__PURE__*/ z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes').optional(),
     /**
      * 2.55.0. A question the item asks (`activityQuestionSchema`), on an `attention` item. One that does
      * not parse is dropped and the item kept. 2.120.0: shown as text and answered in its conversation,
      * never from the Inbox (see the schema).
      */
-    question: activityQuestionSchema.optional().catch(undefined),
+    question: /*#__PURE__*/ activityQuestionSchema.optional().catch(undefined),
     /**
      * 2.120.0. The reporting module's OWN conversation the item is about (an agent session's id, as its
      * `question.to.session` would say it). A host groups the items of one conversation into one row ("3
@@ -164,13 +164,13 @@ export const activityItemSchema = z.object({
      * when `to.module` is the reporter (`reportedSession`), else none. Dropped, not fatal, when it does
      * not parse. A host before 2.120.0 strips it.
      */
-    session: z.string().min(1).max(LIMITS.SHOW_ID).optional().catch(undefined),
+    session: /*#__PURE__*/ z.string().min(1).max(LIMITS.SHOW_ID).optional().catch(undefined),
 }).refine((item) => item.projectId === undefined || item.project !== undefined, {
     message: 'an activity item that names its project’s id names its folder too (`project`)',
     path: ['project'],
 });
 /** The whole list, bounded, with no id twice. */
-export const activityItemsSchema = z
+export const activityItemsSchema = /*#__PURE__*/ z
     .array(activityItemSchema)
     .max(LIMITS.ACTIVITY_ITEMS)
     .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {

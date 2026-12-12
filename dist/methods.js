@@ -251,7 +251,7 @@ export const CAPABILITIES = {
      */
     'spaces:links': 'Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and, when you press to, switch whether a parent space runs its sub-spaces or cancel a start waiting for a limit.',
 };
-export const CAPABILITY_NAMES = Object.keys(CAPABILITIES);
+export const CAPABILITY_NAMES = /*#__PURE__*/ Object.keys(CAPABILITIES);
 /**
  * Every method, and the capability it belongs to. A plain object: never index it with a string out
  * of a frame (`constructor` answers with something inherited). Use `own()` from `./ids.js`, or a
@@ -415,13 +415,13 @@ export const METHODS = {
     /** Several refs no longer tracked, as one act with one Undo (2.172.0). */
     'inbox.untrackMany': 'inbox:person',
 };
-export const METHOD_NAMES = Object.keys(METHODS);
+export const METHOD_NAMES = /*#__PURE__*/ Object.keys(METHODS);
 /**
  * An epic slug, as it arrives from somebody else's program. Checked for shape and length, not
  * membership, so it refuses the same way whether or not the epic exists. A host's own "no such
  * epic" must not list the ones that do.
  */
-const epic = z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes');
+const epic = /*#__PURE__*/ z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes');
 /**
  * The three stages a module may report: the three no tracker can see. Every other stage is read
  * from a tracker and is not a module's to write.
@@ -435,16 +435,16 @@ export const REPORTED_STAGES = ['working', 'in-review', 'blocked'];
  * A host before 2.137.0 strips `space` and refuses the call as naming no scope; ask it with `epic` or `project`.
  */
 const trackerScope = {
-    refs: z.array(ref).min(1).max(LIMITS.TRACKER_ASK).optional(),
-    space: spaceRefSchema.optional(),
-    epic: epic.optional(),
-    project: z.literal(true).optional(),
+    refs: /*#__PURE__*/ z.array(ref).min(1).max(LIMITS.TRACKER_ASK).optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional(),
+    epic: /*#__PURE__*/ epic.optional(),
+    project: /*#__PURE__*/ z.literal(true).optional(),
 };
 /** A part's name as somebody typed it: trimmed, not empty, at most `LIMITS.TITLE`. Refused, not clipped, when longer. */
-const partName = z.string().trim().min(1).max(LIMITS.TITLE);
-const partId = z.string().regex(PART_ID, 'a part id is lowercase letters, digits and dashes');
+const partName = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE);
+const partId = /*#__PURE__*/ z.string().regex(PART_ID, 'a part id is lowercase letters, digits and dashes');
 /** Where a part goes: right after this part, or first with `null`. Absent means last. */
-const after = partId.nullable().optional();
+const after = /*#__PURE__*/ partId.nullable().optional();
 const oneScope = (scope) => [scope.refs, scope.space, scope.epic, scope.project].filter((one) => one !== undefined).length === 1;
 const ONE_SCOPE = 'name exactly one of refs, space, epic or project';
 /**
@@ -462,36 +462,36 @@ export function trackerScopeOf(params) {
     return { space: [] };
 }
 export const methodParams = {
-    'epics.list': z.object({}),
-    'epic.get': z.object({ epic }),
+    'epics.list': /*#__PURE__*/ z.object({}),
+    'epic.get': /*#__PURE__*/ z.object({ epic }),
     /** 2.138.0: the plans of a space at any depth (`space`, `[]` is Root); `epic` is the older spelling of `space: [epic]` (`stepsSpaceParams`). */
     'steps.list': stepsSpaceParams,
     /**
      * The old door to tracker state: the epic's refs in four bags. A host answers it as a view over
      * the same shared reading `tracker.get` serves. New code asks `tracker.get`.
      */
-    'live.get': z.object({ epic }),
+    'live.get': /*#__PURE__*/ z.object({ epic }),
     /**
      * Ask the host to show something; answered with `navigationResult`. The same triple
      * `kehikot.goto` carries. Unlike `gotoSchema`, an epic alone is allowed; a call that names none
      * of epic, step or ref is refused.
      */
-    'view.goto': z
+    'view.goto': /*#__PURE__*/ z
         .object({
-        epic: epic.optional(),
-        step: stepNumber.optional(),
+        epic: /*#__PURE__*/ epic.optional(),
+        step: /*#__PURE__*/ stepNumber.optional(),
         /**
          * Bounded at `GOTO_REF` rather than `REF`, and REFUSED rather than clipped: a clipped ref is
          * a DIFFERENT ref.
          */
-        ref: gotoRef.optional(),
+        ref: /*#__PURE__*/ gotoRef.optional(),
         /**
          * 1.4.0. Parts of the epic to pick out once there (`context.parts` ids). With an epic, so
          * that a host before 1.4.0, which strips what it does not know, still goes to the epic.
          */
-        parts: placeParts.optional(),
+        parts: /*#__PURE__*/ placeParts.optional(),
         /** 1.4.0. The kehikko to be on first: its `key`. With an epic, for the same reason. */
-        kehikko: placeKehikko.optional(),
+        kehikko: /*#__PURE__*/ placeKehikko.optional(),
         /**
          * 2.28.0. The project to stand in first: its id (`context.projectId`) or, without one, its
          * absolute folder (`context.projectPath`) — `projectKey`'s key. The host switches to it as the
@@ -499,19 +499,19 @@ export const methodParams = {
          * is `declined`. With an epic: a project alone names no place in it. Say `project` in
          * `declares.navigates`; a host before 2.28.0 strips it and would go to that epic where it is.
          */
-        project: gotoProject.optional(),
+        project: /*#__PURE__*/ gotoProject.optional(),
         /**
          * 2.28.0. One thing to be shown on the kehikko the move ends on (`showAskSchema`): relayed as
          * `context.show` to the containers there whose manifests say they show `subject`, after a
          * `moved`. Say `show` in `declares.navigates`.
          */
-        show: showAskSchema.optional(),
+        show: /*#__PURE__*/ showAskSchema.optional(),
         /**
          * 2.89.0. The space to stand in, as a path of ids (`spaces.ts`), with the `epic` it is in (its
          * first id), so a host before 2.89.0, which strips it, still goes to that epic. Deeper than
          * `parts` can say; send `parts` too (`epicPartsOf`) for such a host.
          */
-        space: placeSpace.optional(),
+        space: /*#__PURE__*/ placeSpace.optional(),
     })
         .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] })
         .refine((g) => g.epic !== undefined || g.step !== undefined || g.ref !== undefined, {
@@ -528,10 +528,10 @@ export const methodParams = {
      * `foldResult`. Each list names module ids on this kehikko (`context.containers`); a call naming
      * none, or one id in both, is refused. A container already as asked is left alone. Folding only.
      */
-    'view.fold': z
+    'view.fold': /*#__PURE__*/ z
         .object({
-        fold: z.array(z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
-        unfold: z.array(z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
+        fold: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
+        unfold: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
     })
         .refine((f) => f.fold.length + f.unfold.length > 0, {
         message: 'view.fold has to name a container to fold or to unfold; a call that names none asks for nothing',
@@ -546,7 +546,7 @@ export const methodParams = {
      * fresh press in the page; putting back, always. Nothing in the arrangement changes, and the page
      * keeps running: the host moves the frame, never reloads it.
      */
-    'view.expand': z.object({ expand: z.boolean().default(true) }),
+    'view.expand': /*#__PURE__*/ z.object({ expand: /*#__PURE__*/ z.boolean().default(true) }),
     /** 2.117.0. From a page only, on the person's press, and the host asks them every time: answered with `pageWindowResult`. See `page-window.ts`. */
     'page.window': pageWindowParams,
     /**
@@ -554,16 +554,16 @@ export const methodParams = {
      * this into the context every module receives, and a module that needs the kind asks `live.get`.
      * An empty list is a real call and clears the selection.
      */
-    'selection.set': z.object({
-        refs: z.array(ref).max(LIMITS.REFS),
+    'selection.set': /*#__PURE__*/ z.object({
+        refs: /*#__PURE__*/ z.array(ref).max(LIMITS.REFS),
     }),
     /**
      * Say where in a document the person is pointing; the host relays it into the context every
      * framed module receives. `passage` is required and nullable: `null` is a real call that clears
      * it. The shape is `passageSchema` from `wire.ts`, shared with the context.
      */
-    'passage.set': z.object({
-        passage: passageSchema.nullable(),
+    'passage.set': /*#__PURE__*/ z.object({
+        passage: /*#__PURE__*/ passageSchema.nullable(),
     }),
     /**
      * 2.13.0. Say where in a change's code the person is pointing; answered with `locationSetResult`. The
@@ -572,9 +572,9 @@ export const methodParams = {
      * `show` (absent means `show`) or `comment`. A host takes it only while `location.change` is in
      * `context.selection`: a module pointing into a change nobody picked calls `selection.set` first.
      */
-    'location.set': z.object({
-        location: codeLocationSchema.nullable(),
-        intent: z.enum(LOCATION_INTENTS).optional(),
+    'location.set': /*#__PURE__*/ z.object({
+        location: /*#__PURE__*/ codeLocationSchema.nullable(),
+        intent: /*#__PURE__*/ z.enum(LOCATION_INTENTS).optional(),
     }),
     /**
      * 2.16.0. Hand a web address to the canvas; answered with `addressOpenResult`. `url` is held to
@@ -584,19 +584,19 @@ export const methodParams = {
      * a module that shows pages (`REACTS_TO.address`) takes it. A tracker ref goes through
      * `selection.set`, not here.
      */
-    'address.open': z.object({
+    'address.open': /*#__PURE__*/ z.object({
         url: webAddress,
-        title: z.string().trim().min(1).max(LIMITS.TITLE).optional(),
-        intent: z.enum(ADDRESS_INTENTS).optional(),
+        title: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE).optional(),
+        intent: /*#__PURE__*/ z.enum(ADDRESS_INTENTS).optional(),
         /** 2.166.0. Open it in this slot (`ADDRESS_SLOT`): its own pane, beside the sender's other slots. A host before 2.166.0 strips it. */
-        slot: addressSlot.optional(),
+        slot: /*#__PURE__*/ addressSlot.optional(),
     }),
     /**
      * Ask the host to put this container's filters somewhere. A request: the host may refuse for any reason. A
      * whole choice replacing what is there, in the shape of `context.filters`; `{}` puts every group back to its
      * fallback. The host drops groups the module is not offering, and the result is what it settled on.
      */
-    'filters.set': z.object({
+    'filters.set': /*#__PURE__*/ z.object({
         filters: filterChoiceSchema,
     }),
     /**
@@ -604,23 +604,23 @@ export const methodParams = {
      * relays it in `context.containers`. Both lists are required every time, with no default: whole
      * replacement, never a merge. `{ refs: [], documents: [] }` is the real call for showing nothing.
      */
-    'showing.set': z.object({
-        refs: z.array(ref).max(LIMITS.REFS),
-        documents: z.array(passageSchema).max(LIMITS.SHOWING_DOCUMENTS),
+    'showing.set': /*#__PURE__*/ z.object({
+        refs: /*#__PURE__*/ z.array(ref).max(LIMITS.REFS),
+        documents: /*#__PURE__*/ z.array(passageSchema).max(LIMITS.SHOWING_DOCUMENTS),
     }),
     /**
      * Ask the person to choose one of their projects; answered with `projectPickResult`. Takes nothing: the call
      * is `{}` and the host composes the dialog. The answer waits on a person, so pass a deadline with `within`
      * (see `PERSON_ANSWERS_WITHIN_MS`) instead of the default `ANSWER_WITHIN_MS`.
      */
-    'projects.pick': z.object({}),
+    'projects.pick': /*#__PURE__*/ z.object({}),
     /**
      * Keep a small amount of this module's own state: an OPAQUE string the host does not parse and
      * checks only for length. Per module, not per pane. It comes back in the greeting, before the
      * module's first render.
      */
-    'state.set': z.object({
-        state: z.string().max(LIMITS.MODULE_STATE),
+    'state.set': /*#__PURE__*/ z.object({
+        state: /*#__PURE__*/ z.string().max(LIMITS.MODULE_STATE),
         /**
          * 2.51.0. Which container the string is for: the `id` of the kehikko this page was last told it
          * is on (`context.kehikko.id`). A host that keeps state per container files it there when this
@@ -629,35 +629,35 @@ export const methodParams = {
          * moved lands on the kehikko it was about. A host before 2.51.0 strips it and keeps one string
          * per module.
          */
-        kehikko: z.number().int().optional(),
+        kehikko: /*#__PURE__*/ z.number().int().optional(),
         /**
          * 2.133.0. Which INSTANCE the string is for: the `context.instance.key` this page was last told. A host
          * that keeps state per instance files it there, and reads `kehikko` only when this is absent (a client
          * before 2.133.0), as the instance of the space that kehikko is shown for. `kehikko` is deprecated for
          * filing and still sent beside it for a host before 2.133.0, which strips this.
          */
-        instance: z.string().max(LIMITS.SPACE_DEPTH * (LIMITS.EPIC_SLUG + 1) + 64).regex(INSTANCE_KEY).optional(),
+        instance: /*#__PURE__*/ z.string().max(LIMITS.SPACE_DEPTH * (LIMITS.EPIC_SLUG + 1) + 64).regex(INSTANCE_KEY).optional(),
     }),
-    'stage.report': z.object({
+    'stage.report': /*#__PURE__*/ z.object({
         ref,
-        stage: z.enum(REPORTED_STAGES),
+        stage: /*#__PURE__*/ z.enum(REPORTED_STAGES),
         /**
          * A line a person reads beside the report. REFUSED rather than clipped when it is too long:
          * what is stored is what was sent.
          */
-        note: z.string().max(LIMITS.MESSAGE).default(''),
+        note: /*#__PURE__*/ z.string().max(LIMITS.MESSAGE).default(''),
     }),
     /**
      * Mark one reference, or take a mark back with `value: null`. `target` is the other ref for
      * `duplicate` and `superseded`, and refused for `done` and `wont-do`. `by` and `at` are not here:
      * who pressed and when are the host's own facts.
      */
-    'disposition.set': z
+    'disposition.set': /*#__PURE__*/ z
         .object({
         ref,
-        value: z.enum(DISPOSITIONS).nullable(),
-        target: ref.optional(),
-        note: z.string().max(LIMITS.SUMMARY).default(''),
+        value: /*#__PURE__*/ z.enum(DISPOSITIONS).nullable(),
+        target: /*#__PURE__*/ ref.optional(),
+        note: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
     })
         .refine((p) => p.target === undefined || p.value === 'duplicate' || p.value === 'superseded', {
         message: 'only a duplicate or a superseded mark names another ref',
@@ -669,8 +669,8 @@ export const methodParams = {
      * `parts` (2.19.0) is no longer read (2.137.0): a scope is a space's whole subtree at any depth, so `epic`
      * already covers its parts and everything under them. Still accepted, so an older module's call parses.
      */
-    'tracker.get': z
-        .object({ ...trackerScope, detail: z.enum(TRACKER_DETAILS).default('summary'), parts: z.boolean().optional() })
+    'tracker.get': /*#__PURE__*/ z
+        .object({ ...trackerScope, detail: /*#__PURE__*/ z.enum(TRACKER_DETAILS).default('summary'), parts: /*#__PURE__*/ z.boolean().optional() })
         .refine(oneScope, { message: ONE_SCOPE })
         .refine((p) => p.detail === 'summary' || p.refs !== undefined, {
         message: 'detail is read a ref at a time, so ask for it by refs',
@@ -680,12 +680,12 @@ export const methodParams = {
      * Every module on the canvas is told through `context.tracker`. See `trackerRefreshResult`. A host joins a
      * refresh to one already running rather than starting a second.
      */
-    'tracker.refresh': z.object(trackerScope).refine(oneScope, { message: ONE_SCOPE }),
+    'tracker.refresh': /*#__PURE__*/ z.object(trackerScope).refine(oneScope, { message: ONE_SCOPE }),
     /**
      * The boards of the open project's sources and their columns, from the host's reading; answered at
      * once with `trackerColumnsResult`. Where each item stands is on its row (`column`). (2.6.0)
      */
-    'tracker.columns': z.object({}),
+    'tracker.columns': /*#__PURE__*/ z.object({}),
     /**
      * One image from an item's description or a comment, fetched by the host with the person's own
      * sign-in (2.101.0): `ref` is the item whose text holds it, `url` the image's `https:` address as
@@ -693,29 +693,29 @@ export const methodParams = {
      * image types in `TRACKER_IMAGE_TYPES`, at most `LIMITS.TRACKER_IMAGE_BYTES`; anything else is
      * `declined` with a reason (`trackerImageResult`). A page never loads an image address itself.
      */
-    'tracker.image': z.object({ ref, url: z.string().url().max(LIMITS.URL) }),
+    'tracker.image': /*#__PURE__*/ z.object({ ref, url: /*#__PURE__*/ z.string().url().max(LIMITS.URL) }),
     /**
      * This module's own material changed, for this epic or, with no epic, for no one epic in particular. The host
      * tells every container in the project through `context.content`, the caller's included. Whose material and
      * `at` are the host's facts, not params. Report AFTER the write has landed.
      */
-    'content.changed': z.object({ epic: epic.optional() }),
+    'content.changed': /*#__PURE__*/ z.object({ epic: /*#__PURE__*/ epic.optional() }),
     /**
      * Ask the host to make ONE edit to an epic's list of parts; answered with `partsSetResult`, which carries the
      * list as it then stands. Exactly one of `add`, `rename`, `move`, `remove`. `epic` is required: the edit is
      * written down, so it names what it is for. The HOST makes a new part's id (`partIdFor`), and no edit changes one.
      */
-    'parts.set': z
+    'parts.set': /*#__PURE__*/ z
         .object({
         epic,
         /** A new part, called `name`, placed by `after`. The answer's `id` is the id the host gave it. */
-        add: z.object({ name: partName, after }).optional(),
+        add: /*#__PURE__*/ z.object({ name: partName, after }).optional(),
         /** Another name for the part `id`. Its id, its place and everything filed under it stay. */
-        rename: z.object({ id: partId, name: partName }).optional(),
+        rename: /*#__PURE__*/ z.object({ id: partId, name: partName }).optional(),
         /** The part `id`, placed by `after`. */
-        move: z.object({ id: partId, after }).optional(),
+        move: /*#__PURE__*/ z.object({ id: partId, after }).optional(),
         /** The part `id` leaves the list. What modules filed under it is theirs and is not touched. */
-        remove: z.object({ id: partId }).optional(),
+        remove: /*#__PURE__*/ z.object({ id: partId }).optional(),
     })
         .refine((p) => [p.add, p.rename, p.move, p.remove].filter((one) => one !== undefined).length === 1, {
         message: 'parts.set makes one edit: name exactly one of add, rename, move or remove',
@@ -728,39 +728,39 @@ export const methodParams = {
      * never merges: an item absent from the list is gone, and `[]` is a real call that says nothing is going on.
      * Duplicate ids are refused. See `activity.ts`.
      */
-    'activity.set': z.object({ items: activityItemsSchema }),
-    'events.emit': z.object({
-        extension: z.string().min(1).max(LIMITS.EXTENSION),
+    'activity.set': /*#__PURE__*/ z.object({ items: activityItemsSchema }),
+    'events.emit': /*#__PURE__*/ z.object({
+        extension: /*#__PURE__*/ z.string().min(1).max(LIMITS.EXTENSION),
         /**
          * Unknown here, and checked against the named extension's own schema by whoever routes it; see
          * `./extensions.js`. So this method can carry an extension this version of the package has
          * never heard of.
          */
-        payload: z.unknown(),
+        payload: /*#__PURE__*/ z.unknown(),
     }),
     /**
      * 2.20.0. The rows of the host's record of traffic after `since` (a `seq`; 0 for all it keeps),
      * oldest first, at most `limit`. `sample: true` also asks the host to look at its processes'
      * connections, which it does only while such reads keep coming (`processes` in the answer).
      */
-    'traffic.read': z.object({
-        since: z.number().int().min(0).default(0),
-        limit: z.number().int().min(1).max(LIMITS.TRAFFIC_KEPT).default(1000),
-        sample: z.boolean().default(false),
+    'traffic.read': /*#__PURE__*/ z.object({
+        since: /*#__PURE__*/ z.number().int().min(0).default(0),
+        limit: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.TRAFFIC_KEPT).default(1000),
+        sample: /*#__PURE__*/ z.boolean().default(false),
     }),
     /**
      * 2.20.0. Calls this module made, each with its reason, added to the host's record as its own
      * (`reported: 'module'`). Sanitize first (`trafficTarget`); the host sanitizes again.
      */
-    'traffic.note': z.object({ calls: z.array(trafficNoteSchema).min(1).max(LIMITS.TRAFFIC_NOTE) }),
+    'traffic.note': /*#__PURE__*/ z.object({ calls: /*#__PURE__*/ z.array(trafficNoteSchema).min(1).max(LIMITS.TRAFFIC_NOTE) }),
     /**
      * 2.21.0. An epic's parts, each with what every module holds for it; answered with `partsGetResult`.
      * The same list `context.parts` carries, with `picked` false throughout: picking is a person's,
      * on one screen, and a server asking has none (a conversation's place says its picks).
      */
-    'parts.get': z.object({ epic }),
+    'parts.get': /*#__PURE__*/ z.object({ epic }),
     /** 2.21.0. Every disposition in the project; answered with `dispositionsGetResult`, as `context.dispositions`. */
-    'dispositions.get': z.object({}),
+    'dispositions.get': /*#__PURE__*/ z.object({}),
     /**
      * 2.41.0. A message from the session `token` names, answered with `messageSendResult`. Asked by a
      * module's SERVER (`SERVER_METHODS`); the project is the token's, never named. See `agent-messages.ts`.
@@ -788,7 +788,7 @@ export const methodParams = {
      * with `projectsMineResult`. Takes nothing: which module asks is who the host vouched for. Asked by a
      * module's server (`SERVER_METHODS`) or its page.
      */
-    'projects.mine': z.object({}),
+    'projects.mine': /*#__PURE__*/ z.object({}),
     /** 2.81.0. From a module's server: a notice to one session by its own id; answered with `messageSendResult`. */
     'messages.notifySession': messageNotifySessionParams,
     /** 2.81.0. From a module's server or page: who provides a service here; answered with `servicesFindResult`. See `services.ts`. */
@@ -845,7 +845,7 @@ export const methodParams = {
      * the top. Only the asker's own settings, so there is no module id. Honoured only on the person's
      * fresh press in the page. Answered with `settingsOpenResult`.
      */
-    'settings.open': z.object({ key: settingKeySchema.optional() }),
+    'settings.open': /*#__PURE__*/ z.object({ key: /*#__PURE__*/ settingKeySchema.optional() }),
     /**
      * 2.119.0. From a page or a server (`SERVER_METHODS`, naming its project): whose turn each step of the epic is;
      * answered with `stepsStatusResult`. Worked out on every ask (`stepsStatusOf`); nothing of it is stored.
@@ -900,10 +900,10 @@ export const methodParams = {
  * the reader ended up, null when the host did not move or moved within the open epic.
  */
 export const NAVIGATION_OUTCOMES = ['moved', 'declined', 'no-such-target'];
-export const navigationResult = z.object({
-    outcome: z.enum(NAVIGATION_OUTCOMES),
-    epic: z.string().regex(EPIC_SLUG).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const navigationResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(NAVIGATION_OUTCOMES),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * What became of a `view.fold`; all four are `ok: true`. `changed`: at least one container was folded or
@@ -917,11 +917,11 @@ export const FOLD_OUTCOMES = ['changed', 'unchanged', 'declined', 'no-such-conta
  * that puts things back leaves out any container whose `folded` in `context.containers` has moved
  * since, because a person moved it.
  */
-export const foldResult = z.object({
-    outcome: z.enum(FOLD_OUTCOMES),
-    folded: z.array(z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
-    unfolded: z.array(z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const foldResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(FOLD_OUTCOMES),
+    folded: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
+    unfolded: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(MODULE_ID)).max(LIMITS.CONTAINERS).default([]),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * 2.90.0. What became of a `settings.open`. `opened`: the host shows the module's settings now, at
@@ -930,9 +930,9 @@ export const foldResult = z.object({
  * `why` says so in words a person reads.
  */
 export const SETTINGS_OPEN_OUTCOMES = ['opened', 'declined'];
-export const settingsOpenResult = z.object({
-    outcome: z.enum(SETTINGS_OPEN_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const settingsOpenResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(SETTINGS_OPEN_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * 2.58.0. What became of a `view.expand`; all four are `ok: true`. `expanded`: the container is shown
@@ -941,9 +941,9 @@ export const settingsOpenResult = z.object({
  * open kehikko) and `why` says so.
  */
 export const EXPAND_OUTCOMES = ['expanded', 'shrunk', 'unchanged', 'declined'];
-export const expandResult = z.object({
-    outcome: z.enum(EXPAND_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const expandResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(EXPAND_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * What became of a `parts.set`; all four are `ok: true`. `changed`: the list is different now. `unchanged`:
@@ -956,33 +956,33 @@ export const PARTS_SET_OUTCOMES = ['changed', 'unchanged', 'declined', 'no-such-
  * has no such epic to answer about). `id` is the part the call was about: for `add`, the id the host
  * made; null when nothing was. A refusal's sentence is `why`, for a person to read.
  */
-export const partsSetResult = z.object({
-    outcome: z.enum(PARTS_SET_OUTCOMES),
-    parts: partListSchema.default([]),
-    id: z.string().regex(PART_ID).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const partsSetResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(PARTS_SET_OUTCOMES),
+    parts: /*#__PURE__*/ partListSchema.default([]),
+    id: /*#__PURE__*/ z.string().regex(PART_ID).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * What became of an `activity.set`; both are `ok: true`. `taken`: the host holds the list as sent. `declined`:
  * it will not, right now (`why` says so). `taken` is how many items it holds.
  */
 export const ACTIVITY_SET_OUTCOMES = ['taken', 'declined'];
-export const activitySetResult = z.object({
-    outcome: z.enum(ACTIVITY_SET_OUTCOMES),
-    taken: z.number().int().min(0).max(LIMITS.ACTIVITY_ITEMS).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const activitySetResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(ACTIVITY_SET_OUTCOMES),
+    taken: /*#__PURE__*/ z.number().int().min(0).max(LIMITS.ACTIVITY_ITEMS).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     /**
      * 1.8.0. `true`: this host files each item under the project its `project` names, and holds a list that
      * carries `project` as the module's complete list across every project (an item absent from it is gone
      * wherever it was). A module may then report every project's things from one page. Absent: it does not,
      * and every item is filed under the project open now.
      */
-    projects: z.boolean().optional(),
+    projects: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.142.0. `true`: this host takes a place of Root (`space: []`, `placeIsRoot`) on an item. Absent: it does not
      * (a host before 2.142.0 refuses the whole list for one), and the protocol's client leaves such a space out.
      */
-    roots: z.boolean().optional(),
+    roots: /*#__PURE__*/ z.boolean().optional(),
 });
 /**
  * 2.13.0. What became of a `location.set`; all three are `ok: true`. `taken`: `context.location` is it now
@@ -990,9 +990,9 @@ export const activitySetResult = z.object({
  * not keep it — pick the change with `selection.set` and point again. `declined`: the host will not, right now.
  */
 export const LOCATION_SET_OUTCOMES = ['taken', 'not-selected', 'declined'];
-export const locationSetResult = z.object({
-    outcome: z.enum(LOCATION_SET_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const locationSetResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(LOCATION_SET_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * 2.16.0. What became of an `address.open`; all three are `ok: true`. `shown`: a module on this kehikko
@@ -1002,27 +1002,27 @@ export const locationSetResult = z.object({
  * says so); the sender may fall back to what it did before, on a person's press.
  */
 export const ADDRESS_OPEN_OUTCOMES = ['shown', 'offered', 'declined'];
-export const addressOpenResult = z.object({
-    outcome: z.enum(ADDRESS_OPEN_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const addressOpenResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(ADDRESS_OPEN_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * The least an `epics.list` can answer with. `slug` is required: it is the argument to every other
  * call. `title` and `project` are optional and bounded. Every other field passes through untouched.
  * There is no bound on how many epics come back.
  */
-export const epicSpine = z
+export const epicSpine = /*#__PURE__*/ z
     .object({
-    slug: z.string().regex(EPIC_SLUG),
-    title: z.string().max(LIMITS.TITLE).optional(),
-    project: z.string().max(LIMITS.PROJECT).nullable().optional(),
+    slug: /*#__PURE__*/ z.string().regex(EPIC_SLUG),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+    project: /*#__PURE__*/ z.string().max(LIMITS.PROJECT).nullable().optional(),
 })
     .passthrough();
-export const epicsListResult = z.object({ epics: z.array(epicSpine) }).passthrough();
+export const epicsListResult = /*#__PURE__*/ z.object({ epics: /*#__PURE__*/ z.array(epicSpine) }).passthrough();
 /** 2.21.0. `parts.get`'s answer: the epic's parts in order, each with what the modules hold (`partsSchema`). */
-export const partsGetResult = z.object({ parts: partsSchema });
+export const partsGetResult = /*#__PURE__*/ z.object({ parts: partsSchema });
 /** 2.21.0. `dispositions.get`'s answer: the project's marks, as `context.dispositions` carries them. */
-export const dispositionsGetResult = z.object({ dispositions: z.array(dispositionSchema).max(LIMITS.DISPOSITIONS) });
+export const dispositionsGetResult = /*#__PURE__*/ z.object({ dispositions: /*#__PURE__*/ z.array(dispositionSchema).max(LIMITS.DISPOSITIONS) });
 /**
  * What became of a `projects.pick`; all three are `ok: true`. `picked`: `project` says which. `cancelled`: the
  * picker was closed without choosing. `declined`: the host would not ask, also its answer when it has no
@@ -1034,10 +1034,10 @@ export const PICK_OUTCOMES = ['picked', 'cancelled', 'declined'];
  * `path` is absolute and resolved; `name` is what the host calls it and is never a path. `id` (2.1.0)
  * is its `PROJECT_ID`, as `context.projectId`; absent from an older host, and then the path is the key.
  */
-export const pickedProject = z.object({
-    path: z.string().min(1).max(LIMITS.PATH),
-    name: z.string().max(LIMITS.PROJECT).default(''),
-    id: z.string().regex(PROJECT_ID).optional(),
+export const pickedProject = /*#__PURE__*/ z.object({
+    path: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH),
+    name: /*#__PURE__*/ z.string().max(LIMITS.PROJECT).default(''),
+    id: /*#__PURE__*/ z.string().regex(PROJECT_ID).optional(),
 });
 /**
  * 2.76.0. `projects.mine`'s answer: the person's projects, in the host's order, in which the asking
@@ -1045,18 +1045,18 @@ export const pickedProject = z.object({
  * gone, never one the host only opened by itself (the unpicked home folder). Empty is a true answer:
  * the module keeps nothing in any project the person has.
  */
-export const projectsMineResult = z.object({
-    projects: z.array(pickedProject).max(LIMITS.PROJECTS_KNOWN).default([]),
+export const projectsMineResult = /*#__PURE__*/ z.object({
+    projects: /*#__PURE__*/ z.array(pickedProject).max(LIMITS.PROJECTS_KNOWN).default([]),
 });
-export const projectPickResult = z.object({
-    outcome: z.enum(PICK_OUTCOMES),
+export const projectPickResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(PICK_OUTCOMES),
     /**
      * Null unless `outcome` is `picked`, and a module should check the outcome
      * rather than the field. A host that filled this in beside `cancelled` would
      * be answering a question nobody was allowed to ask.
      */
-    project: pickedProject.nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+    project: /*#__PURE__*/ pickedProject.nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * The answers this package describes, by method. Partial: absence means UNSPECIFIED, not empty, so

@@ -30,26 +30,26 @@ export const runEnded = (state) => state === 'passed' || state === 'failed' || s
  */
 export const RUN_RESULT_KINDS = ['push', 'verify', 'review', 'other'];
 /** Milliseconds since the epoch. */
-const instant = z.number().int().min(0);
+const instant = /*#__PURE__*/ z.number().int().min(0);
 /**
  * One run, as its publisher says it. `id` is the publisher's and unique within its file. `label` is
  * what the run is, in the asker's words ("pre-push monorepo", "bun test"): the same label on the same
  * ref is the same CHECK run again, and a reader takes the newest (`latestRuns`). `refs` are the work it
  * is for, spelled as the tracker reading spells them (`!3907`, `gh#12`); `[]` for none.
  */
-export const runResultSchema = z.object({
-    id: z.string().min(1).max(LIMITS.RUN_ID),
-    label: z.string().min(1).max(LIMITS.RUN_LABEL),
-    kind: z.enum(RUN_RESULT_KINDS).catch('other'),
-    refs: z.array(ref).max(LIMITS.RUN_REFS).default([]),
+export const runResultSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().min(1).max(LIMITS.RUN_ID),
+    label: /*#__PURE__*/ z.string().min(1).max(LIMITS.RUN_LABEL),
+    kind: /*#__PURE__*/ z.enum(RUN_RESULT_KINDS).catch('other'),
+    refs: /*#__PURE__*/ z.array(ref).max(LIMITS.RUN_REFS).default([]),
     /** The epic the run was asked for from, or null. */
-    epic: z.string().regex(EPIC_SLUG).nullable().catch(null).default(null),
-    state: z.enum(RUN_RESULT_STATES),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().catch(null).default(null),
+    state: /*#__PURE__*/ z.enum(RUN_RESULT_STATES),
     queuedAt: instant,
-    startedAt: instant.nullable().default(null),
-    finishedAt: instant.nullable().default(null),
+    startedAt: /*#__PURE__*/ instant.nullable().default(null),
+    finishedAt: /*#__PURE__*/ instant.nullable().default(null),
     /** The exit code of an ended run, or null (still going, cancelled before it started, or ended by a signal). */
-    exit: z.number().int().nullable().default(null),
+    exit: /*#__PURE__*/ z.number().int().nullable().default(null),
 });
 /**
  * The runs in one `runs.json`, read off anything: each entry through `runResultSchema`, junk costing

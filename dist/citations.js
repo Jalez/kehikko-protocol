@@ -10,13 +10,13 @@
  */
 export const CITE_STATUSES = ['holds', 'ambiguous', 'adrift', 'unreadable'];
 const LABEL = '[A-Za-z0-9_-]{1,20}';
-const SOURCE_LINE = new RegExp(`^\\[\\^(${LABEL})\\]:[ \\t]*([^|]+?)[ \\t]*\\|[ \\t]*"(.*)"[ \\t]*$`);
+const SOURCE_LINE = /*#__PURE__*/ new RegExp(`^\\[\\^(${LABEL})\\]:[ \\t]*([^|]+?)[ \\t]*\\|[ \\t]*"(.*)"[ \\t]*$`);
 /**
  * A citation marker in a text: `[^label]`, not followed by `:` (which would be
  * a source line). Global, for `matchAll` and `replace`; do not `exec` or
  * `test` it, which would leave its `lastIndex` behind for the next caller.
  */
-export const CITE_MARKER = new RegExp(`\\[\\^(${LABEL})\\](?!:)`, 'g');
+export const CITE_MARKER = /*#__PURE__*/ new RegExp(`\\[\\^(${LABEL})\\](?!:)`, 'g');
 /**
  * One `[^label]: path | "quote"` line, or null when it is not one. The path
  * ends at the first bar and the quote at the last quote mark, so a quote may
@@ -80,7 +80,7 @@ export function normaliseQuote(quote) {
     return quote.replace(/\s+/g, ' ').trim();
 }
 const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const encoder = new TextEncoder();
+const encoder = /*#__PURE__*/ new TextEncoder();
 const bytes = (text) => encoder.encode(text).length;
 function lineOf(text, at) {
     let line = 1;

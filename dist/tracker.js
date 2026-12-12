@@ -47,28 +47,28 @@ export const LINK_RELATIONS = ['closes', 'closed-by'];
  * ticket. GitHub has no such types.
  */
 export const WORK_ITEM_TYPES = ['task', 'incident', 'test_case', 'requirement', 'objective', 'key_result', 'epic', 'ticket'];
-const instant = z.string().datetime({ offset: true });
-const word = z.string().max(LIMITS.TRACKER_WORD);
-const person = z.string().min(1).max(LIMITS.TRACKER_PERSON);
-export const trackerLinkSchema = z.object({
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
+const word = /*#__PURE__*/ z.string().max(LIMITS.TRACKER_WORD);
+const person = /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_PERSON);
+export const trackerLinkSchema = /*#__PURE__*/ z.object({
     /** The other ref, spelled the way `spellTrackerRef` spells it. */
     ref,
-    relation: z.enum(LINK_RELATIONS),
+    relation: /*#__PURE__*/ z.enum(LINK_RELATIONS),
     /**
      * On a `closed-by` link (2.100.0): where the closing change stands — `open`, `merged` or `closed`
      * without merging. It is what lets an issue say "closing in !56" while that change is still open,
      * even when the change's own row is not in the reading. Absent when the host did not know (an
      * older host; a change it never read); dropped, not fatal, when it does not parse.
      */
-    state: z.enum(TRACKER_STATES).optional().catch(undefined),
+    state: /*#__PURE__*/ z.enum(TRACKER_STATES).optional().catch(undefined),
     /** On a `closed-by` link to an open change (2.100.0): whether that change is a draft. Absent when unknown. */
-    draft: z.boolean().optional().catch(undefined),
+    draft: /*#__PURE__*/ z.boolean().optional().catch(undefined),
 });
 /** One file a change touched. Counts are absent where the tracker did not say. */
-export const trackerFileSchema = z.object({
-    path: z.string().min(1).max(LIMITS.PATH),
-    additions: z.number().int().min(0).optional(),
-    deletions: z.number().int().min(0).optional(),
+export const trackerFileSchema = /*#__PURE__*/ z.object({
+    path: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH),
+    additions: /*#__PURE__*/ z.number().int().min(0).optional(),
+    deletions: /*#__PURE__*/ z.number().int().min(0).optional(),
 });
 /**
  * What a comment in a ref's `detail` is (2.98.0). `comment`: a comment on the item's conversation.
@@ -82,51 +82,51 @@ export const COMMENT_KINDS = ['comment', 'review', 'line'];
  * Markdown without raw HTML, never as markup the tracker sent. A tracker's own notes about the
  * item (GitLab's system notes: "changed the description", "added 1 commit") are not comments.
  */
-export const trackerCommentSchema = z.object({
+export const trackerCommentSchema = /*#__PURE__*/ z.object({
     /** The tracker's id for it, as a string; unique within the item. */
-    id: z.string().min(1).max(LIMITS.TRACKER_WORD),
-    kind: z.enum(COMMENT_KINDS).default('comment'),
+    id: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_WORD),
+    kind: /*#__PURE__*/ z.enum(COMMENT_KINDS).default('comment'),
     /** Who wrote it, by login. Absent when the tracker named nobody (a deleted account). */
-    login: person.optional(),
+    login: /*#__PURE__*/ person.optional(),
     /** Their display name, when the tracker gave one. */
-    name: person.optional(),
+    name: /*#__PURE__*/ person.optional(),
     at: instant,
     /** When it was last edited, when the tracker says it was. */
-    editedAt: instant.optional(),
-    body: z.string().max(LIMITS.TRACKER_COMMENT).default(''),
-    bodyClipped: z.boolean().default(false),
+    editedAt: /*#__PURE__*/ instant.optional(),
+    body: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_COMMENT).default(''),
+    bodyClipped: /*#__PURE__*/ z.boolean().default(false),
     /** Where a person reads it on its tracker, `https:`, when the host could spell one. */
-    url: z.string().max(LIMITS.URL).optional().catch(undefined),
+    url: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
     /** On a `line` comment: the file of the change it is on. */
-    path: z.string().max(LIMITS.PATH).optional(),
+    path: /*#__PURE__*/ z.string().max(LIMITS.PATH).optional(),
     /** On a `review`: what the review said, in `REVIEWER_STATES`' words (`approved`, `changes`, `commented`). */
-    verdict: z.enum(['approved', 'changes', 'commented']).optional(),
+    verdict: /*#__PURE__*/ z.enum(['approved', 'changes', 'commented']).optional(),
     /**
      * 2.109.0. True when the tracker says an automated account wrote it (GitHub's `Bot` author, GitLab's
      * `bot` user or its access-token bot accounts: a CI report, a code scanner, a dependency updater), so a module can show it apart from
      * what people said. Absent when the tracker said nothing either way; never guessed from a name.
      */
-    bot: z.boolean().optional().catch(undefined),
+    bot: /*#__PURE__*/ z.boolean().optional().catch(undefined),
 });
 /**
  * One check of a change's head commit (2.98.0): a GitHub check run or commit status, or a job of
  * a GitLab merge request's head pipeline. `state` in the same words as the row's `pipeline`.
  */
-export const trackerCheckSchema = z.object({
-    name: z.string().min(1).max(LIMITS.TRACKER_LABEL),
-    state: z.enum(PIPELINE_STATES),
+export const trackerCheckSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_LABEL),
+    state: /*#__PURE__*/ z.enum(PIPELINE_STATES),
     /** Where a person sees it on its tracker, `https:`, when the host could spell one. */
-    url: z.string().max(LIMITS.URL).optional().catch(undefined),
+    url: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
     /** When its state last moved: finished, else started, else made. */
-    at: instant.optional().catch(undefined),
+    at: /*#__PURE__*/ instant.optional().catch(undefined),
     /** GitLab: the stage the job is in. */
-    stage: z.string().max(LIMITS.TRACKER_LABEL).optional(),
+    stage: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_LABEL).optional(),
 });
 /** The milestone an item is in (2.98.0). `dueOn` is a calendar date, `YYYY-MM-DD`, when it has one. */
-export const trackerMilestoneSchema = z.object({
-    title: z.string().min(1).max(LIMITS.TITLE),
-    url: z.string().max(LIMITS.URL).optional().catch(undefined),
-    dueOn: z
+export const trackerMilestoneSchema = /*#__PURE__*/ z.object({
+    title: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
+    url: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
+    dueOn: /*#__PURE__*/ z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
         .optional()
@@ -136,62 +136,62 @@ export const trackerMilestoneSchema = z.object({
  * Where a change from a fork comes from (2.98.0): the fork's repository and its branch. The row's
  * `headBranch` is left out for such a change, since no change here can target it; this says it.
  */
-export const trackerForkSchema = z.object({
-    repo: z.string().min(1).max(LIMITS.TRACKER_REPO),
-    branch: z.string().min(1).max(LIMITS.BRANCH),
+export const trackerForkSchema = /*#__PURE__*/ z.object({
+    repo: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_REPO),
+    branch: /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH),
 });
 /**
  * What `detail: 'detail'` adds. Present on a row only when it was asked for
  * and has been read; a summary row has no `detail` at all, which is not the
  * same as a detail with an empty body.
  */
-export const trackerDetailSchema = z.object({
+export const trackerDetailSchema = /*#__PURE__*/ z.object({
     /** The description, as written. Clipped at `TRACKER_BODY`, and `bodyClipped` says so. */
-    body: z.string().max(LIMITS.TRACKER_BODY).default(''),
-    bodyClipped: z.boolean().default(false),
+    body: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_BODY).default(''),
+    bodyClipped: /*#__PURE__*/ z.boolean().default(false),
     /** For a change: the files it touches. Empty for an issue. */
-    files: z.array(trackerFileSchema).max(LIMITS.TRACKER_FILES).default([]),
+    files: /*#__PURE__*/ z.array(trackerFileSchema).max(LIMITS.TRACKER_FILES).default([]),
     /** More files than `TRACKER_FILES` were touched, and the list stops there. */
-    filesClipped: z.boolean().default(false),
+    filesClipped: /*#__PURE__*/ z.boolean().default(false),
     /** For a change: the commit the pipeline and the review are about. */
-    headSha: z.string().max(LIMITS.TRACKER_WORD).nullable().optional(),
+    headSha: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_WORD).nullable().optional(),
     /** For a change: who approved it, by name. */
-    approvedBy: z.array(person).max(LIMITS.TRACKER_PEOPLE).optional(),
+    approvedBy: /*#__PURE__*/ z.array(person).max(LIMITS.TRACKER_PEOPLE).optional(),
     /**
      * The item's milestone (2.98.0). Absent when it has none or the host did not read it; an older
      * host never sends it. Dropped, not fatal, when it does not parse.
      */
-    milestone: trackerMilestoneSchema.optional().catch(undefined),
+    milestone: /*#__PURE__*/ trackerMilestoneSchema.optional().catch(undefined),
     /**
      * The newest comments on the item, oldest first, at most `LIMITS.TRACKER_COMMENTS` (2.98.0):
      * its conversation, reviews with words, and on a change the comments on its lines. Absent when
      * the host did not read them; empty when there are none. Dropped, not fatal, when it does not parse.
      */
-    comments: z.array(trackerCommentSchema).max(LIMITS.TRACKER_COMMENTS).optional().catch(undefined),
+    comments: /*#__PURE__*/ z.array(trackerCommentSchema).max(LIMITS.TRACKER_COMMENTS).optional().catch(undefined),
     /**
      * How many comments the item has in all, by the tracker's count (2.98.0). More than
      * `comments.length` when the thread is longer than what is carried; the rest is on the tracker.
      */
-    commentCount: z.number().int().min(0).optional().catch(undefined),
+    commentCount: /*#__PURE__*/ z.number().int().min(0).optional().catch(undefined),
     /**
      * For a change: the checks of its head commit, or the jobs of its head pipeline (2.98.0), in the
      * tracker's order. Absent when none ran or the host did not read them. Dropped, not fatal, when it
      * does not parse.
      */
-    checks: z.array(trackerCheckSchema).max(LIMITS.TRACKER_CHECKS).optional().catch(undefined),
+    checks: /*#__PURE__*/ z.array(trackerCheckSchema).max(LIMITS.TRACKER_CHECKS).optional().catch(undefined),
     /**
      * For a change: how many approvals its tracker's rule asks for and how many it has (2.101.0), so
      * "1 of 2" is a fact the host read. Absent when the change has no approval rule, from an older
      * host and where the host did not read it; dropped, not fatal, when it does not parse.
      */
-    approvals: z
-        .object({ given: z.number().int().min(0).max(999), required: z.number().int().min(1).max(999) })
+    approvals: /*#__PURE__*/ z
+        .object({ given: /*#__PURE__*/ z.number().int().min(0).max(999), required: /*#__PURE__*/ z.number().int().min(1).max(999) })
         .optional()
         .catch(undefined),
     /** More checks than `TRACKER_CHECKS` ran, and the list stops there. (2.98.0) */
-    checksClipped: z.boolean().optional().catch(undefined),
+    checksClipped: /*#__PURE__*/ z.boolean().optional().catch(undefined),
     /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
-    fork: trackerForkSchema.optional().catch(undefined),
+    fork: /*#__PURE__*/ trackerForkSchema.optional().catch(undefined),
     /** When this detail was read, which may be earlier than the row's `readAt`. */
     readAt: instant,
 });
@@ -200,13 +200,13 @@ export const trackerDetailSchema = z.object({
  * option, or a GitLab issue board and the list whose label the item carries. `board` is the
  * board's title, `name` the column. A closed item on a GitLab board is in its Closed list. (2.6.0)
  */
-export const trackerColumnSchema = z.object({
+export const trackerColumnSchema = /*#__PURE__*/ z.object({
     /** The column: a GitHub Project's Status option, or a GitLab board list's label (`Closed` for a closed item). */
-    name: z.string().min(1).max(LIMITS.TRACKER_LABEL),
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_LABEL),
     /** The board's title: a GitHub Project v2 title, or a GitLab board name. */
-    board: z.string().min(1).max(LIMITS.TITLE),
+    board: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
     /** Where the board is, when the tracker said. */
-    boardUrl: z.string().max(LIMITS.URL).optional(),
+    boardUrl: /*#__PURE__*/ z.string().max(LIMITS.URL).optional(),
 });
 /**
  * Where one reviewer of a change stands (2.7.0). `requested`: asked and not yet reviewed (a GitHub
@@ -221,33 +221,33 @@ export const REVIEWER_STATES = ['requested', 'approved', 'changes', 'commented']
  */
 export const MY_ROLES = ['reviewer-asked', 'reviewer-done', 'author', 'assignee'];
 /** One reviewer of a change, by login. `name` is the display name when the tracker gave one. (2.7.0) */
-export const trackerReviewerSchema = z.object({
+export const trackerReviewerSchema = /*#__PURE__*/ z.object({
     login: person,
-    name: person.optional(),
-    state: z.enum(REVIEWER_STATES),
+    name: /*#__PURE__*/ person.optional(),
+    state: /*#__PURE__*/ z.enum(REVIEWER_STATES),
     /**
      * When their latest review was submitted: the approval, the changes requested or the review that
      * made `state` (2.67.0). Absent for `requested` with no review, and where the tracker did not say.
      * Dropped, not fatal, when it does not parse.
      */
-    reviewedAt: instant.optional().catch(undefined),
+    reviewedAt: /*#__PURE__*/ instant.optional().catch(undefined),
     /**
      * The latest thing they did on the item among what the host read (2.67.0): a comment, a note in a
      * thread, a review or an approval. A reviewer still `requested` who has commented has started.
      * Absent when the host read nothing of theirs, which is not "has done nothing": a host reads a
      * bounded number of the newest notes. Dropped, not fatal, when it does not parse.
      */
-    activeAt: instant.optional().catch(undefined),
+    activeAt: /*#__PURE__*/ instant.optional().catch(undefined),
     /**
      * The unresolved review threads they started (2.67.0). Only when the host read every thread on the
      * change; absent otherwise. Dropped, not fatal, when it does not parse.
      */
-    openThreads: z.number().int().min(0).optional().catch(undefined),
+    openThreads: /*#__PURE__*/ z.number().int().min(0).optional().catch(undefined),
 });
 /** A change's review discussions: those that can be resolved, counted by whether they are. (2.7.0) */
-export const trackerDiscussionsSchema = z.object({
-    resolved: z.number().int().min(0),
-    unresolved: z.number().int().min(0),
+export const trackerDiscussionsSchema = /*#__PURE__*/ z.object({
+    resolved: /*#__PURE__*/ z.number().int().min(0),
+    unresolved: /*#__PURE__*/ z.number().int().min(0),
 });
 /**
  * What the latest activity on an item was (2.8.0). `comment`: a comment or a review note; `review`: a
@@ -260,33 +260,33 @@ export const LAST_ACTIVITY_KINDS = ['comment', 'review', 'commit', 'state'];
  * commits and state changes (2.8.0). Absent when the host did not read them or could not tell who
  * did the latest one; the host never falls back to an earlier one.
  */
-export const trackerActivitySchema = z.object({
+export const trackerActivitySchema = /*#__PURE__*/ z.object({
     /** Who did it, by login on the row's tracker. */
     login: person,
     at: instant,
-    kind: z.enum(LAST_ACTIVITY_KINDS),
+    kind: /*#__PURE__*/ z.enum(LAST_ACTIVITY_KINDS),
     /**
      * Whether it was the person, worked out by the host the way it works out `myRoles`. Absent when the
      * host does not know who the person is there: a module then cannot tell, and does not guess.
      */
-    mine: z.boolean().optional(),
+    mine: /*#__PURE__*/ z.boolean().optional(),
     /**
      * On `commit`: how many commits that push added, when the tracker said (2.67.0). Dropped, not
      * fatal, when it does not parse.
      */
-    commits: z.number().int().min(1).optional().catch(undefined),
+    commits: /*#__PURE__*/ z.number().int().min(1).optional().catch(undefined),
     /**
      * On `comment`: the file a comment on a change's diff is on, as the change spells it (2.67.0).
      * Absent for a comment on the item as a whole. Dropped, not fatal, when it does not parse.
      */
-    path: z.string().min(1).max(LIMITS.PATH).optional().catch(undefined),
+    path: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH).optional().catch(undefined),
     /** On `comment` with a `path`: the line of the new file it is on, else of the old (2.67.0). */
-    line: z.number().int().min(1).optional().catch(undefined),
+    line: /*#__PURE__*/ z.number().int().min(1).optional().catch(undefined),
     /**
      * On `review`: what the review said (2.67.0) — `approved`, `changes` requested, or `commented`.
      * The same words as a reviewer's `state`. Dropped, not fatal, when it does not parse.
      */
-    verdict: z.enum(['approved', 'changes', 'commented']).optional().catch(undefined),
+    verdict: /*#__PURE__*/ z.enum(['approved', 'changes', 'commented']).optional().catch(undefined),
     /**
      * 2.111.0. True when the tracker says an automated account did it (GitHub's `Bot` actor, GitLab's
      * `bot` user or its access-token bot accounts: a CI report, a code scanner, a dependency updater), so
@@ -294,9 +294,9 @@ export const trackerActivitySchema = z.object({
      * when the tracker said nothing either way; never guessed from a name. Dropped, not fatal, when it
      * does not parse.
      */
-    bot: z.boolean().optional().catch(undefined),
+    bot: /*#__PURE__*/ z.boolean().optional().catch(undefined),
 });
-const branch = z.string().min(1).max(LIMITS.BRANCH);
+const branch = /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH);
 /**
  * Where a change sits in a stack of changes (2.8.0): changes in one repository, each targeting the
  * branch the one below it comes from. Worked out by the host across its reading, open changes only.
@@ -304,10 +304,10 @@ const branch = z.string().min(1).max(LIMITS.BRANCH);
  * is this one's head branch, more than one where the stack forks. At least one of the two is there.
  * The whole stack is found by following `below` down and `above` up through the reading's rows.
  */
-export const trackerStackSchema = z
+export const trackerStackSchema = /*#__PURE__*/ z
     .object({
-    below: ref.optional(),
-    above: z.array(ref).max(LIMITS.TRACKER_LINKS).default([]),
+    below: /*#__PURE__*/ ref.optional(),
+    above: /*#__PURE__*/ z.array(ref).max(LIMITS.TRACKER_LINKS).default([]),
 })
     .refine((s) => s.below !== undefined || s.above.length > 0, {
     message: 'A stack link names the change below or one above.',
@@ -325,7 +325,7 @@ export function isHttpsUrl(value) {
     }
 }
 /** A person's picture: an absolute `https:` URL, at most `LIMITS.URL` long. (2.10.0) */
-export const avatarUrlSchema = z
+export const avatarUrlSchema = /*#__PURE__*/ z
     .string()
     .max(LIMITS.URL)
     .refine(isHttpsUrl, { message: 'An avatar is an absolute https: URL.' });
@@ -335,10 +335,10 @@ export const avatarUrlSchema = z
  * (a host makes a relative one absolute against the tracker's host, and drops one it cannot). An
  * entry says at least one of the two.
  */
-export const trackerPersonSchema = z
+export const trackerPersonSchema = /*#__PURE__*/ z
     .object({
-    name: person.optional(),
-    avatarUrl: avatarUrlSchema.optional(),
+    name: /*#__PURE__*/ person.optional(),
+    avatarUrl: /*#__PURE__*/ avatarUrlSchema.optional(),
 })
     .refine((p) => p.name !== undefined || p.avatarUrl !== undefined, {
     message: 'A person entry says a name or an avatar.',
@@ -348,52 +348,52 @@ export const trackerPersonSchema = z
  * related branches (named `<iid>-…`, as GitLab's "Create branch" names them). `url` is the branch on
  * its tracker, `https:`, when the host could spell one.
  */
-export const trackerBranchSchema = z.object({
+export const trackerBranchSchema = /*#__PURE__*/ z.object({
     name: branch,
-    url: z.string().max(LIMITS.URL).optional(),
+    url: /*#__PURE__*/ z.string().max(LIMITS.URL).optional(),
 });
 /** One ref, as the host last read it. Assignable to `Sighting` from `/facets`. */
-export const trackerRowSchema = z.object({
+export const trackerRowSchema = /*#__PURE__*/ z.object({
     /**
      * The ref this row answers for, spelled exactly as it was asked for or named in an epic (`gh#41`,
      * `!1848`, `gh:owner/repo#12`). Two spellings of one item are two rows with the same
      * `tracker`/`repo`/`number`.
      */
     ref,
-    tracker: z.enum(TRACKERS),
+    tracker: /*#__PURE__*/ z.enum(TRACKERS),
     /** The tracker's host: `github.com`, `gitlab.com`, `gitlab.example.org`. */
-    host: z.string().min(1).max(LIMITS.TRACKER_HOST),
+    host: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_HOST),
     /** `owner/repo` on GitHub, the full project path on GitLab. */
-    repo: z.string().min(1).max(LIMITS.TRACKER_REPO),
-    number: z.number().int().positive(),
-    kind: z.enum(TRACKER_KINDS),
-    state: z.enum(TRACKER_STATES),
-    title: z.string().max(LIMITS.TITLE),
-    url: z.string().max(LIMITS.URL),
+    repo: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_REPO),
+    number: /*#__PURE__*/ z.number().int().positive(),
+    kind: /*#__PURE__*/ z.enum(TRACKER_KINDS),
+    state: /*#__PURE__*/ z.enum(TRACKER_STATES),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    url: /*#__PURE__*/ z.string().max(LIMITS.URL),
     /**
      * GitHub's `stateReason` on an issue, as GitHub spells it: `COMPLETED`,
      * `NOT_PLANNED`, `DUPLICATE`, `REOPENED`. Absent where the tracker has none —
      * every GitLab row and every change. `deriveDisposition` reads it.
      */
-    stateReason: word.nullable().optional(),
+    stateReason: /*#__PURE__*/ word.nullable().optional(),
     /**
      * On an issue: whether a change that says it closes this one has merged —
      * GitLab's sign that a closed issue was done. Absent when nothing read says
      * either way. A change that only contributes to the issue (`contributedBy`)
      * never sets it.
      */
-    closedByMerge: z.boolean().optional(),
+    closedByMerge: /*#__PURE__*/ z.boolean().optional(),
     /** On a change: whether it is marked draft. */
-    draft: z.boolean().optional(),
-    labels: z.array(z.string().min(1).max(LIMITS.TRACKER_LABEL)).max(LIMITS.TRACKER_LABELS).default([]),
-    assignees: z.array(person).max(LIMITS.TRACKER_PEOPLE).default([]),
-    author: person.nullable().optional(),
-    createdAt: instant.nullable().optional(),
-    updatedAt: instant.nullable().optional(),
+    draft: /*#__PURE__*/ z.boolean().optional(),
+    labels: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_LABEL)).max(LIMITS.TRACKER_LABELS).default([]),
+    assignees: /*#__PURE__*/ z.array(person).max(LIMITS.TRACKER_PEOPLE).default([]),
+    author: /*#__PURE__*/ person.nullable().optional(),
+    createdAt: /*#__PURE__*/ instant.nullable().optional(),
+    updatedAt: /*#__PURE__*/ instant.nullable().optional(),
     /** Null on something still open; absent when the tracker did not say. */
-    closedAt: instant.nullable().optional(),
-    mergedAt: instant.nullable().optional(),
-    links: z.array(trackerLinkSchema).max(LIMITS.TRACKER_LINKS).default([]),
+    closedAt: /*#__PURE__*/ instant.nullable().optional(),
+    mergedAt: /*#__PURE__*/ instant.nullable().optional(),
+    links: /*#__PURE__*/ z.array(trackerLinkSchema).max(LIMITS.TRACKER_LINKS).default([]),
     /**
      * On a change: the issues it says it delivers part of without closing them (2.26.0) — "Part of
      * #12" or "Implements #12" in its description, or the forge listing it as related to the issue but
@@ -401,74 +401,74 @@ export const trackerRowSchema = z.object({
      * here. Absent from an older host and where nothing was read; dropped, not fatal, when it does
      * not parse.
      */
-    contributes: z.array(ref).max(LIMITS.TRACKER_LINKS).optional().catch(undefined),
+    contributes: /*#__PURE__*/ z.array(ref).max(LIMITS.TRACKER_LINKS).optional().catch(undefined),
     /**
      * On an issue: the changes that say they deliver part of it (2.26.0), the reverse of
      * `contributes`. Their merging never makes the issue closed or `closedByMerge`: the issue is
      * done when it is closed, or when a change in `links` as `closed-by` merges. Absent from an older
      * host and where nothing was read; dropped, not fatal, when it does not parse.
      */
-    contributedBy: z.array(ref).max(LIMITS.TRACKER_LINKS).optional().catch(undefined),
+    contributedBy: /*#__PURE__*/ z.array(ref).max(LIMITS.TRACKER_LINKS).optional().catch(undefined),
     /** On a change: its head pipeline. Absent on issues and where none ran or none was read. */
-    pipeline: z.enum(PIPELINE_STATES).optional(),
+    pipeline: /*#__PURE__*/ z.enum(PIPELINE_STATES).optional(),
     /**
      * On a change with a `pipeline`: where a person sees it on its tracker (2.34.0), `https:` — the
      * pipeline's own page where the tracker has one, else the change's checks page. Absent when the
      * host could not spell one; dropped, not fatal, when it does not parse.
      */
-    pipelineUrl: z.string().max(LIMITS.URL).optional().catch(undefined),
+    pipelineUrl: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
     /**
      * On a change with a `pipeline`: when its state last moved (2.34.0) — when it finished, else when
      * it started, else when it was made. Absent when the tracker did not say; dropped, not fatal,
      * when it does not parse.
      */
-    pipelineAt: instant.optional().catch(undefined),
+    pipelineAt: /*#__PURE__*/ instant.optional().catch(undefined),
     /** On a change: where its review stands. */
-    review: z.enum(REVIEW_STATES).optional(),
+    review: /*#__PURE__*/ z.enum(REVIEW_STATES).optional(),
     /**
      * Where the item stands on the project's board (2.6.0). Absent when it is on no board, when the
      * project has none, or when the host could not read boards (a GitHub token without `read:project`)
      * — absent says nothing about which. On several boards: the first of `columns`.
      */
-    column: trackerColumnSchema.optional(),
+    column: /*#__PURE__*/ trackerColumnSchema.optional(),
     /** Every board the item is on, `column` first. Present only when it is on more than one. (2.6.0) */
-    columns: z.array(trackerColumnSchema).max(LIMITS.TRACKER_BOARDS).optional(),
+    columns: /*#__PURE__*/ z.array(trackerColumnSchema).max(LIMITS.TRACKER_BOARDS).optional(),
     /**
      * On a change: its reviewers by login, asked and done (2.7.0). Absent when the host did not read
      * them; empty when nobody was asked and nobody reviewed.
      */
-    reviewers: z.array(trackerReviewerSchema).max(LIMITS.REVIEWERS).optional(),
+    reviewers: /*#__PURE__*/ z.array(trackerReviewerSchema).max(LIMITS.REVIEWERS).optional(),
     /** The author's login, beside `author` (which may be a display name). Null: the tracker named none. (2.7.0) */
-    authorLogin: person.nullable().optional(),
+    authorLogin: /*#__PURE__*/ person.nullable().optional(),
     /** The assignees' logins, beside `assignees`. (2.7.0) */
-    assigneeLogins: z.array(person).max(LIMITS.TRACKER_PEOPLE).optional(),
+    assigneeLogins: /*#__PURE__*/ z.array(person).max(LIMITS.TRACKER_PEOPLE).optional(),
     /**
      * The person's roles on this item, worked out by the host from who they are on this row's tracker
      * (2.7.0). Absent when the host does not know who the person is there; empty when they have none.
      */
-    myRoles: z
-        .array(z.enum(MY_ROLES))
+    myRoles: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.enum(MY_ROLES))
         .max(MY_ROLES.length)
         .refine((roles) => new Set(roles).size === roles.length, { message: 'A role is named once.' })
         .optional(),
     /** On a change: its resolvable review discussions, resolved and not. (2.7.0) */
-    discussions: trackerDiscussionsSchema.optional(),
+    discussions: /*#__PURE__*/ trackerDiscussionsSchema.optional(),
     /** On a change: when its head was last pushed, or its last commit's time where the tracker gives no push. (2.7.0) */
-    lastPushAt: instant.optional(),
+    lastPushAt: /*#__PURE__*/ instant.optional(),
     /** On a change: the branch it would merge into (GitHub's base, GitLab's target). (2.8.0) */
-    baseBranch: branch.optional(),
+    baseBranch: /*#__PURE__*/ branch.optional(),
     /**
      * On a change: the branch it comes from (GitHub's head, GitLab's source), when it lives in the
      * row's own repository. Absent for a change from a fork, whose branch no change here can target. (2.8.0)
      */
-    headBranch: branch.optional(),
+    headBranch: /*#__PURE__*/ branch.optional(),
     /**
      * On an open change: where it sits in a stack of open changes (2.8.0). Absent when it is in none, or
      * when the host did not read branches.
      */
-    stack: trackerStackSchema.optional(),
+    stack: /*#__PURE__*/ trackerStackSchema.optional(),
     /** The latest activity on the item and who did it (2.8.0). Absent when not read or not attributable. */
-    lastActivity: trackerActivitySchema.optional(),
+    lastActivity: /*#__PURE__*/ trackerActivitySchema.optional(),
     /**
      * The people the row names by login — `reviewers[].login`, `assigneeLogins`, `authorLogin`,
      * `lastActivity.login` — keyed by that login, with their display name and avatar where the
@@ -476,7 +476,7 @@ export const trackerRowSchema = z.object({
      * when the host did not read them; a login missing from it has nothing known. At most
      * `LIMITS.ROW_PEOPLE` entries.
      */
-    people: z
+    people: /*#__PURE__*/ z
         .record(person, trackerPersonSchema)
         .refine((m) => Object.keys(m).length <= LIMITS.ROW_PEOPLE, {
         message: `A row names at most ${LIMITS.ROW_PEOPLE} people.`,
@@ -488,38 +488,38 @@ export const trackerRowSchema = z.object({
      * configured type), and where the host could not read the type (an older GitLab). A module
      * that tells tasks from issues reads `workItem === 'task'`.
      */
-    workItem: z.enum(WORK_ITEM_TYPES).optional(),
+    workItem: /*#__PURE__*/ z.enum(WORK_ITEM_TYPES).optional(),
     /**
      * On an issue: the branches linked to it (2.19.0) — GitHub's Development branches, GitLab's
      * related branches. Absent when the host did not read them (an older host, a tracker that would
      * not say); empty when it read them and there are none. At most `LIMITS.TRACKER_BRANCHES`.
      */
-    branches: z.array(trackerBranchSchema).max(LIMITS.TRACKER_BRANCHES).optional(),
+    branches: /*#__PURE__*/ z.array(trackerBranchSchema).max(LIMITS.TRACKER_BRANCHES).optional(),
     /** When the host read this row. A scoped refresh moves some rows and not others. */
     readAt: instant,
-    detail: trackerDetailSchema.optional(),
+    detail: /*#__PURE__*/ trackerDetailSchema.optional(),
 });
 /** One place the host reads (per source, not per tracker), and how that went last time. */
-export const trackerSourceSchema = z.object({
-    tracker: z.enum(TRACKERS),
-    host: z.string().min(1).max(LIMITS.TRACKER_HOST),
-    repo: z.string().min(1).max(LIMITS.TRACKER_REPO),
+export const trackerSourceSchema = /*#__PURE__*/ z.object({
+    tracker: /*#__PURE__*/ z.enum(TRACKERS),
+    host: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_HOST),
+    repo: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_REPO),
     /**
      * Short spellings — `gh#41`, `gl#12`, `!7` — resolve to the default source of
      * their tracker. A project has at most one default per tracker.
      */
-    default: z.boolean().default(false),
+    default: /*#__PURE__*/ z.boolean().default(false),
     /** Whether its recent issues and changes are listed, beyond the refs somebody named. */
-    listed: z.boolean().default(false),
+    listed: /*#__PURE__*/ z.boolean().default(false),
     /** When this source was last read successfully. Null if it never has been. */
-    at: instant.nullable().default(null),
+    at: /*#__PURE__*/ instant.nullable().default(null),
     /**
      * Why the last read of this source failed, in a sentence a person can act
      * on, or null. A failure never blanks the rows the source last gave: they
      * stay, with their own `readAt`, and this says why they are not newer.
      */
-    error: z.string().max(LIMITS.REASON).nullable().default(null),
-    refreshing: z.boolean().default(false),
+    error: /*#__PURE__*/ z.string().max(LIMITS.REASON).nullable().default(null),
+    refreshing: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * Why a ref asked for has no row. `pending`: not read yet, a read has been started; ask again when
@@ -527,23 +527,23 @@ export const trackerSourceSchema = z.object({
  * tracker this project reads, or `readTrackerRef` cannot read it. `failed`: see `sources[].error`.
  */
 export const MISSING_REASONS = ['pending', 'not-found', 'no-tracker', 'failed'];
-export const trackerMissingSchema = z.object({
+export const trackerMissingSchema = /*#__PURE__*/ z.object({
     ref,
-    reason: z.enum(MISSING_REASONS),
+    reason: /*#__PURE__*/ z.enum(MISSING_REASONS),
 });
 /**
  * What `tracker.get` answers: the host's latest reading, at once, never waiting on a tracker. Refs
  * not read yet come back in `missing` as `pending` and a read is started; ask again when
  * `context.tracker.at` moves.
  */
-export const trackerReadingResult = z.object({
+export const trackerReadingResult = /*#__PURE__*/ z.object({
     /** When the reading last changed. Null when nothing has ever been read for this project. */
-    at: instant.nullable().default(null),
+    at: /*#__PURE__*/ instant.nullable().default(null),
     /** Whether a read is in flight for this project right now. */
-    refreshing: z.boolean().default(false),
-    sources: z.array(trackerSourceSchema).max(LIMITS.TRACKER_SOURCES).default([]),
-    rows: z.array(trackerRowSchema).max(LIMITS.TRACKER_ROWS).default([]),
-    missing: z.array(trackerMissingSchema).max(LIMITS.TRACKER_ROWS).default([]),
+    refreshing: /*#__PURE__*/ z.boolean().default(false),
+    sources: /*#__PURE__*/ z.array(trackerSourceSchema).max(LIMITS.TRACKER_SOURCES).default([]),
+    rows: /*#__PURE__*/ z.array(trackerRowSchema).max(LIMITS.TRACKER_ROWS).default([]),
+    missing: /*#__PURE__*/ z.array(trackerMissingSchema).max(LIMITS.TRACKER_ROWS).default([]),
 });
 /**
  * What became of a `tracker.refresh`; all three are `ok: true`. `read`: every source asked about was read.
@@ -551,25 +551,25 @@ export const trackerReadingResult = z.object({
  * read lands, so pass `within: TRACKER_REFRESH_WITHIN_MS`; a caller that times out loses nothing.
  */
 export const REFRESH_OUTCOMES = ['read', 'failed', 'declined'];
-export const trackerRefreshResult = z.object({
-    outcome: z.enum(REFRESH_OUTCOMES),
+export const trackerRefreshResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(REFRESH_OUTCOMES),
     /** The reading's `at` after this refresh. */
-    at: instant.nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+    at: /*#__PURE__*/ instant.nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** One board of the project, with its columns in board order. See `tracker.columns`. (2.6.0) */
-export const trackerBoardSchema = z.object({
-    board: z.string().min(1).max(LIMITS.TITLE),
-    boardUrl: z.string().max(LIMITS.URL).optional(),
+export const trackerBoardSchema = /*#__PURE__*/ z.object({
+    board: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
+    boardUrl: /*#__PURE__*/ z.string().max(LIMITS.URL).optional(),
     /** The columns, left to right as the board shows them. */
-    columns: z.array(z.string().min(1).max(LIMITS.TRACKER_LABEL)).max(LIMITS.TRACKER_COLUMNS).default([]),
+    columns: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_LABEL)).max(LIMITS.TRACKER_COLUMNS).default([]),
 });
 /**
  * What `tracker.columns` answers: the boards of the project's sources and their columns, from the
  * host's reading. Empty when the project has no board or the host could not read them. (2.6.0)
  */
-export const trackerColumnsResult = z.object({
-    boards: z.array(trackerBoardSchema).max(LIMITS.TRACKER_BOARDS).default([]),
+export const trackerColumnsResult = /*#__PURE__*/ z.object({
+    boards: /*#__PURE__*/ z.array(trackerBoardSchema).max(LIMITS.TRACKER_BOARDS).default([]),
 });
 /** The image types `tracker.image` passes on; anything else is declined as `type`. SVG is never one: it can carry script. */
 export const TRACKER_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif'];
@@ -585,13 +585,13 @@ export const TRACKER_IMAGE_REFUSALS = ['host', 'type', 'size', 'unreadable'];
  * the host with the person's own sign-in, or `declined` with the reason. The page never sees a
  * credential and never loads an address itself; it turns `base64` into a `blob:` or `data:` address.
  */
-export const trackerImageResult = z.discriminatedUnion('outcome', [
-    z.object({
-        outcome: z.literal('image'),
-        mime: z.enum(TRACKER_IMAGE_TYPES),
-        base64: z.string().max(LIMITS.TRACKER_IMAGE_BASE64),
+export const trackerImageResult = /*#__PURE__*/ z.discriminatedUnion('outcome', [
+    /*#__PURE__*/ z.object({
+        outcome: /*#__PURE__*/ z.literal('image'),
+        mime: /*#__PURE__*/ z.enum(TRACKER_IMAGE_TYPES),
+        base64: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_IMAGE_BASE64),
     }),
-    z.object({ outcome: z.literal('declined'), why: z.enum(TRACKER_IMAGE_REFUSALS) }),
+    /*#__PURE__*/ z.object({ outcome: /*#__PURE__*/ z.literal('declined'), why: /*#__PURE__*/ z.enum(TRACKER_IMAGE_REFUSALS) }),
 ]);
 /** How long to wait for a `tracker.refresh` to answer. A read of a few hundred refs over two trackers. */
 export const TRACKER_REFRESH_WITHIN_MS = 90_000;
@@ -600,19 +600,19 @@ export const TRACKER_REFRESH_WITHIN_MS = 90_000;
  * reading itself is not in the context; a module that declared `reacts: ['tracker']` re-asks `tracker.get` when
  * `at` moves. `{ at: null, refreshing: false }`: nothing read, nothing being read.
  */
-export const trackerSignalSchema = z.object({
-    at: instant.nullable().default(null),
-    refreshing: z.boolean().default(false),
+export const trackerSignalSchema = /*#__PURE__*/ z.object({
+    at: /*#__PURE__*/ instant.nullable().default(null),
+    refreshing: /*#__PURE__*/ z.boolean().default(false),
 });
 const NUMBER = '([1-9][0-9]{0,9})';
 const REPO = '([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)';
 const SPELLINGS = [
-    { re: new RegExp(`^gh#${NUMBER}$`), read: (m) => ({ tracker: 'github', repo: null, kind: null, number: +m[1] }) },
-    { re: new RegExp(`^gh:${REPO}#${NUMBER}$`), read: (m) => ({ tracker: 'github', repo: m[1], kind: null, number: +m[2] }) },
-    { re: new RegExp(`^(?:gl)?#${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: null, kind: 'issue', number: +m[1] }) },
-    { re: new RegExp(`^(?:gl)?!${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: null, kind: 'change', number: +m[1] }) },
-    { re: new RegExp(`^gl:${REPO}#${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: m[1], kind: 'issue', number: +m[2] }) },
-    { re: new RegExp(`^gl:${REPO}!${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: m[1], kind: 'change', number: +m[2] }) },
+    { re: /*#__PURE__*/ new RegExp(`^gh#${NUMBER}$`), read: (m) => ({ tracker: 'github', repo: null, kind: null, number: +m[1] }) },
+    { re: /*#__PURE__*/ new RegExp(`^gh:${REPO}#${NUMBER}$`), read: (m) => ({ tracker: 'github', repo: m[1], kind: null, number: +m[2] }) },
+    { re: /*#__PURE__*/ new RegExp(`^(?:gl)?#${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: null, kind: 'issue', number: +m[1] }) },
+    { re: /*#__PURE__*/ new RegExp(`^(?:gl)?!${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: null, kind: 'change', number: +m[1] }) },
+    { re: /*#__PURE__*/ new RegExp(`^gl:${REPO}#${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: m[1], kind: 'issue', number: +m[2] }) },
+    { re: /*#__PURE__*/ new RegExp(`^gl:${REPO}!${NUMBER}$`), read: (m) => ({ tracker: 'gitlab', repo: m[1], kind: 'change', number: +m[2] }) },
 ];
 /**
  * Read a ref spelling, or null for one this protocol does not know (a host answers it `no-tracker`). `gh#41`,

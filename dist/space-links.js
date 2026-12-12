@@ -31,23 +31,23 @@ export const SPACE_LINK_MEANS = { blocks: BLOCKS_MEANS, shares: SHARES_MEANS };
  * spaces are not siblings in this sense: they share only by a link.
  */
 export const SIBLINGS_SHARE = true;
-const instant = z.string().datetime({ offset: true });
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
 /** Who made a link, when an agent did: the module it came through and that module's name. Absent: the person's. */
-export const spaceLinkBySchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    name: z.string().max(LIMITS.TITLE).catch(''),
+export const spaceLinkBySchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    name: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
 });
 /**
  * One link. `from` and `to` are paths of space ids, root first. `at`: when it was made. `by`: the agent's
  * module that made it; absent for the person's (and for one the person kept). A shares link is stored once,
  * its ends in order (`normalLink`).
  */
-export const spaceLinkSchema = z.object({
+export const spaceLinkSchema = /*#__PURE__*/ z.object({
     from: spaceIdsSchema,
     to: spaceIdsSchema,
-    kind: z.enum(SPACE_LINK_KINDS),
+    kind: /*#__PURE__*/ z.enum(SPACE_LINK_KINDS),
     at: instant,
-    by: spaceLinkBySchema.optional().catch(undefined),
+    by: /*#__PURE__*/ spaceLinkBySchema.optional().catch(undefined),
 });
 /** The words of one entry of a list read one at a time: what does not parse costs that entry, never the list. */
 const each = (one, most) => z
@@ -61,10 +61,10 @@ export const SPACE_LINKS_VERSION = 1;
  * version added, a path that is no path) is left out, never the file. A file that is not this shape at all
  * does not parse, and a host then shows no links, says why, and never writes over it.
  */
-export const spaceLinksFileSchema = z
+export const spaceLinksFileSchema = /*#__PURE__*/ z
     .object({
-    version: z.literal(SPACE_LINKS_VERSION),
-    links: each(spaceLinkSchema, LIMITS.SPACE_LINKS),
+    version: /*#__PURE__*/ z.literal(SPACE_LINKS_VERSION),
+    links: /*#__PURE__*/ each(spaceLinkSchema, LIMITS.SPACE_LINKS),
 })
     .passthrough();
 /** The file with no links in it, as a host writes it first. */
@@ -215,7 +215,7 @@ export const SPACE_STATES = {
     idle: 'Idle: nobody is on it, and it waits for nothing.',
     done: 'Done: its step is done, or its change is merged.',
 };
-export const SPACE_STATE_NAMES = Object.keys(SPACE_STATES);
+export const SPACE_STATE_NAMES = /*#__PURE__*/ Object.keys(SPACE_STATES);
 /** The word for a state, as a badge's tooltip and spoken name say it. */
 export const SPACE_STATE_WORDS = {
     you: 'needs you',

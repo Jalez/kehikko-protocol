@@ -24,7 +24,7 @@ export const MAX_TOPIC_LENGTH = 512;
 /** What a refused stream says. */
 export const EVENTS_FULL = 'Too many pages are following this module at once. Close one and it will reconnect.';
 export const EVENTS_BAD_TOPIC = 'An event stream needs a topic: a non-empty name of at most 512 characters.';
-const HUB = Symbol.for('kehikot-module-protocol.events');
+const HUB = /*#__PURE__*/ Symbol.for('kehikot-module-protocol.events');
 function hub() {
     const holder = globalThis;
     let topics = holder[HUB];

@@ -20,7 +20,7 @@ export const STEP_TURNS = {
     idle: 'Nobody is on it, and nothing holds it.',
     aside: 'The person set it aside: nobody’s turn, for now.',
 };
-export const STEP_TURN_NAMES = Object.keys(STEP_TURNS);
+export const STEP_TURN_NAMES = /*#__PURE__*/ Object.keys(STEP_TURNS);
 /**
  * What one conversation started for a step is doing now, as its agent module says when the host asks (the
  * live facts, `sessionFactsSchema`) and as the host's own record of the start says. `unknown` when the module
@@ -35,13 +35,13 @@ export const STEP_RUN_STATES = {
     failed: 'Its start failed.',
     unknown: 'Its agent module did not say in time, or at all.',
 };
-export const STEP_RUN_STATE_NAMES = Object.keys(STEP_RUN_STATES);
+export const STEP_RUN_STATE_NAMES = /*#__PURE__*/ Object.keys(STEP_RUN_STATES);
 /** What the host's tracker reading says of one of a step's refs. `unknown`: it has not read it, or cannot. */
 export const STEP_REF_STATES = ['open', 'merged', 'closed', 'unknown'];
-const moduleId = z.string().regex(MODULE_ID);
-const planId = z.string().regex(PLAN_ID);
-const instant = z.string().datetime({ offset: true });
-const absolute = z
+const moduleId = /*#__PURE__*/ z.string().regex(MODULE_ID);
+const planId = /*#__PURE__*/ z.string().regex(PLAN_ID);
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
+const absolute = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.PATH)
@@ -56,51 +56,51 @@ const each = (one, most) => z
  * `session`: the conversation's own id, null while it has not said one. `waits`: what it waits for, with
  * `waits`. `at`: when it was started. `folder` and `branch`: where it works, when the host knows.
  */
-export const stepRunSchema = z.object({
-    agent: z.object({ module: moduleId, name: z.string().max(LIMITS.TITLE).catch('') }),
-    session: z.string().min(1).max(LIMITS.TITLE).nullable(),
-    state: z.enum(STEP_RUN_STATE_NAMES).catch('unknown'),
-    waits: z.enum(SESSION_WAITS).optional().catch(undefined),
+export const stepRunSchema = /*#__PURE__*/ z.object({
+    agent: /*#__PURE__*/ z.object({ module: moduleId, name: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch('') }),
+    session: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE).nullable(),
+    state: /*#__PURE__*/ z.enum(STEP_RUN_STATE_NAMES).catch('unknown'),
+    waits: /*#__PURE__*/ z.enum(SESSION_WAITS).optional().catch(undefined),
     at: instant,
-    folder: absolute.optional().catch(undefined),
-    branch: z.string().min(1).max(LIMITS.TITLE).optional().catch(undefined),
+    folder: /*#__PURE__*/ absolute.optional().catch(undefined),
+    branch: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE).optional().catch(undefined),
 });
 /** One ref that delivers a step, and what the host's tracker reading says of it. */
-export const stepRefSchema = z.object({
-    ref: z.string().min(1).max(LIMITS.REF),
-    state: z.enum(STEP_REF_STATES).catch('unknown'),
+export const stepRefSchema = /*#__PURE__*/ z.object({
+    ref: /*#__PURE__*/ z.string().min(1).max(LIMITS.REF),
+    state: /*#__PURE__*/ z.enum(STEP_REF_STATES).catch('unknown'),
 });
 /**
  * 2.140.0. An open decision gate (`kind: 'decision'`) that decides a step's turn: the gate's `id` (the same gate on
  * every step it holds, so a reader draws one decision once), its title, and its owner in the plan's words.
  */
-export const stepDecisionSchema = z.object({
+export const stepDecisionSchema = /*#__PURE__*/ z.object({
     gate: planId,
-    title: z.string().min(1).max(LIMITS.TITLE),
-    owner: z.string().min(1).max(LIMITS.PLAN_OWNER).optional().catch(undefined),
+    title: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
+    owner: /*#__PURE__*/ z.string().min(1).max(LIMITS.PLAN_OWNER).optional().catch(undefined),
 });
 /**
  * One step's status: whose `turn`, `why` in words (one or two sentences a person reads), the `runs` started for
  * it (the newest first, at most `LIMITS.STEP_RUNS`), and its delivering `refs` as the tracker reading has them.
  * Keyed as `steps.list` keys a step: `(module, id)`.
  */
-export const stepStatusSchema = z.object({
+export const stepStatusSchema = /*#__PURE__*/ z.object({
     module: moduleId,
     id: planId,
-    turn: z.enum(STEP_TURN_NAMES),
-    why: z.string().max(LIMITS.REASON).catch(''),
-    runs: each(stepRunSchema, LIMITS.STEP_RUNS),
-    refs: each(stepRefSchema, LIMITS.PLAN_STEP_REFS),
+    turn: /*#__PURE__*/ z.enum(STEP_TURN_NAMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).catch(''),
+    runs: /*#__PURE__*/ each(stepRunSchema, LIMITS.STEP_RUNS),
+    refs: /*#__PURE__*/ each(stepRefSchema, LIMITS.PLAN_STEP_REFS),
     /** 2.140.0. The open decision its turn is, when a decision decided it. Absent from an older host. */
-    decision: stepDecisionSchema.optional().catch(undefined),
+    decision: /*#__PURE__*/ stepDecisionSchema.optional().catch(undefined),
 });
 /**
  * `steps.status`'s answer: a status for every step `steps.list` answers for the epic, in its order. Read one
  * step at a time: a step a reader cannot read (a turn a later version added) is left out, never the answer.
  * An epic with no published steps is `{ steps: [] }`.
  */
-export const stepsStatusResult = z
-    .object({ steps: each(stepStatusSchema, LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES) })
+export const stepsStatusResult = /*#__PURE__*/ z
+    .object({ steps: /*#__PURE__*/ each(stepStatusSchema, LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES) })
     .passthrough();
 /** A ref the tracker says is through: merged, or closed. */
 export const refSettled = (state) => state === 'merged' || state === 'closed';

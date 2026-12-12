@@ -12,7 +12,7 @@ import { askedHosts } from './host-door.js';
  * are `server-ask.ts`; design notes: docs/server-ask.md.
  */
 /** Passes minted by this process and not yet spent, with when each stops being good. */
-const minted = new Map();
+const minted = /*#__PURE__*/ new Map();
 function sweep(now) {
     for (const [pass, until] of minted)
         if (until <= now)

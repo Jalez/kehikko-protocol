@@ -33,50 +33,50 @@ export const PLAN_GATE_KINDS = {
     work: 'Work nobody has filed an issue for yet.',
     ref: 'An issue or change that is not one of these steps — here, or in another epic.',
 };
-export const PLAN_GATE_KIND_NAMES = Object.keys(PLAN_GATE_KINDS);
-const planId = z.string().regex(PLAN_ID, 'an id is lowercase letters, digits and dashes');
-const ref = z.string().trim().min(1).max(LIMITS.REF);
+export const PLAN_GATE_KIND_NAMES = /*#__PURE__*/ Object.keys(PLAN_GATE_KINDS);
+const planId = /*#__PURE__*/ z.string().regex(PLAN_ID, 'an id is lowercase letters, digits and dashes');
+const ref = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.REF);
 const refs = (most) => z.array(ref).max(most).default([]);
-const title = z.string().trim().min(1).max(LIMITS.TITLE);
+const title = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE);
 const unique = (list) => new Set(list.map((one) => one.id)).size === list.length;
 /** One phase: a labelled section of the plan, in order, left to right. */
-export const planPhaseSchema = z.object({ id: planId, title });
+export const planPhaseSchema = /*#__PURE__*/ z.object({ id: planId, title });
 /**
  * One gate: what stands in a step's way that is not another step. Listed on every step it holds,
  * under the same `id` each time — the same gate — so a reader drawing gates once keys them by id.
  * A gate on a step that others are `under` holds those too.
  */
-export const planGateSchema = z.object({
+export const planGateSchema = /*#__PURE__*/ z.object({
     id: planId,
     title,
-    kind: z.enum(PLAN_GATE_KIND_NAMES),
+    kind: /*#__PURE__*/ z.enum(PLAN_GATE_KIND_NAMES),
     /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
-    ref: ref.optional(),
+    ref: /*#__PURE__*/ ref.optional(),
     /** For a `ref` another epic owns: that epic's slug. */
-    epic: z.string().regex(EPIC_SLUG).optional(),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).optional(),
     /** Who acts on it: a person or a role, in their words. */
-    owner: z.string().trim().min(1).max(LIMITS.PLAN_OWNER).optional(),
+    owner: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.PLAN_OWNER).optional(),
     /** Refs that must land before it can be done ("the legal decision waits on !44"). */
-    waitsOn: refs(LIMITS.PLAN_AFTER),
+    waitsOn: /*#__PURE__*/ refs(LIMITS.PLAN_AFTER),
     /** Marked done by somebody. A `ref` gate is also done when its row closes, whatever this says. */
-    done: z.boolean().default(false),
+    done: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * 2.116.0. One outcome a step is done by: one sentence, and whether somebody ticked it. Ticking is the
  * person's, or an agent's for them. It completes nothing: a step with every outcome ticked is a step with
  * every outcome ticked, and what that means for the step is worked out where it is read.
  */
-export const planDoneSchema = z.object({
+export const planDoneSchema = /*#__PURE__*/ z.object({
     id: planId,
-    text: z
+    text: /*#__PURE__*/ z
         .string()
         .trim()
         .min(1)
         .max(LIMITS.PLAN_DONE_TEXT)
         .refine((line) => !/[\u0000-\u001f\u007f\u2028\u2029]/.test(line), { message: 'one line of text' }),
-    done: z.boolean().default(false),
+    done: /*#__PURE__*/ z.boolean().default(false),
 });
-const instant = z.string().datetime({ offset: true });
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
 const oneLine = (most) => z
     .string()
     .trim()
@@ -84,38 +84,38 @@ const oneLine = (most) => z
     .max(most)
     .refine((line) => !/[\u0000-\u001f\u007f\u2028\u2029]/.test(line), { message: 'one line of text' });
 /** 2.119.0. The person's done mark on a step: when, and the line they said with it, if any. */
-export const planMarkSchema = z.object({ at: instant, says: oneLine(LIMITS.PLAN_MARK_SAYS).optional() });
+export const planMarkSchema = /*#__PURE__*/ z.object({ at: instant, says: /*#__PURE__*/ oneLine(LIMITS.PLAN_MARK_SAYS).optional() });
 /** 2.119.0. A step set aside by the person: since when. */
-export const planAsideSchema = z.object({ at: instant });
+export const planAsideSchema = /*#__PURE__*/ z.object({ at: instant });
 /**
  * One step: something that has to become true. `refs` deliver it (its issue and the changes that do
  * it); `related` are named beside it without delivering it (prior art, context). `under` is the step
  * it is a prerequisite of, absent for the plan's goal; `after` the steps that must be done before it
  * can start. Both name ids of this plan's steps; neither may make a step wait on itself.
  */
-export const planStepSchema = z.object({
+export const planStepSchema = /*#__PURE__*/ z.object({
     id: planId,
     title,
     /** The prose under the title. */
-    body: z.string().max(LIMITS.PLAN_BODY).default(''),
+    body: /*#__PURE__*/ z.string().max(LIMITS.PLAN_BODY).default(''),
     /** The refs that deliver this step. The first tracked one is its issue unless `issue` says. */
-    refs: refs(LIMITS.PLAN_STEP_REFS),
+    refs: /*#__PURE__*/ refs(LIMITS.PLAN_STEP_REFS),
     /** The ref that IS this step's issue, when the publisher says which. Also in `refs`. */
-    issue: ref.optional(),
+    issue: /*#__PURE__*/ ref.optional(),
     /** Refs named beside the step that do not deliver it: prior art, related work. */
-    related: refs(LIMITS.PLAN_STEP_REFS),
+    related: /*#__PURE__*/ refs(LIMITS.PLAN_STEP_REFS),
     /** The part of the epic this step belongs to (`context.parts` id). Absent: the epic as a whole. */
-    part: z.string().regex(PART_ID).optional(),
+    part: /*#__PURE__*/ z.string().regex(PART_ID).optional(),
     /** The step this one is a prerequisite of. Absent: directly under the plan's goal. */
-    under: planId.optional(),
+    under: /*#__PURE__*/ planId.optional(),
     /** The steps that must be done before this one can start. An `after` on a step holds those under it too. */
-    after: z.array(planId).max(LIMITS.PLAN_AFTER).default([]),
+    after: /*#__PURE__*/ z.array(planId).max(LIMITS.PLAN_AFTER).default([]),
     /** The phase this step is in. Absent: the phase of the nearest step above it that names one (`phaseOf`). */
-    phase: planId.optional(),
+    phase: /*#__PURE__*/ planId.optional(),
     /** What holds it that is not a step. */
-    gates: z.array(planGateSchema).max(LIMITS.PLAN_GATES).default([]),
+    gates: /*#__PURE__*/ z.array(planGateSchema).max(LIMITS.PLAN_GATES).default([]),
     /** 2.116.0. The outcomes that say what it is for. Absent: the publisher keeps no such list. */
-    doneWhen: z
+    doneWhen: /*#__PURE__*/ z
         .array(planDoneSchema)
         .max(LIMITS.PLAN_DONE)
         .refine((list) => unique(list), { message: 'two outcomes of one step cannot share an id' })
@@ -126,24 +126,24 @@ export const planStepSchema = z.object({
      * stored because it is the person's act, not a copy of anything; a publisher writes it on their press and takes it off on
      * their Reopen.
      */
-    marked: planMarkSchema.optional(),
+    marked: /*#__PURE__*/ planMarkSchema.optional(),
     /**
      * 2.119.0. Set aside: nobody's turn, for now ("Set aside" / "Resume"). Stored, because it is a statement about the person's
      * attention, not a copy of anything. `steps.status` reads it: a conversation working beats it, and it beats blocked.
      */
-    aside: planAsideSchema.optional(),
+    aside: /*#__PURE__*/ planAsideSchema.optional(),
 });
 /**
  * One module's plan for one epic: the phases in order and the steps in order. `goal` is what the
  * whole of it makes true, `measure` how anybody will know; both optional. A writer is held to this
  * (`writePlan`); a reader uses `planIn`, which drops what it cannot read instead of the whole plan.
  */
-export const planSchema = z
+export const planSchema = /*#__PURE__*/ z
     .object({
-    goal: z.string().trim().min(1).max(LIMITS.TITLE).optional(),
-    measure: z.string().trim().min(1).max(LIMITS.TITLE).optional(),
-    phases: z.array(planPhaseSchema).max(LIMITS.PLAN_PHASES).default([]),
-    steps: z.array(planStepSchema).max(LIMITS.PLAN_STEPS).default([]),
+    goal: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE).optional(),
+    measure: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE).optional(),
+    phases: /*#__PURE__*/ z.array(planPhaseSchema).max(LIMITS.PLAN_PHASES).default([]),
+    steps: /*#__PURE__*/ z.array(planStepSchema).max(LIMITS.PLAN_STEPS).default([]),
 })
     .refine((plan) => unique(plan.steps), { message: 'two steps of one plan cannot share an id', path: ['steps'] })
     .refine((plan) => unique(plan.phases), { message: 'two phases of one plan cannot share an id', path: ['phases'] });
@@ -299,21 +299,21 @@ export function phaseOf(plan, stepId) {
 /* ------------------------------------------------------------------------ *
  * The union a host answers `steps.list` with
  * ------------------------------------------------------------------------ */
-const moduleId = z.string().regex(MODULE_ID);
+const moduleId = /*#__PURE__*/ z.string().regex(MODULE_ID);
 /** A step as `steps.list` hands it over: the plan's step, and the module that provides it. */
-export const providedStepSchema = planStepSchema.extend({ module: moduleId });
+export const providedStepSchema = /*#__PURE__*/ planStepSchema.extend({ module: moduleId });
 /** A phase as `steps.list` hands it over: the plan's phase, and the module whose plan it is in. */
-export const providedPhaseSchema = planPhaseSchema.extend({ module: moduleId });
+export const providedPhaseSchema = /*#__PURE__*/ planPhaseSchema.extend({ module: moduleId });
 /**
  * One module whose plan is in the answer, with its plan's goal and measure. `fallback: true` when the
  * host read it from somewhere other than the module's `steps.json` — a module from before 2.21.0 that
  * has not published yet — so a reader knows the steps are a host's reading of an older file.
  */
-export const stepsProviderSchema = z.object({
+export const stepsProviderSchema = /*#__PURE__*/ z.object({
     module: moduleId,
-    goal: z.string().max(LIMITS.TITLE).optional(),
-    measure: z.string().max(LIMITS.TITLE).optional(),
-    fallback: z.boolean().optional(),
+    goal: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+    measure: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+    fallback: /*#__PURE__*/ z.boolean().optional(),
 });
 /**
  * `steps.list`'s answer from a 2.21.0 host (`methodResults['steps.list']`): every provider's steps
@@ -322,11 +322,11 @@ export const stepsProviderSchema = z.object({
  * a paper's sections) is answered with no `steps` at all: an empty list would say there are none.
  * Everything else passes through. Older hosts answered `{ steps }` with steps of their own shape.
  */
-export const stepsListResult = z
+export const stepsListResult = /*#__PURE__*/ z
     .object({
-    steps: z.array(providedStepSchema).max(LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES).optional(),
-    phases: z.array(providedPhaseSchema).optional(),
-    providers: z.array(stepsProviderSchema).max(LIMITS.HOLDINGS_MODULES).optional(),
+    steps: /*#__PURE__*/ z.array(providedStepSchema).max(LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES).optional(),
+    phases: /*#__PURE__*/ z.array(providedPhaseSchema).optional(),
+    providers: /*#__PURE__*/ z.array(stepsProviderSchema).max(LIMITS.HOLDINGS_MODULES).optional(),
 })
     .passthrough();
 /**

@@ -32,7 +32,7 @@ export const HOST_ENV = 'KEHIKOT_HOST';
 export const HOST_DOOR_MODULE = 'kehikko';
 /** The path a module's stable program address starts with on its host: `/m/<id>`. */
 export const MODULE_PATH_PREFIX = '/m/';
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+const LOOPBACK = /*#__PURE__*/ new Set(['127.0.0.1', 'localhost', '[::1]']);
 /** An `http(s)` loopback origin, as an origin (no path), or null. */
 export function loopbackOrigin(value) {
     if (!value)

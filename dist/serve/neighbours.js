@@ -103,7 +103,7 @@ export async function readNeighbours(options = {}) {
     }
     return Promise.all([...ids].sort().map((id) => readNeighbour(id, options)));
 }
-const toolsReply = z.object({ result: z.object({ tools: z.array(doorToolSchema) }) });
+const toolsReply = /*#__PURE__*/ z.object({ result: /*#__PURE__*/ z.object({ tools: /*#__PURE__*/ z.array(doorToolSchema) }) });
 /**
  * The tools a door lists (`tools/list`), each as `doorToolSchema` reads it, or `null` when the
  * door did not answer with a list. One JSON-RPC POST; nothing is called. Never throws.

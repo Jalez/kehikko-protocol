@@ -15,10 +15,10 @@ export function pageBytes(html) {
 }
 /** Whether a page is small enough to be asked for. */
 export const pageWindowFits = (html) => pageBytes(html) <= LIMITS.PAGE_WINDOW_HTML;
-const title = z
+const title = /*#__PURE__*/ z
     .string()
     .transform((text) => plainWords(text).trim())
-    .pipe(z
+    .pipe(/*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.PAGE_WINDOW_TITLE)
@@ -30,9 +30,9 @@ const title = z
  * sent on byte for byte. There is nothing else to say: the module, its frame and the project are what the host
  * knows of who asked, and a key beside these two is left out.
  */
-export const pageWindowParams = z.object({
+export const pageWindowParams = /*#__PURE__*/ z.object({
     title,
-    html: z
+    html: /*#__PURE__*/ z
         .string()
         .min(1)
         .refine(pageWindowFits, { message: `the page is at most ${LIMITS.PAGE_WINDOW_HTML} bytes` }),
@@ -45,10 +45,10 @@ export const pageWindowParams = z.object({
  */
 export const PAGE_WINDOW_OUTCOMES = ['opened', 'declined', 'unavailable', 'too-big'];
 /** The answer. `why`, in words for the person, whenever it is not `opened`. */
-export const pageWindowResult = z
+export const pageWindowResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(PAGE_WINDOW_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+    outcome: /*#__PURE__*/ z.enum(PAGE_WINDOW_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 })
     .refine((said) => said.outcome === 'opened' || said.why.trim() !== '', { message: 'a no says why', path: ['why'] });
 /** The words of a no. */

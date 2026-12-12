@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.175.1 — 2026-12-12
+
+Kind: fix
+
+- **Smaller module pages.** `dist/` marks every call a file makes at its top level `/*#__PURE__*/` (`dev/pure.ts`, part of
+  `bun run build`), so a page's bundler drops the schemas the page never uses. A page that imports only the client's
+  hooks and `mountPage` carried 237 KB of this package and zod, now 200 KB; nothing else changes. The files under
+  `sideEffects` are left as they are.
+
 ## 2.175.0 — 2026-12-11
 
 Kind: feature

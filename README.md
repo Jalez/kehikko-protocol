@@ -228,6 +228,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.175.1 | 2026-12-12 | Fix. `dist/` marks top-level calls pure (`dev/pure.ts`): a page's bundler drops the schemas it does not use (a page with the client's hooks: 237 KB → 200 KB). |
 | 2.175.0 | 2026-12-11 | Additive. `bumpFor` and friends: one semver rule for every release (while 0.x a feature moves the minor); `kindHint` warns at a feature filed as a fix. |
 | 2.174.0 | 2026-12-11 | Additive. `messages.send { key }` and `messageSendResult.repeated`: a message sent again with its key is not sent twice; forwarders make one and ask once more. |
 | 2.173.0 | 2026-12-11 | Additive. `DigestFact.turns`/`since` on `child-finished`: "finished N turns without progress since …". |

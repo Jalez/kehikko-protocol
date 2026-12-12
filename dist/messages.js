@@ -25,15 +25,15 @@ function messageType(type) {
     return z.literal(type);
 }
 /** The id correlating a question with its answer, or a `goto` with its `went`. */
-const correlation = z.string().min(1).max(LIMITS.CORRELATION);
+const correlation = /*#__PURE__*/ z.string().min(1).max(LIMITS.CORRELATION);
 /**
  * Module → host. What a module currently offers to be narrowed by. The whole offer, every time: it
  * replaces, never merges, and an empty `groups` takes the control away. Sent whenever the answer
  * changes, including its words. Two groups cannot share an id.
  */
-export const filtersSchema = z.object({
-    type: messageType(MESSAGE.FILTERS),
-    groups: z
+export const filtersSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.FILTERS),
+    groups: /*#__PURE__*/ z
         .array(filterGroupSchema)
         .max(LIMITS.FILTER_GROUPS)
         .refine((groups) => new Set(groups.map((g) => g.id)).size === groups.length, {
@@ -48,18 +48,18 @@ export const filtersSchema = z.object({
  * count rides in the label. Re-announced whenever what it shows changes, including immediately
  * after it has been asked to clear.
  */
-export const clearableSchema = z.object({
-    type: messageType(MESSAGE.CLEARABLE),
+export const clearableSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.CLEARABLE),
     /** The words on the control, or `null` to take the control away. */
-    label: z.string().min(1).max(LIMITS.CLEAR_LABEL).nullable().default(null),
+    label: /*#__PURE__*/ z.string().min(1).max(LIMITS.CLEAR_LABEL).nullable().default(null),
 });
 /**
  * Host → module. The press, relayed: "clear what you are showing". Empty apart from `type` and
  * `protocol`: no list of what to delete, no filter choice, no correlation id, and no answer.
  */
-export const clearSchema = z.object({
-    type: messageType(MESSAGE.CLEAR),
-    protocol: z.number().int().min(1),
+export const clearSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.CLEAR),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
 });
 /* ------------------------------------------------------------------------ *
  * Refreshing: a module offering to read its material again
@@ -69,22 +69,22 @@ export const clearSchema = z.object({
  * whenever any of the three changes. `at` is an ISO 8601 instant with an offset, or null for "I
  * cannot say" (the host then draws no time). `busy` keeps the control and says a read is in flight.
  */
-export const refreshableSchema = z.object({
-    type: messageType(MESSAGE.REFRESHABLE),
+export const refreshableSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.REFRESHABLE),
     /** Whether there is anything to read again right now. `false` withdraws the control. */
-    can: z.boolean().default(true),
+    can: /*#__PURE__*/ z.boolean().default(true),
     /** When this module's material was last read, as the MODULE knows it. */
-    at: z.string().datetime({ offset: true }).nullable().default(null),
+    at: /*#__PURE__*/ z.string().datetime({ offset: true }).nullable().default(null),
     /** Whether a read is in flight this second. */
-    busy: z.boolean().default(false),
+    busy: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * Host → module. The press, relayed: "read your material again". Carries no reason, no interval and
  * no correlation id; what comes back is a new `kehikot.refreshable` (`busy`, then a new `at`).
  */
-export const refreshSchema = z.object({
-    type: messageType(MESSAGE.REFRESH),
-    protocol: z.number().int().min(1),
+export const refreshSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.REFRESH),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
 });
 /* ------------------------------------------------------------------------ *
  * The header: what a module can be switched to, jumped to and made to run
@@ -94,8 +94,8 @@ export const refreshSchema = z.object({
  * and an empty `items` takes the module's menus away. Sent again whenever anything in it changes —
  * a switch moved, a run went busy — including right after a press. See `header.ts`.
  */
-export const headerSchema = z.object({
-    type: messageType(MESSAGE.HEADER),
+export const headerSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.HEADER),
     items: headerItemsSchema,
 });
 /**
@@ -103,8 +103,8 @@ export const headerSchema = z.object({
  * replaces, never merges, and an empty `items` takes the footer away. A host draws it as one row at
  * the bottom of the container. See `footer.ts` and docs/footer.md.
  */
-export const footerSchema = z.object({
-    type: messageType(MESSAGE.FOOTER),
+export const footerSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.FOOTER),
     items: footerItemsSchema,
 });
 /** Where a pressed item was declared (2.38.0): the header, or the footer. */
@@ -115,47 +115,47 @@ export const PRESS_PLACES = ['header', 'footer'];
  * `id` pairs it with its `pressed`. A host sends this only for an item in the module's last header,
  * after any arm of its own, and must time out: no `pressed` means the press was not taken.
  */
-export const pressSchema = z.object({
-    type: messageType(MESSAGE.PRESS),
-    protocol: z.number().int().min(1),
+export const pressSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.PRESS),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
     id: correlation,
-    item: z.string().min(1).max(LIMITS.HEADER_ID),
-    value: pressValueSchema.optional(),
+    item: /*#__PURE__*/ z.string().min(1).max(LIMITS.HEADER_ID),
+    value: /*#__PURE__*/ pressValueSchema.optional(),
     /**
      * 2.38.0. `footer` for an item of the module's footer; absent (or `header`) for one of its header,
      * as before. A module built before 2.38.0 strips it and judges the press against its header, where
      * a footer item is not, and answers "not taken": a host sends footer presses only to a module that
      * declared a footer, which an older one cannot have.
      */
-    place: z.enum(PRESS_PLACES).optional(),
+    place: /*#__PURE__*/ z.enum(PRESS_PLACES).optional(),
     /**
      * 2.40.0. What the host carried out itself, in the person's click, before sending this press: the
      * run's `copy` or its `open`. Absent when it did neither — a host before 2.40.0, a host that
      * could not (the clipboard refused), or a run that asks for neither.
      */
-    carried: z.enum(RUN_CARRIES).optional(),
+    carried: /*#__PURE__*/ z.enum(RUN_CARRIES).optional(),
     /**
      * 2.46.0. The text submitted in a footer field (`kind: 'input'`): what the person typed when they
      * pressed Enter, whole, possibly empty. Only for a field; absent for every other press. A module
      * built before 2.46.0 strips it, and could not have declared a field.
      */
-    text: z.string().max(LIMITS.FOOTER_INPUT).optional(),
+    text: /*#__PURE__*/ z.string().max(LIMITS.FOOTER_INPUT).optional(),
     /**
      * 2.171.0. A one-time pass the host minted because the person pressed this run with their own click (never on an
      * agent's `press_item`): proof of their press for a third party, which asks the host at `PRESS_PASS_PATH`. See
      * `press-pass.ts`. Absent from an older host and on every press that is not the person's own run.
      */
-    pass: z.string().regex(PRESS_PASS).optional(),
+    pass: /*#__PURE__*/ z.string().regex(PRESS_PASS).optional(),
 });
 /**
  * Module → host. What became of one press: taken, or not and why. "Taken" is not "finished": a run
  * that takes a minute answers at once and says how it is going by declaring its header again.
  */
-export const pressedSchema = z.object({
-    type: messageType(MESSAGE.PRESSED),
+export const pressedSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.PRESSED),
     id: correlation,
-    ok: z.boolean(),
-    why: z.string().max(LIMITS.REASON).default(''),
+    ok: /*#__PURE__*/ z.boolean(),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /* ------------------------------------------------------------------------ *
  * Host → module
@@ -165,16 +165,16 @@ export const pressedSchema = z.object({
  * load. `protocol` is what the two sides settled on when the manifest was read. `session` names
  * this conversation; it is not a credential and must never become one.
  */
-export const helloSchema = z.object({
-    type: messageType(MESSAGE.HELLO),
-    protocol: z.number().int().min(1),
-    session: z.string().min(1).max(LIMITS.SESSION),
+export const helloSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.HELLO),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    session: /*#__PURE__*/ z.string().min(1).max(LIMITS.SESSION),
     context: contextSchema,
     /**
      * Whatever this module last asked the host to keep for it (`state.set`), verbatim and opaque. This
      * module's alone, which is why it is not in the context. `null` when the host keeps nothing for it.
      */
-    state: z.string().max(LIMITS.MODULE_STATE).nullable().default(null),
+    state: /*#__PURE__*/ z.string().max(LIMITS.MODULE_STATE).nullable().default(null),
     /**
      * 1.4.0. The methods this host will answer for THIS module: spoken by the protocol, kept by the
      * host and granted by the manifest's `declares.uses`. Absent from a host before 1.4.0, which is
@@ -184,7 +184,7 @@ export const helloSchema = z.object({
      * FROZEN since 2.118.0: a host says here only the names in `ANSWERS_METHODS`, and the rest in
      * `answersMore` (`splitAnswers`). A module before 2.118.0 refuses the whole greeting over a 65th name.
      */
-    answers: z.array(z.string().min(1).max(LIMITS.METHOD)).max(LIMITS.ANSWERS).optional(),
+    answers: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.METHOD)).max(LIMITS.ANSWERS).optional(),
     /**
      * 2.118.0. The methods newer than 2.117.0 this host answers for this module, beside `answers`. Never
      * costs the greeting (`answersMoreSchema`). Absent: none. Read both with `readAnswers`.
@@ -195,47 +195,47 @@ export const helloSchema = z.object({
      * Absent from a host before 1.4.0: unknown. `false` is a host that does not, so the module keeps
      * its own control. See docs/header.md.
      */
-    header: z.boolean().optional(),
+    header: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.38.0. Whether this host draws the module's declared footer (`kehikot.footer`) as a row at the
      * bottom of its container. Absent from a host before 2.38.0: it does not, so a module keeps
      * drawing its own footer. See docs/footer.md.
      */
-    footer: z.boolean().optional(),
+    footer: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.40.0. The acts this host carries out itself for a run, in the person's click (`RUN_CARRIES`:
      * `copy`, `open`). Absent from a host before 2.40.0, which carries out none: a module then does the
      * act in its own page, where it has the person's click. Names a host does not know are kept.
      */
-    carries: z.array(z.string().min(1).max(16)).max(8).optional(),
+    carries: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(16)).max(8).optional(),
     /**
      * 2.46.0. The footer item kinds this host draws (`FOOTER_KINDS`), when it draws a footer at all.
      * Absent from a host before 2.46.0, which draws the 2.38.0 kinds (`FOOTER_KINDS_2_38`) and refuses
      * a footer naming any other: declare a field (`input`) only when this names it. `footerDraws` is
      * the rule. Names a host does not know are kept.
      */
-    footerKinds: z.array(z.string().min(1).max(16)).max(16).optional(),
+    footerKinds: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(16)).max(16).optional(),
     /**
      * 2.49.0. Whether this host wants to hear the person's presses inside the page (`kehikot.pointer`).
      * Absent from a host before 2.49.0: it does not, and nothing is sent. `connect` sends them for a
      * page by itself when this is `true`; a hand-rolled page may.
      */
-    pointer: z.boolean().optional(),
+    pointer: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.69.0. Whether this host draws a find bar for this module (`kehikot.find`). Absent from a host
      * before 2.69.0: it does not, so a page leaves ⌘F alone (a browser's own find may answer it).
      * `connect` catches ⌘F and ⌘G inside the page, and searches it, only when this is `true`.
      */
-    find: z.boolean().optional(),
+    find: /*#__PURE__*/ z.boolean().optional(),
 });
 /**
  * Host → module. Which epic is open now: the `contextSchema` fields flat, not wrapped in `context`.
  * Sent when the reader switches epics and when the module's own tab is shown. Only epic-scoped
  * modes are told; a `global` mode is not.
  */
-export const contextMessageSchema = contextSchema.extend({
-    type: messageType(MESSAGE.CONTEXT),
-    protocol: z.number().int().min(1),
+export const contextMessageSchema = /*#__PURE__*/ contextSchema.extend({
+    type: /*#__PURE__*/ messageType(MESSAGE.CONTEXT),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
 });
 /**
  * Why a request was refused, a closed set: `unknown-module`, this host has no module by that name;
@@ -256,33 +256,33 @@ export const DECLINED_REASONS = ['host-too-old'];
  * own `SINCE` knows). Optional, and dropped rather than fatal when out of shape.
  */
 export const declinedFields = {
-    declined: z.enum(DECLINED_REASONS).optional().catch(undefined),
-    since: z.string().regex(PROTOCOL_VERSION).optional().catch(undefined),
+    declined: /*#__PURE__*/ z.enum(DECLINED_REASONS).optional().catch(undefined),
+    since: /*#__PURE__*/ z.string().regex(PROTOCOL_VERSION).optional().catch(undefined),
 };
 /**
  * Host → module. The answer to exactly one request: data or a refusal, two shapes under one type.
  * A refusal always carries both `reason`, a word from `responseFailureReasons` for the program, and
  * `error`, a sentence for the person writing the module.
  */
-export const responseSchema = z.discriminatedUnion('ok', [
-    z.object({
-        type: messageType(MESSAGE.RESPONSE),
+export const responseSchema = /*#__PURE__*/ z.discriminatedUnion('ok', [
+    /*#__PURE__*/ z.object({
+        type: /*#__PURE__*/ messageType(MESSAGE.RESPONSE),
         id: correlation,
-        ok: z.literal(true),
+        ok: /*#__PURE__*/ z.literal(true),
         /**
          * Whatever the method answers with, and deliberately untyped. See the note
          * at the top of `methods.ts`: a client that asserted a shape here would be
          * asserting something no host promised.
          */
-        data: z.unknown(),
+        data: /*#__PURE__*/ z.unknown(),
     }),
-    z.object({
-        type: messageType(MESSAGE.RESPONSE),
+    /*#__PURE__*/ z.object({
+        type: /*#__PURE__*/ messageType(MESSAGE.RESPONSE),
         id: correlation,
-        ok: z.literal(false),
-        reason: z.enum(responseFailureReasons),
+        ok: /*#__PURE__*/ z.literal(false),
+        reason: /*#__PURE__*/ z.enum(responseFailureReasons),
         /** The sentence for the person. Bounded because a refusal quotes the module's own text back at it. */
-        error: z.string().max(LIMITS.REASON).default(''),
+        error: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
         /** 2.22.0. `host-too-old` (with `since` when the host knows it) for a method newer than this host. */
         ...declinedFields,
     }),
@@ -292,13 +292,13 @@ export const responseSchema = z.discriminatedUnion('ok', [
  * and `epic` means "switch first". `id` is required and pairs it with its `went`; see `wentSchema`.
  * Mirrors the `view.goto` method, which does accept an epic alone.
  */
-export const gotoSchema = z
+export const gotoSchema = /*#__PURE__*/ z
     .object({
-    type: messageType(MESSAGE.GOTO),
+    type: /*#__PURE__*/ messageType(MESSAGE.GOTO),
     id: correlation,
-    ref: gotoRef.optional(),
-    step: stepNumber.optional(),
-    epic: z.string().regex(EPIC_SLUG).optional(),
+    ref: /*#__PURE__*/ gotoRef.optional(),
+    step: /*#__PURE__*/ stepNumber.optional(),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).optional(),
 })
     .refine((g) => g.ref !== undefined || g.step !== undefined, {
     message: 'a goto has to name a ref or a step; an epic alone only says which epic',
@@ -308,25 +308,25 @@ export const gotoSchema = z
  * consumes that format. The host validated `extension` and `payload` and names `from` itself; the
  * contents are the sender's claim. Never answered, and lost if the receiver is still loading.
  */
-export const eventSchema = z.object({
-    type: messageType(MESSAGE.EVENT),
-    protocol: z.number().int().min(1),
+export const eventSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.EVENT),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
     /** The format, e.g. `kehikot.notifications@1`. Known to the host, or unsent. */
-    extension: z.string().min(1).max(LIMITS.EXTENSION),
+    extension: /*#__PURE__*/ z.string().min(1).max(LIMITS.EXTENSION),
     /** Whatever that format says. Validated by the host before it left. */
-    payload: z.unknown(),
+    payload: /*#__PURE__*/ z.unknown(),
     /** The module that emitted it, named by the host from its own registry. */
-    from: z.string().regex(MODULE_ID),
+    from: /*#__PURE__*/ z.string().regex(MODULE_ID),
     /**
      * When the host accepted it, ISO 8601. A receiver ordering by arrival would
      * be ordering by its own scheduler instead.
      */
-    at: z.string().min(1).max(40),
+    at: /*#__PURE__*/ z.string().min(1).max(40),
     /**
      * The kehikko it happened on, or null. Compare with `context.kehikko` to tell near from far; a
      * receiver that KEEPS an event files it under the kehikko's `key` when there is one, not its `id`.
      */
-    kehikko: kehikkoSchema.nullable().default(null),
+    kehikko: /*#__PURE__*/ kehikkoSchema.nullable().default(null),
 });
 /* ------------------------------------------------------------------------ *
  * Module → host
@@ -336,30 +336,30 @@ export const eventSchema = z.object({
  * program whose manifest it read; a mismatch is a fault to report, not how the host identifies it.
  * A host waits a bounded time, counted from the greeting, then says the module did not answer.
  */
-export const readySchema = z.object({
-    type: messageType(MESSAGE.READY),
-    id: z.string().regex(MODULE_ID),
-    protocol: z.number().int().min(1).default(PROTOCOL),
+export const readySchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.READY),
+    id: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    protocol: /*#__PURE__*/ z.number().int().min(1).default(PROTOCOL),
     /** The build that served this page, as printed into it. A host compares it with the server's now. */
-    build: buildSchema.optional().catch(undefined),
+    build: /*#__PURE__*/ buildSchema.optional().catch(undefined),
     /**
      * 2.70.0. "Keep your cover up until I say `kehikot.drawn`": the page is still reading what it shows,
      * and would otherwise draw a "Reading…" of its own. Absent or false: the page is ready now. A host
      * before 2.70.0 strips it and lifts its cover on this message, as before.
      */
-    hold: z.boolean().optional(),
+    hold: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.84.0. What the held cover says while it is up: "Loading the journey…". Plain text, one line.
      * Absent: the host's own words ("Loading <module>…"). Out of shape: dropped, not the message.
      */
-    label: z.string().trim().min(1).max(LIMITS.LOADING_LABEL).optional().catch(undefined),
+    label: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.LOADING_LABEL).optional().catch(undefined),
 });
 /**
  * Module → host (2.70.0). The page that said `hold: true` in its `ready` is drawn: lift the cover.
  * Nothing else is said; a host that was not holding drops it.
  */
-export const drawnSchema = z.object({
-    type: messageType(MESSAGE.DRAWN),
+export const drawnSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.DRAWN),
 });
 /**
  * Module → host (2.84.0). After a `kehikot.context`: the page is drawing what it asks for, and that
@@ -367,39 +367,39 @@ export const drawnSchema = z.object({
  * `LOADING_COVER_AFTER_MS`, saying `label`, until it does or `HOLD_COVER_MS` passes. Sent while a
  * greeting's hold is up, it only gives that cover its label. Plain text, one line.
  */
-export const loadingSchema = z.object({
-    type: messageType(MESSAGE.LOADING),
-    label: z.string().trim().min(1).max(LIMITS.LOADING_LABEL).optional().catch(undefined),
+export const loadingSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.LOADING),
+    label: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.LOADING_LABEL).optional().catch(undefined),
 });
 /** One question, with an id the answer will carry back. */
-export const requestSchema = z.object({
-    type: messageType(MESSAGE.REQUEST),
+export const requestSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.REQUEST),
     id: correlation,
     /**
      * Bounded but not held to the list of known methods. A host may refuse one it does not have, with
      * `unknown-method`.
      */
-    method: z.string().min(1).max(LIMITS.METHOD),
-    params: z.record(z.string(), z.unknown()).default({}),
+    method: /*#__PURE__*/ z.string().min(1).max(LIMITS.METHOD),
+    params: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).default({}),
 });
 /**
  * Module → host. How tall the module would like to be. No id and no answer: the host clamps it
  * (`clampHeight`) and may ignore it entirely.
  */
-export const resizeSchema = z.object({
-    type: messageType(MESSAGE.RESIZE),
-    height: z.number().finite(),
+export const resizeSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.RESIZE),
+    height: /*#__PURE__*/ z.number().finite(),
 });
 /**
  * Module → host. "I went", or "there is nothing here by that name": one per `goto`, carrying its
  * `id`, sent only once the walk has settled. `found` is what the host acts on; `why` is for the
  * person. A host must time out, and a timeout means `found: false`: fall back to the link.
  */
-export const wentSchema = z.object({
-    type: messageType(MESSAGE.WENT),
+export const wentSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.WENT),
     id: correlation,
-    found: z.boolean(),
-    why: z.string().max(LIMITS.REASON).default(''),
+    found: /*#__PURE__*/ z.boolean(),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /* ------------------------------------------------------------------------ *
  * The two directions, each as one thing to parse
@@ -415,10 +415,10 @@ export const wentSchema = z.object({
  * next list drops it or moves it on. An id the module no longer has is ignored. A host before
  * 2.35.0 sends nothing; a module before it drops the message unread (`HOST_MESSAGES`).
  */
-export const openedSchema = z.object({
-    type: messageType(MESSAGE.OPENED),
-    protocol: z.number().int().min(1),
-    item: z.string().min(1).max(LIMITS.ACTIVITY_ID),
+export const openedSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.OPENED),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    item: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_ID),
     /**
      * 2.120.0. The host's own token for this one press of Go to it, on an item that asks a question: the
      * page lands on the question and says so once with `kehikot.landed`, carrying it back. A reply without
@@ -426,7 +426,7 @@ export const openedSchema = z.object({
      * ignored. Absent: nothing is waited for (an older host, or an item that asks nothing). Dropped, not
      * fatal, when it does not parse; a module before 2.120.0 strips it.
      */
-    go: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/).optional().catch(undefined),
+    go: /*#__PURE__*/ z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/).optional().catch(undefined),
 });
 /**
  * 2.120.0. Where a page put the person after `kehikot.opened` with `go`: `question`, on the question
@@ -469,13 +469,13 @@ export function landedWaitFor(protocolVersion) {
  * `question` or `conversation` it counts the conversation's questions as gone to; after `none` it clears
  * nothing.
  */
-export const landedSchema = z.object({
-    type: messageType(MESSAGE.LANDED),
-    protocol: z.number().int().min(1),
-    item: z.string().min(1).max(LIMITS.ACTIVITY_ID),
-    go: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
-    landed: z.enum(LANDINGS),
-    why: z.string().max(LIMITS.REASON).optional(),
+export const landedSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.LANDED),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    item: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_ID),
+    go: /*#__PURE__*/ z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+    landed: /*#__PURE__*/ z.enum(LANDINGS),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).optional(),
 });
 /**
  * Host → module (2.42.0). How much of this module's frame the host's own rows cover now: `top` and
@@ -485,9 +485,9 @@ export const landedSchema = z.object({
  * must stay readable out from under the rows (`keepInView`). Fire and forget. A host before 2.42.0
  * sends nothing; a module before it drops the message unread (`HOST_MESSAGES`).
  */
-export const coveredSchema = z.object({
-    type: messageType(MESSAGE.COVERED),
-    protocol: z.number().int().min(1),
+export const coveredSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.COVERED),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
     ...coveredFields,
 });
 /**
@@ -500,10 +500,10 @@ export const coveredSchema = z.object({
  * it is shown. A host before 2.45.0 sends nothing (the page is to be taken as shown); a module before
  * it drops the message unread (`HOST_MESSAGES`).
  */
-export const visibleSchema = z.object({
-    type: messageType(MESSAGE.VISIBLE),
-    protocol: z.number().int().min(1),
-    visible: z.boolean(),
+export const visibleSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.VISIBLE),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    visible: /*#__PURE__*/ z.boolean(),
 });
 /**
  * Host → module (2.79.0). The person's Inbox: `changed` (read it again with `inbox.read`; `rev` is the
@@ -511,12 +511,12 @@ export const visibleSchema = z.object({
  * them, and `next` names it (null: nothing does), with its `project` when it is another (2.112.0). Sent only to a frame whose manifest declares
  * `inbox:person`; a module before 2.79.0 could not have, and drops it unread. See `inbox.ts`.
  */
-export const inboxMessageSchema = z.object({
-    type: messageType(MESSAGE.INBOX),
-    protocol: z.number().int().min(1),
-    kind: z.enum(INBOX_SIGNALS),
-    rev: z.number().int().min(0),
-    next: inboxNextKeySchema.nullable().optional(),
+export const inboxMessageSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.INBOX),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    kind: /*#__PURE__*/ z.enum(INBOX_SIGNALS),
+    rev: /*#__PURE__*/ z.number().int().min(0),
+    next: /*#__PURE__*/ inboxNextKeySchema.nullable().optional(),
 });
 /** 2.49.0. What a `kehikot.pointer` says happened: a press began, ended, or was taken away (`cancel`). */
 export const POINTER_PHASES = ['down', 'up', 'cancel'];
@@ -529,10 +529,10 @@ export const POINTER_PHASES = ['down', 'up', 'cancel'];
  * Fire and forget. A host before 2.49.0 drops it unread; one that asked uses it for when a
  * container's rows show (a click, or a held press, inside the page).
  */
-export const pointerSchema = z.object({
-    type: messageType(MESSAGE.POINTER),
-    phase: z.enum(POINTER_PHASES),
-    at: z.number().finite().min(0),
+export const pointerSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.POINTER),
+    phase: /*#__PURE__*/ z.enum(POINTER_PHASES),
+    at: /*#__PURE__*/ z.number().finite().min(0),
 });
 /**
  * 2.59.0. Where a page's failure was caught: an uncaught `error` on the window (a script that threw,
@@ -556,11 +556,11 @@ const cut = (most) => z.string().transform((text) => text.slice(0, most));
  * answer, in place of "not answering". A host before 2.59.0 drops it unread (`MODULE_MESSAGES`).
  * Long text is cut, never refused.
  */
-export const pageErrorSchema = z.object({
-    type: messageType(MESSAGE.PAGE_ERROR),
-    message: cut(LIMITS.PAGE_ERROR_MESSAGE).pipe(z.string().min(1)),
-    where: cut(LIMITS.PAGE_ERROR_WHERE).default('error'),
-    stack: cut(LIMITS.PAGE_ERROR_STACK).default(''),
+export const pageErrorSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.PAGE_ERROR),
+    message: /*#__PURE__*/ cut(LIMITS.PAGE_ERROR_MESSAGE).pipe(/*#__PURE__*/ z.string().min(1)),
+    where: /*#__PURE__*/ cut(LIMITS.PAGE_ERROR_WHERE).default('error'),
+    stack: /*#__PURE__*/ cut(LIMITS.PAGE_ERROR_STACK).default(''),
 });
 /**
  * Module → host (2.93.0). The page will not answer this window: the greeting came from `origin`,
@@ -572,10 +572,10 @@ export const pageErrorSchema = z.object({
  * and offers the restart that starts the module with this window's origin; a host before 2.93.0
  * drops it unread (`MODULE_MESSAGES`).
  */
-export const refusedSchema = z.object({
-    type: messageType(MESSAGE.REFUSED),
-    origin: cut(LIMITS.REFUSED_ORIGIN),
-    allowed: z.array(cut(LIMITS.REFUSED_ORIGIN)).transform((list) => list.slice(0, LIMITS.REFUSED_ALLOWED)).default([]),
+export const refusedSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.REFUSED),
+    origin: /*#__PURE__*/ cut(LIMITS.REFUSED_ORIGIN),
+    allowed: /*#__PURE__*/ z.array(/*#__PURE__*/ cut(LIMITS.REFUSED_ORIGIN)).transform((list) => list.slice(0, LIMITS.REFUSED_ALLOWED)).default([]),
 });
 /* ------------------------------------------------------------------------ *
  * Find (2.69.0): the host's bar, the page's search
@@ -588,13 +588,13 @@ export const refusedSchema = z.object({
  * matches nothing and clears the marks. A module before 2.69.0 drops it unread (`HOST_MESSAGES`), so
  * a host that hears nothing back says the module cannot be searched. See `find.ts`.
  */
-export const findSchema = z.object({
-    type: messageType(MESSAGE.FIND),
-    protocol: z.number().int().min(1),
+export const findSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.FIND),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
     id: correlation,
-    query: findQuerySchema.default(''),
+    query: /*#__PURE__*/ findQuerySchema.default(''),
     ...findOptionsFields,
-    direction: z.enum(FIND_DIRECTIONS),
+    direction: /*#__PURE__*/ z.enum(FIND_DIRECTIONS),
 });
 /**
  * Module → host (2.69.0). What a search came to: `total` matches and the `current` one (1-based, 0
@@ -602,12 +602,12 @@ export const findSchema = z.object({
  * is the `kehikot.find` it answers; a page that re-counts by itself (what it shows changed while the
  * bar is open) sends the id of the last one again. No answer to a `close`.
  */
-export const findResultSchema = z
+export const findResultSchema = /*#__PURE__*/ z
     .object({
-    type: messageType(MESSAGE.FIND_RESULT),
+    type: /*#__PURE__*/ messageType(MESSAGE.FIND_RESULT),
     id: correlation,
     ...findCountFields,
-    unsupported: z.boolean().default(false),
+    unsupported: /*#__PURE__*/ z.boolean().default(false),
 })
     .refine((r) => r.current <= r.total, { message: 'the current match cannot be past the total' });
 /** 2.69.0. What ⌘G and ⇧⌘G ask the host's bar for, beside opening it. */
@@ -619,15 +619,15 @@ export const FIND_STEPS = ['next', 'prev'];
  * (`next`) or ⇧⌘G (`prev`): open the bar if it is closed and move. Sent only to a host whose greeting
  * said `find: true`; a host before 2.69.0 drops it unread.
  */
-export const findOpenSchema = z.object({
-    type: messageType(MESSAGE.FIND_OPEN),
-    query: findQuerySchema.optional(),
-    step: z.enum(FIND_STEPS).optional(),
+export const findOpenSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.FIND_OPEN),
+    query: /*#__PURE__*/ findQuerySchema.optional(),
+    step: /*#__PURE__*/ z.enum(FIND_STEPS).optional(),
 });
 /** 2.94.0. A point in a page, in CSS pixels from its top left; bounded, so a forged one is refused. */
-export const pagePointSchema = z.object({
-    x: z.number().finite().min(-LIMITS.DRAG_POINT).max(LIMITS.DRAG_POINT),
-    y: z.number().finite().min(-LIMITS.DRAG_POINT).max(LIMITS.DRAG_POINT),
+export const pagePointSchema = /*#__PURE__*/ z.object({
+    x: /*#__PURE__*/ z.number().finite().min(-LIMITS.DRAG_POINT).max(LIMITS.DRAG_POINT),
+    y: /*#__PURE__*/ z.number().finite().min(-LIMITS.DRAG_POINT).max(LIMITS.DRAG_POINT),
 });
 export const DRAG_PHASES = ['start', 'end'];
 /**
@@ -636,21 +636,21 @@ export const DRAG_PHASES = ['start', 'end'];
  * coordinates (it may be outside the page), and `dropped` whether something took the drop. `connect`
  * sends it by itself. A host hands a drop nothing took to the frame under `at` as `kehikot.drop`.
  */
-export const dragSchema = z.object({
-    type: messageType(MESSAGE.DRAG),
-    phase: z.enum(DRAG_PHASES),
+export const dragSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.DRAG),
+    phase: /*#__PURE__*/ z.enum(DRAG_PHASES),
     file: fileDragSchema,
-    at: pagePointSchema.optional(),
-    dropped: z.boolean().default(false),
+    at: /*#__PURE__*/ pagePointSchema.optional(),
+    dropped: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * Host → module (2.94.0). A file another module's page was dragging was let go over this page, and
  * nothing took it there: `at` is where, in this page's coordinates. Only to a module whose manifest
  * says `opens: ['file']`. The file is the dragging page's claim; confine it as any path.
  */
-export const dropSchema = z.object({
-    type: messageType(MESSAGE.DROP),
-    protocol: z.number().int().min(1),
+export const dropSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.DROP),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
     file: fileDragSchema,
     at: pagePointSchema,
 });
@@ -658,7 +658,7 @@ export const dropSchema = z.object({
  * Every message a host sends. A plain union, not a `discriminatedUnion`, because `responseSchema`
  * is itself a union on a different key and cannot be an option of one.
  */
-export const hostMessageSchema = z.union([
+export const hostMessageSchema = /*#__PURE__*/ z.union([
     helloSchema,
     contextMessageSchema,
     responseSchema,
@@ -674,7 +674,7 @@ export const hostMessageSchema = z.union([
     inboxMessageSchema,
     dropSchema,
 ]);
-export const moduleMessageSchema = z.union([
+export const moduleMessageSchema = /*#__PURE__*/ z.union([
     readySchema,
     requestSchema,
     resizeSchema,

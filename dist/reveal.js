@@ -30,18 +30,18 @@ export const REVEAL_MODES = {
     over: 'The page’s frame keeps its size; the host’s revealed header and footer are drawn over its top and bottom, and `kehikot.covered` says by how much.',
 };
 /** `reveal` in a manifest. */
-export const revealModeSchema = z.enum(Object.keys(REVEAL_MODES));
+export const revealModeSchema = /*#__PURE__*/ z.enum(/*#__PURE__*/ Object.keys(REVEAL_MODES));
 /** What a module says about how the host's rows meet its page: `push` when it says nothing. */
 export function revealModeOf(manifest) {
     return manifest?.reveal === 'over' ? 'over' : 'push';
 }
 /** How much of a frame the host's rows cover, in CSS pixels from its top and from its bottom. */
 export const coveredFields = {
-    top: z.number().finite().min(0).max(LIMITS.COVERED_PX),
-    bottom: z.number().finite().min(0).max(LIMITS.COVERED_PX),
+    top: /*#__PURE__*/ z.number().finite().min(0).max(LIMITS.COVERED_PX),
+    bottom: /*#__PURE__*/ z.number().finite().min(0).max(LIMITS.COVERED_PX),
 };
 /** Nothing covered: the rows are hidden, or the host never said. */
-export const NOT_COVERED = Object.freeze({ top: 0, bottom: 0 });
+export const NOT_COVERED = /*#__PURE__*/ Object.freeze({ top: 0, bottom: 0 });
 /**
  * How far to move a page's content (a `translateY`, in CSS pixels; negative is up) so that what
  * must stay readable is not under the host's rows.

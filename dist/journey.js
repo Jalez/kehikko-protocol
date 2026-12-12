@@ -26,21 +26,21 @@ import { readTrackerRef } from './tracker.js';
  */
 export const JOURNEYS_MODULE = 'kehikot.journeys';
 export const JOURNEYS_FILE = 'journeys';
-const ref = z.string().min(1);
+const ref = /*#__PURE__*/ z.string().min(1);
 /**
  * One step. `part` is the id of the part the step was assigned to; a plain string, not a `PART_ID`,
  * so one mistyped `part` does not make the record unreadable. Read it with `stepPart`.
  */
-export const journeyStepSchema = z
+export const journeyStepSchema = /*#__PURE__*/ z
     .object({
-    title: z.string().min(1),
-    body: z.string().default(''),
+    title: /*#__PURE__*/ z.string().min(1),
+    body: /*#__PURE__*/ z.string().default(''),
     /** Issues and changes that deliver this step. */
-    refs: z.array(ref).default([]),
+    refs: /*#__PURE__*/ z.array(ref).default([]),
     /** Free-text chips for work with no ticket. */
-    notes: z.array(z.string()).default([]),
+    notes: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string()).default([]),
     /** The part this step was assigned to. Absent means the epic as a whole. */
-    part: z.string().optional(),
+    part: /*#__PURE__*/ z.string().optional(),
 })
     .passthrough();
 /**
@@ -48,61 +48,61 @@ export const journeyStepSchema = z
  * what a step's `part` and a stored focus name; optional, and derived from the heading when absent.
  * `id` and `files` are plain strings: a mistyped one costs that name, not the record.
  */
-export const journeyGroupSchema = z
+export const journeyGroupSchema = /*#__PURE__*/ z
     .object({
-    heading: z.string().default(''),
-    refs: z.array(ref).default([]),
-    id: z.string().optional(),
+    heading: /*#__PURE__*/ z.string().default(''),
+    refs: /*#__PURE__*/ z.array(ref).default([]),
+    id: /*#__PURE__*/ z.string().optional(),
     /** The paper's files this part owns, relative to the paper's folder. Absent means none. */
-    files: z.array(z.string()).optional(),
+    files: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string()).optional(),
 })
     .passthrough();
 /**
  * Where an epic's steps are, when they are not in the record (a paper's sections, say). Such a record
  * carries `"steps": []`, which does not mean there are none; read it with `stepsOf`.
  */
-export const stepsFromSchema = z
+export const stepsFromSchema = /*#__PURE__*/ z
     .object({
     /** What does the projecting. `paper` is the only one there has been. */
-    projector: z.string().min(1),
+    projector: /*#__PURE__*/ z.string().min(1),
     /** Where the source is, as a person would go and look at it. */
-    where: z.string().min(1),
+    where: /*#__PURE__*/ z.string().min(1),
     /** Said on screen, in the record's own words. */
-    why: z.string().default(''),
+    why: /*#__PURE__*/ z.string().default(''),
 })
     .passthrough();
 /**
  * The record for one epic. `slug` is the epic's slug: the same name as the host's `epic`.
  * @deprecated 2.21.0: an epic's steps are a plan (`planSchema`), published by whichever module keeps them.
  */
-export const journeyRecordSchema = z
+export const journeyRecordSchema = /*#__PURE__*/ z
     .object({
-    slug: z.string().regex(EPIC_SLUG),
-    title: z.string().min(1),
+    slug: /*#__PURE__*/ z.string().regex(EPIC_SLUG),
+    title: /*#__PURE__*/ z.string().min(1),
     /** The one-line answer to "what is this about". */
-    lede: z.string().default(''),
+    lede: /*#__PURE__*/ z.string().default(''),
     /** The product this belongs to, as a person would name it. */
-    project: z.string().optional(),
+    project: /*#__PURE__*/ z.string().optional(),
     /** The tracking issue that stands for the whole of it. */
-    umbrella: z.string().optional(),
-    steps: z.array(journeyStepSchema).default([]),
+    umbrella: /*#__PURE__*/ z.string().optional(),
+    steps: /*#__PURE__*/ z.array(journeyStepSchema).default([]),
     /** See `stepsFromSchema`. Absent means the steps here are the steps. */
-    stepsFrom: stepsFromSchema.optional(),
-    groups: z.array(journeyGroupSchema).default([]),
+    stepsFrom: /*#__PURE__*/ stepsFromSchema.optional(),
+    groups: /*#__PURE__*/ z.array(journeyGroupSchema).default([]),
     /** "What already exists". Counted, with `steps` and `open`, for an epic's size. */
-    exists: z.array(z.string()).default([]),
+    exists: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string()).default([]),
     /** "Still open". */
-    open: z.array(z.string()).default([]),
+    open: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string()).default([]),
 })
     .passthrough();
 /**
  * The whole file: every record in one project, keyed by slug. What a writer checks before it saves;
  * a reader uses `journeyIn` instead. A document with a later `version` is opened, not refused.
  */
-export const journeysDocumentSchema = z
+export const journeysDocumentSchema = /*#__PURE__*/ z
     .object({
-    version: z.number().int().min(1).default(1),
-    journeys: z.record(z.string(), journeyRecordSchema).default({}),
+    version: /*#__PURE__*/ z.number().int().min(1).default(1),
+    journeys: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), journeyRecordSchema).default({}),
 })
     .passthrough();
 /**

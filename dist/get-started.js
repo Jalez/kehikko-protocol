@@ -15,7 +15,7 @@ import { LIMITS } from './limits.js';
  */
 export const SKILL_PREFIXES = ['/', '$'];
 /** A program's spelling, as an agent module declares it (`declares.agentSessions.skillPrefix`). One that does not parse is none. */
-export const skillPrefixSchema = z.enum(SKILL_PREFIXES);
+export const skillPrefixSchema = /*#__PURE__*/ z.enum(SKILL_PREFIXES);
 /**
  * 2.149.0. `context.agent`: the agent a person on this kehikko talks to — its primary agent module
  * (the one they chose, or the only one there) — by the name the person knows it by, and how its
@@ -23,11 +23,11 @@ export const skillPrefixSchema = z.enum(SKILL_PREFIXES);
  * and none chosen; absent from a host before 2.149.0. A module reads it only for words: it names no
  * module and grants nothing.
  */
-export const contextAgentSchema = z.object({
+export const contextAgentSchema = /*#__PURE__*/ z.object({
     /** What the person calls the agent: its module's registered name. */
-    name: z.string().trim().min(1).max(LIMITS.NAME),
+    name: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.NAME),
     /** How its program runs a skill. Absent when its module does not say; a word this package does not know reads as absent. */
-    skillPrefix: skillPrefixSchema.optional().catch(undefined),
+    skillPrefix: /*#__PURE__*/ skillPrefixSchema.optional().catch(undefined),
 });
 /** The command that runs one skill in this agent: `/quiz-from-chapter`, or `$quiz-from-chapter`. `/` when the agent does not say. */
 export function skillCommand(name, agent) {

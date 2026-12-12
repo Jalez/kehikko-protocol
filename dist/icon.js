@@ -102,10 +102,10 @@ export const BRAND_MODULE_ICONS = [
     'opencode',
 ];
 export const MODULE_ICONS = [
-    ...LUCIDE_MODULE_ICONS.map((name) => `lucide:${name}`),
-    ...BRAND_MODULE_ICONS.map((name) => `brand:${name}`),
+    .../*#__PURE__*/ LUCIDE_MODULE_ICONS.map((name) => `lucide:${name}`),
+    .../*#__PURE__*/ BRAND_MODULE_ICONS.map((name) => `brand:${name}`),
 ];
-const KNOWN = new Set(MODULE_ICONS);
+const KNOWN = /*#__PURE__*/ new Set(MODULE_ICONS);
 /** Whether a string is a key of `MODULE_ICONS`. A path, a URL or an unknown name is not. */
 export function isModuleIcon(value) {
     return typeof value === 'string' && KNOWN.has(value);

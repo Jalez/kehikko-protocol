@@ -16,11 +16,11 @@ export const PROVIDES = {
     /** Refs in its `parts.json`: the issues and changes a part of an epic holds. */
     refs: "Publishes references for the parts of an epic — the issues and changes each part holds — in its parts.json.",
 };
-export const PROVIDED_NAMES = Object.keys(PROVIDES);
+export const PROVIDED_NAMES = /*#__PURE__*/ Object.keys(PROVIDES);
 /** One word of `declares.provides`, and the value of a skill's `{ provides }` need. */
-export const providedWord = z.string().trim().min(1).max(LIMITS.PROVIDES_WORD);
+export const providedWord = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.PROVIDES_WORD);
 /** `declares.provides`: words, each once, at most `LIMITS.PROVIDES`. */
-export const providesSchema = z
+export const providesSchema = /*#__PURE__*/ z
     .array(providedWord)
     .max(LIMITS.PROVIDES)
     .refine((words) => new Set(words).size === words.length, { message: 'a module says it provides each thing once' });
@@ -28,9 +28,9 @@ export const providesSchema = z
  * Whether a module declares that it runs agent sessions and loads skills into them (2.21.0): the
  * module a host routes kehikko-bound skills to. `declares.agentSessions.loadsSkills`.
  */
-export const agentSessionsSchema = z.object({
+export const agentSessionsSchema = /*#__PURE__*/ z.object({
     /** It starts conversations with an agent, and loads into each the skills that can work on its kehikko. */
-    loadsSkills: z.boolean().default(false),
+    loadsSkills: /*#__PURE__*/ z.boolean().default(false),
     /**
      * It installs skills itself, where the agent it runs reads them (2.23.0): its own declared skills,
      * which are written for that agent, the skills of the modules on a session's kehikko, and the ones
@@ -39,14 +39,14 @@ export const agentSessionsSchema = z.object({
      * `~/.claude/skills`, say), and lists them in a session's `everywhere` only for this module.
      * Optional; absent or false means a host installs its declared skills as any module's.
      */
-    installsSkills: z.boolean().optional(),
+    installsSkills: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.149.0. How the program it runs is told to run a skill: `/` (`/review-pr`) or `$` (`$review-pr`).
      * A host tells every module on a kehikko whose primary agent this is (`context.agent`), so an empty
      * module can say the command exactly (`GetStarted`). Optional; absent, or a word this package does
      * not know, means the module does not say, and a person is shown both spellings.
      */
-    skillPrefix: skillPrefixSchema.optional().catch(undefined),
+    skillPrefix: /*#__PURE__*/ skillPrefixSchema.optional().catch(undefined),
 });
 /** What a module says it provides: `declares.provides` as written, `[]` when it says nothing. */
 export function providesOf(manifest) {

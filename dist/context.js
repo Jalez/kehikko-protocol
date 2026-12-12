@@ -29,13 +29,13 @@ export const DISPOSITIONS = ['done', 'wont-do', 'duplicate', 'superseded'];
  * derived by `deriveDisposition` in `facets.ts`, where a mark wins. `target` is the other ref for
  * `duplicate` (of it) and `superseded` (by it), else null; `by` (who) and `at` (ISO time) are the host's.
  */
-export const dispositionSchema = z.object({
+export const dispositionSchema = /*#__PURE__*/ z.object({
     ref,
-    value: z.enum(DISPOSITIONS),
-    target: ref.nullable().default(null),
-    note: z.string().max(LIMITS.SUMMARY).default(''),
-    by: z.string().max(LIMITS.NAME).nullable().default(null),
-    at: z.string().max(LIMITS.NAME).nullable().default(null),
+    value: /*#__PURE__*/ z.enum(DISPOSITIONS),
+    target: /*#__PURE__*/ ref.nullable().default(null),
+    note: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
+    by: /*#__PURE__*/ z.string().max(LIMITS.NAME).nullable().default(null),
+    at: /*#__PURE__*/ z.string().max(LIMITS.NAME).nullable().default(null),
 });
 /* ------------------------------------------------------------------------ *
  * Containers: what is arranged on the kehikko, what each shows, which are aimed at
@@ -45,30 +45,30 @@ export const dispositionSchema = z.object({
  * changes, including to nothing. The host cannot check it and relays it unchanged, attributed to
  * the container that said it; a consumer treats it as that container's word.
  */
-export const showingSchema = z.object({
+export const showingSchema = /*#__PURE__*/ z.object({
     /** The references this container is showing. The same strings `selection` carries. */
-    refs: z.array(ref).max(LIMITS.REFS).default([]),
+    refs: /*#__PURE__*/ z.array(ref).max(LIMITS.REFS).default([]),
     /** The places in documents it is showing, at whatever precision it has. `quoted` should be empty. */
-    documents: z.array(passageSchema).max(LIMITS.SHOWING_DOCUMENTS).default([]),
+    documents: /*#__PURE__*/ z.array(passageSchema).max(LIMITS.SHOWING_DOCUMENTS).default([]),
 });
 /**
  * One container on the kehikko: which module, whether it is picked out, and what it is showing.
  * Every container is listed, with `showing` empty for one that has said nothing. The host may fold
  * the current `passage` and `selection` into their setter's row. `module` is the module's id.
  */
-export const containerSchema = z.object({
-    module: z.string().regex(MODULE_ID),
+export const containerSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
     /** Whether this container is picked out as a target on this kehikko. The host's own fact. */
-    selected: z.boolean().default(false),
+    selected: /*#__PURE__*/ z.boolean().default(false),
     /**
      * Whether this container is folded to its header. The host's own fact, changed by a person's
      * press, by `view.fold` and by an agent at the host's door. Absent from a host that does not say,
      * which a reader takes as not folded. Optional, not defaulted, so a host that builds this list by
      * hand is not made to say it.
      */
-    folded: z.boolean().optional(),
+    folded: /*#__PURE__*/ z.boolean().optional(),
     /** What it says it is showing, or nothing. Never absent, for the reason `filters` is `{}` and not missing. */
-    showing: showingSchema.default({}),
+    showing: /*#__PURE__*/ showingSchema.default({}),
 });
 /**
  * 2.9.0. How much of the project a context is about: `epic`, the one epic named in `epic` (or none
@@ -81,8 +81,8 @@ export const CONTEXT_SCOPES = ['epic', 'project'];
  * epic and project. `epic` is null when none is open. Fields are null or empty rather than absent,
  * so a module can move into "none".
  */
-export const contextSchema = z.object({
-    epic: z.string().regex(EPIC_SLUG).nullable().default(null),
+export const contextSchema = /*#__PURE__*/ z.object({
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null),
     /**
      * The scope the container works at (2.29.0): what its content belongs to, one of `MODULE_SCOPES`.
      * A host tells each container its own: the scope the person picked for it among the ones its
@@ -97,23 +97,23 @@ export const contextSchema = z.object({
      * shows the whole project regardless of it. Optional, not defaulted, so a parsed older context
      * stays as it was sent; a word this package does not know reads as absent.
      */
-    scope: z.enum(MODULE_SCOPES).optional().catch(undefined),
+    scope: /*#__PURE__*/ z.enum(MODULE_SCOPES).optional().catch(undefined),
     /** What the project is called: the name a module puts on screen, not a path. */
-    project: z.string().max(LIMITS.PROJECT).nullable().default(null),
+    project: /*#__PURE__*/ z.string().max(LIMITS.PROJECT).nullable().default(null),
     /**
      * Where the project is: an absolute folder path on the host's machine, which this package cannot
      * check. Null when the host has no folder to point at: a module may name the project and must not
      * pretend to open it. A host should fill this and `project` in one place, from one project.
      */
-    projectPath: z.string().min(1).max(LIMITS.PATH).nullable().default(null),
+    projectPath: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH).nullable().default(null),
     /**
      * 2.1.0. Which project this is, for good: the id the host keeps in `<projectPath>/.kehikot/project.json`
      * (see `PROJECT_ID`), the same after the folder is renamed or moved. Null from a host older than
      * 2.1.0 or with no project. A module keys MACHINE-level state by it, falling back to `projectPath`
      * (`projectKey`); state kept inside the project needs neither. Sent with `project` and `projectPath`.
      */
-    projectId: z.string().regex(PROJECT_ID).nullable().default(null),
-    theme: z.enum(['light', 'dark']).default('light'),
+    projectId: /*#__PURE__*/ z.string().regex(PROJECT_ID).nullable().default(null),
+    theme: /*#__PURE__*/ z.enum(['light', 'dark']).default('light'),
     /**
      * 2.82.0. How the host draws the container around this module's page, as the person set it in its
      * Appearance settings: `background` is `card` when the container has its own surface behind the
@@ -122,37 +122,37 @@ export const contextSchema = z.object({
      * `<html>`, `BACKGROUND_CSS`); read it with `backgroundOf`. Optional, not defaulted: absent from a
      * host before 2.82.0, which means `card`; a word this package does not know reads as `card`.
      */
-    appearance: z.object({ background: z.enum(PAGE_BACKGROUNDS).catch('card') }).optional().catch(undefined),
+    appearance: /*#__PURE__*/ z.object({ background: /*#__PURE__*/ z.enum(PAGE_BACKGROUNDS).catch('card') }).optional().catch(undefined),
     /**
      * The refs the person has picked out; `[]` when nothing is selected. A module asks the host to set
      * it with `selection.set` and the host tells everyone. Refs only: what kind each is does not travel.
      */
-    selection: z.array(ref).max(LIMITS.REFS).default([]),
+    selection: /*#__PURE__*/ z.array(ref).max(LIMITS.REFS).default([]),
     /**
      * Where in a document the reader is pointing. Null when no document is open, which is also what
      * a host that has never heard of passages sends.
      */
-    passage: passageSchema.nullable().default(null),
+    passage: /*#__PURE__*/ passageSchema.nullable().default(null),
     /**
      * 2.13.0. Where in a change's code somebody is pointing, and why (`show`, or `comment` to start a
      * review comment there); see `location.ts`. One per kehikko, set with `location.set` and relayed to
      * every container. The host clears it when the selection no longer has its change
      * (`locationStands`). Null when nobody is pointing, which is also what an older host sends.
      */
-    location: sharedLocationSchema.nullable().default(null),
+    location: /*#__PURE__*/ sharedLocationSchema.nullable().default(null),
     /**
      * 2.16.0. The last web address handed to this kehikko to be shown, or null; see `address.ts`. Set
      * with `address.open` (or by the host for a person or an agent) and relayed to every container,
      * stamped with who asked and when. A module that shows pages (`REACTS_TO.address`) opens it when
      * its `at` is new (`addressIsNews`); everybody else may ignore it. Null from an older host.
      */
-    address: sharedAddressSchema.nullable().default(null),
+    address: /*#__PURE__*/ sharedAddressSchema.nullable().default(null),
     /**
      * 2.166.0. The newest address per sender and slot on this kehikko, newest first, at most `ADDRESS_SLOTS_MOST`
      * (`withSlotted`): the panes a module that shows pages keeps side by side, one per entry, each opened when its `at`
      * is new. Addresses with no slot are not here (`address` is). `[]` from an older host and when none was handed over.
      */
-    addresses: z.array(sharedAddressSchema).max(ADDRESS_SLOTS_MOST).catch([]).default([]),
+    addresses: /*#__PURE__*/ z.array(sharedAddressSchema).max(ADDRESS_SLOTS_MOST).catch([]).default([]),
     /**
      * 2.28.0. One thing a module asked to have shown on this kehikko (`view.goto { show }`), or null; see
      * `show.ts`. The host sends it only to a container on the kehikko the move ended on whose manifest
@@ -160,18 +160,18 @@ export const contextSchema = z.object({
      * null. A module that holds that thing for the place it is on shows it when its `at` is new
      * (`showIsNews`); one that does not hold it does nothing. Null from an older host.
      */
-    show: sharedShowSchema.nullable().default(null),
+    show: /*#__PURE__*/ sharedShowSchema.nullable().default(null),
     /**
      * Whether this module has been pinned. `true` means it keeps what it was last told, and further
      * changes to this canvas do not reach it until this goes false. A context is still sent when the
      * pin changes, in both directions.
      */
-    pinned: z.boolean().default(false),
+    pinned: /*#__PURE__*/ z.boolean().default(false),
     /**
      * What this canvas has been told to tell this module: one string the host composes from everything
      * aimed at it, for a module declaring `prompt` in its manifest. Null when there is no prompt for it.
      */
-    prompt: z.string().max(LIMITS.PROMPT).nullable().default(null),
+    prompt: /*#__PURE__*/ z.string().max(LIMITS.PROMPT).nullable().default(null),
     /**
      * Which kehikko (canvas) this context is about. Null when the host has no canvases; compare with
      * an event's `kehikko` to tell near from far. A kehikko is an arrangement: since 2.133.0 nothing a
@@ -179,7 +179,7 @@ export const contextSchema = z.object({
      * module still keeps something about the arrangement itself, it writes it under the `key`, not the
      * `id`: see `kehikkoSchema`.
      */
-    kehikko: kehikkoSchema.nullable().default(null),
+    kehikko: /*#__PURE__*/ kehikkoSchema.nullable().default(null),
     /**
      * 2.133.0. The instance this context is for: this module in the space the person stands in (`instance.ts`).
      * Everything a module holds for its container — a conversation, a terminal, a view, a draft — is filed
@@ -187,13 +187,13 @@ export const contextSchema = z.object({
      * 2.133.0, which keeps one view per kehikko; read it with `instanceKeyOf`, which falls back to the key
      * made from `space`. Optional, not defaulted; one that does not parse reads as absent.
      */
-    instance: instanceSchema.optional().catch(undefined),
+    instance: /*#__PURE__*/ instanceSchema.optional().catch(undefined),
     /**
      * Which of the filters this module offered are currently chosen for it, per container. `{}` when
      * nothing is narrowed. For an id it does not recognise a module uses its own default for that
      * group and says nothing: the first choice it receives may predate what it now offers.
      */
-    filters: filterChoiceSchema.default({}),
+    filters: /*#__PURE__*/ filterChoiceSchema.default({}),
     /**
      * 2.51.0. What this module last asked the host to keep for THIS container (`state.set`), verbatim
      * and opaque, or `null` when nothing is kept for it. A container is one module on one kehikko, so
@@ -207,44 +207,44 @@ export const contextSchema = z.object({
      * only in the greeting (`hello.state`). The client reads this field when it is present and the
      * greeting's `state` when it is not; see `hostStore` and `useKept`.
      */
-    kept: z.string().max(LIMITS.MODULE_STATE).nullable().optional(),
+    kept: /*#__PURE__*/ z.string().max(LIMITS.MODULE_STATE).nullable().optional(),
     /**
      * Every container on this kehikko, broadcast whole to every frame; see `containerSchema`. `[]` when
      * the host says nothing about containers. When none is picked out, everything is in front of the person;
      * when some are, only the union of what those show, and a consumer lets the person turn that off.
      */
-    containers: z.array(containerSchema).max(LIMITS.CONTAINERS).default([]),
+    containers: /*#__PURE__*/ z.array(containerSchema).max(LIMITS.CONTAINERS).default([]),
     /**
      * Why the open project's closed references closed, where a person has said. Per project, not per
      * canvas; only people's marks travel (see `dispositionSchema`). `[]` when nobody has said anything.
      * A module declaring `reacts: ['dispositions']` moves when it changes.
      */
-    dispositions: z.array(dispositionSchema).max(LIMITS.DISPOSITIONS).default([]),
+    dispositions: /*#__PURE__*/ z.array(dispositionSchema).max(LIMITS.DISPOSITIONS).default([]),
     /**
      * When the open project's shared tracker reading last changed, and whether a read is in flight: the
      * signal, not the reading (rows stay behind `tracker.get`). Per project. A module declaring
      * `reacts: ['tracker']` re-asks `tracker.get` when `at` changes and draws busy while `refreshing`.
      */
-    tracker: trackerSignalSchema.default({}),
+    tracker: /*#__PURE__*/ trackerSignalSchema.default({}),
     /**
      * What has changed in the material kept for the open project's epics: the last change per source
      * and epic. The signal, not the material. Per project; a module declaring `reacts: ['content']`
      * re-reads what it shows when the entries for it move.
      */
-    content: contentSignalSchema.default([]),
+    content: /*#__PURE__*/ contentSignalSchema.default([]),
     /**
      * The parts of the open epic, and which the person has picked out; see `parts.ts`. `[]` when the
      * epic has none. No module sets the pick; the list belongs to the epic, not a kehikko, and a module
      * asks for an edit of it with `parts.set`. With parts picked a module shows what `anchorInFocus` admits.
      */
-    parts: partsSchema.default([]),
+    parts: /*#__PURE__*/ partsSchema.default([]),
     /**
      * 2.89.0. The space the person stands in (`spaces.ts`): its id, its path from the top-level space,
      * and the children picked out together, if any. Null when no space is open, on "All spaces", and
      * from a host before 2.89.0. `epic` and `parts` are still filled from it (`epicPartsOf`) for modules
      * that read them; a module that knows spaces narrows with `inSubtree(context.space, …)`.
      */
-    space: spaceSchema.nullable().default(null),
+    space: /*#__PURE__*/ spaceSchema.nullable().default(null),
     /**
      * 2.136.0. How the open project's `.kehikot/` is laid out: `'tree'` once it mirrors the tree of spaces
      * (`TREE_MODULES` in `project.ts`), where a module keeps a space's data in `moduleDir(p, id, space)`
@@ -252,7 +252,7 @@ export const contextSchema = z.object({
      * module (`moduleDir(p, id)`), from an older host or a project that has not moved. Read it with
      * `storageOf`. One that does not parse reads as absent.
      */
-    storage: z.enum(STORAGE).nullable().optional().catch(undefined),
+    storage: /*#__PURE__*/ z.enum(STORAGE).nullable().optional().catch(undefined),
     /**
      * 2.149.0. The agent a person on this kehikko talks to: its primary agent module (the one they chose,
      * or the only one there), by name, and how its program spells a skill when its module says
@@ -260,7 +260,7 @@ export const contextSchema = z.object({
      * kehikko has no agent module, or several and none chosen. Optional, not defaulted: absent from a host
      * before 2.149.0; one that does not parse reads as absent. The same at every space, Root included.
      */
-    agent: contextAgentSchema.nullable().optional().catch(undefined),
+    agent: /*#__PURE__*/ contextAgentSchema.nullable().optional().catch(undefined),
 });
 /**
  * 2.9.0. Whether a context is about one epic or the whole project, `epic` when it does not say (a

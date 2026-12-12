@@ -19,9 +19,9 @@ import { SPACE_ID } from './spaces.js';
 /** A section's id: the class of characters of a space's id. */
 export const SPACE_SECTION_ID = SPACE_ID;
 /** One section of a space: its id and the name the person reads. */
-export const spaceSectionSchema = z.object({
-    id: z.string().regex(SPACE_SECTION_ID),
-    name: z.string().max(LIMITS.TITLE),
+export const spaceSectionSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID),
+    name: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
 });
 /**
  * A space's sections as a reader takes them, from the host or from a stored record: never fatal. An entry that is not
@@ -45,9 +45,9 @@ export function sectionsRead(raw) {
     return out;
 }
 /** `sectionsRead` as a schema: what `spaces.tree` parses a node's and Root's `sections` with. */
-export const spaceSectionsSchema = z.unknown().transform(sectionsRead);
+export const spaceSectionsSchema = /*#__PURE__*/ z.unknown().transform(sectionsRead);
 /** A child's `section` as a reader takes it: a section's id, or null for none (and for anything else). */
-export const childSectionSchema = z
+export const childSectionSchema = /*#__PURE__*/ z
     .unknown()
     .transform((raw) => (typeof raw === 'string' && SPACE_SECTION_ID.test(raw) ? raw : null));
 /**
@@ -81,11 +81,11 @@ export function bySection(children, sections) {
 }
 /* ---------------------------------------------------------------- spaces.sections */
 /** A space's path of ids, root first, `[]` for Root: the space whose sections are edited. */
-const spaceOrRoot = z.array(z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH);
+const spaceOrRoot = /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH);
 /** A section's name as an edit gives it: trimmed, not empty. */
-const sectionName = z.string().trim().min(1).max(LIMITS.TITLE);
+const sectionName = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE);
 /** Where a section goes: right after this one, `null` for first; absent (on `add`) for last. */
-const sectionAfter = z.string().regex(SPACE_SECTION_ID).nullable();
+const sectionAfter = /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID).nullable();
 /** The edits of a space's sections, and of which section a child of it is in. */
 export const SPACE_SECTION_ACTS = ['add', 'rename', 'move', 'remove', 'place'];
 /**
@@ -96,12 +96,12 @@ export const SPACE_SECTION_ACTS = ['add', 'rename', 'move', 'remove', 'place'];
  * - `remove`: section `section` is gone; its children are in none.
  * - `place`: the child space `child` of `space` is in section `section` (null: in none).
  */
-export const spacesSectionsParams = z.discriminatedUnion('act', [
-    z.object({ act: z.literal('add'), space: spaceOrRoot, name: sectionName, after: sectionAfter.optional() }),
-    z.object({ act: z.literal('rename'), space: spaceOrRoot, section: z.string().regex(SPACE_SECTION_ID), name: sectionName }),
-    z.object({ act: z.literal('move'), space: spaceOrRoot, section: z.string().regex(SPACE_SECTION_ID), after: sectionAfter }),
-    z.object({ act: z.literal('remove'), space: spaceOrRoot, section: z.string().regex(SPACE_SECTION_ID) }),
-    z.object({ act: z.literal('place'), space: spaceOrRoot, child: z.string().regex(SPACE_ID), section: z.string().regex(SPACE_SECTION_ID).nullable() }),
+export const spacesSectionsParams = /*#__PURE__*/ z.discriminatedUnion('act', [
+    /*#__PURE__*/ z.object({ act: /*#__PURE__*/ z.literal('add'), space: spaceOrRoot, name: sectionName, after: /*#__PURE__*/ sectionAfter.optional() }),
+    /*#__PURE__*/ z.object({ act: /*#__PURE__*/ z.literal('rename'), space: spaceOrRoot, section: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID), name: sectionName }),
+    /*#__PURE__*/ z.object({ act: /*#__PURE__*/ z.literal('move'), space: spaceOrRoot, section: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID), after: sectionAfter }),
+    /*#__PURE__*/ z.object({ act: /*#__PURE__*/ z.literal('remove'), space: spaceOrRoot, section: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID) }),
+    /*#__PURE__*/ z.object({ act: /*#__PURE__*/ z.literal('place'), space: spaceOrRoot, child: /*#__PURE__*/ z.string().regex(SPACE_ID), section: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID).nullable() }),
 ]);
 /**
  * What came of a `spaces.sections` edit. `changed`: done. `unchanged`: it was so already. `declined`: the host will
@@ -109,12 +109,12 @@ export const spacesSectionsParams = z.discriminatedUnion('act', [
  * says so. `section`: the section the edit was about (for `add`, the id the host made), null for `place` into none and
  * a no. `sections`: the space's sections after, in order (`[]` with a no).
  */
-export const spacesSectionsResult = z
+export const spacesSectionsResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(['changed', 'unchanged', 'declined']),
-    why: z.string().max(LIMITS.REASON).default(''),
-    section: z.string().regex(SPACE_SECTION_ID).nullable().default(null),
-    sections: spaceSectionsSchema.default([]),
+    outcome: /*#__PURE__*/ z.enum(['changed', 'unchanged', 'declined']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    section: /*#__PURE__*/ z.string().regex(SPACE_SECTION_ID).nullable().default(null),
+    sections: /*#__PURE__*/ spaceSectionsSchema.default([]),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
 /**

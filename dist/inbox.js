@@ -57,12 +57,12 @@ export const actNeedsPress = (method, params) => PRESSED_METHODS.includes(method
  * Who said an item: a module's id, or the host's own lists (`kehikko`, `kehikko.<list>`). Not
  * `MODULE_ID`: the host files its own things under its own id.
  */
-const inboxModule = z.string().min(1).max(64);
-const inboxId = z.string().min(1).max(LIMITS.ACTIVITY_ID);
+const inboxModule = /*#__PURE__*/ z.string().min(1).max(64);
+const inboxId = /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_ID);
 /** Another of the person's projects, by the host's number for it; absent: the one the frame stands in. */
-const inboxProject = z.number().int().positive();
+const inboxProject = /*#__PURE__*/ z.number().int().positive();
 /** One item named: the module that reported it and its id there. */
-export const inboxKeySchema = z.object({ module: inboxModule, id: inboxId });
+export const inboxKeySchema = /*#__PURE__*/ z.object({ module: inboxModule, id: inboxId });
 /**
  * 2.112.0. The item a host's Next goes to, as `inbox.read` and the `kehikot.inbox` `next` message name
  * it: an item's key and, when it is in another of the person's projects, that `project`, which the page
@@ -71,7 +71,7 @@ export const inboxKeySchema = z.object({ module: inboxModule, id: inboxId });
  * Like `inbox.open`'s own `project`, one that does not parse is not dropped: without it the key would
  * name a different item.
  */
-export const inboxNextKeySchema = inboxKeySchema.extend({ project: inboxProject.optional() });
+export const inboxNextKeySchema = /*#__PURE__*/ inboxKeySchema.extend({ project: /*#__PURE__*/ inboxProject.optional() });
 /**
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
@@ -81,17 +81,17 @@ export const inboxNextKeySchema = inboxKeySchema.extend({ project: inboxProject.
  * answered in its conversation (Go to it). A page treats a `question` on an item a host before 2.120.0
  * sent as text, unless the item is one of the host's own lists.
  */
-export const inboxQuestionSchema = z.object({
-    text: z.string().max(LIMITS.ACTIVITY_QUESTION),
-    choices: z.array(z.string().max(LIMITS.MESSAGE_CHOICE)).max(LIMITS.MESSAGE_CHOICES).default([]),
-    answered: z.string().max(LIMITS.MESSAGE_BODY).nullable().default(null),
+export const inboxQuestionSchema = /*#__PURE__*/ z.object({
+    text: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_QUESTION),
+    choices: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().max(LIMITS.MESSAGE_CHOICE)).max(LIMITS.MESSAGE_CHOICES).default([]),
+    answered: /*#__PURE__*/ z.string().max(LIMITS.MESSAGE_BODY).nullable().default(null),
 });
 /**
  * 2.87.0. An item whose primary action is to take the person to its place (`inboxItemSchema.go`):
  * `label` is the button's words when the host has its own (text, never markup); absent, a page says
  * "Take me there". Taking it is `inbox.open`, as for any item.
  */
-export const inboxGoSchema = z.object({ label: z.string().max(LIMITS.MESSAGE_CHOICE).optional() });
+export const inboxGoSchema = /*#__PURE__*/ z.object({ label: /*#__PURE__*/ z.string().max(LIMITS.MESSAGE_CHOICE).optional() });
 /** What a page says on an item's `go` button when the host gave no `label`. */
 export const INBOX_GO_LABEL = 'Take me there';
 /**
@@ -102,16 +102,16 @@ export const INBOX_GO_LABEL = 'Take me there';
  * the question and its Go to it button (`INBOX_GO_TO_LABEL`, `inbox.open`), never choices or a reply
  * field. The person answers in the conversation. Not `go`: an older page would call that an offer.
  */
-export const inboxAsksSchema = z.object({
-    text: z.string().max(LIMITS.ACTIVITY_QUESTION),
-    count: z.number().int().min(1).max(1_000_000).default(1).catch(1),
-    answered: z.string().max(LIMITS.MESSAGE_BODY).optional().catch(undefined),
+export const inboxAsksSchema = /*#__PURE__*/ z.object({
+    text: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_QUESTION),
+    count: /*#__PURE__*/ z.number().int().min(1).max(1_000_000).default(1).catch(1),
+    answered: /*#__PURE__*/ z.string().max(LIMITS.MESSAGE_BODY).optional().catch(undefined),
     /**
      * The host's key for the conversation, the same on every item of it it lists (opaque: never shown,
      * never parsed). A page draws the items that share one as ONE row, with every question readable inside,
      * one Go to it and one Dismiss for them all. Absent: the item is its own row.
      */
-    thread: z.string().min(1).max(200).optional().catch(undefined),
+    thread: /*#__PURE__*/ z.string().min(1).max(200).optional().catch(undefined),
 });
 /** 2.120.0. The words on the button that takes the person to a question's conversation (`inbox.open`). */
 export const INBOX_GO_TO_LABEL = 'Go to it';
@@ -127,10 +127,10 @@ export const INBOX_ANSWERED_THERE = 'Questions are answered in their conversatio
  * item names none. Names only, and text: where the item goes is the host's to know (`inbox.open`).
  * Dropped, not fatal, each on its own, when it does not parse.
  */
-export const inboxPlaceSchema = z.object({
+export const inboxPlaceSchema = /*#__PURE__*/ z.object({
     /** 2.142.0: `[]` is Root, the project itself (a page says `ROOT_SPACE_NAME`); absent, the item names no space. */
-    space: spaceRefPathSchema.optional().catch(undefined),
-    kehikko: kehikkoSchema.shape.name.optional().catch(undefined),
+    space: /*#__PURE__*/ spaceRefPathSchema.optional().catch(undefined),
+    kehikko: /*#__PURE__*/ kehikkoSchema.shape.name.optional().catch(undefined),
 });
 /**
  * One open item of the record, in the words the host has for it. Every string is TEXT: a page never
@@ -164,54 +164,54 @@ export const inboxPlaceSchema = z.object({
  *   when given (text), else its own words ("Take me there"), beside dismiss; pressing it is
  *   `inbox.open`, which goes there with a Go back mark and closes the offer. Absent: an ordinary item.
  */
-export const inboxItemSchema = z.object({
+export const inboxItemSchema = /*#__PURE__*/ z.object({
     module: inboxModule,
     id: inboxId,
-    by: z.string().max(LIMITS.TITLE),
-    state: z.enum(ACTIVITY_STATES),
-    says: z.string().max(LIMITS.TITLE).optional(),
-    label: z.string().max(LIMITS.ACTIVITY_LABEL),
-    detail: z.string().max(LIMITS.ACTIVITY_DETAIL).optional(),
-    priority: z.enum(ACTIVITY_PRIORITIES).default('normal'),
+    by: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    state: /*#__PURE__*/ z.enum(ACTIVITY_STATES),
+    says: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+    label: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_LABEL),
+    detail: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_DETAIL).optional(),
+    priority: /*#__PURE__*/ z.enum(ACTIVITY_PRIORITIES).default('normal'),
     /** 2.112.0. The icon of the module that says it, by key. Dropped, not fatal, when it does not parse. */
-    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
-    where: z.string().max(LIMITS.TITLE * 2).default(''),
+    icon: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
+    where: /*#__PURE__*/ z.string().max(LIMITS.TITLE * 2).default(''),
     /** 2.112.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
-    place: inboxPlaceSchema.optional().catch(undefined),
-    here: z.boolean().default(true),
-    project: z.boolean().default(false),
-    entered: z.number().int().min(0),
+    place: /*#__PURE__*/ inboxPlaceSchema.optional().catch(undefined),
+    here: /*#__PURE__*/ z.boolean().default(true),
+    project: /*#__PURE__*/ z.boolean().default(false),
+    entered: /*#__PURE__*/ z.number().int().min(0),
     /** 2.113.0. When its module last reported, ms since the epoch. Dropped, not fatal, when it does not parse. */
-    heard: z.number().int().min(0).optional().catch(undefined),
+    heard: /*#__PURE__*/ z.number().int().min(0).optional().catch(undefined),
     /** 2.113.0. Its module is not running or not answering now; the item stays open. Dropped, not fatal, when it does not parse. */
-    quiet: z.literal(true).optional().catch(undefined),
-    seen: z.boolean().default(false),
+    quiet: /*#__PURE__*/ z.literal(true).optional().catch(undefined),
+    seen: /*#__PURE__*/ z.boolean().default(false),
     /** 2.120.0: the host's own questions only (`inboxQuestionSchema`). */
-    question: inboxQuestionSchema.optional(),
+    question: /*#__PURE__*/ inboxQuestionSchema.optional(),
     /**
      * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
      * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
      * does not parse. A page before 2.120.0 strips it and shows the label.
      */
-    asks: inboxAsksSchema.optional().catch(undefined),
-    mutable: z.boolean().default(false),
-    go: inboxGoSchema.optional(),
+    asks: /*#__PURE__*/ inboxAsksSchema.optional().catch(undefined),
+    mutable: /*#__PURE__*/ z.boolean().default(false),
+    go: /*#__PURE__*/ inboxGoSchema.optional(),
     /**
      * 2.88.0. A tracker item about a ref no epic of the project names: a page may offer to add it to an
      * epic (`inbox.adopt`, `inbox.adoptWith`) and to stop tracking it (`inbox.untrack`).
      */
-    adoptable: z.boolean().default(false),
+    adoptable: /*#__PURE__*/ z.boolean().default(false),
     /**
      * 2.88.0. What the person's last act on this item did, in one line ("Added to Auth · its Claude Code
      * conversation came along"), and whether `inbox.undo` takes it back. Text, like every string here.
      */
-    after: z.object({ said: z.string().max(LIMITS.REASON), undo: z.boolean().default(false) }).optional(),
+    after: /*#__PURE__*/ z.object({ said: /*#__PURE__*/ z.string().max(LIMITS.REASON), undo: /*#__PURE__*/ z.boolean().default(false) }).optional(),
     /**
      * 2.114.0. This item is a notice whose author proposes to make it permanent, at the `rev` the item
      * says: a page offers Keep and Decline (`inbox.noticeAct`). The only notice that is an Inbox item, and
      * so the only one counted; it has no sound. Dropped, not fatal, when it does not parse.
      */
-    notice: z.object({ id: z.number().int().min(1), rev: z.number().int().min(1) }).optional().catch(undefined),
+    notice: /*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.number().int().min(1), rev: /*#__PURE__*/ z.number().int().min(1) }).optional().catch(undefined),
 });
 /** How many items an answer carries at most, per project. */
 export const INBOX_ITEMS_MAX = 500;
@@ -225,28 +225,28 @@ export const INBOX_ITEMS_MAX = 500;
  * - `earlier`: how many closed items the log holds (`inbox.log`).
  * - `muted`: the modules the person stopped showing, by id and name, for the way back (`inbox.use`).
  */
-export const inboxReadResult = z.object({
-    rev: z.number().int().min(0),
-    items: z.array(inboxItemSchema).max(INBOX_ITEMS_MAX),
-    next: inboxNextKeySchema.nullable().default(null),
-    elsewhere: z
-        .array(z.object({
-        project: z.object({ id: inboxProject, name: z.string().max(LIMITS.TITLE) }),
-        items: z.array(inboxItemSchema).max(INBOX_ITEMS_MAX),
+export const inboxReadResult = /*#__PURE__*/ z.object({
+    rev: /*#__PURE__*/ z.number().int().min(0),
+    items: /*#__PURE__*/ z.array(inboxItemSchema).max(INBOX_ITEMS_MAX),
+    next: /*#__PURE__*/ inboxNextKeySchema.nullable().default(null),
+    elsewhere: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.object({
+        project: /*#__PURE__*/ z.object({ id: inboxProject, name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) }),
+        items: /*#__PURE__*/ z.array(inboxItemSchema).max(INBOX_ITEMS_MAX),
     }))
         .max(50)
         .default([]),
-    earlier: z.number().int().min(0).default(0),
-    muted: z.array(z.object({ id: inboxModule, name: z.string().max(LIMITS.TITLE) })).max(200).default([]),
+    earlier: /*#__PURE__*/ z.number().int().min(0).default(0),
+    muted: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ id: inboxModule, name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) })).max(200).default([]),
 });
 /** Which items a log page or an act over many is about: this kehikko, or everywhere in the project. */
 export const INBOX_SCOPES = ['here', 'everywhere'];
-export const inboxReadParams = z.object({});
+export const inboxReadParams = /*#__PURE__*/ z.object({});
 /** `inbox.log`: Earlier, a page of it, newest first. */
-export const inboxLogParams = z.object({
-    scope: z.enum(INBOX_SCOPES).default('everywhere'),
-    offset: z.number().int().min(0).max(100_000).default(0),
-    limit: z.number().int().min(1).max(100).default(20),
+export const inboxLogParams = /*#__PURE__*/ z.object({
+    scope: /*#__PURE__*/ z.enum(INBOX_SCOPES).default('everywhere'),
+    offset: /*#__PURE__*/ z.number().int().min(0).max(100_000).default(0),
+    limit: /*#__PURE__*/ z.number().int().min(1).max(100).default(20),
 });
 /**
  * One row of Earlier: what became of an item (`what`, in words) and when. `by` is as on an item: the
@@ -254,25 +254,25 @@ export const inboxLogParams = z.object({
  * `where`, and the icon key of the module that said it. Absent: as from an older host, or a row the host
  * kept before it kept them; a page falls back to `where` and to its own neutral icon.
  */
-export const inboxLogRowSchema = z.object({
-    key: z.string().max(400),
+export const inboxLogRowSchema = /*#__PURE__*/ z.object({
+    key: /*#__PURE__*/ z.string().max(400),
     module: inboxModule,
     id: inboxId,
-    by: z.string().max(LIMITS.TITLE),
-    label: z.string().max(LIMITS.ACTIVITY_LABEL),
-    what: z.string().max(LIMITS.TITLE),
-    where: z.string().max(LIMITS.TITLE * 2).default(''),
+    by: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    label: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_LABEL),
+    what: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    where: /*#__PURE__*/ z.string().max(LIMITS.TITLE * 2).default(''),
     /** 2.113.0. The place in pieces, beside `where`. Dropped, not fatal, when it does not parse. */
-    place: inboxPlaceSchema.optional().catch(undefined),
+    place: /*#__PURE__*/ inboxPlaceSchema.optional().catch(undefined),
     /** 2.113.0. The icon of the module that said it, by key. Dropped, not fatal, when it does not parse. */
-    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
-    at: z.number().int().min(0),
-    priority: z.enum(ACTIVITY_PRIORITIES).default('normal'),
+    icon: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
+    at: /*#__PURE__*/ z.number().int().min(0),
+    priority: /*#__PURE__*/ z.enum(ACTIVITY_PRIORITIES).default('normal'),
 });
-export const inboxLogResult = z.object({
-    rows: z.array(inboxLogRowSchema).max(100),
-    more: z.boolean(),
-    total: z.number().int().min(0),
+export const inboxLogResult = /*#__PURE__*/ z.object({
+    rows: /*#__PURE__*/ z.array(inboxLogRowSchema).max(100),
+    more: /*#__PURE__*/ z.boolean(),
+    total: /*#__PURE__*/ z.number().int().min(0),
 });
 /**
  * `inbox.act`: the person's act on items. `seen` and `dismiss` name the items (`keys`); `forget`
@@ -281,12 +281,12 @@ export const inboxLogResult = z.object({
  * the person's fresh press.
  */
 export const INBOX_ACTS = ['seen', 'dismiss', 'forget', 'seen-all'];
-export const inboxActParams = z
+export const inboxActParams = /*#__PURE__*/ z
     .object({
-    do: z.enum(INBOX_ACTS),
-    keys: z.array(inboxKeySchema).min(1).max(512).optional(),
-    scope: z.enum(INBOX_SCOPES).default('everywhere'),
-    project: inboxProject.optional(),
+    do: /*#__PURE__*/ z.enum(INBOX_ACTS),
+    keys: /*#__PURE__*/ z.array(inboxKeySchema).min(1).max(512).optional(),
+    scope: /*#__PURE__*/ z.enum(INBOX_SCOPES).default('everywhere'),
+    project: /*#__PURE__*/ inboxProject.optional(),
 })
     .refine((act) => act.keys !== undefined || act.do === 'forget' || act.do === 'seen-all', {
     message: 'seen and dismiss name the items (keys)',
@@ -297,10 +297,10 @@ export const inboxActParams = z
  * (no fresh press, no such project), with the host's sentence.
  */
 export const INBOX_OUTCOMES = ['done', 'declined'];
-export const inboxActResult = z.object({
-    outcome: z.enum(INBOX_OUTCOMES),
-    changed: z.number().int().min(0).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxActResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(INBOX_OUTCOMES),
+    changed: /*#__PURE__*/ z.number().int().min(0).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * `inbox.answer`: the person's answer to an item's question — one of its `choices`, or their own
@@ -310,21 +310,21 @@ export const inboxActResult = z.object({
  * host from 2.120.0 declines it with `INBOX_ANSWERED_THERE` and sends nothing, so a draft from a page
  * opened before the update never reaches a conversation. Still parsed, never an error.
  */
-export const inboxAnswerParams = z
+export const inboxAnswerParams = /*#__PURE__*/ z
     .object({
     module: inboxModule,
     id: inboxId,
-    choice: z.string().min(1).max(LIMITS.MESSAGE_CHOICE).optional(),
-    answer: z.string().trim().min(1).max(LIMITS.MESSAGE_BODY).optional(),
-    project: inboxProject.optional(),
+    choice: /*#__PURE__*/ z.string().min(1).max(LIMITS.MESSAGE_CHOICE).optional(),
+    answer: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.MESSAGE_BODY).optional(),
+    project: /*#__PURE__*/ inboxProject.optional(),
 })
     .refine((said) => (said.choice === undefined) !== (said.answer === undefined), {
     message: 'an answer is one of the choices or the person’s own words, not both',
 });
 /** `sent`: the answer went and the item is marked answered. `declined`: it did not, and why. */
-export const inboxAnswerResult = z.object({
-    outcome: z.enum(['sent', 'declined']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxAnswerResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['sent', 'declined']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * `inbox.open`: go to where an item happened — its project, kehikko, epic and parts — as pressing it
@@ -340,18 +340,18 @@ export const inboxAnswerResult = z.object({
  * that does not answer, after `LANDED_WAIT_MS`), the host clears every item of that conversation that was
  * open when the person pressed, as gone to; a newer one stays. Nothing is ever typed into it.
  */
-export const inboxOpenParams = z.object({ module: inboxModule, id: inboxId, project: inboxProject.optional() });
+export const inboxOpenParams = /*#__PURE__*/ z.object({ module: inboxModule, id: inboxId, project: /*#__PURE__*/ inboxProject.optional() });
 /** `opened`: the host went there. `declined`: it would not now. `no-such-item`: nothing open by that key. */
-export const inboxOpenResult = z.object({
-    outcome: z.enum(['opened', 'declined', 'no-such-item']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxOpenResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['opened', 'declined', 'no-such-item']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * `inbox.use`: the person's "Use inbox" for one module — `false` stops showing its items (they are
  * still kept), `true` shows them again. Machine-wide. On the person's press only; never for the
  * host's own lists.
  */
-export const inboxUseParams = z.object({ module: inboxModule, use: z.boolean() });
+export const inboxUseParams = /*#__PURE__*/ z.object({ module: inboxModule, use: /*#__PURE__*/ z.boolean() });
 export const inboxUseResult = inboxActResult;
 /**
  * Host → module (2.79.0), `kehikot.inbox`. `changed`: the record is not what the page last read —
@@ -386,11 +386,11 @@ export const INBOX_NEXT_MS = 5000;
  * - `inbox.undo`: take back the last adopt (the ref, and the conversations brought along) or untrack.
  */
 /** One item named, as every adopting act names it. */
-export const inboxItemKeyParams = z.object({ module: inboxModule, id: inboxId, project: inboxProject.optional() });
+export const inboxItemKeyParams = /*#__PURE__*/ z.object({ module: inboxModule, id: inboxId, project: /*#__PURE__*/ inboxProject.optional() });
 /** `inbox.adoption`'s params: the item. */
 export const inboxAdoptionParams = inboxItemKeyParams;
-const epicSlug = z.string().regex(EPIC_SLUG);
-const partId = z.string().regex(EPIC_SLUG);
+const epicSlug = /*#__PURE__*/ z.string().regex(EPIC_SLUG);
+const partId = /*#__PURE__*/ z.string().regex(EPIC_SLUG);
 /**
  * A place a conversation is filed under: an epic (or none), its parts, a kehikko key (or none), the space.
  *
@@ -399,13 +399,13 @@ const partId = z.string().regex(EPIC_SLUG);
  * still read, still written by a host for a module that reads it, never part of where it is kept — so a
  * space that swaps its kehikko finds its conversations where they were.
  */
-export const conversationPlaceSchema = z.object({
-    epic: epicSlug.nullable(),
-    parts: z.array(partId).max(LIMITS.PARTS).default([]),
+export const conversationPlaceSchema = /*#__PURE__*/ z.object({
+    epic: /*#__PURE__*/ epicSlug.nullable(),
+    parts: /*#__PURE__*/ z.array(partId).max(LIMITS.PARTS).default([]),
     /** Deprecated for filing (2.133.0): the kehikko the place was on when it was written. Read, never keyed by. */
-    kehikko: z.string().regex(KEHIKKO_KEY).nullable().default(null),
+    kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).nullable().default(null),
     /** 2.89.0. The space by ids, with the `epic` it is in; absent when the place says only epic and parts. */
-    space: placeSpace.optional(),
+    space: /*#__PURE__*/ placeSpace.optional(),
 });
 /**
  * How a conversation is known to have worked on an item, strongest first: it `created` the change, it
@@ -418,45 +418,45 @@ export const CONFIDENT_MATCHES = ['created', 'pushed', 'branch'];
 /** Whether a match is confident enough for a host to bring the conversation along by itself. */
 export const confidentMatch = (match) => CONFIDENT_MATCHES.includes(match);
 /** One conversation that worked on an item, as the page is shown it: its title and why it matched, never its content. */
-export const adoptionConversationSchema = z.object({
+export const adoptionConversationSchema = /*#__PURE__*/ z.object({
     /** The agent module that runs it (the provider `services.find` answered). */
-    module: z.string().min(1).max(64),
+    module: /*#__PURE__*/ z.string().min(1).max(64),
     /** The program's name in its own words (`Claude Code`), from the provider's descriptor. */
-    program: z.string().max(LIMITS.TITLE),
-    session: z.string().min(1).max(128),
-    title: z.string().max(LIMITS.TITLE),
-    folder: z.string().max(1024).default(''),
-    lastActive: z.number().int().min(0),
-    match: z.enum(CONVERSATION_MATCHES),
+    program: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    session: /*#__PURE__*/ z.string().min(1).max(128),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    folder: /*#__PURE__*/ z.string().max(1024).default(''),
+    lastActive: /*#__PURE__*/ z.number().int().min(0),
+    match: /*#__PURE__*/ z.enum(CONVERSATION_MATCHES),
     /** Why it matched, in words ("created !4721", "pushed branch feat/x", "worked in this repository"). */
-    reason: z.string().max(LIMITS.REASON),
+    reason: /*#__PURE__*/ z.string().max(LIMITS.REASON),
     /** Where it is filed now, in words, when it belongs to a place; null when to none. */
-    placed: z.string().max(LIMITS.TITLE * 2).nullable().default(null),
+    placed: /*#__PURE__*/ z.string().max(LIMITS.TITLE * 2).nullable().default(null),
     /** Whether adopting brings it along by itself: confident, and filed under no place. */
-    comes: z.boolean().default(false),
+    comes: /*#__PURE__*/ z.boolean().default(false),
 });
 /** `inbox.adoption`: everything a page needs to offer the item's adoption. */
-export const inboxAdoptionResult = z.object({
-    outcome: z.enum(['ok', 'no-such-item', 'declined']),
-    why: z.string().max(LIMITS.REASON).default(''),
-    item: z
+export const inboxAdoptionResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['ok', 'no-such-item', 'declined']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    item: /*#__PURE__*/ z
         .object({
-        ref: z.string().max(LIMITS.REF * 4),
-        title: z.string().max(LIMITS.TITLE),
-        url: z.string().max(2048),
-        repo: z.string().max(400),
-        host: z.string().max(200),
-        author: z.string().max(LIMITS.TITLE).optional(),
-        branch: z.string().max(400).optional(),
+        ref: /*#__PURE__*/ z.string().max(LIMITS.REF * 4),
+        title: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+        url: /*#__PURE__*/ z.string().max(2048),
+        repo: /*#__PURE__*/ z.string().max(400),
+        host: /*#__PURE__*/ z.string().max(200),
+        author: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+        branch: /*#__PURE__*/ z.string().max(400).optional(),
     })
         .nullable()
         .default(null),
-    epics: z
-        .array(z.object({
+    epics: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.object({
         epic: epicSlug,
-        title: z.string().max(LIMITS.TITLE),
-        parts: z.array(z.object({ id: partId, name: z.string().max(LIMITS.TITLE) })).max(LIMITS.PARTS).default([]),
-        refs: z.array(z.string().max(LIMITS.REF * 4)).max(200).default([]),
+        title: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+        parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ id: partId, name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) })).max(LIMITS.PARTS).default([]),
+        refs: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().max(LIMITS.REF * 4)).max(200).default([]),
     }))
         .max(200)
         .default([]),
@@ -464,76 +464,76 @@ export const inboxAdoptionResult = z.object({
      * The epic the host would suggest, and why ("the same repository as its other refs"); `sure` when it
      * is the only epic that matches, so a page may offer it as one press. Never adopted by itself.
      */
-    suggested: z
-        .object({ epic: epicSlug, parts: z.array(partId).max(LIMITS.PARTS).default([]), why: z.string().max(LIMITS.REASON), sure: z.boolean(), space: placeSpace.optional() })
+    suggested: /*#__PURE__*/ z
+        .object({ epic: epicSlug, parts: /*#__PURE__*/ z.array(partId).max(LIMITS.PARTS).default([]), why: /*#__PURE__*/ z.string().max(LIMITS.REASON), sure: /*#__PURE__*/ z.boolean(), space: /*#__PURE__*/ placeSpace.optional() })
         .nullable()
         .default(null),
     /**
      * 2.89.0. The project's whole tree of spaces (`spaces.ts`), so a page can adopt into a space at any
      * depth. Absent from a host before 2.89.0: then `epics` and their `parts` are the two levels.
      */
-    spaces: z.array(spaceNodeSchema).max(LIMITS.SPACES).optional(),
-    conversations: z.array(adoptionConversationSchema).max(20).default([]),
+    spaces: /*#__PURE__*/ z.array(spaceNodeSchema).max(LIMITS.SPACES).optional(),
+    conversations: /*#__PURE__*/ z.array(adoptionConversationSchema).max(20).default([]),
     /**
      * The agent that would do the task (`inbox.adoptWith`); null when none would. Since 2.91.0 a host
      * fills it from the kehikko the person is on: its primary agent, or its only agent module, when that
      * provides `agent.tasks`.
      */
-    agent: z.object({ module: z.string().min(1).max(64), name: z.string().max(LIMITS.TITLE) }).nullable().default(null),
+    agent: /*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().min(1).max(64), name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) }).nullable().default(null),
     /**
      * 2.91.0. With `agent` null: the agent modules on that kehikko that could do it, none of them primary.
      * Two or more: `inbox.adoptWith` asks the person which (and that one becomes the kehikko's primary
      * agent), so a page offers "Adopt with an agent…". Empty: no agent module there can — a page may say
      * that adding one would let it find the place. Absent from an older host: say nothing of it.
      */
-    taskAgents: z.array(z.object({ module: z.string().min(1).max(64), name: z.string().max(LIMITS.TITLE) })).max(16).optional(),
+    taskAgents: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().min(1).max(64), name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) })).max(16).optional(),
     /**
      * 2.91.0. With `agent` null and no `taskAgents`: the agent modules on that kehikko that do not provide
      * `agent.tasks` (an older version of them, or one that never will). A page offers "Update <name>…"
      * (`inbox.adoptWith`, which takes the person to it) rather than leaving only the picker.
      */
-    agentsToUpdate: z.array(z.object({ module: z.string().min(1).max(64), name: z.string().max(LIMITS.TITLE) })).max(16).optional(),
+    agentsToUpdate: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().min(1).max(64), name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) })).max(16).optional(),
     /** An agent's proposal, when one was made for this item: what the dialog offers to confirm. */
-    proposal: z
+    proposal: /*#__PURE__*/ z
         .object({
         epic: epicSlug,
-        parts: z.array(partId).max(LIMITS.PARTS).default([]),
-        conversations: z.array(z.string().min(1).max(128)).max(20).default([]),
-        why: z.string().max(LIMITS.REASON),
-        space: placeSpace.optional(),
+        parts: /*#__PURE__*/ z.array(partId).max(LIMITS.PARTS).default([]),
+        conversations: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(128)).max(20).default([]),
+        why: /*#__PURE__*/ z.string().max(LIMITS.REASON),
+        space: /*#__PURE__*/ placeSpace.optional(),
     })
         .nullable()
         .default(null),
 });
 /** `inbox.adopt`: the item, the epic and the parts to add its ref to. On the person's press only. */
-export const inboxAdoptParams = inboxItemKeyParams
+export const inboxAdoptParams = /*#__PURE__*/ inboxItemKeyParams
     .extend({
     epic: epicSlug,
-    parts: z.array(partId).max(LIMITS.PARTS).default([]),
+    parts: /*#__PURE__*/ z.array(partId).max(LIMITS.PARTS).default([]),
     /**
      * 2.89.0. The space to adopt into, by ids, with the `epic` it is in (its first id). A host before
      * 2.89.0 strips it and adopts into `epic` and `parts`, which a page fills by `epicPartsOf`.
      */
-    space: placeSpace.optional(),
+    space: /*#__PURE__*/ placeSpace.optional(),
 })
     .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] });
 /** What became of one conversation when an item was adopted. */
 export const ADOPT_BROUGHT = ['brought', 'elsewhere', 'failed'];
-export const inboxAdoptResult = z.object({
-    outcome: z.enum(['adopted', 'declined', 'no-such-item']),
+export const inboxAdoptResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['adopted', 'declined', 'no-such-item']),
     /** What it did, in one line: the item's `after`. */
-    said: z.string().max(LIMITS.REASON).default(''),
-    brought: z
-        .array(z.object({ session: z.string().min(1).max(128), title: z.string().max(LIMITS.TITLE), program: z.string().max(LIMITS.TITLE), outcome: z.enum(ADOPT_BROUGHT), why: z.string().max(LIMITS.REASON).default('') }))
+    said: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    brought: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.object({ session: /*#__PURE__*/ z.string().min(1).max(128), title: /*#__PURE__*/ z.string().max(LIMITS.TITLE), program: /*#__PURE__*/ z.string().max(LIMITS.TITLE), outcome: /*#__PURE__*/ z.enum(ADOPT_BROUGHT), why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default('') }))
         .max(20)
         .default([]),
-    why: z.string().max(LIMITS.REASON).default(''),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** `inbox.adoptWith`: open the host's adoption dialog with the person's agent. On the person's press only. */
 export const inboxAdoptWithParams = inboxItemKeyParams;
-export const inboxAdoptWithResult = z.object({
-    outcome: z.enum(['opened', 'no-agent', 'declined', 'no-such-item']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxAdoptWithResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['opened', 'no-agent', 'declined', 'no-such-item']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** `inbox.untrack`: tell nothing more about this item's ref in this project (undone in the host's settings, or `inbox.undo`). */
 export const inboxUntrackParams = inboxItemKeyParams;
@@ -557,40 +557,40 @@ export const inboxUndoResult = inboxActResult;
  * declines the act whole and changes nothing; a ref it could not act on is in `left`, with why.
  */
 /** The refs one batch names: at least one, each once, at most `LIMITS.BATCH_REFS`. */
-const batchRefs = z
+const batchRefs = /*#__PURE__*/ z
     .array(ref)
     .min(1)
     .max(LIMITS.BATCH_REFS)
     .refine((refs) => new Set(refs).size === refs.length, { message: 'A batch names each ref once.' });
 /** `inbox.adoptMany`: the refs, and the space to file them in. On the person's press only. */
-export const inboxAdoptManyParams = z
+export const inboxAdoptManyParams = /*#__PURE__*/ z
     .object({
     refs: batchRefs,
     epic: epicSlug,
-    parts: z.array(partId).max(LIMITS.PARTS).default([]),
+    parts: /*#__PURE__*/ z.array(partId).max(LIMITS.PARTS).default([]),
     /** The space at any depth, by ids, with the `epic` it is in (its first id), as `inbox.adopt`'s. */
-    space: placeSpace.optional(),
-    project: inboxProject.optional(),
+    space: /*#__PURE__*/ placeSpace.optional(),
+    project: /*#__PURE__*/ inboxProject.optional(),
 })
     .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] });
 /** `inbox.untrackMany`: the refs to tell nothing more about. On the person's press only. */
-export const inboxUntrackManyParams = z.object({ refs: batchRefs, project: inboxProject.optional() });
+export const inboxUntrackManyParams = /*#__PURE__*/ z.object({ refs: batchRefs, project: /*#__PURE__*/ inboxProject.optional() });
 /** What a batch act did: one act, its Undo, and the refs it left. */
-export const inboxBatchResult = z.object({
+export const inboxBatchResult = /*#__PURE__*/ z.object({
     /** `done`: the act was taken (some refs may be in `left`); `declined`: nothing changed, `why` says why. */
-    outcome: z.enum(['done', 'declined']),
+    outcome: /*#__PURE__*/ z.enum(['done', 'declined']),
     /** How many refs it changed. */
-    changed: z.number().int().min(0).default(0),
+    changed: /*#__PURE__*/ z.number().int().min(0).default(0),
     /** The Inbox item the act is: `inbox.undo` of it takes the whole act back. Null when nothing changed. */
-    act: inboxKeySchema.nullable().default(null),
+    act: /*#__PURE__*/ inboxKeySchema.nullable().default(null),
     /** What it did, in one line (the act's item says the same). */
-    said: z.string().max(LIMITS.REASON).default(''),
+    said: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     /** The refs it did not act on, each with why. */
-    left: z
-        .array(z.object({ ref, why: z.string().max(LIMITS.REASON) }))
+    left: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.object({ ref, why: /*#__PURE__*/ z.string().max(LIMITS.REASON) }))
         .max(LIMITS.BATCH_REFS)
         .default([]),
-    why: z.string().max(LIMITS.REASON).default(''),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 export const inboxAdoptManyResult = inboxBatchResult;
 export const inboxUntrackManyResult = inboxBatchResult;
@@ -602,35 +602,35 @@ export const inboxUntrackManyResult = inboxBatchResult;
  * counted, but for a proposal to make one permanent (`inboxItemSchema.notice`). A host says
  * `kehikot.inbox` `changed` when the board changes too.
  */
-export const inboxNoticesParams = z.object({ project: inboxProject.optional() });
+export const inboxNoticesParams = /*#__PURE__*/ z.object({ project: /*#__PURE__*/ inboxProject.optional() });
 /**
  * A notice as the page draws it: its fields, and the host's words about it. `here`: it is for the kehikko
  * or space the frame stands in (or the project). `place`, `icon`: its author's, as an Inbox item's.
  * `replies`: its session can be written to now (`inbox.noticeReply`).
  */
-export const inboxNoticeSchema = aNotice({
-    here: z.boolean().default(true),
-    place: inboxPlaceSchema.optional().catch(undefined),
-    icon: z.string().max(LIMITS.URL).optional().catch(undefined),
-    replies: z.boolean().default(false),
+export const inboxNoticeSchema = /*#__PURE__*/ aNotice({
+    here: /*#__PURE__*/ z.boolean().default(true),
+    place: /*#__PURE__*/ inboxPlaceSchema.optional().catch(undefined),
+    icon: /*#__PURE__*/ z.string().max(LIMITS.URL).optional().catch(undefined),
+    replies: /*#__PURE__*/ z.boolean().default(false),
 });
 /** Two live sessions that share something, seen from outside both: `one` and the other (`with`). Facts, shown apart from the notices. */
-export const inboxOverlapSchema = overlapSchema.extend({ one: agentSessionRefSchema.extend({ name: z.string().max(80).catch('') }) });
+export const inboxOverlapSchema = /*#__PURE__*/ overlapSchema.extend({ one: /*#__PURE__*/ agentSessionRefSchema.extend({ name: /*#__PURE__*/ z.string().max(80).catch('') }) });
 /** How many notices and overlaps an answer carries at most. */
 export const INBOX_NOTICES_MAX = 200;
 /**
  * `inbox.notices`: `rev` the board's; `notices` every open one, in `noticeOrder`; `overlaps`; `off` the
  * modules whose notices the person turned off; `ended` how many ended in `NOTICE_LIMITS.ENDED_KEPT_MS`.
  */
-export const inboxNoticesResult = z.object({
-    rev: z.number().int().min(0),
-    notices: z.array(inboxNoticeSchema).max(INBOX_NOTICES_MAX).default([]),
-    overlaps: z.array(inboxOverlapSchema).max(INBOX_NOTICES_MAX).default([]),
-    off: z.array(z.object({ id: inboxModule, name: z.string().max(LIMITS.TITLE) })).max(200).default([]),
-    ended: z.number().int().min(0).default(0),
+export const inboxNoticesResult = /*#__PURE__*/ z.object({
+    rev: /*#__PURE__*/ z.number().int().min(0),
+    notices: /*#__PURE__*/ z.array(inboxNoticeSchema).max(INBOX_NOTICES_MAX).default([]),
+    overlaps: /*#__PURE__*/ z.array(inboxOverlapSchema).max(INBOX_NOTICES_MAX).default([]),
+    off: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ id: inboxModule, name: /*#__PURE__*/ z.string().max(LIMITS.TITLE) })).max(200).default([]),
+    ended: /*#__PURE__*/ z.number().int().min(0).default(0),
 });
-const noticeId = z.number().int().min(1);
-const noticeRev = z.number().int().min(1);
+const noticeId = /*#__PURE__*/ z.number().int().min(1);
+const noticeRev = /*#__PURE__*/ z.number().int().min(1);
 /**
  * The person's act on one notice, on their press. `keep`: it is permanent from now on (proposed or not),
  * frozen as it reads. `decline`: the proposal is taken off; it stays temporary. `end`: it is taken down,
@@ -638,49 +638,49 @@ const noticeRev = z.number().int().min(1);
  * nothing, so that what is kept is what the person read. `end` takes it as it is.
  */
 export const INBOX_NOTICE_ACTS = ['keep', 'decline', 'end'];
-export const inboxNoticeActParams = z
-    .object({ do: z.enum(INBOX_NOTICE_ACTS), id: noticeId, rev: noticeRev.optional(), project: inboxProject.optional() })
+export const inboxNoticeActParams = /*#__PURE__*/ z
+    .object({ do: /*#__PURE__*/ z.enum(INBOX_NOTICE_ACTS), id: noticeId, rev: /*#__PURE__*/ noticeRev.optional(), project: /*#__PURE__*/ inboxProject.optional() })
     .refine((act) => act.do === 'end' || act.rev !== undefined, { message: 'keep and decline name the rev the person read', path: ['rev'] });
-export const inboxNoticeActResult = z.object({
-    outcome: z.enum(['done', 'changed', 'declined', 'no-such-notice']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxNoticeActResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['done', 'changed', 'declined', 'no-such-notice']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * A notice the PERSON writes (`from.person`), on their press: `permanent`, or for `minutes` (default as
  * any). With `id` and the `rev` drawn: change one they wrote, whole. Never another's: that is ended.
  */
-export const inboxNoticeWriteParams = z
+export const inboxNoticeWriteParams = /*#__PURE__*/ z
     .object({
     text: noticeTextSchema,
-    about: noticeAboutSchema.optional(),
-    to: noticeToSchema.optional(),
-    minutes: z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIMITS.MINUTES_MOST).optional(),
-    permanent: z.boolean().default(false),
-    id: noticeId.optional(),
-    rev: noticeRev.optional(),
-    project: inboxProject.optional(),
+    about: /*#__PURE__*/ noticeAboutSchema.optional(),
+    to: /*#__PURE__*/ noticeToSchema.optional(),
+    minutes: /*#__PURE__*/ z.number().int().min(NOTICE_LIMITS.MINUTES_LEAST).max(NOTICE_LIMITS.MINUTES_MOST).optional(),
+    permanent: /*#__PURE__*/ z.boolean().default(false),
+    id: /*#__PURE__*/ noticeId.optional(),
+    rev: /*#__PURE__*/ noticeRev.optional(),
+    project: /*#__PURE__*/ inboxProject.optional(),
 })
     .refine((one) => !one.permanent || one.minutes === undefined, { message: 'a permanent notice has no time', path: ['minutes'] })
     .refine((one) => (one.id === undefined) === (one.rev === undefined), { message: 'a change names the notice and the rev the person read', path: ['rev'] });
-export const inboxNoticeWriteResult = z.object({
-    outcome: z.enum(['posted', 'changed', 'declined', 'no-such-notice']),
-    id: noticeId.nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxNoticeWriteResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['posted', 'changed', 'declined', 'no-such-notice']),
+    id: /*#__PURE__*/ noticeId.nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * The person's reply to a notice's author, on their press: sent to its session as the person's own
  * message (as `inbox.answer` is: `from.person`, by `INBOX_VIA`, `answers` the notice's text). Declined for
  * one with no session (a module's own, the person's) or one closed for good. The notice stays.
  */
-export const inboxNoticeReplyParams = z.object({ id: noticeId, body: z.string().trim().min(1).max(LIMITS.MESSAGE_BODY), project: inboxProject.optional() });
-export const inboxNoticeReplyResult = z.object({
-    outcome: z.enum(['sent', 'declined', 'no-such-notice']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const inboxNoticeReplyParams = /*#__PURE__*/ z.object({ id: noticeId, body: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.MESSAGE_BODY), project: /*#__PURE__*/ inboxProject.optional() });
+export const inboxNoticeReplyResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['sent', 'declined', 'no-such-notice']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * The person's "notices" switch for one module, machine-wide, on their press. `use: false`: the host takes
  * no notice from it or its sessions, shows theirs to no session (they are still listed here, and end as
  * any), and hands its sessions no board. `true`: as before.
  */
-export const inboxNoticeUseParams = z.object({ module: inboxModule, use: z.boolean() });
+export const inboxNoticeUseParams = /*#__PURE__*/ z.object({ module: inboxModule, use: /*#__PURE__*/ z.boolean() });
 export const inboxNoticeUseResult = inboxActResult;

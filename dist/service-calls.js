@@ -38,52 +38,52 @@ export const AGENT_TASK_CALL_BRIEF_MAX = 8000;
  * caller's OWN plan the task is for, its epic and its id and nothing more — the host writes whose plan it is
  * (`serviceRequest`) and declines one the caller's published plan does not have (`stepOfCall`).
  */
-export const agentTaskCallBody = z
+export const agentTaskCallBody = /*#__PURE__*/ z
     .object({
-    brief: words(AGENT_TASK_CALL_BRIEF_MAX),
-    title: words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }),
-    step: taskStepSchema.omit({ module: true }).strict().optional(),
+    brief: /*#__PURE__*/ words(AGENT_TASK_CALL_BRIEF_MAX),
+    title: /*#__PURE__*/ words(LIMITS.TITLE).refine((line) => !line.includes('\n') && !line.includes('\t'), { message: 'one line of text' }),
+    step: /*#__PURE__*/ taskStepSchema.omit({ module: true }).strict().optional(),
     /**
      * 2.138.0. The space the work is in, at any depth (`[]` is Root): the caller's own place or a space under it. The
      * host starts it in that space's worktree, held to the same guard every start is held to. `step` is its older
      * spelling; a body names one of the two.
      */
-    space: spaceRefSchema.optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional(),
     /** 2.126.0. A conversation that only reads (`PREPARE_SAYS`). Exactly `true`: anything else declines the call. */
-    prepare: z.literal(true).optional(),
+    prepare: /*#__PURE__*/ z.literal(true).optional(),
     /** 2.126.0. The caller's OWN draft it prepares: its id, and the epic when it is of an existing one's next steps. The host writes the module. Only with `prepare`, and not with `step`. */
-    draft: z.object({ id: z.string().regex(DRAFT_ID), epic: z.string().regex(EPIC_SLUG).nullable().default(null) }).strict().optional(),
+    draft: /*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.string().regex(DRAFT_ID), epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null) }).strict().optional(),
 })
     .refine((body) => body.draft === undefined || body.prepare === true, { message: 'a draft is prepared by a conversation that only reads', path: ['draft'] })
     .refine((body) => body.prepare === undefined || body.step === undefined, { message: 'a conversation that only reads is not started for a step: it prepares a draft', path: ['prepare'] })
     .refine((body) => body.space === undefined || body.step === undefined, { message: 'name the space, or (older) the step: not both', path: ['space'] })
     .refine((body) => body.prepare === undefined || body.space === undefined, { message: 'a conversation that only reads is not started in a space: it prepares a draft', path: ['prepare'] });
 /** What a module is told of `agent.tasks.start`'s answer: not the conversation's id, which grants nothing it needs. */
-export const agentTaskCallAnswer = agentTaskStartResult.pick({ outcome: true, pending: true, why: true });
+export const agentTaskCallAnswer = /*#__PURE__*/ agentTaskStartResult.pick({ outcome: true, pending: true, why: true });
 /**
  * 2.125.0. `agent.tasks.stop` as a module calls it: the conversation THIS module started, named by the `session`
  * it knows it by, or by the step (`forStep`: an epic and a step's id, which a plan need not have any more: a
  * dropped step is the usual case) the host started it for. Exactly one. The host judges the ownership against its
  * own record of starts (`stopTarget`), and writes the project and the reason.
  */
-export const agentTaskStopCallBody = z
+export const agentTaskStopCallBody = /*#__PURE__*/ z
     .object({
-    session: z.string().trim().min(1).max(128).optional(),
-    forStep: taskStepSchema.omit({ module: true }).strict().optional(),
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128).optional(),
+    forStep: /*#__PURE__*/ taskStepSchema.omit({ module: true }).strict().optional(),
     /** 2.126.0. Or by the id of the caller's own draft it was started for: the draft was closed. */
-    forDraft: z.string().regex(DRAFT_ID).optional(),
+    forDraft: /*#__PURE__*/ z.string().regex(DRAFT_ID).optional(),
     /** 2.138.0. Or by the space it was started in (the latest start there this module made). `forStep` is its older spelling. */
-    forSpace: spaceRefSchema.optional(),
+    forSpace: /*#__PURE__*/ spaceRefSchema.optional(),
 })
     .refine((body) => [body.session, body.forStep, body.forDraft, body.forSpace].filter((one) => one !== undefined).length === 1, { message: 'name the conversation by its session, its space, its step or its draft: exactly one' });
 /** 2.125.0. What a module is told of a stop, in `answer`: `stopped`, `cannot` (nothing can stop it here), `notYours` (this module did not start it). Always with `why`, in words. */
 export const AGENT_TASK_STOP_CALL_OUTCOMES = ['stopped', 'cannot', 'notYours'];
-export const agentTaskStopCallAnswer = z.object({
-    outcome: z.enum(AGENT_TASK_STOP_CALL_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const agentTaskStopCallAnswer = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(AGENT_TASK_STOP_CALL_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** What the provider is sent to stop a run: the host's own project, session and reason, and who asked. */
-export const agentTaskStopRequest = agentTaskStopParams.extend({ asker: serviceAskerSchema.optional().catch(undefined) });
+export const agentTaskStopRequest = /*#__PURE__*/ agentTaskStopParams.extend({ asker: /*#__PURE__*/ serviceAskerSchema.optional().catch(undefined) });
 /** The words a stop is answered with when the host, and not the provider, says. */
 export const STOP_SAYS = {
     stopped: 'Its conversation was stopped.',
@@ -146,11 +146,11 @@ export const closedSaid = (service, op) => `Kehikot does not relay ${service}.${
  * request the call is for (the `kehikot-place` on its door's URL, any issuer's), which is who asks and
  * says the project; a question naming another project is declined.
  */
-export const servicesCallParams = z.object({
+export const servicesCallParams = /*#__PURE__*/ z.object({
     service: serviceName,
-    op: z.string().regex(SERVICE_OP, 'an operation is one word'),
-    body: z.record(z.string(), z.unknown()).refine((body) => jsonBytes(body) <= LIMITS.SERVICE_CALL_BYTES, { message: `the body is at most ${LIMITS.SERVICE_CALL_BYTES} bytes as JSON` }),
-    token: z.string().regex(TOKEN).optional(),
+    op: /*#__PURE__*/ z.string().regex(SERVICE_OP, 'an operation is one word'),
+    body: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).refine((body) => jsonBytes(body) <= LIMITS.SERVICE_CALL_BYTES, { message: `the body is at most ${LIMITS.SERVICE_CALL_BYTES} bytes as JSON` }),
+    token: /*#__PURE__*/ z.string().regex(TOKEN).optional(),
 });
 /**
  * - `asked`: the host's dialog is open; whether it starts is the person's. This is the call's one answer:
@@ -161,11 +161,11 @@ export const servicesCallParams = z.object({
  */
 export const SERVICE_CALL_OUTCOMES = ['asked', 'answered', 'declined', 'unavailable'];
 /** A call's answer. `why`, in words, whenever it is a no; `answer` only with `answered`. */
-export const servicesCallResult = z
+export const servicesCallResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(SERVICE_CALL_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
-    answer: z.record(z.string(), z.unknown()).nullable().default(null),
+    outcome: /*#__PURE__*/ z.enum(SERVICE_CALL_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    answer: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).nullable().default(null),
 })
     .refine((said) => (said.outcome === 'answered') === (said.answer !== null), { message: 'an answer comes with `answered`, and only with it', path: ['answer'] })
     .refine((said) => (said.outcome !== 'declined' && said.outcome !== 'unavailable') || said.why.trim() !== '', { message: 'a no says why', path: ['why'] })

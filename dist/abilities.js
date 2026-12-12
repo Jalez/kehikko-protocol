@@ -31,14 +31,14 @@ export const HOLDS = {
     'live-sessions': 'Shells or agent sessions running in its own process, which a restart of the module ends.',
 };
 /** One word of `opens` or `holds`: a lowercase letter, then lowercase letters, digits and dashes. */
-const word = z.string().regex(new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`), 'a lowercase word with dashes');
+const word = /*#__PURE__*/ z.string().regex(/*#__PURE__*/ new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`), 'a lowercase word with dashes');
 /** `opens` in a manifest: words, each once. */
-export const opensSchema = z
+export const opensSchema = /*#__PURE__*/ z
     .array(word)
     .max(LIMITS.OPENS)
     .refine((words) => new Set(words).size === words.length, { message: 'a module says it opens each thing once' });
 /** `holds` in a manifest: words, each once. */
-export const holdsSchema = z
+export const holdsSchema = /*#__PURE__*/ z
     .array(word)
     .max(LIMITS.HOLDS)
     .refine((words) => new Set(words).size === words.length, { message: 'a module says it holds each thing once' });

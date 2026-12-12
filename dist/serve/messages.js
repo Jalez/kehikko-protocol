@@ -7,7 +7,7 @@ import { NO_HOST_TO_ASK, askHost } from './ask.js';
 export const SEND_AGAIN_MS = 1_000;
 /** How long a host's answer about whether it keeps messages is reused, per token, in ms. */
 const KNOWN_FOR_MS = { yes: 5 * 60_000, no: 15_000 };
-const known = new Map();
+const known = /*#__PURE__*/ new Map();
 /** Forget what was learned about hosts keeping messages (tests). */
 export function forgetMessageHosts() {
     known.clear();

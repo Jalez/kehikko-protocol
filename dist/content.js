@@ -41,15 +41,15 @@ export const CONTENT_STEP_RECORD = 'step-record';
  * [CONTENT_MESSAGES] })` and re-reads on a difference rather than poll.
  */
 export const CONTENT_MESSAGES = 'messages';
-const instant = z.string().datetime({ offset: true });
+const instant = /*#__PURE__*/ z.string().datetime({ offset: true });
 /**
  * One source's last change for one epic. `source` is `CONTENT_HOST` or the id of the module that
  * keeps the material. `epic` is null when the host cannot tell which epic; a reader takes null as
  * "any epic of this source".
  */
-export const contentChangeSchema = z.object({
-    source: z.string().regex(MODULE_ID),
-    epic: z.string().regex(EPIC_SLUG).nullable().default(null),
+export const contentChangeSchema = /*#__PURE__*/ z.object({
+    source: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null),
     at: instant,
 });
 /**
@@ -57,7 +57,7 @@ export const contentChangeSchema = z.object({
  * kept when there are more than `LIMITS.CONTENT`. `[]` means nothing has changed since the host
  * began keeping count. A dropped entry costs a module one unneeded re-read, never a change.
  */
-export const contentSignalSchema = z.array(contentChangeSchema).max(LIMITS.CONTENT);
+export const contentSignalSchema = /*#__PURE__*/ z.array(contentChangeSchema).max(LIMITS.CONTENT);
 /**
  * A string that moves when, and only when, material this container shows has changed: compare it
  * with the last one and re-read on a difference. `sources` are whose material it shows; `epic` is

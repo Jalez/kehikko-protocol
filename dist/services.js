@@ -25,7 +25,7 @@ import { CONVERSATION_MATCHES, conversationPlaceSchema } from './inbox.js';
  */
 /** A service's name: lowercase words joined by dots (`work.queue`). */
 export const SERVICE_NAME = /^[a-z][a-z0-9-]{0,30}(?:\.[a-z][a-z0-9-]{0,30}){0,3}$/;
-export const serviceName = z.string().regex(SERVICE_NAME, 'a service name is lowercase words joined by dots');
+export const serviceName = /*#__PURE__*/ z.string().regex(SERVICE_NAME, 'a service name is lowercase words joined by dots');
 /* ---------------------------------------------------------------- work.queue */
 /** The kinds of heavy work, each one word. A consumer classifies what it sees into one; a provider says which it takes. */
 export const WORK_KINDS = ['test', 'typecheck', 'build', 'install'];
@@ -38,7 +38,7 @@ const oneLine = (max) => z
     .max(max)
     .refine((line) => !/[\u0000-\u001f\u007f]/.test(line), { message: 'one line of text' });
 /** A run line: a shell line that hands a command to the provider, with `{command}` where the command goes. */
-const runLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a run line says where the command goes: {command}' });
+const runLine = /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a run line says where the command goes: {command}' });
 /** Where what a leased dev server is goes in a lease line, shell-quoted: optional (`{label}`). */
 export const WORK_LABEL = '{label}';
 /**
@@ -78,7 +78,7 @@ export function leaseLineFor(line, fill) {
  * and the rest of the environment the line was started with. It runs for as long as the server does, and
  * ending it (SIGTERM) releases the slot.
  */
-const leaseLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a lease line says where the command goes: {command}' });
+const leaseLine = /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WORK_COMMAND), { message: 'a lease line says where the command goes: {command}' });
 /**
  * 2.86.0. What a work queue wants handed to it, for one kind of work: a consumer that watches processes
  * flags a run of that kind started outside the queue only when the rule holds (`wantsQueued`).
@@ -91,10 +91,10 @@ const leaseLine = oneLine(LIMITS.SERVICE_LINE).refine((line) => line.includes(WO
  *
  * A field left out takes its default (`WORK_WANT_DEFAULTS`).
  */
-export const workWantSchema = z.object({
-    minCpu: z.number().min(0).max(6400).optional(),
-    sustainedSeconds: z.number().min(0).max(3600).optional(),
-    wholeSuiteOnly: z.boolean().optional(),
+export const workWantSchema = /*#__PURE__*/ z.object({
+    minCpu: /*#__PURE__*/ z.number().min(0).max(6400).optional(),
+    sustainedSeconds: /*#__PURE__*/ z.number().min(0).max(3600).optional(),
+    wholeSuiteOnly: /*#__PURE__*/ z.boolean().optional(),
 });
 /** What a field of a `wants` rule is when the provider leaves it out: 80% of a core for 20 s; tests only as whole suites. */
 export const WORK_WANT_DEFAULTS = { minCpu: 80, sustainedSeconds: 20, wholeSuiteOnly: true };
@@ -126,54 +126,54 @@ export const WORK_WANT_DEFAULTS = { minCpu: 80, sustainedSeconds: 20, wholeSuite
  *   with `restart.release` `{ token, go: true }`, or `go: false` when the person cancelled it in the queue.
  *   With no `hold`, or no provider, the host restarts at once.
  */
-export const workQueueSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    run: z
-        .object(Object.fromEntries(WORK_KINDS.map((kind) => [kind, runLine.optional()])))
+export const workQueueSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    run: /*#__PURE__*/ z
+        .object(/*#__PURE__*/ Object.fromEntries(/*#__PURE__*/ WORK_KINDS.map((kind) => [kind, runLine.optional()])))
         .refine((run) => Object.values(run).some(Boolean), { message: 'a work queue takes at least one kind of work' }),
-    cli: oneLine(LIMITS.SERVICE_LINE).optional(),
-    tool: z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/).optional(),
-    direct: oneLine(80).optional(),
-    marks: z.array(z.string().min(3).max(LIMITS.SERVICE_LINE)).max(LIMITS.SERVICE_MARKS).default([]),
-    wants: z.object(Object.fromEntries(WORK_KINDS.map((kind) => [kind, workWantSchema.optional()]))).optional(),
-    hold: z.lazy(() => servicePath).optional(),
-    lease: leaseLine.optional(),
+    cli: /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE).optional(),
+    tool: /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/).optional(),
+    direct: /*#__PURE__*/ oneLine(80).optional(),
+    marks: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(3).max(LIMITS.SERVICE_LINE)).max(LIMITS.SERVICE_MARKS).default([]),
+    wants: /*#__PURE__*/ z.object(/*#__PURE__*/ Object.fromEntries(/*#__PURE__*/ WORK_KINDS.map((kind) => [kind, workWantSchema.optional()]))).optional(),
+    hold: /*#__PURE__*/ z.lazy(() => servicePath).optional(),
+    lease: /*#__PURE__*/ leaseLine.optional(),
     /**
      * 2.171.0. With `{person}` in `lease`: what fills it on a person's own press (`--person`). Absent: the line has no
      * place for it, and every lease counts as an agent's.
      */
-    personFlag: oneLine(40).refine((flag) => /^--?[a-z][a-z-]*$/.test(flag), { message: 'a flag, like --person' }).optional(),
+    personFlag: /*#__PURE__*/ oneLine(40).refine((flag) => /^--?[a-z][a-z-]*$/.test(flag), { message: 'a flag, like --person' }).optional(),
 });
 /** 2.110.0. The host's own word for one held restart: what `restart.release` gives back. */
-export const restartToken = z.string().regex(/^[A-Za-z0-9_-]{16,128}$/, 'a restart token is 16 to 128 letters, digits, - or _');
+export const restartToken = /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_-]{16,128}$/, 'a restart token is 16 to 128 letters, digits, - or _');
 /**
  * 2.110.0. What the host POSTs to a work queue's `hold`: hold an app restart behind the runs ahead of
  * it. `reason` is why (an update or a plain restart, `RESTART_REASONS`' app ones), `label` what the queue
  * shows the person ("Restart Kehikot to update to 0.7.36"), `token` the host's word for this hold.
  */
-export const workHoldParams = z.object({
+export const workHoldParams = /*#__PURE__*/ z.object({
     token: restartToken,
-    reason: z.enum(['app-update', 'app-restart']),
-    label: z.string().trim().min(1).max(LIMITS.TITLE),
+    reason: /*#__PURE__*/ z.enum(['app-update', 'app-restart']),
+    label: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE),
 });
 /**
  * 2.110.0. A work queue's answer to a hold: `held` with how many runs are `ahead` of it, or not held
  * (nothing is running or waiting: the host restarts now) with `why` when it would not take it.
  */
-export const workHoldResult = z.object({
-    held: z.boolean(),
-    ahead: z.number().int().min(0).max(10_000).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const workHoldResult = /*#__PURE__*/ z.object({
+    held: /*#__PURE__*/ z.boolean(),
+    ahead: /*#__PURE__*/ z.number().int().min(0).max(10_000).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * 2.110.0. `restart.release`'s params, from the work queue's server: the restart held under `token` may
  * go now (`go: true`), or the person cancelled it in the queue (`go: false`).
  */
-export const restartReleaseParams = z.object({ token: restartToken, go: z.boolean() });
+export const restartReleaseParams = /*#__PURE__*/ z.object({ token: restartToken, go: /*#__PURE__*/ z.boolean() });
 /** `restarting` or `cancelled` as asked; `unknown` when the host holds no restart under that token (it went another way). */
-export const restartReleaseResult = z.object({
-    outcome: z.enum(['restarting', 'cancelled', 'unknown']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const restartReleaseResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['restarting', 'cancelled', 'unknown']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /* ---------------------------------------------------------------- services a consumer CALLS (2.83.0) */
 /**
@@ -181,9 +181,9 @@ export const restartReleaseResult = z.object({
  * `services.find` answered (`callServiceTool` behind `/serve`), and calls the tool by the name the
  * descriptor gives, with the arguments this file gives for that operation. It never spells the name.
  */
-export const serviceTool = z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/, 'a tool name');
+export const serviceTool = /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/, 'a tool name');
 /** A route on the provider's own origin, `/api/…`: a path, never a URL, so it cannot point elsewhere. */
-export const servicePath = z
+export const servicePath = /*#__PURE__*/ z
     .string()
     .max(200)
     .regex(/^\/api\/[A-Za-z0-9_\-/.]*$/, 'a route on the provider\'s own origin, /api/…')
@@ -196,7 +196,7 @@ export const SERVICE_EPIC = '{epic}';
  */
 export const SERVICE_SPACE = '{space}';
 /** A folder relative to the project, with `{epic}` or `{space}` in it: no leading `/`, no `..`. */
-const folderTemplate = z
+const folderTemplate = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.SERVICE_LINE)
@@ -221,11 +221,11 @@ const folderTemplate = z
  *   - `proposals`: nothing more. Answers one line per proposal not yet answered, then the latest
  *     answered ones with their outcome.
  */
-export const documentProposalsSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
+export const documentProposalsSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     root: folderTemplate,
-    main: z.string().min(1).max(200).refine((path) => !path.startsWith('/') && !path.split('/').includes('..'), { message: 'a file relative to the document\'s folder' }),
-    tools: z.object({ sections: serviceTool, source: serviceTool, propose: serviceTool, proposals: serviceTool }),
+    main: /*#__PURE__*/ z.string().min(1).max(200).refine((path) => !path.startsWith('/') && !path.split('/').includes('..'), { message: 'a file relative to the document\'s folder' }),
+    tools: /*#__PURE__*/ z.object({ sections: serviceTool, source: serviceTool, propose: serviceTool, proposals: serviceTool }),
 });
 /**
  * `review.drafts` (2.83.0): a module that keeps the person's draft review of a pull or merge request,
@@ -244,10 +244,10 @@ export const documentProposalsSchema = z.object({
  *   (`SERVICE_CALLER_HEADER` and `SERVICE_PASS_HEADER`, checked with `vouchCaller` behind `/serve`).
  *   No agent and no page can reach it. Answers 200 `{ ok: true, report }`, or a refusal with `error`.
  */
-export const reviewDraftsSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    tools: z.object({ comment: serviceTool, propose: serviceTool, drop: serviceTool }),
-    send: servicePath.optional(),
+export const reviewDraftsSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    tools: /*#__PURE__*/ z.object({ comment: serviceTool, propose: serviceTool, drop: serviceTool }),
+    send: /*#__PURE__*/ servicePath.optional(),
 });
 /**
  * `checklist.holder` (2.83.0): a module that keeps the person's checklists, holds them against work
@@ -263,37 +263,37 @@ export const reviewDraftsSchema = z.object({
  *   - `hold`: `checklist`, `ref`, `agent`.
  *   - `check`: `checklist`, `item`, `ref`, `state` (`passed` | `failed` | `na`), `note`, `agent`.
  */
-export const checklistHolderSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    tools: z.object({ list: serviceTool, create: serviceTool, add: serviceTool, hold: serviceTool, check: serviceTool }),
+export const checklistHolderSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    tools: /*#__PURE__*/ z.object({ list: serviceTool, create: serviceTool, add: serviceTool, hold: serviceTool, check: serviceTool }),
     /**
      * 2.85.0. `json`: its `list` tool also takes `format: 'json'` and then answers JSON instead of the
      * print — `{ lists: [{ id, name, held }] }` with no `checklist`, `{ id, name, held, items }` with one
      * (`checklistListsJson`, `checklistJson`; read with `checklistJsonIn`). Absent: the print only.
      */
-    formats: z.array(z.enum(['json'])).max(1).optional(),
+    formats: /*#__PURE__*/ z.array(/*#__PURE__*/ z.enum(['json'])).max(1).optional(),
 });
 /** What `format: 'json'` asks a `checklist.holder`'s `list` tool for (2.85.0). */
 export const CHECKLIST_JSON = 'json';
 /** One item as `format: 'json'` answers it: `state` null when unanswered; `by` who answered and `byPerson` whether it was the person's own tick. */
-export const checklistItemJson = z.object({
-    id: z.string().min(1).max(80),
-    text: z.string().max(LIMITS.SERVICE_LINE * 5),
-    state: z.enum(['passed', 'failed', 'na']).nullable(),
-    byPerson: z.boolean().default(false),
-    by: z.string().max(LIMITS.TITLE).optional(),
-    note: z.string().max(LIMITS.SERVICE_LINE * 5).optional(),
+export const checklistItemJson = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().min(1).max(80),
+    text: /*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE * 5),
+    state: /*#__PURE__*/ z.enum(['passed', 'failed', 'na']).nullable(),
+    byPerson: /*#__PURE__*/ z.boolean().default(false),
+    by: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional(),
+    note: /*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE * 5).optional(),
 });
 /** One list with `checklist` (and its items as answered for `ref` when one was given). `held`: the refs it is held against. */
-export const checklistJson = z.object({
-    id: z.string().min(1).max(80),
-    name: z.string().max(LIMITS.TITLE),
-    held: z.array(z.string().max(LIMITS.SERVICE_LINE)).default([]),
-    items: z.array(checklistItemJson).default([]),
+export const checklistJson = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().min(1).max(80),
+    name: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    held: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE)).default([]),
+    items: /*#__PURE__*/ z.array(checklistItemJson).default([]),
 });
 /** Every list, with no `checklist`. */
-export const checklistListsJson = z.object({
-    lists: z.array(z.object({ id: z.string().min(1).max(80), name: z.string().max(LIMITS.TITLE), held: z.array(z.string().max(LIMITS.SERVICE_LINE)).default([]) })),
+export const checklistListsJson = /*#__PURE__*/ z.object({
+    lists: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.string().min(1).max(80), name: /*#__PURE__*/ z.string().max(LIMITS.TITLE), held: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE)).default([]) })),
 });
 /** Whether a holder's `list` answers JSON when asked (`formats` has `json`). */
 export const holderTakesJson = (holder) => holder.formats?.includes('json') === true;
@@ -314,18 +314,18 @@ export function checklistJsonIn(shape, text) {
  * - `jobs`: a route on its origin, `GET <jobs>?ref=<ref>&projectPath=<abs>`, answering `{ jobs }`
  *   (`workJobSchema` each) for that issue. Read-only, no ticket.
  */
-export const workStatusSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
+export const workStatusSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     jobs: servicePath,
 });
 /** One piece of work as `work.status` answers it: its id, the issue, its stage in the provider's words. */
-export const workJobSchema = z.object({
-    id: z.string().trim().min(1).max(80),
-    ref: z.string().max(LIMITS.SERVICE_LINE).nullable().catch(null).default(null),
-    stage: z.string().trim().min(1).max(80),
-    title: z.string().max(LIMITS.TITLE).optional().catch(undefined),
-    column: z.string().max(80).nullable().optional().catch(undefined),
-    updatedAt: z.string().max(40).optional().catch(undefined),
+export const workJobSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().trim().min(1).max(80),
+    ref: /*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE).nullable().catch(null).default(null),
+    stage: /*#__PURE__*/ z.string().trim().min(1).max(80),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).optional().catch(undefined),
+    column: /*#__PURE__*/ z.string().max(80).nullable().optional().catch(undefined),
+    updatedAt: /*#__PURE__*/ z.string().max(40).optional().catch(undefined),
 });
 /** The jobs in a `work.status` answer, each that parses; `[]` for anything else. */
 export function workJobsIn(body) {
@@ -347,10 +347,10 @@ export const DIAGRAM_KINDS = ['sequence', 'graph'];
  * - `tool`: the MCP tool an agent calls to write one (`{ project, epic, … }` as that tool says).
  * - `kinds`: the kinds it draws (`DIAGRAM_KINDS`).
  */
-export const diagramWriterSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
+export const diagramWriterSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     tool: serviceTool,
-    kinds: z.array(z.enum(DIAGRAM_KINDS)).min(1).max(DIAGRAM_KINDS.length),
+    kinds: /*#__PURE__*/ z.array(/*#__PURE__*/ z.enum(DIAGRAM_KINDS)).min(1).max(DIAGRAM_KINDS.length),
 });
 /**
  * How a module's server proves who it is to another module's server it calls for a service: its id in
@@ -370,23 +370,23 @@ export const SERVICE_PASS_HEADER = 'x-kehikot-pass';
  * - `tool`: the MCP tool on its door that opens an address, called with `{ url }` (an `http:` or
  *   `https:` address). A page opens one through the host's `address.open` instead; this is for an agent.
  */
-export const pageViewerSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
+export const pageViewerSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     tool: serviceTool,
 });
 /** An argument's name in a cue: a word an agent writes as `name=value`. */
-const cueArgName = z.string().regex(/^[a-z][a-z0-9_]{0,31}$/, 'an argument name is a lowercase word');
+const cueArgName = /*#__PURE__*/ z.string().regex(/^[a-z][a-z0-9_]{0,31}$/, 'an argument name is a lowercase word');
 /**
  * One tool a cue may call: the tool, what it shows, the arguments it takes and what each one is, and
  * the read-only tool that lists what can be cued (the values that hold), so a cue can be checked
  * before it is written. `stop`: calling the tool with no arguments takes down what the cues put up.
  */
-export const cueTargetSchema = z.object({
+export const cueTargetSchema = /*#__PURE__*/ z.object({
     tool: serviceTool,
-    says: oneLine(LIMITS.SERVICE_LINE),
-    args: z.record(cueArgName, oneLine(LIMITS.SERVICE_LINE)).refine((args) => Object.keys(args).length <= 8, { message: 'at most 8 arguments' }).default({}),
-    reader: serviceTool.optional(),
-    stop: z.boolean().default(false),
+    says: /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE),
+    args: /*#__PURE__*/ z.record(cueArgName, /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE)).refine((args) => Object.keys(args).length <= 8, { message: 'at most 8 arguments' }).default({}),
+    reader: /*#__PURE__*/ serviceTool.optional(),
+    stop: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * `cue.targets` (2.85.0): a module whose tools a narrated walk-through may cue, so that its page
@@ -397,9 +397,9 @@ export const cueTargetSchema = z.object({
  * - `cues`: the tools that can be cued (`cueTargetSchema`), at least one, at most 8. A cue calls one as
  *   `<module id>.<tool>(<arg>=<value>, …)`, the module id being the one `services.find` answered.
  */
-export const cueTargetsSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    cues: z.array(cueTargetSchema).min(1).max(8),
+export const cueTargetsSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    cues: /*#__PURE__*/ z.array(cueTargetSchema).min(1).max(8),
 });
 /** A folder's name directly under `.kehikot/`: one path segment. */
 export const KEHIKOT_FOLDER = /^[a-z0-9][a-z0-9._-]{0,62}$/;
@@ -407,10 +407,10 @@ export const KEHIKOT_FOLDER = /^[a-z0-9][a-z0-9._-]{0,62}$/;
  * One folder a module owns: its name directly under `.kehikot/`, what is in it in one line, and whether
  * it is DERIVED (a cache rebuilt from elsewhere, which a data history leaves out) rather than authored.
  */
-export const ownedFolderSchema = z.object({
-    folder: z.string().regex(KEHIKOT_FOLDER, 'one folder name directly under .kehikot/').refine((name) => name !== '.' && name !== '..', { message: 'a folder name' }),
-    says: oneLine(LIMITS.SERVICE_LINE),
-    derived: z.boolean().default(false),
+export const ownedFolderSchema = /*#__PURE__*/ z.object({
+    folder: /*#__PURE__*/ z.string().regex(KEHIKOT_FOLDER, 'one folder name directly under .kehikot/').refine((name) => name !== '.' && name !== '..', { message: 'a folder name' }),
+    says: /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE),
+    derived: /*#__PURE__*/ z.boolean().default(false),
 });
 /**
  * `module.folders` (2.85.0): the folders a module owns under `<project>/.kehikot/`, each with what is
@@ -421,9 +421,9 @@ export const ownedFolderSchema = z.object({
  * - `name`: what the owner is called where it is told about ("This file belongs to <name>").
  * - `folders`: one to 8 (`ownedFolderSchema`).
  */
-export const moduleFoldersSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    folders: z.array(ownedFolderSchema).min(1).max(8),
+export const moduleFoldersSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    folders: /*#__PURE__*/ z.array(ownedFolderSchema).min(1).max(8),
 });
 /** Each folder name with its owner and what it says, from `module.folders` providers; the first provider to claim a folder keeps it. */
 export function foldersOwned(providers) {
@@ -469,32 +469,32 @@ export const HOST_PASS_PATH = '/host/server-pass';
  *
  * Both routes answer only the host (`vouchHost`).
  */
-export const conversationsFinderSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    program: oneLine(LIMITS.TITLE),
+export const conversationsFinderSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    program: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     find: servicePath,
     bring: servicePath,
 });
 /** `find`'s body: the project folder, the ref's spellings, and what else is known of the change. */
-export const conversationsFindParams = z.object({
-    project: z.string().min(1).max(1024),
-    refs: z.array(z.string().min(1).max(LIMITS.REF * 4)).min(1).max(8),
-    url: z.string().max(2048).optional(),
-    branch: z.string().max(400).optional(),
-    repo: z.string().max(400).optional(),
+export const conversationsFindParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(1024),
+    refs: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.REF * 4)).min(1).max(8),
+    url: /*#__PURE__*/ z.string().max(2048).optional(),
+    branch: /*#__PURE__*/ z.string().max(400).optional(),
+    repo: /*#__PURE__*/ z.string().max(400).optional(),
 });
 /** One candidate. `place` where it is filed now (null: none); `running` whether its CLI runs it now. */
-export const conversationCandidateSchema = z.object({
-    session: z.string().trim().min(1).max(128),
-    title: z.string().max(LIMITS.TITLE).catch(''),
-    folder: z.string().max(1024).catch(''),
-    lastActive: z.number().int().min(0).catch(0),
-    match: z.enum(CONVERSATION_MATCHES),
-    reason: z.string().max(LIMITS.REASON).catch(''),
-    place: conversationPlaceSchema.nullable().catch(null).default(null),
-    running: z.boolean().catch(false).default(false),
+export const conversationCandidateSchema = /*#__PURE__*/ z.object({
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
+    folder: /*#__PURE__*/ z.string().max(1024).catch(''),
+    lastActive: /*#__PURE__*/ z.number().int().min(0).catch(0),
+    match: /*#__PURE__*/ z.enum(CONVERSATION_MATCHES),
+    reason: /*#__PURE__*/ z.string().max(LIMITS.REASON).catch(''),
+    place: /*#__PURE__*/ conversationPlaceSchema.nullable().catch(null).default(null),
+    running: /*#__PURE__*/ z.boolean().catch(false).default(false),
 });
-export const conversationsFindResult = z.object({ conversations: z.array(conversationCandidateSchema).max(20) });
+export const conversationsFindResult = /*#__PURE__*/ z.object({ conversations: /*#__PURE__*/ z.array(conversationCandidateSchema).max(20) });
 /** The candidates in a `find` answer, each that parses, strongest match first then newest; `[]` for anything else. */
 export function candidatesIn(body) {
     const list = body && typeof body === 'object' && Array.isArray(body.conversations) ? body.conversations : [];
@@ -508,22 +508,22 @@ export function candidatesIn(body) {
     return out.sort((a, b) => rank(a.match) - rank(b.match) || b.lastActive - a.lastActive).slice(0, 20);
 }
 /** `bring`'s body: compare-and-set of one conversation's place. */
-export const conversationsBringParams = z.object({
-    project: z.string().min(1).max(1024),
-    session: z.string().trim().min(1).max(128),
-    to: conversationPlaceSchema.nullable(),
-    from: conversationPlaceSchema.nullable(),
+export const conversationsBringParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(1024),
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128),
+    to: /*#__PURE__*/ conversationPlaceSchema.nullable(),
+    from: /*#__PURE__*/ conversationPlaceSchema.nullable(),
 });
 /**
  * `brought`: it is filed under `to` now (`resumed` when the module holds its terminal and it gained the
  * place at once). `elsewhere`: it was not under `from`, so nothing changed; `place` is where it is.
  * `no-such-session`, `declined`: not done, and why.
  */
-export const conversationsBringResult = z.object({
-    outcome: z.enum(['brought', 'elsewhere', 'no-such-session', 'declined']),
-    place: conversationPlaceSchema.nullable().default(null),
-    resumed: z.boolean().default(false),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const conversationsBringResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['brought', 'elsewhere', 'no-such-session', 'declined']),
+    place: /*#__PURE__*/ conversationPlaceSchema.nullable().default(null),
+    resumed: /*#__PURE__*/ z.boolean().default(false),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * Whether two places are the same place (parts in any order, and the same kehikko); null is no place.
@@ -540,9 +540,9 @@ export function sameConversationPlace(a, b) {
  * conversation it asked for, when a module's server did for one. With no `session`, the person pressed for it
  * in that module's page. The HOST writes it; a provider may record it and shows it as data. It allows nothing.
  */
-export const serviceAskerSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    session: z.string().trim().min(1).max(LIMITS.SESSION).optional().catch(undefined),
+export const serviceAskerSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    session: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.SESSION).optional().catch(undefined),
 });
 /** Where `session` goes in an `agent.tasks` view. */
 export const SERVICE_SESSION = '{session}';
@@ -579,39 +579,39 @@ export const SERVICE_SESSION = '{session}';
  * anyway, unseen. The shared conformance (`expectAgentConformance`, `tasks`) starts a task with a
  * program that takes 20 s to boot and fails a module that does not answer within the second.
  */
-export const agentTasksSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    program: oneLine(LIMITS.TITLE),
+export const agentTasksSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    program: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     start: servicePath,
-    view: z
+    view: /*#__PURE__*/ z
         .string()
         .max(200)
         .regex(/^\/app(?:\?[A-Za-z0-9_\-.=&{}%]*)?$/, 'the module\'s page, /app?…')
         .refine((path) => path.includes(SERVICE_SESSION), { message: 'the view says where the conversation goes: {session}' }),
     /** 2.117.0. What of a start it acts on, beside the rest. A list that does not parse is dropped: it takes nothing more. */
-    takes: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,30}$/)).max(LIMITS.TASK_TAKES).optional().catch(undefined),
+    takes: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(/^[a-z][a-z0-9-]{0,30}$/)).max(LIMITS.TASK_TAKES).optional().catch(undefined),
     /**
      * 2.122.0. A route on its origin, `POST { project, session, why }` (`agentTaskStopParams`): stop the run of a task
      * it started, answering `agentTaskStopResult`. Only the host (`vouchHost`). Optional: a module that says none
      * cannot be asked, and a host says "<Name> can't stop a run yet" and holds the run apart instead. A `stop` that
      * does not parse is none.
      */
-    stop: servicePath.optional().catch(undefined),
+    stop: /*#__PURE__*/ servicePath.optional().catch(undefined),
     /**
      * 2.126.0. How its program is held to READING in a conversation started with `prepare: true`, in one sentence for the
      * person ("Claude Code runs in plan mode: it reads and proposes, and edits nothing."). A module that says `prepare`
      * in `takes` says this too; without it, it takes no `prepare` (`tasksPrepare`). A sentence that does not parse is none.
      */
-    reads: oneLine(LIMITS.SERVICE_LINE).optional().catch(undefined),
+    reads: /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE).optional().catch(undefined),
 });
 /**
  * 2.122.0. What `stop` is asked: the project, the session `start` answered (or the conversation's own id, once
  * `tasks.report` said it), and why, in a sentence for the module's log and the conversation. From the host only.
  */
-export const agentTaskStopParams = z.object({
-    project: z.string().min(1).max(1024),
-    session: z.string().trim().min(1).max(128),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const agentTaskStopParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(1024),
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * 2.122.0. `stop`'s answer: `stopped` (its program no longer runs that task's turn; stopping a stopped run says
@@ -619,9 +619,9 @@ export const agentTaskStopParams = z.object({
  * so in words, and the host withholds the run's delivery and door calls itself).
  */
 export const AGENT_TASK_STOP_OUTCOMES = ['stopped', 'gone', 'cannot'];
-export const agentTaskStopResult = z.object({
-    outcome: z.enum(AGENT_TASK_STOP_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const agentTaskStopResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(AGENT_TASK_STOP_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** 2.122.0. The route a module stops its tasks' runs at, or null when it says none. */
 export const tasksStop = (tasks) => tasks?.stop ?? null;
@@ -631,23 +631,23 @@ export const AGENT_TASK_BRIEF_MAX = 32_000;
  * 2.117.0. The step of a plan a task is for: the module that publishes the plan, the epic, the step's id. The
  * HOST writes it, from what the module publishes. Data to record and to show; it allows nothing.
  */
-export const taskStepSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    epic: z.string().regex(EPIC_SLUG),
-    id: z.string().regex(PLAN_ID),
+export const taskStepSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG),
+    id: /*#__PURE__*/ z.string().regex(PLAN_ID),
 });
 /**
  * 2.117.0. The folder a task runs in, as the host sends it: its real path, absolute, at most `LIMITS.PATH`, no `..`, nothing
  * that is not seen. Whether it is one is `taskFolder`'s to say (`/serve`): a spelling says nothing.
  */
-export const taskFolderSchema = z
+export const taskFolderSchema = /*#__PURE__*/ z
     .string()
     .max(LIMITS.PATH)
     .refine((path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path), { message: 'the folder is absolute' })
     .refine((path) => !path.split(/[\\/]/).includes('..'), { message: 'no .. in a folder' })
     .refine((path) => !/[\n\t]/.test(path) && plainWords(path) === path, { message: 'a folder is one line, as it is read' });
 /** 2.117.0. The branch checked out in that folder, as the host made it: one line, never read as an option. */
-export const taskBranchSchema = z
+export const taskBranchSchema = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.BRANCH)
@@ -659,10 +659,10 @@ export const taskBranchSchema = z
  * steps. Data to record and to show; what makes a door tool act on it is the host's record (`DoorPlace.draft`).
  */
 export const DRAFT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
-export const taskDraftSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    id: z.string().regex(DRAFT_ID),
-    epic: z.string().regex(EPIC_SLUG).nullable().default(null),
+export const taskDraftSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    id: /*#__PURE__*/ z.string().regex(DRAFT_ID),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null),
 });
 /**
  * What `start` is asked. `prepare` (2.126.0): a conversation that only READS — see `PREPARE_SAYS` and docs/services.md,
@@ -674,27 +674,27 @@ export const taskDraftSchema = z.object({
  * not fit, like one `taskFolder` refuses, DECLINES the start. A task never starts in the project folder
  * because the folder it was sent to was no good.
  */
-export const agentTaskStartParams = z
+export const agentTaskStartParams = /*#__PURE__*/ z
     .object({
-    project: z.string().min(1).max(1024),
-    brief: z.string().min(1).max(AGENT_TASK_BRIEF_MAX),
-    place: conversationPlaceSchema.nullable(),
-    title: oneLine(LIMITS.TITLE),
+    project: /*#__PURE__*/ z.string().min(1).max(1024),
+    brief: /*#__PURE__*/ z.string().min(1).max(AGENT_TASK_BRIEF_MAX),
+    place: /*#__PURE__*/ conversationPlaceSchema.nullable(),
+    title: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     /** 2.116.0. The module the host relays this for; absent when the host asks of its own accord, or is older. */
-    asker: serviceAskerSchema.optional().catch(undefined),
+    asker: /*#__PURE__*/ serviceAskerSchema.optional().catch(undefined),
     /** 2.117.0. The step it is for; absent when it is for none, or the host is older. 2.138.0: the older spelling of `space`, still sent beside it. */
-    step: taskStepSchema.optional().catch(undefined),
+    step: /*#__PURE__*/ taskStepSchema.optional().catch(undefined),
     /**
      * 2.138.0. The space the work is in (`[]` is Root), as the HOST decided it: the space a start named, or the space a
      * step's start made. Data to record and to show; `folder` is that space's worktree. Absent from an older host.
      */
-    space: spaceRefSchema.optional().catch(undefined),
-    folder: taskFolderSchema.optional(),
-    branch: taskBranchSchema.optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional().catch(undefined),
+    folder: /*#__PURE__*/ taskFolderSchema.optional(),
+    branch: /*#__PURE__*/ taskBranchSchema.optional(),
     /** 2.126.0. A conversation that only reads: it may read the project, and never writes a file, runs a command that changes anything, or calls a tool that changes anything. */
-    prepare: z.literal(true).optional(),
+    prepare: /*#__PURE__*/ z.literal(true).optional(),
     /** 2.126.0. The draft it prepares, written by the host; only with `prepare`. */
-    draft: taskDraftSchema.optional(),
+    draft: /*#__PURE__*/ taskDraftSchema.optional(),
 })
     .refine((asked) => asked.branch === undefined || asked.folder !== undefined, { message: 'a branch goes with the folder it is checked out in', path: ['branch'] })
     .refine((asked) => asked.draft === undefined || asked.prepare === true, { message: 'a draft is prepared by a conversation that only reads', path: ['draft'] })
@@ -744,12 +744,12 @@ export const PREPARE_SAYS = {
  * conversation already running (a module built before 2.99.0). A host before 2.99.0 drops `pending` and
  * reads the acceptance as `started`, which is what the person sees either way: the agent has it.
  */
-export const agentTaskStartResult = z.object({
-    outcome: z.enum(['started', 'declined']),
-    session: z.string().trim().min(1).max(128).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const agentTaskStartResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['started', 'declined']),
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     /** 2.99.0. Accepted, still starting: the outcome comes later, as `tasks.report`. */
-    pending: z.boolean().default(false),
+    pending: /*#__PURE__*/ z.boolean().default(false),
 });
 /** 2.99.0. How long `agent.tasks`' `start` may take to answer: it accepts first and starts after. */
 export const AGENT_TASK_ANSWER_MS = 1000;
@@ -759,18 +759,18 @@ export const AGENT_TASK_ANSWER_MS = 1000;
  * once known (`started`); `why` a sentence for the person (`failed`), in the module's words. The host
  * answers only for a task it started with that module, and puts a failure in the person's Inbox.
  */
-export const tasksReportParams = z.object({
-    session: z.string().trim().min(1).max(128),
-    outcome: z.enum(['started', 'failed']),
-    conversation: z.string().trim().min(1).max(128).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const tasksReportParams = /*#__PURE__*/ z.object({
+    session: /*#__PURE__*/ z.string().trim().min(1).max(128),
+    outcome: /*#__PURE__*/ z.enum(['started', 'failed']),
+    conversation: /*#__PURE__*/ z.string().trim().min(1).max(128).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     /** 2.117.0. The step it was started for, as the start said it. A hint only: the host knows what it started, and goes by that. */
-    step: taskStepSchema.optional().catch(undefined),
+    step: /*#__PURE__*/ taskStepSchema.optional().catch(undefined),
 });
 /** `told`: the host took it; `unknown`: it started no such task with this module (or forgot it). */
-export const tasksReportResult = z.object({
-    outcome: z.enum(['told', 'unknown']),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const tasksReportResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['told', 'unknown']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** An `agent.tasks` view with the conversation in it. */
 export function agentTaskView(tasks, session) {
@@ -792,10 +792,10 @@ export const AGENT_CLI = /^[a-z][a-z0-9_-]{0,31}$/;
  * - `cli`: the program's command (`AGENT_CLI`): which of a host's ways of writing a program's
  *   configuration applies. A host with none for that command sets nothing up for it, and says so.
  */
-export const agentSetupSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    program: oneLine(LIMITS.TITLE),
-    cli: z.string().regex(AGENT_CLI, 'a program\'s command: lowercase, one word'),
+export const agentSetupSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    program: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    cli: /*#__PURE__*/ z.string().regex(AGENT_CLI, 'a program\'s command: lowercase, one word'),
 });
 /* The four settings that hold the choice, and reading it: `agent-setup.ts`. */
 /* ---------------------------------------------------------------- agent.delivery (2.96.0) */
@@ -816,33 +816,33 @@ export const agentSetupSchema = z.object({
  * - `adopt`: one sentence for a conversation the host does not know, saying how it is placed with
  *   this module (`Type /kehikot-here in it.`). A host says it after `In <program>:` (`adoptWays`).
  */
-export const agentDeliverySchema = z.object({
-    name: oneLine(LIMITS.TITLE),
-    program: oneLine(LIMITS.TITLE),
+export const agentDeliverySchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
+    program: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     deliver: servicePath,
-    adopt: oneLine(LIMITS.SERVICE_LINE),
+    adopt: /*#__PURE__*/ oneLine(LIMITS.SERVICE_LINE),
 });
 /** What the host posts to `agent.delivery`'s `deliver`. */
-export const agentDeliverParams = z.object({
-    project: z.string().min(1).max(4096),
+export const agentDeliverParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(4096),
     /** 2.114.0. The project's notice board changed (`notices.read`): what a live session is handed at its next hook may be old. Never a reason to type into or wake one. */
-    notices: z.boolean().optional().catch(undefined),
+    notices: /*#__PURE__*/ z.boolean().optional().catch(undefined),
     /**
      * 2.162.0. The only sessions of this module a message was kept for, by the id the host names them by in a message's
      * `to.session.session` (`knockNames`). Absent: any of them may have news (a message to a place, to a module, or a
      * host older than 2.162.0); `[]`: none (a knock about the notice board alone). The module asks about these alone.
      */
-    sessions: z.array(z.string().min(1).max(LIMITS.SESSION)).max(LIMITS.SESSION_MODULES).optional().catch(undefined),
+    sessions: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.SESSION)).max(LIMITS.SESSION_MODULES).optional().catch(undefined),
 });
 /**
  * What a module answers at `deliver`: `delivered` (how many conversations it handed messages to now),
  * `none` (none of its conversations there had any waiting, or none is idle), `later` (it cannot now:
  * it is starting; it will on its own next look).
  */
-export const agentDeliverResult = z.object({
-    outcome: z.enum(['delivered', 'none', 'later']),
-    delivered: z.number().int().min(0).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const agentDeliverResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(['delivered', 'none', 'later']),
+    delivered: /*#__PURE__*/ z.number().int().min(0).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /** How each provider of `agent.delivery` says a conversation is placed, as one sentence each: for `notPlacedText`. */
 export function adoptWays(deliveries) {
@@ -863,8 +863,8 @@ export function adoptWays(deliveries) {
  *
  * With no keeper, nothing is removed: the host says so and keeps the folder.
  */
-export const checkoutsKeeperSchema = z.object({
-    name: oneLine(LIMITS.TITLE),
+export const checkoutsKeeperSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ oneLine(LIMITS.TITLE),
     remove: servicePath,
     sizes: servicePath,
 });
@@ -879,19 +879,19 @@ export const checkoutsKeeperSchema = z.object({
  *   module answers `stepsBriefResult`. Only the host is answered (`vouchHost` behind `/serve`), and only for a project
  *   the host vouches for; it reads, and writes nothing.
  */
-export const stepsBriefSchema = z.object({ brief: servicePath });
+export const stepsBriefSchema = /*#__PURE__*/ z.object({ brief: servicePath });
 /** 2.123.0. The longest brief `steps.brief` answers: what the host relays to `agent.tasks` (`AGENT_TASK_CALL_BRIEF_MAX`). */
 export const STEPS_BRIEF_MAX = 8000;
 /** 2.123.0. What the host posts to `steps.brief`'s `brief`: the project's folder, the epic, the step's id in its plan. */
-export const stepsBriefParams = z.object({
-    project: z.string().min(1).max(4096),
-    epic: z.string().regex(EPIC_SLUG),
-    step: z.string().regex(PLAN_ID),
+export const stepsBriefParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(4096),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG),
+    step: /*#__PURE__*/ z.string().regex(PLAN_ID),
 });
 /** 2.123.0. The module's answer: the start's title, and the brief an agent is fed. */
-export const stepsBriefResult = z.object({
-    title: z.string().trim().min(1).max(LIMITS.TITLE),
-    brief: z.string().trim().min(1).max(STEPS_BRIEF_MAX),
+export const stepsBriefResult = /*#__PURE__*/ z.object({
+    title: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE),
+    brief: /*#__PURE__*/ z.string().trim().min(1).max(STEPS_BRIEF_MAX),
 });
 /* ---------------------------------------------------------------- the registry */
 /**
@@ -900,7 +900,7 @@ export const stepsBriefResult = z.object({
  * space, op, row }`), as the person, vouched as its own, and only for a row this module added; the module answers
  * `takeBackResult` (`space-loop.ts`), refusing in words when something now depends on the change.
  */
-export const takeBackServiceSchema = z.object({ takeBack: servicePath });
+export const takeBackServiceSchema = /*#__PURE__*/ z.object({ takeBack: servicePath });
 /**
  * Every service this protocol gives a descriptor's shape to, with what it means. Grows by an entry.
  * Names a module may say but this package does not know are carried as they came (`servicesSchema`).
@@ -971,7 +971,7 @@ export const SERVICES = {
         schema: checkoutsKeeperSchema,
     },
 };
-export const SERVICE_NAMES = Object.keys(SERVICES);
+export const SERVICE_NAMES = /*#__PURE__*/ Object.keys(SERVICES);
 /** The first service: a module that runs heavy work in turn. */
 export const WORK_QUEUE = 'work.queue';
 /** 2.83.0. A document per epic that takes proposed edits. */
@@ -1009,8 +1009,8 @@ export const CHECKOUTS_KEEPER = 'checkouts.keeper';
  * service's descriptor must parse with its schema, or the whole field is dropped (the manifest still
  * runs); an unknown service's is carried as it came.
  */
-export const servicesSchema = z
-    .record(serviceName, z.unknown())
+export const servicesSchema = /*#__PURE__*/ z
+    .record(serviceName, /*#__PURE__*/ z.unknown())
     .refine((services) => Object.keys(services).length <= LIMITS.SERVICES, { message: `at most ${LIMITS.SERVICES} services` })
     .superRefine((services, ctx) => {
     for (const [name, descriptor] of Object.entries(services)) {
@@ -1035,23 +1035,23 @@ export function servicesOf(manifest) {
  * (a key, with the project a server question names or the page stands in) asks also whether each one is
  * placed there.
  */
-export const servicesFindParams = z.object({
+export const servicesFindParams = /*#__PURE__*/ z.object({
     service: serviceName,
-    kehikko: z.string().regex(/^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$/).optional(),
+    kehikko: /*#__PURE__*/ z.string().regex(/^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$/).optional(),
 });
 /** One provider: its id, its registered name, its descriptor as its manifest says it, and whether it is placed on the kehikko asked about (null when none was). */
-export const serviceProviderSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    name: z.string().max(LIMITS.TITLE),
-    descriptor: z.unknown().nullable().default(null),
-    placed: z.boolean().nullable().default(null),
+export const serviceProviderSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    name: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    descriptor: /*#__PURE__*/ z.unknown().nullable().default(null),
+    placed: /*#__PURE__*/ z.boolean().nullable().default(null),
 });
 /**
  * `services.find`'s answer: the modules that provide the service and are IN USE on this host — registered
  * here and answering, as its last look at the modules found them — placed ones first. Empty when there
  * is none.
  */
-export const servicesFindResult = z.object({ providers: z.array(serviceProviderSchema).max(LIMITS.SERVICE_PROVIDERS) });
+export const servicesFindResult = /*#__PURE__*/ z.object({ providers: /*#__PURE__*/ z.array(serviceProviderSchema).max(LIMITS.SERVICE_PROVIDERS) });
 /** The first provider of a known service whose descriptor parses, with it; null when none does. */
 export function providerOf(service, providers) {
     for (const one of providers ?? []) {
@@ -1097,17 +1097,17 @@ export function workWant(queue, kind) {
     };
 }
 /** Test runners' options that take the next word as their value, so that word is not a path. */
-const VALUE_FLAGS = new Set([
+const VALUE_FLAGS = /*#__PURE__*/ new Set([
     '--timeout', '--reporter', '--config', '-c', '--project', '--preload', '--root', '-r', '--dir', '--shard', '--rerun-each',
     '--coverage-dir', '--coverage-reporter', '--environment', '--pool', '--workers', '-j', '--retries', '--max-workers',
     '--outputFile', '--output-file', '--seed', '--browser', '--grep-invert', '--testTimeout', '--test-timeout',
 ]);
 /** Options that pick tests by name: a run that has one is not the whole suite. */
-const NAME_FLAGS = new Set(['-t', '--test-name-pattern', '--testNamePattern', '-g', '--grep', '--only', '--changed', '--related', '--findRelatedTests', '--onlyChanged', '-o']);
+const NAME_FLAGS = /*#__PURE__*/ new Set(['-t', '--test-name-pattern', '--testNamePattern', '-g', '--grep', '--only', '--changed', '--related', '--findRelatedTests', '--onlyChanged', '-o']);
 /** Folder names a bare word may be, as opposed to a name filter. */
-const SUITE_FOLDERS = new Set(['.', 'test', 'tests', 'spec', 'specs', 'src', 'e2e', '__tests__', 'packages', 'apps', 'lib']);
+const SUITE_FOLDERS = /*#__PURE__*/ new Set(['.', 'test', 'tests', 'spec', 'specs', 'src', 'e2e', '__tests__', 'packages', 'apps', 'lib']);
 /** Package managers whose `test` script, or `run test`, runs whatever suite the project says. */
-const SCRIPT_RUNNERS = new Set(['npm', 'pnpm', 'yarn', 'bun']);
+const SCRIPT_RUNNERS = /*#__PURE__*/ new Set(['npm', 'pnpm', 'yarn', 'bun']);
 const wordBase = (word) => (word.split('/').pop() ?? '').replace(/\.(m?js|cjs|ts)$/, '');
 /**
  * Whether a test command runs the whole suite: after the runner (`bun test`, `vitest [run]`, `jest`,
@@ -1190,20 +1190,20 @@ export function documentsFolder(document) {
  * it). The host answers from the records it already reads for its door (`RECORDED_PLACE_PATH` on the
  * modules that issued place tokens in that project), so no module reads another's folder for it.
  */
-export const sessionsPlaceOfParams = z.object({ session: z.string().trim().min(1).max(128) });
+export const sessionsPlaceOfParams = /*#__PURE__*/ z.object({ session: /*#__PURE__*/ z.string().trim().min(1).max(128) });
 /**
  * The place: the epic, the parts and the kehikko key, as the record says it now; `null` when no record names that session.
  * 2.144.0: `space`, the space it is filed under as its whole path of ids at any depth, `[]` for Root — what a
  * conversation below a part, or at Root, is placed by, which epic and parts cannot say. Absent from an older host: read
  * the place with `placeOfSpace`, which falls back to the epic and parts.
  */
-export const sessionsPlaceOfResult = z.object({
-    place: z
+export const sessionsPlaceOfResult = /*#__PURE__*/ z.object({
+    place: /*#__PURE__*/ z
         .object({
-        epic: z.string().regex(EPIC_SLUG).nullable(),
-        parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).default([]),
-        kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
-        space: spaceRefSchema.optional(),
+        epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable(),
+        parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).default([]),
+        kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).nullable(),
+        space: /*#__PURE__*/ spaceRefSchema.optional(),
     })
         .nullable(),
 });

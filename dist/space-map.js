@@ -38,25 +38,25 @@ import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-
  */
 export const CONTENT_SPACES = 'spaces';
 /** A space's path of ids, root first; `[]` only where a method says it names the project itself (the root). */
-const spaceOrRoot = z.array(z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH);
+const spaceOrRoot = /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH);
 /* ---------------------------------------------------------------- spaces.tree */
 /** `spaces.tree`: the whole tree; nothing to ask. */
-export const spacesTreeParams = z.object({});
+export const spacesTreeParams = /*#__PURE__*/ z.object({});
 /** A kehikko's key as the host keeps it: lenient, since it is only ever handed back to the host. */
-const kehikkoKey = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/);
+const kehikkoKey = /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/);
 /**
  * 2.134.0. The one kehikko a space uses (one space, one kehikko): its `key` and `name`, and `id`, the whole number
  * read_canvas prints. `own`: the space has a kehikko of its own (made with it, or the person's swap); false when it uses
  * the one of the nearest space above it that has one — up to the root — or, with none anywhere, the project's first.
  */
-export const spaceKehikkoSchema = z.object({
+export const spaceKehikkoSchema = /*#__PURE__*/ z.object({
     key: kehikkoKey,
-    name: z.string().max(LIMITS.SUMMARY).catch(''),
-    id: z.number().int().positive().optional().catch(undefined),
-    own: z.boolean(),
+    name: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).catch(''),
+    id: /*#__PURE__*/ z.number().int().positive().optional().catch(undefined),
+    own: /*#__PURE__*/ z.boolean(),
 });
 /** What a space's kehikko reads as when a host sends none, or one of another shape: null, never fatal. */
-const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).transform((one) => one ?? null);
+const kehikkoOrNull = /*#__PURE__*/ spaceKehikkoSchema.nullable().optional().catch(null).transform((one) => one ?? null);
 /**
  * A space as `spaces.tree` answers it: `id`, `name` and `children` as in `spaces.json`, and (2.134.0) `kehikko`, the
  * one it uses (`spaceKehikkoSchema`), null from an older host or when the host has none to say. 2.158.0: `sections`
@@ -65,7 +65,7 @@ const kehikkoOrNull = spaceKehikkoSchema.nullable().optional().catch(null).trans
  * other parents it is listed under (absent for none, and from an older host); the node stays at its home, and `rooted`
  * shows it under each.
  */
-export const spaceMapNodeSchema = z.lazy(() => z
+export const spaceMapNodeSchema = /*#__PURE__*/ z.lazy(() => z
     .object({
     id: z.string().regex(SPACE_ID),
     name: z.string().max(LIMITS.TITLE).catch(''),
@@ -83,19 +83,19 @@ export const spaceMapNodeSchema = z.lazy(() => z
  * with it). `root` (2.134.0): the root space's own kehikko, as each node says its own; (2.158.0) and Root's sections,
  * which its top-level spaces' `section` names.
  */
-export const spacesTreeResult = z.object({
-    tree: z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
-    finished: z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
-    root: z.object({ kehikko: kehikkoOrNull, sections: spaceSectionsSchema }).default({ kehikko: null, sections: [] }),
+export const spacesTreeResult = /*#__PURE__*/ z.object({
+    tree: /*#__PURE__*/ z.array(spaceMapNodeSchema).max(LIMITS.SPACES),
+    finished: /*#__PURE__*/ z.array(spaceIdsSchema).max(LIMITS.SPACES).default([]),
+    root: /*#__PURE__*/ z.object({ kehikko: kehikkoOrNull, sections: spaceSectionsSchema }).default({ kehikko: null, sections: [] }),
     /**
      * 2.136.0. Where each epic and part is held now, for every space moved across the top two levels (and may list
      * the rest): what a module moving its epic-keyed data into the tree reads with `spaceOfHeld`. `[]` from an older host.
      */
-    holds: spaceHoldsSchema.default([]),
+    holds: /*#__PURE__*/ spaceHoldsSchema.default([]),
 });
 /* ---------------------------------------------------------------- spaces.links */
 /** `spaces.links`: every link of the project, and the plans' order between spaces; nothing to ask. */
-export const spacesLinksParams = z.object({});
+export const spacesLinksParams = /*#__PURE__*/ z.object({});
 /**
  * One edge between two spaces. `source: 'link'`: a link of the project's file (`key` is `linkKey`), with `at`, `by`
  * (the agent's module; absent: the person's), and for an agent's link made on this computer the conversation
@@ -103,26 +103,26 @@ export const spacesLinksParams = z.object({});
  * plan's own order (`after`) between the spaces two of its steps were started in, drawn and never copied (`plan`: the
  * plan's module as the person reads it); changed in the plan, never with `spaces.link`.
  */
-export const spaceEdgeSchema = z.object({
-    key: z.string().min(1).max(LIMITS.SPACE_DEPTH * 2 * 64 + 16),
+export const spaceEdgeSchema = /*#__PURE__*/ z.object({
+    key: /*#__PURE__*/ z.string().min(1).max(LIMITS.SPACE_DEPTH * 2 * 64 + 16),
     from: spaceIdsSchema,
     to: spaceIdsSchema,
-    kind: z.enum(SPACE_LINK_KINDS),
-    source: z.enum(['link', 'plan']),
-    at: z.string().datetime({ offset: true }).nullable().default(null),
-    by: spaceLinkBySchema.nullable().default(null),
-    session: z.string().max(LIMITS.ACTIVITY_ID).nullable().default(null),
-    why: z.string().max(LIMITS.SPACE_LINK_WHY).nullable().default(null),
-    stacked: z.boolean().default(false),
-    plan: z.string().max(LIMITS.TITLE).nullable().default(null),
+    kind: /*#__PURE__*/ z.enum(SPACE_LINK_KINDS),
+    source: /*#__PURE__*/ z.enum(['link', 'plan']),
+    at: /*#__PURE__*/ z.string().datetime({ offset: true }).nullable().default(null),
+    by: /*#__PURE__*/ spaceLinkBySchema.nullable().default(null),
+    session: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_ID).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.SPACE_LINK_WHY).nullable().default(null),
+    stacked: /*#__PURE__*/ z.boolean().default(false),
+    plan: /*#__PURE__*/ z.string().max(LIMITS.TITLE).nullable().default(null),
 });
 /**
  * The project's edges. `off`: the links file does not read, so there are no links and the host says why (plan edges
  * may still come); null when the links are on.
  */
-export const spacesLinksResult = z.object({
-    edges: z.array(spaceEdgeSchema).max(LIMITS.SPACE_LINKS * 2),
-    off: z.string().max(LIMITS.REASON).nullable().default(null),
+export const spacesLinksResult = /*#__PURE__*/ z.object({
+    edges: /*#__PURE__*/ z.array(spaceEdgeSchema).max(LIMITS.SPACE_LINKS * 2),
+    off: /*#__PURE__*/ z.string().max(LIMITS.REASON).nullable().default(null),
 });
 /* ---------------------------------------------------------------- spaces.states */
 /**
@@ -134,7 +134,7 @@ export const spacesLinksResult = z.object({
  * step is a child space) from the child's own facts (`spaceOwnSchema`, kept by its planners) and what is live
  * (`spaceTurnOf`), and lists the loose steps of that space's own plans (`steps`, with `parent`). Absent: Root.
  */
-export const spacesStatesParams = z.object({ space: spaceRefSchema.optional() });
+export const spacesStatesParams = /*#__PURE__*/ z.object({ space: /*#__PURE__*/ spaceRefSchema.optional() });
 /** Whether a parent space runs its sub-spaces: it does (`on`), the person switched that off (`off`), or stopped it (`stopped`). */
 export const PARENT_MARKS = ['on', 'off', 'stopped'];
 /**
@@ -144,15 +144,15 @@ export const PARENT_MARKS = ['on', 'off', 'stopped'];
  * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
  * `spaces.states` was asked about, null for every other space and from an older host.
  */
-export const spaceStateRowSchema = z.object({
+export const spaceStateRowSchema = /*#__PURE__*/ z.object({
     space: spaceIdsSchema,
-    state: z.enum(SPACE_STATE_NAMES),
-    why: z.string().max(LIMITS.REASON).default(''),
-    watched: z.number().int().min(0).max(1_000_000).default(0),
-    parent: z.enum(PARENT_MARKS).nullable().default(null),
-    finished: z.boolean().default(false),
-    turn: z.enum(STEP_TURN_NAMES).nullable().catch(null).default(null),
-    turnWhy: z.string().max(LIMITS.REASON).catch('').default(''),
+    state: /*#__PURE__*/ z.enum(SPACE_STATE_NAMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    watched: /*#__PURE__*/ z.number().int().min(0).max(1_000_000).default(0),
+    parent: /*#__PURE__*/ z.enum(PARENT_MARKS).nullable().default(null),
+    finished: /*#__PURE__*/ z.boolean().default(false),
+    turn: /*#__PURE__*/ z.enum(STEP_TURN_NAMES).nullable().catch(null).default(null),
+    turnWhy: /*#__PURE__*/ z.string().max(LIMITS.REASON).catch('').default(''),
 });
 /**
  * 2.134.0. One step of the plans of the top-level space `spaces.states` was asked about (`space`), whether or not it
@@ -161,19 +161,19 @@ export const spaceStateRowSchema = z.object({
  * draws as a ghost, not started. `top`: the top-level space whose plan it is. `plan`: the plan's module, as the person
  * reads it. `state` and `why` as `spaceStateOf` says them for the step (a ghost's too), with its turn and the plan's order.
  */
-export const spaceStepRowSchema = z.object({
+export const spaceStepRowSchema = /*#__PURE__*/ z.object({
     /** The top-level space of `parent`; 2.138.0: its older spelling, `''` for a step of Root's plans. */
-    top: z.string().regex(SPACE_ID).or(z.literal('')),
+    top: /*#__PURE__*/ z.string().regex(SPACE_ID).or(/*#__PURE__*/ z.literal('')),
     /** 2.138.0. The space whose plan the step is in, at any depth (`[]` is Root): the space `spaces.states` was asked about. */
-    parent: spaceRefSchema.optional().catch(undefined),
-    module: z.string().regex(MODULE_ID),
-    id: z.string().regex(PLAN_ID),
-    title: z.string().max(LIMITS.TITLE).catch(''),
-    after: z.array(z.string().regex(PLAN_ID)).max(LIMITS.PLAN_STEPS).default([]),
-    space: spaceIdsSchema.nullable().default(null),
-    plan: z.string().max(LIMITS.TITLE).nullable().default(null),
-    state: z.enum(SPACE_STATE_NAMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+    parent: /*#__PURE__*/ spaceRefSchema.optional().catch(undefined),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    id: /*#__PURE__*/ z.string().regex(PLAN_ID),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
+    after: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(PLAN_ID)).max(LIMITS.PLAN_STEPS).default([]),
+    space: /*#__PURE__*/ spaceIdsSchema.nullable().default(null),
+    plan: /*#__PURE__*/ z.string().max(LIMITS.TITLE).nullable().default(null),
+    state: /*#__PURE__*/ z.enum(SPACE_STATE_NAMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /**
  * Every space's state, in tree order; `root`: the project itself as a parent of the top-level spaces, null when not
@@ -181,10 +181,10 @@ export const spaceStepRowSchema = z.object({
  * (`spaceStepRowSchema`); `[]` when `space` was left out, the space has no plan, or the host is older.
  * 2.138.0: the loose steps of the plans of the space asked about, at any depth (`parent`).
  */
-export const spacesStatesResult = z.object({
-    states: z.array(spaceStateRowSchema).max(LIMITS.SPACES),
-    root: z.object({ parent: z.enum(PARENT_MARKS).nullable().default(null) }).default({ parent: null }),
-    steps: z.array(spaceStepRowSchema).max(LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES).default([]),
+export const spacesStatesResult = /*#__PURE__*/ z.object({
+    states: /*#__PURE__*/ z.array(spaceStateRowSchema).max(LIMITS.SPACES),
+    root: /*#__PURE__*/ z.object({ parent: /*#__PURE__*/ z.enum(PARENT_MARKS).nullable().default(null) }).default({ parent: null }),
+    steps: /*#__PURE__*/ z.array(spaceStepRowSchema).max(LIMITS.PLAN_STEPS * LIMITS.HOLDINGS_MODULES).default([]),
 });
 /* ---------------------------------------------------------------- spaces.link */
 /**
@@ -203,15 +203,15 @@ const TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
  * blocks link. `why`: one line the person reads beside an agent's link. `token`: from a SERVER only, the place token of
  * the conversation the edit is for (the agent's); a page passes none (the person's).
  */
-export const spacesLinkParams = z
+export const spacesLinkParams = /*#__PURE__*/ z
     .object({
-    act: z.enum(SPACE_LINK_ACTS),
+    act: /*#__PURE__*/ z.enum(SPACE_LINK_ACTS),
     from: spaceIdsSchema,
     to: spaceIdsSchema,
-    kind: z.enum(SPACE_LINK_KINDS),
-    stacked: z.boolean().optional(),
-    why: z.string().max(LIMITS.SPACE_LINK_WHY).optional(),
-    token: z.string().regex(TOKEN).optional(),
+    kind: /*#__PURE__*/ z.enum(SPACE_LINK_KINDS),
+    stacked: /*#__PURE__*/ z.boolean().optional(),
+    why: /*#__PURE__*/ z.string().max(LIMITS.SPACE_LINK_WHY).optional(),
+    token: /*#__PURE__*/ z.string().regex(TOKEN).optional(),
 })
     .refine((p) => p.stacked === undefined || (p.act === 'add' && p.kind === 'blocks'), {
     message: 'stacked goes with adding a blocks link: a shares link makes nothing wait',
@@ -220,11 +220,11 @@ export const spacesLinkParams = z
 /** - `changed`: done. `unchanged`: it was so already. `declined`: the host would not, and `why` says why. */
 export const SPACE_EDIT_OUTCOMES = ['changed', 'unchanged', 'declined'];
 /** An edit's answer: what came of it, why in words (always for `declined`), and the link's key when there is one. */
-export const spacesLinkResult = z
+export const spacesLinkResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(SPACE_EDIT_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
-    key: z.string().max(LIMITS.SPACE_DEPTH * 2 * 64 + 16).nullable().default(null),
+    outcome: /*#__PURE__*/ z.enum(SPACE_EDIT_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    key: /*#__PURE__*/ z.string().max(LIMITS.SPACE_DEPTH * 2 * 64 + 16).nullable().default(null),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
 /** The words an edit is declined with before the host looks at the links. */
@@ -273,13 +273,13 @@ export function spaceLinkOwnerRefusal(act, link, byAgent) {
 }
 /* ---------------------------------------------------------------- spaces.parent */
 /** `spaces.parent`: one space (`[]`: the project itself) runs its sub-spaces, or they work with the person directly. */
-export const spacesParentParams = z.object({ space: spaceOrRoot, runs: z.boolean() });
+export const spacesParentParams = /*#__PURE__*/ z.object({ space: spaceOrRoot, runs: /*#__PURE__*/ z.boolean() });
 /** Its answer: what came of it and, for a no, why; `mark` is what is in force after. */
-export const spacesParentResult = z
+export const spacesParentResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(SPACE_EDIT_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
-    mark: z.enum(PARENT_MARKS).nullable().default(null),
+    outcome: /*#__PURE__*/ z.enum(SPACE_EDIT_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    mark: /*#__PURE__*/ z.enum(PARENT_MARKS).nullable().default(null),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });
 /**
@@ -313,22 +313,22 @@ export function spacePressRefusal(from, method) {
  * Optional on the wire, so a module built before it still parses, but a host from 2.159.0 declines a create without
  * one, saying `summaryRefusal`'s words: every new space has a summary.
  */
-export const spacesCreateParams = z.object({
+export const spacesCreateParams = /*#__PURE__*/ z.object({
     space: spaceOrRoot,
-    name: z.string().trim().min(1).max(LIMITS.TITLE),
-    after: z.string().regex(SPACE_ID).nullable().optional(),
-    summary: spaceSummaryInput.optional(),
+    name: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE),
+    after: /*#__PURE__*/ z.string().regex(SPACE_ID).nullable().optional(),
+    summary: /*#__PURE__*/ spaceSummaryInput.optional(),
 });
 /**
  * What came of a `spaces.create`. `changed`: the space is made and `space` is its whole path of ids (the parent's,
  * then the new id). `declined`: the host will not (no such space to make it in, the tree is full or too deep, an
  * `after` that is no sibling, not now), and `why` says so; `space` is null.
  */
-export const spacesCreateResult = z
+export const spacesCreateResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(['changed', 'declined']),
-    space: spaceIdsSchema.nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+    outcome: /*#__PURE__*/ z.enum(['changed', 'declined']),
+    space: /*#__PURE__*/ spaceIdsSchema.nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] })
     .refine((r) => r.outcome !== 'changed' || r.space !== null, { message: 'a made space says its path', path: ['space'] });

@@ -28,33 +28,33 @@ export const TRAFFIC_REPORTERS = ['host', 'module', 'sampled'];
 export const TRAFFIC_CACHE = ['hit', 'not-modified', 'refused'];
 /** The id the host's own calls are filed under: the host's name on the wire. */
 export const TRAFFIC_HOST_BY = 'kehikko';
-const reason = z.string().trim().min(1).max(LIMITS.TRAFFIC_REASON);
-const kind = z.string().trim().min(1).max(LIMITS.TRAFFIC_KIND);
-const host = z.string().max(LIMITS.TRAFFIC_HOST);
-const path = z.string().max(LIMITS.TRAFFIC_PATH);
-const bytes = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const reason = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TRAFFIC_REASON);
+const kind = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TRAFFIC_KIND);
+const host = /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_HOST);
+const path = /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_PATH);
+const bytes = /*#__PURE__*/ z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 /** Milliseconds since the epoch. */
-const instant = z.number().int().min(0);
+const instant = /*#__PURE__*/ z.number().int().min(0);
 /** How long a call took, in ms; bounded at an hour, longer than anything worth charting. */
-const took = z.number().int().min(0).max(3_600_000);
+const took = /*#__PURE__*/ z.number().int().min(0).max(3_600_000);
 /**
  * What a module says about one call it made (`traffic.note`). `host` and `path` are what
  * `trafficTarget` makes of the address — sanitize before sending; a host sanitizes again on receipt.
  * `status` is the HTTP status, or a command's exit code; `reason` a short plain phrase from the call
  * site ("release list", "compile"), or null when the module has none to give.
  */
-export const trafficNoteSchema = z.object({
+export const trafficNoteSchema = /*#__PURE__*/ z.object({
     at: instant,
-    ms: took.nullable().default(null),
-    reason: reason.nullable().default(null),
+    ms: /*#__PURE__*/ took.nullable().default(null),
+    reason: /*#__PURE__*/ reason.nullable().default(null),
     kind,
     host,
     path,
-    status: z.number().int().min(-1).max(999).nullable().default(null),
-    ok: z.boolean().nullable().default(null),
-    bytesIn: bytes.optional(),
-    bytesOut: bytes.optional(),
-    cache: z.enum(TRAFFIC_CACHE).optional(),
+    status: /*#__PURE__*/ z.number().int().min(-1).max(999).nullable().default(null),
+    ok: /*#__PURE__*/ z.boolean().nullable().default(null),
+    bytesIn: /*#__PURE__*/ bytes.optional(),
+    bytesOut: /*#__PURE__*/ bytes.optional(),
+    cache: /*#__PURE__*/ z.enum(TRAFFIC_CACHE).optional(),
 });
 /**
  * What kind of caller sent a request the host received (2.25.0). `host`: Kehikot itself — its page or
@@ -80,14 +80,14 @@ export const TRAFFIC_CALLER_HOW = ['route', 'origin', 'token', 'process', 'addre
  * as its record says ("Wide · methods"). `pid` tells two callers of one name apart (two sessions);
  * it means nothing after the process has gone.
  */
-export const trafficCallerSchema = z.object({
-    kind: z.enum(TRAFFIC_CALLER_KINDS),
-    name: z.string().trim().min(1).max(LIMITS.TRAFFIC_CALLER),
-    how: z.enum(TRAFFIC_CALLER_HOW),
-    process: z.string().max(LIMITS.TRAFFIC_KIND).optional(),
-    parent: z.string().max(LIMITS.TRAFFIC_KIND).optional(),
-    place: z.string().max(LIMITS.TRAFFIC_CALLER).optional(),
-    pid: z.number().int().min(1).optional(),
+export const trafficCallerSchema = /*#__PURE__*/ z.object({
+    kind: /*#__PURE__*/ z.enum(TRAFFIC_CALLER_KINDS),
+    name: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TRAFFIC_CALLER),
+    how: /*#__PURE__*/ z.enum(TRAFFIC_CALLER_HOW),
+    process: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_KIND).optional(),
+    parent: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_KIND).optional(),
+    place: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_CALLER).optional(),
+    pid: /*#__PURE__*/ z.number().int().min(1).optional(),
 });
 /**
  * One row of the record. A note, stamped by the recorder with its place in the record (`seq`), who
@@ -95,35 +95,35 @@ export const trafficCallerSchema = z.object({
  * (`via`), which way (`side`) and who says so (`reported`). On a row the host received, `caller`
  * names who asked even when `by` is `''` (2.25.0); a module cannot set it, the recorder does.
  */
-export const trafficCallSchema = trafficNoteSchema.extend({
-    seq: z.number().int().min(1),
-    by: z.string().max(LIMITS.TRAFFIC_BY),
-    via: z.enum(TRAFFIC_VIA),
-    side: z.enum(TRAFFIC_SIDES),
-    reported: z.enum(TRAFFIC_REPORTERS),
+export const trafficCallSchema = /*#__PURE__*/ trafficNoteSchema.extend({
+    seq: /*#__PURE__*/ z.number().int().min(1),
+    by: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_BY),
+    via: /*#__PURE__*/ z.enum(TRAFFIC_VIA),
+    side: /*#__PURE__*/ z.enum(TRAFFIC_SIDES),
+    reported: /*#__PURE__*/ z.enum(TRAFFIC_REPORTERS),
     /** Absent from a host before 2.25.0 and from rows it did not receive; dropped, not fatal, when it does not parse. */
-    caller: trafficCallerSchema.optional().catch(undefined),
+    caller: /*#__PURE__*/ trafficCallerSchema.optional().catch(undefined),
 });
 /**
  * An allowance a host spends on somebody's behalf: GitHub's API for a person not signed in, say.
  * `left` of `limit` until `resets` (ms since the epoch, null when unknown).
  */
-export const trafficBudgetSchema = z.object({
-    name: z.string().min(1).max(LIMITS.TITLE),
-    used: z.number().int().min(0),
-    limit: z.number().int().min(0),
-    left: z.number().int().min(0),
-    resets: instant.nullable(),
+export const trafficBudgetSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
+    used: /*#__PURE__*/ z.number().int().min(0),
+    limit: /*#__PURE__*/ z.number().int().min(0),
+    left: /*#__PURE__*/ z.number().int().min(0),
+    resets: /*#__PURE__*/ instant.nullable(),
     /** A sentence: whose allowance it is, or why it is not counted. */
-    note: z.string().max(LIMITS.REASON).default(''),
+    note: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
-const count = z.number().int().min(0);
+const count = /*#__PURE__*/ z.number().int().min(0);
 /**
  * Kehikot's own share of one of an account's limits (2.24.0): at most `limit` of it in the account's
  * window, of which it has spent `used`. A share the host keeps for itself, so the person's own use,
  * their CI and their other apps keep the rest.
  */
-export const trafficShareSchema = z.object({
+export const trafficShareSchema = /*#__PURE__*/ z.object({
     limit: count,
     used: count,
 });
@@ -134,13 +134,13 @@ export const trafficShareSchema = z.object({
  * host keeps none. `floor`: how much of `remaining` the host leaves alone — below it, it reads
  * nothing, null when it keeps no floor.
  */
-export const trafficAllowanceSchema = z.object({
+export const trafficAllowanceSchema = /*#__PURE__*/ z.object({
     limit: count,
     used: count,
     remaining: count,
-    resets: instant.nullable(),
-    share: trafficShareSchema.nullable().default(null),
-    floor: count.nullable().default(null),
+    resets: /*#__PURE__*/ instant.nullable(),
+    share: /*#__PURE__*/ trafficShareSchema.nullable().default(null),
+    floor: /*#__PURE__*/ count.nullable().default(null),
 });
 /**
  * What a host knows of the account it calls a forge as (2.24.0): the person's own login, signed in
@@ -150,14 +150,14 @@ export const trafficAllowanceSchema = z.object({
  * sentence, until `until` (null when it cannot say). `at`: when the numbers were last learned, null
  * when never — a host reads them for free (`gh api rate_limit`) or from the answers it already gets.
  */
-export const trafficAccountSchema = z.object({
-    login: z.string().max(LIMITS.TRAFFIC_BY).nullable().default(null),
-    core: trafficAllowanceSchema.nullable().default(null),
-    graphql: trafficAllowanceSchema.nullable().default(null),
-    paused: z.boolean().default(false),
-    why: z.string().max(LIMITS.REASON).default(''),
-    until: instant.nullable().default(null),
-    at: instant.nullable().default(null),
+export const trafficAccountSchema = /*#__PURE__*/ z.object({
+    login: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_BY).nullable().default(null),
+    core: /*#__PURE__*/ trafficAllowanceSchema.nullable().default(null),
+    graphql: /*#__PURE__*/ trafficAllowanceSchema.nullable().default(null),
+    paused: /*#__PURE__*/ z.boolean().default(false),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    until: /*#__PURE__*/ instant.nullable().default(null),
+    at: /*#__PURE__*/ instant.nullable().default(null),
 });
 /**
  * Each forge's budgets, separately (2.24.0). `github.account`: the person's signed-in account, null
@@ -165,31 +165,31 @@ export const trafficAccountSchema = z.object({
  * without an account — the same row as in `budgets`. `gitlab.account`: the person's `glab` account,
  * when it is signed in and cheap to read. A forge the host says nothing about is absent.
  */
-export const trafficLimitsSchema = z.object({
-    github: z
+export const trafficLimitsSchema = /*#__PURE__*/ z.object({
+    github: /*#__PURE__*/ z
         .object({
-        account: trafficAccountSchema.nullable().default(null),
-        anonymous: trafficBudgetSchema.nullable().default(null),
+        account: /*#__PURE__*/ trafficAccountSchema.nullable().default(null),
+        anonymous: /*#__PURE__*/ trafficBudgetSchema.nullable().default(null),
     })
         .optional(),
-    gitlab: z.object({ account: trafficAccountSchema.nullable().default(null) }).optional(),
+    gitlab: /*#__PURE__*/ z.object({ account: /*#__PURE__*/ trafficAccountSchema.nullable().default(null) }).optional(),
 });
 /**
  * One connection open on a process of `by` when the host last looked (`processes`). `remote` is the
  * other end's address (a name when the host looked it up cheaply), `bytesIn`/`bytesOut` what the
  * connection carried since it opened, absent when the host cannot see bytes.
  */
-export const trafficConnectionSchema = z.object({
-    by: z.string().max(LIMITS.TRAFFIC_BY),
-    pid: z.number().int().min(0),
-    process: z.string().max(LIMITS.TRAFFIC_KIND),
-    proto: z.enum(['tcp', 'udp']),
+export const trafficConnectionSchema = /*#__PURE__*/ z.object({
+    by: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_BY),
+    pid: /*#__PURE__*/ z.number().int().min(0),
+    process: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_KIND),
+    proto: /*#__PURE__*/ z.enum(['tcp', 'udp']),
     remote: host,
-    port: z.number().int().min(0).max(65_535),
+    port: /*#__PURE__*/ z.number().int().min(0).max(65_535),
     /** Whether the other end is this computer. */
-    local: z.boolean(),
-    bytesIn: bytes.optional(),
-    bytesOut: bytes.optional(),
+    local: /*#__PURE__*/ z.boolean(),
+    bytesIn: /*#__PURE__*/ bytes.optional(),
+    bytesOut: /*#__PURE__*/ bytes.optional(),
     /** When the host first saw it open. */
     since: instant,
 });
@@ -198,12 +198,12 @@ export const trafficConnectionSchema = z.object({
  * reads with `sample: true`). `bytes`: whether it can see what they carried. `why`: a sentence when
  * it cannot look, or cannot see bytes.
  */
-export const trafficProcessesSchema = z.object({
-    on: z.boolean(),
-    bytes: z.boolean(),
-    at: instant.nullable(),
-    why: z.string().max(LIMITS.REASON).default(''),
-    connections: z.array(trafficConnectionSchema).max(LIMITS.TRAFFIC_CONNECTIONS).default([]),
+export const trafficProcessesSchema = /*#__PURE__*/ z.object({
+    on: /*#__PURE__*/ z.boolean(),
+    bytes: /*#__PURE__*/ z.boolean(),
+    at: /*#__PURE__*/ instant.nullable(),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    connections: /*#__PURE__*/ z.array(trafficConnectionSchema).max(LIMITS.TRAFFIC_CONNECTIONS).default([]),
 });
 /**
  * `traffic.read`'s answer. `calls`: the rows after `since`, oldest first, at most `limit`. `newest`:
@@ -212,28 +212,28 @@ export const trafficProcessesSchema = z.object({
  * `started`: when this host started recording; a host that restarted starts `seq` again, so a reader
  * whose `since` is past `newest` starts over.
  */
-export const trafficReadResult = z.object({
-    calls: z.array(trafficCallSchema).max(LIMITS.TRAFFIC_KEPT),
-    newest: z.number().int().min(0),
-    oldest: z.number().int().min(0),
-    gap: z.boolean().default(false),
-    kept: z.number().int().min(0),
+export const trafficReadResult = /*#__PURE__*/ z.object({
+    calls: /*#__PURE__*/ z.array(trafficCallSchema).max(LIMITS.TRAFFIC_KEPT),
+    newest: /*#__PURE__*/ z.number().int().min(0),
+    oldest: /*#__PURE__*/ z.number().int().min(0),
+    gap: /*#__PURE__*/ z.boolean().default(false),
+    kept: /*#__PURE__*/ z.number().int().min(0),
     started: instant,
-    budgets: z.array(trafficBudgetSchema).max(16).default([]),
-    processes: trafficProcessesSchema.nullable().default(null),
+    budgets: /*#__PURE__*/ z.array(trafficBudgetSchema).max(16).default([]),
+    processes: /*#__PURE__*/ trafficProcessesSchema.nullable().default(null),
     /**
      * Each forge's budgets, separately (2.24.0; `trafficLimitsSchema`). Absent from a host before
      * 2.24.0, which says only `budgets`; a host that has it still fills `budgets`, so an older reader
      * keeps working. One that does not parse is dropped, not fatal.
      */
-    limits: trafficLimitsSchema.optional().catch(undefined),
+    limits: /*#__PURE__*/ trafficLimitsSchema.optional().catch(undefined),
 });
 /** `traffic.note`'s answer: `taken` with how many rows were written, or `declined` with a sentence. */
 export const TRAFFIC_NOTE_OUTCOMES = ['taken', 'declined'];
-export const trafficNoteResult = z.object({
-    outcome: z.enum(TRAFFIC_NOTE_OUTCOMES),
-    taken: z.number().int().min(0).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const trafficNoteResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(TRAFFIC_NOTE_OUTCOMES),
+    taken: /*#__PURE__*/ z.number().int().min(0).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
 /* ------------------------------------------------------------------------ *
  * Sanitizing: what of an address may be recorded.
@@ -337,7 +337,7 @@ export function trafficTarget(address) {
         return { host: clip(text.toLowerCase(), LIMITS.TRAFFIC_HOST), path: '' };
     return { host: '', path: '' };
 }
-const GIT_NETWORK = new Set(['fetch', 'clone', 'ls-remote', 'pull', 'push', 'remote-update']);
+const GIT_NETWORK = /*#__PURE__*/ new Set(['fetch', 'clone', 'ls-remote', 'pull', 'push', 'remote-update']);
 /** The first argument after `skip` options, past any `-C <dir>` / `-c <k=v>` pairs git takes before its subcommand. */
 function gitSubcommand(argv) {
     for (let i = 1; i < argv.length; i++) {

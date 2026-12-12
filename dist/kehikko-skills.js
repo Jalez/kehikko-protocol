@@ -75,19 +75,19 @@ export function kehikkoSkillIssue(skill) {
  * its description (for the notes) and its whole SKILL.md (`text`), which the module writes as it is.
  * One whose text does not pass `skillTextIssue` for its name does not parse.
  */
-export const kehikkoSkillSchema = z
+export const kehikkoSkillSchema = /*#__PURE__*/ z
     .object({
     name: skillNameSchema,
-    description: z.string().max(KEHIKKO_SKILL_LIMITS.DESCRIPTION),
-    text: z.string().min(1),
+    description: /*#__PURE__*/ z.string().max(KEHIKKO_SKILL_LIMITS.DESCRIPTION),
+    text: /*#__PURE__*/ z.string().min(1),
 })
     .refine((one) => skillTextIssue(one.text, one.name) === null, { message: 'the text is not a SKILL.md for that name' });
 /**
  * A kehikko's skills in an answer: at most `KEHIKKO_SKILL_LIMITS.MOST`, each name once. One that does
  * not parse is left out and the rest kept, so one bad skill never costs a session the others.
  */
-export const kehikkoSkillsSchema = z
-    .array(z.unknown())
+export const kehikkoSkillsSchema = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z.unknown())
     .max(KEHIKKO_SKILL_LIMITS.MOST)
     .transform((all) => {
     const seen = new Set();

@@ -36,8 +36,8 @@ export const MESSAGE_KINDS = ['question', 'report', 'note'];
  * 2.50.0. A question's choices: at most `LIMITS.MESSAGE_CHOICES`, each one line of at most
  * `LIMITS.MESSAGE_CHOICE` characters, no two the same. Refused, not clipped, when longer.
  */
-export const messageChoicesSchema = z
-    .array(z
+export const messageChoicesSchema = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z
     .string()
     .trim()
     .min(1, 'a choice says something')
@@ -47,12 +47,12 @@ export const messageChoicesSchema = z
     .max(LIMITS.MESSAGE_CHOICES)
     .refine((choices) => new Set(choices).size === choices.length, { message: 'two choices say the same' });
 /** 2.50.0. The id of the message this one answers: `replyTo`. */
-const replyToSchema = z.number().int().min(1);
+const replyToSchema = /*#__PURE__*/ z.number().int().min(1);
 /** 2.50.0. The structured fields a message may carry beside its body, as a sender gives them. */
 const structured = {
-    kind: z.enum(MESSAGE_KINDS).optional(),
-    choices: messageChoicesSchema.optional(),
-    replyTo: replyToSchema.optional(),
+    kind: /*#__PURE__*/ z.enum(MESSAGE_KINDS).optional(),
+    choices: /*#__PURE__*/ messageChoicesSchema.optional(),
+    replyTo: /*#__PURE__*/ replyToSchema.optional(),
 };
 /** 2.50.0. Choices belong to a question: a message with choices says `kind: 'question'`. */
 function choicesNeedAQuestion(asked, context) {
@@ -65,9 +65,9 @@ function choicesNeedAQuestion(asked, context) {
  * (the `agent-session` subject's id, `SHOW_SUBJECTS`: Claude Code's session id for Claude's). The
  * address a message is sent to, and the `from` a host stamps on one.
  */
-export const agentSessionRefSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    session: z.string().min(1).max(LIMITS.SHOW_ID),
+export const agentSessionRefSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    session: /*#__PURE__*/ z.string().min(1).max(LIMITS.SHOW_ID),
 });
 /**
  * 2.139.0. A session's address as it is written for an agent to pass back to `send_message`: the JSON
@@ -80,16 +80,16 @@ export const sessionAddressText = (ref) => JSON.stringify({ module: ref.module, 
  * 2.75.0: `parts`, only with `epic` — the sessions at any of those parts of it, or at the whole epic. A
  * host before 2.75.0 drops it and reaches every session in the epic.
  */
-export const messagePlaceSchema = z
+export const messagePlaceSchema = /*#__PURE__*/ z
     .object({
-    epic: z.string().regex(EPIC_SLUG).optional(),
-    parts: z.array(z.string().regex(EPIC_SLUG)).min(1).max(LIMITS.PARTS).optional(),
-    kehikko: z.string().regex(KEHIKKO_KEY).optional(),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).optional(),
+    parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).min(1).max(LIMITS.PARTS).optional(),
+    kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).optional(),
     /**
      * 2.89.0. Only with `epic` (its first id): the sessions whose space is this one or under it
      * (`inSubtree`). A host before 2.89.0 drops it and reaches what `epic` and `parts` say.
      */
-    space: placeSpace.optional(),
+    space: /*#__PURE__*/ placeSpace.optional(),
 })
     .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] })
     .refine((place) => place.epic !== undefined || place.kehikko !== undefined, { message: 'a place names a space (or its older name, epic), a kehikko or both' })
@@ -100,23 +100,23 @@ export const messagePlaceSchema = z
  * `session`. Absent on `messages.send`, see `messageSendParams`: never the project (2.158.1). Generic
  * words only: a module is named by its id, never by what agent it runs.
  */
-export const messageToSchema = z
+export const messageToSchema = /*#__PURE__*/ z
     .object({
-    project: z.literal(true).optional(),
-    place: messagePlaceSchema.optional(),
-    module: z.string().regex(MODULE_ID).optional(),
-    session: agentSessionRefSchema.optional(),
+    project: /*#__PURE__*/ z.literal(true).optional(),
+    place: /*#__PURE__*/ messagePlaceSchema.optional(),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID).optional(),
+    session: /*#__PURE__*/ agentSessionRefSchema.optional(),
 })
     .refine((to) => [to.project, to.place, to.module, to.session].filter((one) => one !== undefined).length === 1, {
     message: 'a message is for exactly one of project, place, module or session',
 });
 /** Where a sender was when it sent: its place as the host read it from the sender's record. */
-export const messageFromPlaceSchema = z.object({
-    epic: z.string().regex(EPIC_SLUG).nullable(),
-    parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).catch([]),
-    kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
+export const messageFromPlaceSchema = /*#__PURE__*/ z.object({
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable(),
+    parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).catch([]),
+    kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).nullable(),
     /** 2.89.0. The sender's space by ids, when its record keeps one; absent from an older host. */
-    space: placeSpace.nullable().optional().catch(undefined),
+    space: /*#__PURE__*/ placeSpace.nullable().optional().catch(undefined),
 });
 /**
  * One message, as a host hands it out (`messages.read`, and `messages` in its answer to
@@ -124,13 +124,13 @@ export const messageFromPlaceSchema = z.object({
  * registered `name`, the session its token names, and that session's place. `id` grows: a later
  * message has a larger one. `at` is ISO 8601.
  */
-export const agentMessageSchema = z.object({
-    id: z.number().int().min(1),
-    at: z.string().min(1).max(40),
-    from: z.object({
-        module: z.string().regex(MODULE_ID),
-        name: z.string().max(80).catch(''),
-        session: z.string().min(1).max(LIMITS.SHOW_ID).nullable(),
+export const agentMessageSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.number().int().min(1),
+    at: /*#__PURE__*/ z.string().min(1).max(40),
+    from: /*#__PURE__*/ z.object({
+        module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+        name: /*#__PURE__*/ z.string().max(80).catch(''),
+        session: /*#__PURE__*/ z.string().min(1).max(LIMITS.SHOW_ID).nullable(),
         place: messageFromPlaceSchema,
         /**
          * 2.50.0. The HOST's fact that the person wrote it, through `module`'s page (`messages.say`): a
@@ -138,31 +138,31 @@ export const agentMessageSchema = z.object({
          * (`PERSON_MESSAGES_SETTING`). `session` is null then. Never set by any call; false from a host
          * before 2.50.0.
          */
-        person: z.boolean().default(false).catch(false),
+        person: /*#__PURE__*/ z.boolean().default(false).catch(false),
     }),
     to: messageToSchema,
-    thread: z.string().regex(MESSAGE_THREAD).nullable().catch(null),
-    body: z.string().min(1).max(LIMITS.MESSAGE_BODY),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).nullable().catch(null),
+    body: /*#__PURE__*/ z.string().min(1).max(LIMITS.MESSAGE_BODY),
     /** 2.50.0. What it is, by its sender's word; `note` from a host before 2.50.0. */
-    kind: z.enum(MESSAGE_KINDS).default('note').catch('note'),
+    kind: /*#__PURE__*/ z.enum(MESSAGE_KINDS).default('note').catch('note'),
     /** 2.50.0. A question's choices; empty for anything else, and from a host before 2.50.0. */
-    choices: messageChoicesSchema.default([]).catch([]),
+    choices: /*#__PURE__*/ messageChoicesSchema.default([]).catch([]),
     /** 2.50.0. The id of the message this one answers, or null. */
-    replyTo: replyToSchema.nullable().default(null).catch(null),
+    replyTo: /*#__PURE__*/ replyToSchema.nullable().default(null).catch(null),
     /**
      * 2.50.0. A module's once-only message (`messages.post` with `once`): the host hands each session at
      * most ONE once-message from the same module, ever. False from a host before 2.50.0.
      */
-    once: z.boolean().default(false).catch(false),
+    once: /*#__PURE__*/ z.boolean().default(false).catch(false),
     /**
      * 2.55.0. The question from the Inbox this message answers (an item's `question.text`), when it
      * answers one that was not a message (`replyTo` says that). The host's fact; null otherwise, and from
      * a host before 2.55.0.
      */
-    answers: z.string().max(LIMITS.ACTIVITY_QUESTION).nullable().default(null).catch(null),
+    answers: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_QUESTION).nullable().default(null).catch(null),
 });
 /** `token` in a call: the place token on the session's door URL, which names who is asking. The host checks the asking module issued it. */
-const token = z.string().regex(TOKEN, 'token is the session’s place token (the kehikot-place on its door’s URL)');
+const token = /*#__PURE__*/ z.string().regex(TOKEN, 'token is the session’s place token (the kehikot-place on its door’s URL)');
 /**
  * `messages.send`'s params. `token` names the sending session; `body` is text, at most
  * `LIMITS.MESSAGE_BODY` characters, REFUSED rather than clipped. 2.50.0: `kind`, `choices` (only
@@ -175,14 +175,14 @@ const token = z.string().regex(TOKEN, 'token is the session’s place token (the
  * it and says how to address one. The whole project is `to: { project: true }`, said on purpose. A
  * host before 2.158.1 sent a message with no `to` to the whole project.
  */
-export const messageSendParams = z
+export const messageSendParams = /*#__PURE__*/ z
     .object({
     token,
-    body: z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
-    to: messageToSchema.optional(),
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
+    to: /*#__PURE__*/ messageToSchema.optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
     /** 2.174.0. The message's own key (`MESSAGE_KEY`). A host before 2.174.0 drops it and sends as before. */
-    key: z.string().regex(MESSAGE_KEY, 'key is 8 to 64 letters, digits, - or _').optional(),
+    key: /*#__PURE__*/ z.string().regex(MESSAGE_KEY, 'key is 8 to 64 letters, digits, - or _').optional(),
     ...structured,
 })
     .superRefine(choicesNeedAQuestion);
@@ -194,11 +194,11 @@ export const messageSendParams = z
  * and whom the person allowed (`PERSON_MESSAGES_SETTING`, a change the host itself saw made); never
  * from a module's server, never through an agent's door. Answered with `messageSendResult`.
  */
-export const messageSayParams = z
+export const messageSayParams = /*#__PURE__*/ z
     .object({
-    body: z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
     to: messageToSchema,
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
     ...structured,
 })
     .superRefine(choicesNeedAQuestion);
@@ -211,12 +211,12 @@ export const messageSayParams = z
  * `LIMITS.MESSAGES_UNREAD_MS`). Bounded like a session's (`MESSAGES_PER_MINUTE`, per module).
  * Answered with `messageSendResult`.
  */
-export const messagePostParams = z
+export const messagePostParams = /*#__PURE__*/ z
     .object({
-    body: z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'a message says something').max(LIMITS.MESSAGE_BODY),
     to: messageToSchema,
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
-    once: z.boolean().optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
+    once: /*#__PURE__*/ z.boolean().optional(),
     ...structured,
 })
     .superRefine(choicesNeedAQuestion);
@@ -233,11 +233,11 @@ export const messagePostParams = z
  * ask. Bounded per sending module and receiving session (`LIMITS.NOTICES_PER_MINUTE`,
  * `NOTICES_PER_HOUR`). Answered with `messageSendResult`.
  */
-export const messageNotifyParams = z.object({
+export const messageNotifyParams = /*#__PURE__*/ z.object({
     token,
-    body: z.string().trim().min(1, 'a notice says something').max(LIMITS.MESSAGE_BODY),
-    kind: z.enum(['note', 'report']).optional(),
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'a notice says something').max(LIMITS.MESSAGE_BODY),
+    kind: /*#__PURE__*/ z.enum(['note', 'report']).optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
 });
 /**
  * 2.81.0. `messages.notifySession`'s params: a module's OWN notice to ONE agent session it did not hear
@@ -251,11 +251,11 @@ export const messageNotifyParams = z.object({
  * session the host does not know is declined, never guessed. Bounded per sending module and receiving
  * session to `LIMITS.OBSERVED_PER_HOUR`, on top of the notice bounds. Answered with `messageSendResult`.
  */
-export const messageNotifySessionParams = z.object({
-    session: z.string().regex(/^[A-Za-z0-9_.:-]{8,128}$/, 'a session id, as its agent CLI names it'),
-    body: z.string().trim().min(1, 'a notice says something').max(LIMITS.MESSAGE_BODY),
-    kind: z.enum(['note', 'report']).optional(),
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
+export const messageNotifySessionParams = /*#__PURE__*/ z.object({
+    session: /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_.:-]{8,128}$/, 'a session id, as its agent CLI names it'),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'a notice says something').max(LIMITS.MESSAGE_BODY),
+    kind: /*#__PURE__*/ z.enum(['note', 'report']).optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
 });
 /**
  * 2.75.0. `messages.tell`'s params: a module's OWN news to every agent session at a PLACE — an epic, some
@@ -268,25 +268,25 @@ export const messageNotifySessionParams = z.object({
  * faster is merged by the host into one digest at the minute's end, never dropped silently.
  * `placeTeller` in `/serve` keeps a module under it from its side too. Answered with `messageSendResult`.
  */
-export const messageTellParams = z.object({
-    to: z.object({ place: messagePlaceSchema }),
-    body: z.string().trim().min(1, 'news says something').max(LIMITS.MESSAGE_BODY),
-    kind: z.enum(['note', 'report']).optional(),
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
+export const messageTellParams = /*#__PURE__*/ z.object({
+    to: /*#__PURE__*/ z.object({ place: messagePlaceSchema }),
+    body: /*#__PURE__*/ z.string().trim().min(1, 'news says something').max(LIMITS.MESSAGE_BODY),
+    kind: /*#__PURE__*/ z.enum(['note', 'report']).optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
 });
 /**
  * 2.50.0. `messages.mine`'s params, from a module's page under `agents:message`: the messages
  * addressed to the asking MODULE (`to: { module }`) and the ones it sent (the person's, through it),
  * oldest first — the latest `limit`, or the first `limit` after `since`.
  */
-export const messageMineParams = z.object({
-    since: z.number().int().min(0).optional(),
-    limit: z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
+export const messageMineParams = /*#__PURE__*/ z.object({
+    since: /*#__PURE__*/ z.number().int().min(0).optional(),
+    limit: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
 });
 /** 2.50.0. `messages.mine`'s answer: the messages, oldest first, and how many more the project keeps for the module after them. */
-export const messageMineResult = z.object({
-    messages: z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
-    more: z.number().int().min(0).default(0),
+export const messageMineResult = /*#__PURE__*/ z.object({
+    messages: /*#__PURE__*/ z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
+    more: /*#__PURE__*/ z.number().int().min(0).default(0),
 });
 /**
  * `messages.read`'s params. Only messages the session may read: those addressed to it, its place, its
@@ -294,39 +294,39 @@ export const messageMineResult = z.object({
  * this session, oldest first, and moves the cursor past what it returns; otherwise the latest `limit`
  * (after `since`, a message id, when given), oldest first, and the cursor stays.
  */
-export const messageReadParams = z.object({
+export const messageReadParams = /*#__PURE__*/ z.object({
     token,
-    unread: z.boolean().default(false),
-    since: z.number().int().min(0).optional(),
-    thread: z.string().regex(MESSAGE_THREAD).optional(),
-    limit: z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(20),
+    unread: /*#__PURE__*/ z.boolean().default(false),
+    since: /*#__PURE__*/ z.number().int().min(0).optional(),
+    thread: /*#__PURE__*/ z.string().regex(MESSAGE_THREAD).optional(),
+    limit: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(20),
 });
 /**
  * What became of a `messages.send`; both are `ok: true`. `sent`: the host keeps it, under `id`.
  * `declined`: it will not (`why`: too many from this session just now, or no session behind the token).
  */
 export const MESSAGE_SEND_OUTCOMES = ['sent', 'declined'];
-export const messageSendResult = z.object({
-    outcome: z.enum(MESSAGE_SEND_OUTCOMES),
-    id: z.number().int().min(1).nullable().default(null),
-    why: z.string().max(LIMITS.REASON).default(''),
+export const messageSendResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(MESSAGE_SEND_OUTCOMES),
+    id: /*#__PURE__*/ z.number().int().min(1).nullable().default(null),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     /** 2.174.0. `sent` with a key this session used already: the message it became, not sent again. */
-    repeated: z.boolean().optional().catch(undefined),
+    repeated: /*#__PURE__*/ z.boolean().optional().catch(undefined),
 });
 /**
  * `messages.read`'s answer: the messages, oldest first; how many are still unread for this session
  * after it (`unread`); and the session as others address it (`you`), to give them.
  */
-export const messageReadResult = z.object({
-    messages: z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
-    unread: z.number().int().min(0).default(0),
-    you: z
+export const messageReadResult = /*#__PURE__*/ z.object({
+    messages: /*#__PURE__*/ z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
+    unread: /*#__PURE__*/ z.number().int().min(0).default(0),
+    you: /*#__PURE__*/ z
         .object({
-        module: z.string().regex(MODULE_ID),
-        session: z.string().min(1).max(LIMITS.SHOW_ID).nullable(),
+        module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+        session: /*#__PURE__*/ z.string().min(1).max(LIMITS.SHOW_ID).nullable(),
         place: messageFromPlaceSchema,
         /** 2.122.0. The role the host gave this session in its project (`SESSION_ROLES`): `orchestrator` changes how it is resumed (`deliveryFor`). Absent: none, or an older host. */
-        role: z.enum(SESSION_ROLES).optional().catch(undefined),
+        role: /*#__PURE__*/ z.enum(SESSION_ROLES).optional().catch(undefined),
     })
         .nullable()
         .default(null),
@@ -339,25 +339,25 @@ export const messageReadResult = z.object({
  * burst for 19 sessions. A token the host does not hold, or whose project it refuses, is said in its own entry; the
  * others are still answered.
  */
-export const messagePeekParams = z.object({
-    tokens: z.array(token).min(1).max(LIMITS.SESSION_MODULES),
-    limit: z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
+export const messagePeekParams = /*#__PURE__*/ z.object({
+    tokens: /*#__PURE__*/ z.array(token).min(1).max(LIMITS.SESSION_MODULES),
+    limit: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
 });
 /** 2.163.0. One token's entry in `messages.peek`'s answer: its `messages.read` answer, or why it was not read. */
-export const messagePeekEntry = z.discriminatedUnion('ok', [
-    z.object({ token, ok: z.literal(true), data: messageReadResult }),
-    z.object({ token, ok: z.literal(false), why: z.string().max(LIMITS.REASON).default('') }),
+export const messagePeekEntry = /*#__PURE__*/ z.discriminatedUnion('ok', [
+    /*#__PURE__*/ z.object({ token, ok: /*#__PURE__*/ z.literal(true), data: messageReadResult }),
+    /*#__PURE__*/ z.object({ token, ok: /*#__PURE__*/ z.literal(false), why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default('') }),
 ]);
 /** 2.163.0. `messages.peek`'s answer: one entry per token asked, in the order asked. */
-export const messagePeekResult = z.object({
-    reads: z.array(messagePeekEntry).max(LIMITS.SESSION_MODULES),
+export const messagePeekResult = /*#__PURE__*/ z.object({
+    reads: /*#__PURE__*/ z.array(messagePeekEntry).max(LIMITS.SESSION_MODULES),
 });
 /* ------------------------------------------------------------------------ *
  * The words: one wording for every module, in the notes and in the tools
  * ------------------------------------------------------------------------ */
 /** Control, bidi and zero-width characters, and line breaks: none survive into a quoted line. */
 const range = (from, to) => `${String.fromCharCode(from)}-${String.fromCharCode(to)}`;
-const UNSAFE = new RegExp(`[\\s${range(0, 0x1f)}${range(0x7f, 0x9f)}${range(0x200b, 0x200f)}${range(0x2028, 0x202e)}${range(0x2060, 0x206f)}${String.fromCharCode(0xfeff)}]+`, 'g');
+const UNSAFE = /*#__PURE__*/ new RegExp(`[\\s${/*#__PURE__*/ range(0, 0x1f)}${/*#__PURE__*/ range(0x7f, 0x9f)}${/*#__PURE__*/ range(0x200b, 0x200f)}${/*#__PURE__*/ range(0x2028, 0x202e)}${/*#__PURE__*/ range(0x2060, 0x206f)}${/*#__PURE__*/ String.fromCharCode(0xfeff)}]+`, 'g');
 /** Words from another program as one line of text, at most `max` characters. */
 /** 2.55.0. How much of an answered question a frame or a line repeats. */
 const ANSWERS_SHOWN = 120;
@@ -836,7 +836,7 @@ export const DELIVER_MOST = NOTES_MESSAGES_MOST;
 /** Terminal escape sequences: CSI, OSC (to BEL or ST), DCS/SOS/PM/APC (to ST), and any other ESC + one character. */
 const ESCAPES = /\u001b\[[0-?]*[ -/]*[@-~]?|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)?|\u001b[PX^_][^\u001b]*(?:\u001b\\)?|\u001b[\s\S]?|\u009b[0-?]*[ -/]*[@-~]?|\u009d[^\u0007\u009c]*[\u0007\u009c]?/g;
 /** What is left that a terminal or a reader could mistake: C0 but tab and line feed, DEL, C1, bidi and zero-width characters. */
-const TYPED_UNSAFE = new RegExp(`[${range(0, 8)}${range(0x0b, 0x1f)}${range(0x7f, 0x9f)}${range(0x200b, 0x200f)}${range(0x202a, 0x202e)}${range(0x2060, 0x206f)}${String.fromCharCode(0xfeff)}]+`, 'g');
+const TYPED_UNSAFE = /*#__PURE__*/ new RegExp(`[${/*#__PURE__*/ range(0, 8)}${/*#__PURE__*/ range(0x0b, 0x1f)}${/*#__PURE__*/ range(0x7f, 0x9f)}${/*#__PURE__*/ range(0x200b, 0x200f)}${/*#__PURE__*/ range(0x202a, 0x202e)}${/*#__PURE__*/ range(0x2060, 0x206f)}${/*#__PURE__*/ String.fromCharCode(0xfeff)}]+`, 'g');
 /**
  * 2.48.0. A message's body as it may be TYPED into a terminal: its lines kept, everything else a
  * terminal acts on gone — escape sequences (so nothing can end a bracketed paste, move the cursor or

@@ -275,9 +275,9 @@ export function projectFile(projectPath) {
  * project (a lowercase random UUID). `createdAt` is when, ISO 8601, or null. Never committed: a
  * clone, copy or git worktree carrying it would be the same project twice (`PROJECT_FILE_IGNORE`).
  */
-export const projectFileSchema = z.object({
-    id: z.string().regex(PROJECT_ID),
-    createdAt: z.string().min(1).max(40).nullable().default(null),
+export const projectFileSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(PROJECT_ID),
+    createdAt: /*#__PURE__*/ z.string().min(1).max(40).nullable().default(null),
 });
 /** Read a `project.json` off anything, or null. Never throws: a malformed file is no id, and the host mints one. */
 export function readProjectFile(value) {

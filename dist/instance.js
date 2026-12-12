@@ -23,20 +23,20 @@ import { spaceFromEpicParts } from './compat.js';
  */
 /** The longest key: a space path at its deepest, each id at its longest, and a module id. */
 const INSTANCE_KEY_MAX = LIMITS.SPACE_DEPTH * (LIMITS.EPIC_SLUG + 1) + 64;
-const SPACE_PART = EPIC_SLUG.source.replace(/^\^|\$$/g, '');
-const MODULE_PART = MODULE_ID.source.replace(/^\^|\$$/g, '');
+const SPACE_PART = /*#__PURE__*/ EPIC_SLUG.source.replace(/^\^|\$$/g, '');
+const MODULE_PART = /*#__PURE__*/ MODULE_ID.source.replace(/^\^|\$$/g, '');
 /** An instance key's spelling: a space path (possibly empty), a colon, a module id. */
-export const INSTANCE_KEY = new RegExp(`^(?:${SPACE_PART}(?:/${SPACE_PART})*)?:${MODULE_PART}$`);
-const instanceKeyString = z.string().max(INSTANCE_KEY_MAX).regex(INSTANCE_KEY);
+export const INSTANCE_KEY = /*#__PURE__*/ new RegExp(`^(?:${SPACE_PART}(?:/${SPACE_PART})*)?:${MODULE_PART}$`);
+const instanceKeyString = /*#__PURE__*/ z.string().max(INSTANCE_KEY_MAX).regex(INSTANCE_KEY);
 /**
  * What a host tells a module about the instance a context is for (`context.instance`, 2.133.0): its key,
  * the space by ids (`[]` for the root), and the module. The project is `context.projectId`.
  */
-export const instanceSchema = z
+export const instanceSchema = /*#__PURE__*/ z
     .object({
     key: instanceKeyString,
-    space: z.array(z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH),
-    module: z.string().regex(MODULE_ID),
+    space: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(SPACE_ID)).max(LIMITS.SPACE_DEPTH),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
 })
     .refine((instance) => instance.key === instanceKey(instance.space, instance.module), {
     message: "an instance's key is its space and module",

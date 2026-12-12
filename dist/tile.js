@@ -55,7 +55,7 @@ export const TILE_BADGES = {
     done: '✓',
 };
 /** The looks that need the person. A tile in one of these is drawn in the attention colour. */
-export const TILE_NEEDS_YOU = new Set(['question', 'attention', 'stalled']);
+export const TILE_NEEDS_YOU = /*#__PURE__*/ new Set(['question', 'attention', 'stalled']);
 /** What a tile's sentence says about unread messages, or nothing for none. */
 export function unreadWords(unread) {
     if (!(unread > 0))

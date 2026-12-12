@@ -1,6 +1,6 @@
 import { z } from 'zod';
 /** This package's own version. A test holds it to `package.json`. */
-export const PACKAGE_VERSION = '2.175.0';
+export const PACKAGE_VERSION = '2.175.1';
 /** The response header a module's doors carry the build stamp in, on every answer. */
 export const BUILD_HEADER = 'x-module-build';
 /**
@@ -29,24 +29,24 @@ export const BUILD_ELEMENT = 'build';
  * What a module's server is built from, established once per process. It answers one question:
  * is this the same server process, and the same code, as before? See docs/module-plumbing.md.
  */
-export const buildSchema = z.object({
+export const buildSchema = /*#__PURE__*/ z.object({
     /** The module's own version, as its manifest says it. */
-    version: z.string().min(1).max(64),
+    version: /*#__PURE__*/ z.string().min(1).max(64),
     /** The checkout's commit when the server started, or null when it is not a git checkout. */
-    commit: z
+    commit: /*#__PURE__*/ z
         .string()
         .regex(/^[0-9a-f]{7,64}$/)
         .nullable()
         .default(null),
     /** When this process started, ISO 8601 with milliseconds. Its identity: no two starts share one. */
-    started: z.string().min(1).max(40),
+    started: /*#__PURE__*/ z.string().min(1).max(40),
     /** The version of this package the module was built with (`PACKAGE_VERSION` there). */
-    protocol: z.string().min(1).max(32),
+    protocol: /*#__PURE__*/ z.string().min(1).max(32),
     /**
      * The start token the host that started this process handed it (2.60.0), or absent: a process
      * nobody handed one, or a module built before 2.60.0. Malformed reads as absent.
      */
-    start: z.string().regex(START_TOKEN).optional().catch(undefined),
+    start: /*#__PURE__*/ z.string().regex(START_TOKEN).optional().catch(undefined),
 });
 /** Read a build off anything, or null. Never throws: a malformed build is an unknown one. */
 export function readBuild(value) {

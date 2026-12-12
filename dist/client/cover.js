@@ -18,9 +18,9 @@ export const COVER_WORDS = {
 /** The label on the one button, drawn for `down` and `refused`. */
 export const TRY_AGAIN = 'Try again';
 /** The states in which something is on its way, so the mark breathes. The rest are still. */
-const WORKING = new Set(['waiting', 'loading', 'stale']);
+const WORKING = /*#__PURE__*/ new Set(['waiting', 'loading', 'stale']);
 /** The states that come with the button, when there is something for it to do. */
-const RETRIED = new Set(['down', 'refused']);
+const RETRIED = /*#__PURE__*/ new Set(['down', 'refused']);
 /**
  * Which cover a host's standing calls for, or `null` when the module can draw its own screen.
  * Never `refused` or `empty`: those are the module's to find.

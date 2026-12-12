@@ -39,14 +39,14 @@ export const HELP_LIMITS = {
 };
 const text = (max) => z.string().trim().min(1).max(max);
 /** One section: a heading and its points, in the order they are read. */
-export const helpSectionSchema = z.object({
-    title: text(HELP_LIMITS.TITLE),
-    points: z.array(text(HELP_LIMITS.POINT)).min(1).max(HELP_LIMITS.POINTS),
+export const helpSectionSchema = /*#__PURE__*/ z.object({
+    title: /*#__PURE__*/ text(HELP_LIMITS.TITLE),
+    points: /*#__PURE__*/ z.array(/*#__PURE__*/ text(HELP_LIMITS.POINT)).min(1).max(HELP_LIMITS.POINTS),
 });
 /** `help` in a manifest. Strict about bounds; a manifest's `help` that fails is dropped, not fatal. */
-export const helpSchema = z.object({
-    summary: text(HELP_LIMITS.SUMMARY),
-    sections: z.array(helpSectionSchema).max(HELP_LIMITS.SECTIONS).default([]),
+export const helpSchema = /*#__PURE__*/ z.object({
+    summary: /*#__PURE__*/ text(HELP_LIMITS.SUMMARY),
+    sections: /*#__PURE__*/ z.array(helpSectionSchema).max(HELP_LIMITS.SECTIONS).default([]),
 });
 /**
  * A module's "How to use", ready to draw as text, or `null` when it says none (or one that does not

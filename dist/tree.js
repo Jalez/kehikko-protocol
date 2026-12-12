@@ -24,13 +24,13 @@ export function storageOf(context) {
  * position no longer says it. The host lists every such holding in `spaces.tree`'s answer (`holds`).
  * `part` absent: the epic's own space.
  */
-export const spaceHoldSchema = z.object({
+export const spaceHoldSchema = /*#__PURE__*/ z.object({
     path: spaceIdsSchema,
-    epic: z.string().regex(SPACE_ID),
-    part: z.string().regex(SPACE_ID).optional(),
+    epic: /*#__PURE__*/ z.string().regex(SPACE_ID),
+    part: /*#__PURE__*/ z.string().regex(SPACE_ID).optional(),
 });
 /** Every holding in a tree, as `spaces.tree` sends them (`holds`). */
-export const spaceHoldsSchema = z.array(spaceHoldSchema).max(LIMITS.SPACES);
+export const spaceHoldsSchema = /*#__PURE__*/ z.array(spaceHoldSchema).max(LIMITS.SPACES);
 /**
  * The path of the space that holds this epic (and part) now, from `spaces.tree`'s `holds`; else the
  * position the protocol's mapping gives (`[epic]`, `[epic, part]`), which is right for every space that
@@ -53,16 +53,16 @@ export function spaceOfHeld(holds, epic, part) {
  * one path to another, when. `done` false is a move the host began and had not read back yet: a reader
  * follows only done ones.
  */
-export const kehikotMoveSchema = z.object({
-    at: z.string().min(1).max(40),
+export const kehikotMoveSchema = /*#__PURE__*/ z.object({
+    at: /*#__PURE__*/ z.string().min(1).max(40),
     from: spaceIdsSchema,
     to: spaceIdsSchema,
-    done: z.boolean().default(true),
+    done: /*#__PURE__*/ z.boolean().default(true),
 });
 /** The host's whole moves log, oldest first, at most `LIMITS.KEHIKOT_MOVES` entries. */
-export const kehikotMovesSchema = z.object({
-    version: z.literal(1).default(1),
-    moves: z.array(kehikotMoveSchema).max(LIMITS.KEHIKOT_MOVES).default([]),
+export const kehikotMovesSchema = /*#__PURE__*/ z.object({
+    version: /*#__PURE__*/ z.literal(1).default(1),
+    moves: /*#__PURE__*/ z.array(kehikotMoveSchema).max(LIMITS.KEHIKOT_MOVES).default([]),
 });
 /** The moves log out of anything; an unreadable one is no moves. Never throws. */
 export function readKehikotMoves(value) {
@@ -79,15 +79,15 @@ export function readKehikotMoves(value) {
     });
 }
 /** One line of a module's `moved.json` (`MOVED_FILE`): a path under `.kehikot/` it moved, and where to. */
-export const movedEntrySchema = z.object({
-    from: z.string().min(1).max(LIMITS.KEHIKOT_PATH),
-    to: z.string().min(1).max(LIMITS.KEHIKOT_PATH),
+export const movedEntrySchema = /*#__PURE__*/ z.object({
+    from: /*#__PURE__*/ z.string().min(1).max(LIMITS.KEHIKOT_PATH),
+    to: /*#__PURE__*/ z.string().min(1).max(LIMITS.KEHIKOT_PATH),
 });
 /** A module's `moved.json`: when it moved its data and what went where. Folders or files; the longest match wins. */
-export const movedFileSchema = z.object({
-    version: z.literal(1).default(1),
-    at: z.string().max(40).default(''),
-    moved: z.array(movedEntrySchema).max(LIMITS.MOVED_ENTRIES).default([]),
+export const movedFileSchema = /*#__PURE__*/ z.object({
+    version: /*#__PURE__*/ z.literal(1).default(1),
+    at: /*#__PURE__*/ z.string().max(40).default(''),
+    moved: /*#__PURE__*/ z.array(movedEntrySchema).max(LIMITS.MOVED_ENTRIES).default([]),
 });
 /** A `moved.json` out of anything; an unreadable one moved nothing. Never throws. */
 export function readMovedFile(value) {

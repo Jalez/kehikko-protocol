@@ -18,7 +18,7 @@ let owner = null;
 let keyboard = true;
 let timer;
 let installed = false;
-const listeners = new Set();
+const listeners = /*#__PURE__*/ new Set();
 const emit = () => {
     for (const listener of listeners)
         listener();

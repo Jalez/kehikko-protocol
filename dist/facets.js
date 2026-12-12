@@ -21,7 +21,7 @@ export const FACETS = {
     'closed:superseded': 'superseded',
     'closed:unknown': 'closed, reason unknown',
 };
-export const FACET_IDS = Object.keys(FACETS);
+export const FACET_IDS = /*#__PURE__*/ Object.keys(FACETS);
 /**
  * Why a closed reference closed, as far as the tracker says, or null when it gives no readable
  * reason. A default, never a mark: a module showing it says it came from the tracker. A merged

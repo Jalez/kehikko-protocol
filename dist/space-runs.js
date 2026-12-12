@@ -31,39 +31,39 @@ import { spaceIdsSchema, spaceRefSchema } from './spaces.js';
  */
 export const CONTENT_SPACES_EVERYWHERE = 'spaces-everywhere';
 /** A project's permanent id (`PROJECT_ID`), as `context.projectId` says it: what a run of a machine-wide answer is marked with. */
-const projectId = z.string().regex(PROJECT_ID);
+const projectId = /*#__PURE__*/ z.string().regex(PROJECT_ID);
 /** The id of a run at work (the host's start) or of a waiting start (its place in a queue), as the host makes it and takes it back. */
 export const SPACE_RUN_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const runId = z.string().regex(SPACE_RUN_ID);
+const runId = /*#__PURE__*/ z.string().regex(SPACE_RUN_ID);
 /** A conversation's session id, as the host shows it. Lenient: only ever shown, or handed back to the host. */
-const sessionId = z.string().min(1).max(128);
+const sessionId = /*#__PURE__*/ z.string().min(1).max(128);
 /** When something happened, as ISO 8601. */
-const at = z.string().datetime({ offset: true });
+const at = /*#__PURE__*/ z.string().datetime({ offset: true });
 /**
  * Who started a run or queued a start: the person (`module` null), or a space's conversation — the agent module it
  * runs in, its session, and the space it is the conversation of (`[]`: Root). `name`: the module's registered name as
  * the host stamps it, `''` for the person or when the host does not say.
  */
-export const spaceRunBySchema = z.object({
-    module: z.string().regex(MODULE_ID).nullable().default(null),
-    session: sessionId.nullable().default(null),
-    space: spaceRefSchema.nullable().default(null),
-    name: z.string().max(LIMITS.NAME).catch('').default(''),
+export const spaceRunBySchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID).nullable().default(null),
+    session: /*#__PURE__*/ sessionId.nullable().default(null),
+    space: /*#__PURE__*/ spaceRefSchema.nullable().default(null),
+    name: /*#__PURE__*/ z.string().max(LIMITS.NAME).catch('').default(''),
 });
 /**
  * One run at work: `id` (the host's start), the `space` it works in, its `title`, the agent `module` and `session` of
  * its conversation (null while it is still starting), `since` when it started, and `by` who started it.
  */
-export const spaceRunSchema = z.object({
+export const spaceRunSchema = /*#__PURE__*/ z.object({
     id: runId,
     space: spaceIdsSchema,
-    title: z.string().max(LIMITS.TITLE).catch(''),
-    module: z.string().regex(MODULE_ID),
-    session: sessionId.nullable().default(null),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    session: /*#__PURE__*/ sessionId.nullable().default(null),
     since: at,
-    by: spaceRunBySchema.default({}),
+    by: /*#__PURE__*/ spaceRunBySchema.default({}),
     /** 2.168.0. The project it works in, in a machine-wide answer (`everywhere`); absent in one project's. */
-    project: projectId.optional(),
+    project: /*#__PURE__*/ projectId.optional(),
 });
 /**
  * Which of the person's limits a start waits for (`ORCHESTRATOR_SETTINGS`): runs at work at once (`at-work`), starts
@@ -71,43 +71,43 @@ export const spaceRunSchema = z.object({
  */
 export const SPACE_RUN_LIMITS = ['at-work', 'starts-an-hour', 'depth'];
 /** Why a start waits: the limit that is full, and how full — `count` of `of` (`3` of `3` at work). */
-export const spaceRunWaitsSchema = z.object({
-    limit: z.enum(SPACE_RUN_LIMITS),
-    count: z.number().int().min(0).max(1_000_000),
-    of: z.number().int().min(0).max(1_000_000),
+export const spaceRunWaitsSchema = /*#__PURE__*/ z.object({
+    limit: /*#__PURE__*/ z.enum(SPACE_RUN_LIMITS),
+    count: /*#__PURE__*/ z.number().int().min(0).max(1_000_000),
+    of: /*#__PURE__*/ z.number().int().min(0).max(1_000_000),
 });
 /**
  * One start waiting in a queue: `id` (what `spaces.unqueue` takes), the `space` it would work in, its `title`, `queue`
  * the space whose conversation's queue it waits in (`[]`: Root), `place` its place in that line (1 is next), `since`
  * when it was queued, `waits` why, and `by` who queued it.
  */
-export const spaceWaitingSchema = z.object({
+export const spaceWaitingSchema = /*#__PURE__*/ z.object({
     id: runId,
     space: spaceIdsSchema,
-    title: z.string().max(LIMITS.TITLE).catch(''),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
     queue: spaceRefSchema,
-    place: z.number().int().min(1).max(ORCHESTRATION.QUEUED),
+    place: /*#__PURE__*/ z.number().int().min(1).max(ORCHESTRATION.QUEUED),
     since: at,
     waits: spaceRunWaitsSchema,
-    by: spaceRunBySchema.default({}),
+    by: /*#__PURE__*/ spaceRunBySchema.default({}),
     /** 2.168.0. The project it would work in, in a machine-wide answer (`everywhere`); absent in one project's. */
-    project: projectId.optional(),
+    project: /*#__PURE__*/ projectId.optional(),
 });
 /** The person's limits as they are in force (`ORCHESTRATOR_SETTINGS`), and how many starts a queue holds at most (`ORCHESTRATION.QUEUED`). */
-export const spaceRunLimitsSchema = z.object({
-    atWork: z.number().int().min(ORCHESTRATOR_SETTINGS.atWork.min).max(ORCHESTRATOR_SETTINGS.atWork.max),
-    startsAnHour: z.number().int().min(ORCHESTRATOR_SETTINGS.startsAnHour.min).max(ORCHESTRATOR_SETTINGS.startsAnHour.max),
-    depth: z.number().int().min(ORCHESTRATOR_SETTINGS.depth.min).max(ORCHESTRATOR_SETTINGS.depth.max),
-    queued: z.number().int().min(0).max(ORCHESTRATION.QUEUED),
+export const spaceRunLimitsSchema = /*#__PURE__*/ z.object({
+    atWork: /*#__PURE__*/ z.number().int().min(ORCHESTRATOR_SETTINGS.atWork.min).max(ORCHESTRATOR_SETTINGS.atWork.max),
+    startsAnHour: /*#__PURE__*/ z.number().int().min(ORCHESTRATOR_SETTINGS.startsAnHour.min).max(ORCHESTRATOR_SETTINGS.startsAnHour.max),
+    depth: /*#__PURE__*/ z.number().int().min(ORCHESTRATOR_SETTINGS.depth.min).max(ORCHESTRATOR_SETTINGS.depth.max),
+    queued: /*#__PURE__*/ z.number().int().min(0).max(ORCHESTRATION.QUEUED),
 });
 /** How many runs or waiting starts one answer lists at most: every limit's most, many times over. */
 const RUNS_MOST = 1_000;
 /** 2.168.0. How many projects a machine-wide answer lists at most. */
 export const SPACE_RUNS_PROJECTS_MOST = 200;
 /** 2.168.0. One project of a machine-wide answer: its permanent id, its name as the host shows it, and its own limits. */
-export const spaceRunsProjectSchema = z.object({
+export const spaceRunsProjectSchema = /*#__PURE__*/ z.object({
     id: projectId,
-    name: z.string().max(LIMITS.NAME).catch(''),
+    name: /*#__PURE__*/ z.string().max(LIMITS.NAME).catch(''),
     limits: spaceRunLimitsSchema,
 });
 /* ---------------------------------------------------------------- spaces.runs */
@@ -116,28 +116,28 @@ export const spaceRunsProjectSchema = z.object({
  * `everywhere: true` asks for every project the host knows instead, whole (`space` is then not read). A host before
  * 2.168.0 strips it and answers the open project's, without `projects`: tell the two apart by `projects`.
  */
-export const spacesRunsParams = z.object({ space: spaceRefSchema.optional(), everywhere: z.literal(true).optional() });
+export const spacesRunsParams = /*#__PURE__*/ z.object({ space: /*#__PURE__*/ spaceRefSchema.optional(), everywhere: /*#__PURE__*/ z.literal(true).optional() });
 /**
  * The runs at work, oldest first; the starts waiting, by queue and place; and the limits in force. 2.168.0, asked
  * `everywhere`: every project's runs and waiting starts, each marked with its `project`; `projects`, each project with
  * runs or waiting starts by name with its own limits; and `limits`, the open project's (or the defaults with none open).
  */
-export const spacesRunsResult = z.object({
-    runs: z.array(spaceRunSchema).max(RUNS_MOST),
-    waiting: z.array(spaceWaitingSchema).max(RUNS_MOST),
+export const spacesRunsResult = /*#__PURE__*/ z.object({
+    runs: /*#__PURE__*/ z.array(spaceRunSchema).max(RUNS_MOST),
+    waiting: /*#__PURE__*/ z.array(spaceWaitingSchema).max(RUNS_MOST),
     limits: spaceRunLimitsSchema,
-    projects: z.array(spaceRunsProjectSchema).max(SPACE_RUNS_PROJECTS_MOST).optional(),
+    projects: /*#__PURE__*/ z.array(spaceRunsProjectSchema).max(SPACE_RUNS_PROJECTS_MOST).optional(),
 });
 /* ---------------------------------------------------------------- spaces.unqueue */
 /** `spaces.unqueue`: the person's cancel of ONE waiting start, by the `id` `spaces.runs` gave it. A run at work is not a waiting start. */
-export const spacesUnqueueParams = z.object({ id: runId });
+export const spacesUnqueueParams = /*#__PURE__*/ z.object({ id: runId });
 /**
  * What came of it. `changed`: it no longer waits, and whoever queued it is told. `unchanged`: it was not waiting any
  * more (it started, or is gone). `declined`: the host would not, and `why` says why.
  */
-export const spacesUnqueueResult = z
+export const spacesUnqueueResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(SPACE_EDIT_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
+    outcome: /*#__PURE__*/ z.enum(SPACE_EDIT_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });

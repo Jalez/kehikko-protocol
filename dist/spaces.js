@@ -15,41 +15,41 @@ import { EPIC_SLUG, slugFrom } from './ids.js';
  * docs/spaces.md and docs/subtree.md.
  */
 /** A space's id: the class of characters of an epic's slug and a part's id, which are spaces' ids. */
-export const SPACE_ID = new RegExp(EPIC_SLUG.source);
-const spaceId = z.string().regex(SPACE_ID, 'a space id is lowercase letters, digits and dashes');
+export const SPACE_ID = /*#__PURE__*/ new RegExp(EPIC_SLUG.source);
+const spaceId = /*#__PURE__*/ z.string().regex(SPACE_ID, 'a space id is lowercase letters, digits and dashes');
 /** One step of a space's path: its id and what a person calls it. */
-export const spaceStepSchema = z.object({
+export const spaceStepSchema = /*#__PURE__*/ z.object({
     id: spaceId,
-    name: z.string().max(LIMITS.TITLE).catch(''),
+    name: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
 });
 /** A space's path from its top-level space to it, root first: at least one step, at most `LIMITS.SPACE_DEPTH`. */
-export const spacePathSchema = z.array(spaceStepSchema).min(1).max(LIMITS.SPACE_DEPTH);
+export const spacePathSchema = /*#__PURE__*/ z.array(spaceStepSchema).min(1).max(LIMITS.SPACE_DEPTH);
 /**
  * A path by ids alone, root first, at least one step: a space that IS a node of the tree (a row, a link's end, a
  * worktree's space, a door argument resolved against the tree). A PLACE takes `spaceRefSchema`, where `[]` is Root.
  */
-export const spaceIdsSchema = z.array(spaceId).min(1).max(LIMITS.SPACE_DEPTH);
+export const spaceIdsSchema = /*#__PURE__*/ z.array(spaceId).min(1).max(LIMITS.SPACE_DEPTH);
 /** A space named by its ids, root first, with `[]` for Root: what a door, a method, a place or a stored record carries. */
-export const spaceRefSchema = z.array(spaceId).max(LIMITS.SPACE_DEPTH);
+export const spaceRefSchema = /*#__PURE__*/ z.array(spaceId).max(LIMITS.SPACE_DEPTH);
 /** 2.142.0. A space's path with names, root first, with `[]` for Root: what an Inbox item's place says. */
-export const spaceRefPathSchema = z.array(spaceStepSchema).max(LIMITS.SPACE_DEPTH);
+export const spaceRefPathSchema = /*#__PURE__*/ z.array(spaceStepSchema).max(LIMITS.SPACE_DEPTH);
 /**
  * Where the person stands, as `context.space` and a place carry it: the picked space (`id`, the last
  * step of `path`) and its path from the top. `picked` is the ids of the space's CHILDREN the person
  * picked out together — several siblings at once, which "parts" allowed — `[]` (or absent) for the
  * whole space. One picked child is never sent as `picked`: the host stands in that child instead.
  */
-export const spaceSchema = z
+export const spaceSchema = /*#__PURE__*/ z
     .object({
     id: spaceId,
     path: spacePathSchema,
-    picked: z.array(spaceId).max(LIMITS.PARTS).default([]),
+    picked: /*#__PURE__*/ z.array(spaceId).max(LIMITS.PARTS).default([]),
     /**
      * 2.166.0. The branch this space works on: its worktree's branch in the project's repository, as the host made it
      * (for its conversation's `my_worktree`, or at a start before that). Absent while the space has no worktree, at
      * Root, in a project with no repository, and from an older host. Dropped, not fatal, when it does not read.
      */
-    branch: z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/).optional().catch(undefined),
+    branch: /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/).optional().catch(undefined),
 })
     .refine((space) => space.path[space.path.length - 1]?.id === space.id, {
     message: "a space's id is the last step of its path",
@@ -60,8 +60,8 @@ export const spaceSchema = z
  * a node from an older host (which has none) or with a list that does not read is a space with no other parents.
  * Absent from what a parse returns when there are none.
  */
-const alsoUnderField = z
-    .array(z.unknown())
+const alsoUnderField = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z.unknown())
     .optional()
     .catch(undefined)
     .transform((list) => {
@@ -78,7 +78,7 @@ export function withoutEmptyAlsoUnder(node) {
     return rest;
 }
 /** A space of a tree, recursively. Depth and size are held by `spaceTreeSchema`, not here. */
-export const spaceNodeSchema = z.lazy(() => z
+export const spaceNodeSchema = /*#__PURE__*/ z.lazy(() => z
     .object({
     id: spaceId,
     name: z.string().max(LIMITS.TITLE).catch(''),
@@ -142,7 +142,7 @@ export function spaceIdsById(tree, id) {
  * A project's whole tree of spaces, top-level first, in order: at most `LIMITS.SPACES` spaces and
  * `LIMITS.SPACE_DEPTH` levels, and no two siblings sharing an id.
  */
-export const spaceTreeSchema = z
+export const spaceTreeSchema = /*#__PURE__*/ z
     .array(spaceNodeSchema)
     .superRefine((tree, ctx) => {
     let count = 0;
