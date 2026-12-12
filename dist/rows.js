@@ -17,7 +17,7 @@
 /** A readout said in words: a percentage, `x / y`, `x of y`. What a meter or a text says, not what a control says. */
 const READOUT = /\d\s*%|\d\s*\/\s*\d|\b\d+\s+of\s+\d+\b/i;
 /** The kinds a footer item can be that only say something, and so can be acted on by an item beside them. */
-const READOUT_KINDS = new Set(['text', 'meter', 'input']);
+const READOUT_KINDS = /*#__PURE__*/ new Set(['text', 'meter', 'input']);
 /**
  * 2.70.0. A count said in words: `Inbox (3)`, `12 open`. A count is live state, which the footer says.
  * A number that begins a word (`2nd`) is not one.
@@ -29,7 +29,7 @@ const COUNT = /\(\s*\d+\s*\)|^\s*\d+\s+\p{L}/u;
  */
 const ACT = /^\s*(new|create|add|start|run|stop|restart|delete|remove|clear|refresh|reload|copy|export|import|save|send|compact|reset|retry|cancel|close|undo|redo|sync|publish|install|update|build|compile)\b/i;
 /** The kinds a person presses: the ones that can be in both rows by mistake. */
-const PRESSABLE = new Set(['switch', 'toggle', 'go', 'run']);
+const PRESSABLE = /*#__PURE__*/ new Set(['switch', 'toggle', 'go', 'run']);
 function loose(items) {
     return Array.isArray(items) ? items.filter((item) => typeof item === 'object' && item !== null) : [];
 }

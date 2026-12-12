@@ -28,42 +28,42 @@ export const FULL_COMMIT_SHA = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 /** The most worktrees `checkouts.list` answers for one project. */
 export const CHECKOUTS_MAX = 1000;
 /** An absolute folder. */
-const folder = z
+const folder = /*#__PURE__*/ z
     .string()
     .min(2)
     .max(LIMITS.PATH)
     .refine((path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path), { message: 'an absolute folder' });
 /** `checkouts.list`'s params: none — the server's question names its project. */
-export const checkoutsListParams = z.object({});
+export const checkoutsListParams = /*#__PURE__*/ z.object({});
 /** One worktree the host made for a space of the project. */
-export const madeCheckoutSchema = z.object({
+export const madeCheckoutSchema = /*#__PURE__*/ z.object({
     /** The space's path of ids, root first. */
     space: spaceIdsSchema,
     /** What the person calls it. */
-    spaceName: z.string().max(LIMITS.TITLE).catch(''),
+    spaceName: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
     /** `.` for the repository the project's folder is, else the name of its folder in the project. */
-    repository: z.string().min(1).max(255),
+    repository: /*#__PURE__*/ z.string().min(1).max(255),
     /** The worktree's folder, beside the repository. */
     folder,
     /** The branch the host made for it. */
-    branch: z.string().min(1).max(LIMITS.BRANCH),
+    branch: /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH),
     /** The repository's main checkout, which is never removed. */
     main: folder,
     /** The head commit of the change on its branch, as the tracker last read it; null when not known. */
-    head: z.string().regex(FULL_COMMIT_SHA).nullable().catch(null),
+    head: /*#__PURE__*/ z.string().regex(FULL_COMMIT_SHA).nullable().catch(null),
     /** Whether the tracker says that change is merged: null when no change is known for its branch. */
-    merged: z.boolean().nullable().catch(null),
+    merged: /*#__PURE__*/ z.boolean().nullable().catch(null),
     /** The branch the change was merged into, when the tracker said (`main`). */
-    base: z.string().max(LIMITS.BRANCH).nullable().catch(null),
+    base: /*#__PURE__*/ z.string().max(LIMITS.BRANCH).nullable().catch(null),
     /** The change, as the tracker spells it (`owner/repo#12`), when one is known. */
-    change: z.string().max(LIMITS.PATH).nullable().catch(null),
+    change: /*#__PURE__*/ z.string().max(LIMITS.PATH).nullable().catch(null),
     /** When the host made it, ms. */
-    madeAt: z.number().int().min(0),
+    madeAt: /*#__PURE__*/ z.number().int().min(0),
     /** The person finished its space: the folder is to go, the space is folded away. */
-    finished: z.boolean().catch(false),
+    finished: /*#__PURE__*/ z.boolean().catch(false),
 });
 /** `checkouts.list`'s answer: every worktree the host made for a space of the project, and still knows. */
-export const checkoutsListResult = z.object({ checkouts: z.array(madeCheckoutSchema).max(CHECKOUTS_MAX) });
+export const checkoutsListResult = /*#__PURE__*/ z.object({ checkouts: /*#__PURE__*/ z.array(madeCheckoutSchema).max(CHECKOUTS_MAX) });
 /* ---------------------------------------------------------------- checkouts.keeper */
 /**
  * Why the host asks a keeper to remove a folder, every one on the person's press:
@@ -79,16 +79,16 @@ export const CHECKOUT_REMOVE_WHYS = ['finish', 'remove', 'unused'];
  * What the host posts to a keeper's `remove`, as the host's own (`vouchHost`). `folder` is one the host made
  * (`finish`, `remove`: a worktree it lists, with its `branch` and `main`) or one it stopped using (`unused`).
  */
-export const checkoutRemoveParams = z
+export const checkoutRemoveParams = /*#__PURE__*/ z
     .object({
-    why: z.enum(CHECKOUT_REMOVE_WHYS),
+    why: /*#__PURE__*/ z.enum(CHECKOUT_REMOVE_WHYS),
     folder,
     /** The project the worktree is for; absent for `unused`. */
-    project: folder.optional(),
+    project: /*#__PURE__*/ folder.optional(),
     /** The branch the host made for it; absent for `unused`. */
-    branch: z.string().min(1).max(LIMITS.BRANCH).optional(),
+    branch: /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH).optional(),
     /** The repository's main checkout; absent for `unused`. */
-    main: folder.optional(),
+    main: /*#__PURE__*/ folder.optional(),
 })
     .refine((asked) => asked.why === 'unused' || (asked.project !== undefined && asked.branch !== undefined && asked.main !== undefined), {
     message: 'a worktree is removed with its project, branch and main checkout',
@@ -100,26 +100,26 @@ export const checkoutRemoveParams = z
  * there).
  */
 export const CHECKOUT_REMOVE_OUTCOMES = ['removed', 'kept', 'gone'];
-export const checkoutRemoveResult = z.object({
-    outcome: z.enum(CHECKOUT_REMOVE_OUTCOMES),
-    why: z.string().max(LIMITS.REASON).default(''),
-    branchDeleted: z.boolean().default(false),
+export const checkoutRemoveResult = /*#__PURE__*/ z.object({
+    outcome: /*#__PURE__*/ z.enum(CHECKOUT_REMOVE_OUTCOMES),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+    branchDeleted: /*#__PURE__*/ z.boolean().default(false),
     /** What the folder took, when the keeper had measured it. */
-    bytes: z.number().int().min(0).nullable().default(null),
+    bytes: /*#__PURE__*/ z.number().int().min(0).nullable().default(null),
 });
 /** What another module's server posts to a keeper's `sizes` (`vouchCaller`): one project's folder. */
-export const checkoutSizesParams = z.object({ project: folder });
+export const checkoutSizesParams = /*#__PURE__*/ z.object({ project: folder });
 /** One worktree of a project and what it takes. `space` only for one Kehikot made; null for another's. */
-export const checkoutSizeSchema = z.object({
+export const checkoutSizeSchema = /*#__PURE__*/ z.object({
     folder,
-    branch: z.string().max(LIMITS.BRANCH).nullable(),
-    space: spaceIdsSchema.nullable(),
-    spaceName: z.string().max(LIMITS.TITLE).catch(''),
+    branch: /*#__PURE__*/ z.string().max(LIMITS.BRANCH).nullable(),
+    space: /*#__PURE__*/ spaceIdsSchema.nullable(),
+    spaceName: /*#__PURE__*/ z.string().max(LIMITS.TITLE).catch(''),
     /** Bytes on the disk; null while not measured. */
-    bytes: z.number().int().min(0).nullable(),
-    measuredAt: z.number().int().min(0).nullable(),
+    bytes: /*#__PURE__*/ z.number().int().min(0).nullable(),
+    measuredAt: /*#__PURE__*/ z.number().int().min(0).nullable(),
 });
-export const checkoutSizesResult = z.object({ checkouts: z.array(checkoutSizeSchema).max(CHECKOUTS_MAX) });
+export const checkoutSizesResult = /*#__PURE__*/ z.object({ checkouts: /*#__PURE__*/ z.array(checkoutSizeSchema).max(CHECKOUTS_MAX) });
 /**
  * THE RULE for "its work is merged", whatever way it was merged. The tracker has to say merged; then either
  * the local HEAD is in the target branch (a merge commit, a fast-forward), or the head the tracker recorded

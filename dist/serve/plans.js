@@ -26,8 +26,8 @@ const LISTS = {
     plan: { phases: planPhaseSchema, steps: planStepSchema },
     step: { gates: planGateSchema, doneWhen: planDoneSchema },
 };
-const KNOWN = new Map([planPhaseSchema, planStepSchema, planGateSchema, planDoneSchema].map((schema) => [schema, new Set(Object.keys(schema.shape))]));
-const PLAN_KEYS = new Set(['goal', 'measure', 'phases', 'steps']);
+const KNOWN = /*#__PURE__*/ new Map(/*#__PURE__*/ [planPhaseSchema, planStepSchema, planGateSchema, planDoneSchema].map((schema) => [schema, new Set(Object.keys(schema.shape))]));
+const PLAN_KEYS = /*#__PURE__*/ new Set(['goal', 'measure', 'phases', 'steps']);
 const objectOf = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
 const entryOf = (list, id) => objectOf(Array.isArray(list) ? list.find((one) => objectOf(one).id === id) : null);
 /**

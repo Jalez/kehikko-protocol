@@ -31,7 +31,7 @@ export function skillPath(name) {
 export function isSkillName(name) {
     return typeof name === 'string' && name.length <= LIMITS.SKILL_NAME && SKILL_NAME.test(name);
 }
-export const skillNameSchema = z
+export const skillNameSchema = /*#__PURE__*/ z
     .string()
     .max(LIMITS.SKILL_NAME)
     .regex(SKILL_NAME, 'a skill name is kebab-case: a lowercase letter, then lowercase letters, digits and single dashes');
@@ -59,11 +59,11 @@ export function needParts(need) {
     const [kind, word] = Object.entries(need)[0] ?? ['', ''];
     return { kind, word: String(word) };
 }
-const needObject = z
-    .record(z.string().min(1).max(LIMITS.CAPABILITY), z.string().trim().min(1).max(LIMITS.CAPABILITY))
+const needObject = /*#__PURE__*/ z
+    .record(/*#__PURE__*/ z.string().min(1).max(LIMITS.CAPABILITY), /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.CAPABILITY))
     .refine((need) => Object.keys(need).length === 1, { message: 'a need names one thing: provides, subject, reacts, uses or service' });
 /** One need, as a manifest writes it. */
-export const skillNeedSchema = z.union([z.string().regex(MODULE_ID, 'a module id'), needObject]);
+export const skillNeedSchema = /*#__PURE__*/ z.union([/*#__PURE__*/ z.string().regex(MODULE_ID, 'a module id'), needObject]);
 /** The same need spelled the same way, for telling two apart. */
 export const needKey = (need) => {
     const parts = needParts(need);
@@ -74,16 +74,16 @@ export const needKey = (need) => {
  * provides, says or asks for (`NEED_KINDS`). Each once, at most `LIMITS.SKILL_NEEDS`. The declaring
  * module is implied and need not be listed.
  */
-export const skillNeedsSchema = z
+export const skillNeedsSchema = /*#__PURE__*/ z
     .array(skillNeedSchema)
     .max(LIMITS.SKILL_NEEDS)
     .refine((needs) => new Set(needs.map(needKey)).size === needs.length, { message: 'a skill needs each thing once' });
 /** One skill a module offers: its name, a line about it for the person choosing, and its version. */
-export const moduleSkillSchema = z.object({
+export const moduleSkillSchema = /*#__PURE__*/ z.object({
     name: skillNameSchema,
-    summary: z.string().max(LIMITS.SUMMARY),
+    summary: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY),
     /** The module's own version of this skill. Shown and compared for equality; never parsed. */
-    version: z.string().min(1).max(LIMITS.SKILL_VERSION),
+    version: /*#__PURE__*/ z.string().min(1).max(LIMITS.SKILL_VERSION),
     /**
      * What must be on the same kehikko for this skill to make sense (2.12.0): other modules by id, or
      * (2.21.0) what some module there provides, says or asks for. A skill that lists any is
@@ -91,7 +91,7 @@ export const moduleSkillSchema = z.object({
      * meets every one of these, and never in the person's agent for every project. Absent or empty:
      * the skill works wherever the declaring module is installed.
      */
-    needs: skillNeedsSchema.optional(),
+    needs: /*#__PURE__*/ skillNeedsSchema.optional(),
     /**
      * 2.149.0. This skill fills the module's blank: what an agent runs to give a module that has
      * nothing to show yet its first content (a quiz from a chapter, a deck from an outline). Exactly
@@ -100,7 +100,7 @@ export const moduleSkillSchema = z.object({
      * A host before 2.149.0 drops the key and changes nothing else; a value that is not `true` is
      * dropped too, so one stray word never costs a manifest its skills.
      */
-    starts: z.literal(true).optional().catch(undefined),
+    starts: /*#__PURE__*/ z.literal(true).optional().catch(undefined),
 });
 /**
  * 2.149.0. The skills a manifest marks `starts` (`moduleSkillSchema`), in the manifest's order: what
@@ -205,7 +205,7 @@ export function neededIds(skill) {
     return (skill.needs ?? []).filter((need) => typeof need === 'string');
 }
 /** The list in `declares.skills`: at most `LIMITS.SKILLS`, no two with one name. */
-export const moduleSkillsSchema = z
+export const moduleSkillsSchema = /*#__PURE__*/ z
     .array(moduleSkillSchema)
     .max(LIMITS.SKILLS)
     .refine((skills) => new Set(skills.map((s) => s.name)).size === skills.length, {

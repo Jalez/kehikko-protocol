@@ -36,7 +36,7 @@ export const MODE_ID = /^[a-z0-9][a-z0-9-]{0,30}$/;
  * An epic's slug: lowercase letters, digits and dashes, at most `LIMITS.EPIC_SLUG` characters. No
  * dot and no slash, so it cannot leave a directory. It describes an epic slug only, not a journey's.
  */
-export const EPIC_SLUG = new RegExp(`^[a-z0-9-]{1,${LIMITS.EPIC_SLUG}}$`);
+export const EPIC_SLUG = /*#__PURE__*/ new RegExp(`^[a-z0-9-]{1,${LIMITS.EPIC_SLUG}}$`);
 /**
  * A slug out of a line of prose: lowercased, accents folded, each run of non-alphanumerics one
  * dash, end dashes trimmed, cut at 80 characters (the bound `EPIC_SLUG` and `PART_ID` share). `''`

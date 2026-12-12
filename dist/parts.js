@@ -7,7 +7,7 @@ import { KEHIKOT_DIR, moduleFolder } from './project.js';
  * A part's id: the same class of characters as an epic's slug (`EPIC_SLUG`). What a step's `part`
  * holds and what a host stores for the focus; never the heading, which is free to be reworded.
  */
-export const PART_ID = new RegExp(EPIC_SLUG.source);
+export const PART_ID = /*#__PURE__*/ new RegExp(EPIC_SLUG.source);
 /**
  * The module whose folder a paper is kept in. `moduleDir(projectPath, PAPER_MODULE)` is where a
  * project's papers are, one folder per epic, named by its slug.
@@ -16,7 +16,7 @@ export const PART_ID = new RegExp(EPIC_SLUG.source);
  */
 export const PAPER_MODULE = 'kehikot.paper';
 /** `.kehikot/paper` — between the project and the epic's slug, in every path of a paper's file. */
-const PAPERS_AT = `${KEHIKOT_DIR}/${moduleFolder(PAPER_MODULE)}`;
+const PAPERS_AT = `${KEHIKOT_DIR}/${/*#__PURE__*/ moduleFolder(PAPER_MODULE)}`;
 /**
  * One of a part's files in its stored form, or null: relative to the paper's folder, `/` only, no
  * empty, `.` or `..` segment, not absolute, no control character, NFC, at most `LIMITS.PART_FILE`
@@ -137,22 +137,22 @@ function holds(part, names) {
     const files = part.files ?? [];
     return names.paper.some((name) => files.includes(name));
 }
-export const partSchema = z.object({
-    id: z.string().regex(PART_ID),
+export const partSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(PART_ID),
     /** What a person calls it. Drawn as given; never compared. */
-    heading: z.string().max(LIMITS.TITLE).default(''),
+    heading: /*#__PURE__*/ z.string().max(LIMITS.TITLE).default(''),
     /** The references the host says belong to this part. Never absent, for the reason `showing` never is. */
-    refs: z.array(ref).max(LIMITS.PART_REFS).default([]),
+    refs: /*#__PURE__*/ z.array(ref).max(LIMITS.PART_REFS).default([]),
     /** Whether a person has picked this part out. None picked means the whole epic. */
-    picked: z.boolean().default(false),
+    picked: /*#__PURE__*/ z.boolean().default(false),
     /**
      * The files of the epic's paper this part owns, each relative to the paper's folder and in
      * `partFile`'s form exactly; any other entry is refused. Optional and not defaulted: absent means
      * none, so read it as `part.files ?? []`.
      * @deprecated 1.2.0. Read `documents`. A host goes on filling this for modules that read it.
      */
-    files: z
-        .array(z
+    files: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z
         .string()
         .min(1)
         .max(LIMITS.PART_FILE)
@@ -164,8 +164,8 @@ export const partSchema = z.object({
      * `partDocument`'s form exactly; any other entry is refused. The host's union of what every module
      * published for the part. Optional and not defaulted, like `files`: read it as `part.documents ?? []`.
      */
-    documents: z
-        .array(z
+    documents: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z
         .string()
         .min(1)
         .max(LIMITS.PART_DOCUMENT)
@@ -177,19 +177,19 @@ export const partSchema = z.object({
  * `context.parts`, as a schema of its own so a host can check the list before composing a context.
  * Two parts sharing an id is not refused; the functions below read the first.
  */
-export const partsSchema = z.array(partSchema).max(LIMITS.PARTS);
+export const partsSchema = /*#__PURE__*/ z.array(partSchema).max(LIMITS.PARTS);
 /**
  * One part as the epic keeps it: an id and a name, and its place is its place in the list. `id` is made
  * once and never changes; `name` is what a person calls it and is free to. What a host stores in the
  * epic's own file and answers `parts.set` with; `context.parts` carries the same part with `picked` and
  * what the modules hold for it (and calls the name `heading`).
  */
-export const listedPartSchema = z.object({
-    id: z.string().regex(PART_ID),
-    name: z.string().trim().min(1).max(LIMITS.TITLE),
+export const listedPartSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(PART_ID),
+    name: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE),
 });
 /** An epic's whole list of parts, in order: at most `LIMITS.PARTS`, and no id twice. */
-export const partListSchema = z
+export const partListSchema = /*#__PURE__*/ z
     .array(listedPartSchema)
     .max(LIMITS.PARTS)
     .refine((parts) => new Set(parts.map((part) => part.id)).size === parts.length, { message: 'two parts cannot share an id' });

@@ -30,13 +30,13 @@ const optional = (schema) => schema.optional().catch(undefined);
  * A 2.2 host sends none of them. A malformed optional field is dropped; anything without `ok: true`
  * and `project` is not an answer.
  */
-export const isProjectResult = z.object({
-    ok: z.literal(true),
-    project: z.boolean(),
-    id: optional(z.string().regex(PROJECT_ID)),
-    movedTo: optional(z.string().min(1).max(4096).refine((path) => isAbsolute(path))),
-    missing: optional(z.boolean()),
-    why: optional(z.string().max(LIMITS.REASON)),
+export const isProjectResult = /*#__PURE__*/ z.object({
+    ok: /*#__PURE__*/ z.literal(true),
+    project: /*#__PURE__*/ z.boolean(),
+    id: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().regex(PROJECT_ID)),
+    movedTo: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().min(1).max(4096).refine((path) => isAbsolute(path))),
+    missing: /*#__PURE__*/ optional(/*#__PURE__*/ z.boolean()),
+    why: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().max(LIMITS.REASON)),
 });
 /** The hosts asked: the starting host alone, when there is one (`askedHosts`, 2.95.0). */
 const hostOrigins = askedHosts;
@@ -47,8 +47,8 @@ export function hostIsProjectUrls(folder, env = process.env) {
 /** `why` when no origin gave an answer of the right shape. */
 export const NO_HOST_ANSWERED = 'No Kehikot host answered.';
 /** Kept answers and answers on their way, per `fetch` (a test's fake host is its own), by the URLs asked. */
-let keptBy = new WeakMap();
-let askingBy = new WeakMap();
+let keptBy = /*#__PURE__*/ new WeakMap();
+let askingBy = /*#__PURE__*/ new WeakMap();
 function mapOf(by, asked) {
     let map = by.get(asked);
     if (!map)
@@ -183,13 +183,13 @@ export async function hostHasProject(folder, options = {}) {
  */
 export const PROJECT_NAMED_PATH = '/host/project-named';
 /** What the host answers: `project: true` with the project's folder (`path`), `id` and `name`; or `project: false` and why, in words. */
-export const projectNamedResult = z.object({
-    ok: z.literal(true),
-    project: z.boolean(),
-    path: optional(z.string().min(1).max(4096).refine((path) => isAbsolute(path))),
-    id: optional(z.string().regex(PROJECT_ID)),
-    name: optional(z.string().max(LIMITS.TITLE)),
-    why: optional(z.string().max(LIMITS.REASON)),
+export const projectNamedResult = /*#__PURE__*/ z.object({
+    ok: /*#__PURE__*/ z.literal(true),
+    project: /*#__PURE__*/ z.boolean(),
+    path: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().min(1).max(4096).refine((path) => isAbsolute(path))),
+    id: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().regex(PROJECT_ID)),
+    name: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().max(LIMITS.TITLE)),
+    why: /*#__PURE__*/ optional(/*#__PURE__*/ z.string().max(LIMITS.REASON)),
 });
 /** The URLs `hostProjectNamed` asks, in order. Pure; exported for tests. */
 export function hostProjectNamedUrls(named, env = process.env) {

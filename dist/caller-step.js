@@ -33,7 +33,7 @@ export const TOOL_ACTS = {
     /** 2.138.0. A step is a child space: the same rule, keyed by the space (`callerSpaceOf`). */
     'caller-space': 'The space the calling conversation was started in, named by its place token alone, never by the call.',
 };
-export const TOOL_ACT_NAMES = Object.keys(TOOL_ACTS);
+export const TOOL_ACT_NAMES = /*#__PURE__*/ Object.keys(TOOL_ACTS);
 /** The mark, as a tool carries it: `{ name, …, acts: CALLER_STEP }`. */
 export const CALLER_STEP = 'caller-step';
 /** Whether a tool, as its door lists it, acts on its caller's own step. */
@@ -135,7 +135,7 @@ export function callerSpaceOf(place, args = {}) {
 /* ------------------------------------------------------------------------ *
  * The change it made
  * ------------------------------------------------------------------------ */
-const what = z
+const what = /*#__PURE__*/ z
     .string()
     .trim()
     .min(1)
@@ -147,24 +147,24 @@ const what = z
  * conversation, and how it is taken back when it can be. A caller-step tool that changes something answers it
  * in `structuredContent.change`, and adds it to the step's record (`changeEntry`). Text, never markup.
  */
-export const stepChangeSchema = z.object({
-    id: z.string().regex(RECORD_ID),
-    module: z.string().regex(MODULE_ID),
+export const stepChangeSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(RECORD_ID),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
     what,
-    at: z.string().datetime({ offset: true }),
-    by: z.object({ module: z.string().regex(MODULE_ID), session: z.string().trim().min(1).max(LIMITS.TITLE).optional().catch(undefined) }),
-    takeBack: takeBackSchema.optional().catch(undefined),
+    at: /*#__PURE__*/ z.string().datetime({ offset: true }),
+    by: /*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().regex(MODULE_ID), session: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE).optional().catch(undefined) }),
+    takeBack: /*#__PURE__*/ takeBackSchema.optional().catch(undefined),
 });
 /**
  * A caller-step tool's `structuredContent`: the step it acted on, the change it made (absent for one that only
  * read or said something), and the id of the row it added to the step's record (null when the host did not take
  * it, say an older host). Other fields pass through.
  */
-export const callerStepAnswerSchema = z
+export const callerStepAnswerSchema = /*#__PURE__*/ z
     .object({
     step: taskStepSchema,
-    change: stepChangeSchema.optional().catch(undefined),
-    row: z.string().regex(RECORD_ID).nullable().default(null),
+    change: /*#__PURE__*/ stepChangeSchema.optional().catch(undefined),
+    row: /*#__PURE__*/ z.string().regex(RECORD_ID).nullable().default(null),
 })
     .passthrough();
 /** The record row a change is: a `changed` row saying `what`, with its Take back, in the conversation that made it. Pure. */

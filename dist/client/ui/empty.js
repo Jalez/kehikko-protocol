@@ -8,7 +8,7 @@ function Empty({ className, ...props }) {
 function EmptyHeader({ className, ...props }) {
     return _jsx("div", { "data-slot": "empty-header", className: cn('flex max-w-sm flex-col items-center gap-2 text-center', className), ...props });
 }
-const emptyMediaVariants = cva('mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0', {
+const emptyMediaVariants = /*#__PURE__*/ cva('mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0', {
     variants: {
         variant: {
             default: 'bg-transparent',

@@ -36,7 +36,7 @@ async function bodyOf(request) {
 /** 2.138.0. The space a conformance step's start made: its epic, then its id. */
 const spaceOfStep = (step) => [step.epic, step.id];
 /** The spaces this test host knows: the two steps' own. */
-const KNOWN = [spaceOfStep(CONFORMANCE_STEP), spaceOfStep(CONFORMANCE_OTHER_STEP)];
+const KNOWN = [/*#__PURE__*/ spaceOfStep(CONFORMANCE_STEP), /*#__PURE__*/ spaceOfStep(CONFORMANCE_OTHER_STEP)];
 export async function fakeCallerStepHost(options = {}) {
     const project = options.project ?? '/tmp/kehikot-conformance-project';
     const now = options.now ?? (() => new Date());

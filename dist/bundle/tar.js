@@ -9,8 +9,8 @@ export const BUNDLE_LIMITS = {
     files: 20_000,
 };
 const BLOCK = 512;
-const encoder = new TextEncoder();
-const decoder = new TextDecoder('utf-8', { fatal: true });
+const encoder = /*#__PURE__*/ new TextEncoder();
+const decoder = /*#__PURE__*/ new TextDecoder('utf-8', { fatal: true });
 /** Why an archive was refused: a sentence naming the entry. */
 export class TarRefused extends Error {
     constructor(why) {

@@ -27,17 +27,17 @@ export const SECTION_ID = /^[a-z][a-z0-9-]{0,39}$/;
  * `/app?…{step}…`, with `{epic}` and `{provider}` where it wants those; a host fills them (`sectionView`) and
  * frames it as it frames the module, on the module's own origin.
  */
-export const stepSectionSchema = z.object({
-    id: z.string().regex(SECTION_ID),
-    for: z.enum(SECTION_PLACES).default('step'),
-    order: z.number().int().min(0).max(1000),
-    title: z
+export const stepSectionSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(SECTION_ID),
+    for: /*#__PURE__*/ z.enum(SECTION_PLACES).default('step'),
+    order: /*#__PURE__*/ z.number().int().min(0).max(1000),
+    title: /*#__PURE__*/ z
         .string()
         .trim()
         .min(1)
         .max(LIMITS.SECTION_TITLE)
         .refine((title) => !/[\u0000-\u001f\u007f\u2028\u2029]/.test(title) && plainWords(title) === title, { message: 'one line of text, as it is read' }),
-    view: z
+    view: /*#__PURE__*/ z
         .string()
         .max(200)
         .regex(/^\/app(?:\?[A-Za-z0-9_\-.=&{}%]*)?$/, "the module's page, /app?…")
@@ -47,8 +47,8 @@ export const stepSectionSchema = z.object({
  * A manifest's `sections`, read one at a time: one that does not parse costs that section, never the list or
  * the manifest; a second with an id already listed is left out; at most `LIMITS.SECTIONS`.
  */
-export const sectionsSchema = z
-    .array(z.unknown())
+export const sectionsSchema = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z.unknown())
     .transform((list) => {
     const seen = new Set();
     const out = [];

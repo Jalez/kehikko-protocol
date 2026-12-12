@@ -95,17 +95,17 @@ export const PLACE_PARAM = 'kehikot-place';
 /** A place token's spelling: 22 to 64 URL-safe characters (the issuing module mints 32 random bytes, base64url). */
 export const PLACE_TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
 /** 2.124.0. A step, as `steps.list` keys it and `taskStepSchema` (services.ts) spells it: the same shape, here so the door imports no services. */
-const placeStepSchema = z.object({ module: z.string().regex(MODULE_ID), epic: z.string().regex(EPIC_SLUG), id: z.string().regex(PLAN_ID) });
-const placeKehikko = z.object({ key: z.string().regex(KEHIKKO_KEY), name: z.string().max(LIMITS.SUMMARY).optional().catch(undefined) });
+const placeStepSchema = /*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().regex(MODULE_ID), epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG), id: /*#__PURE__*/ z.string().regex(PLAN_ID) });
+const placeKehikko = /*#__PURE__*/ z.object({ key: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY), name: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).optional().catch(undefined) });
 /** Where a person is looking now, as the host sends it beside a place: the same three fields, or null when no page is open. */
-export const lookingSchema = z.object({
-    projectId: z.string().regex(PROJECT_ID).nullable().catch(null),
-    project: z.string().min(1).max(4096).nullable().catch(null),
-    epic: z.string().regex(EPIC_SLUG).nullable(),
-    parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).catch([]),
-    kehikko: placeKehikko.nullable().catch(null),
+export const lookingSchema = /*#__PURE__*/ z.object({
+    projectId: /*#__PURE__*/ z.string().regex(PROJECT_ID).nullable().catch(null),
+    project: /*#__PURE__*/ z.string().min(1).max(4096).nullable().catch(null),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable(),
+    parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS).catch([]),
+    kehikko: /*#__PURE__*/ placeKehikko.nullable().catch(null),
     /** 2.89.0. The space on screen, root first with names; absent from an older host (read `epic`/`parts`). */
-    space: spacePathSchema.nullable().optional().catch(undefined),
+    space: /*#__PURE__*/ spacePathSchema.nullable().optional().catch(undefined),
 });
 /**
  * One session's place, as the host answers `GET /host/place?kehikot-place=<token>` (2.4.0).
@@ -113,50 +113,50 @@ export const lookingSchema = z.object({
  * project's id). `epic` is null for a place with no epic; `parts` empty is the whole epic.
  * `looking` is what the person has on screen now, when a page of the host is open.
  */
-export const doorPlaceSchema = z.object({
-    token: z.string().regex(PLACE_TOKEN),
+export const doorPlaceSchema = /*#__PURE__*/ z.object({
+    token: /*#__PURE__*/ z.string().regex(PLACE_TOKEN),
     /** The conversation the record is about (Claude Code's session id), when the record names one. */
-    conversation: z.string().min(1).max(128).optional().catch(undefined),
+    conversation: /*#__PURE__*/ z.string().min(1).max(128).optional().catch(undefined),
     /**
      * 2.139.0. The session's address as `send_message` takes it: the module that runs it and its WHOLE id
      * there, worked out by the host (the conversation, or a digest of the token when the record names none).
      * What a module shows for "which session asked" so it can be passed on as it is (`sessionAddressText`).
      * Absent from an older host, and for a connection that is no module's session.
      */
-    address: agentSessionRefSchema.optional().catch(undefined),
-    projectId: z.string().regex(PROJECT_ID),
-    project: z.string().min(1).max(4096),
-    projectName: z.string().max(LIMITS.SUMMARY).optional().catch(undefined),
-    epic: z.string().regex(EPIC_SLUG).nullable(),
-    parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS),
-    kehikko: placeKehikko.nullable(),
-    looking: lookingSchema.nullable().optional().catch(null),
+    address: /*#__PURE__*/ agentSessionRefSchema.optional().catch(undefined),
+    projectId: /*#__PURE__*/ z.string().regex(PROJECT_ID),
+    project: /*#__PURE__*/ z.string().min(1).max(4096),
+    projectName: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).optional().catch(undefined),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable(),
+    parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS),
+    kehikko: /*#__PURE__*/ placeKehikko.nullable(),
+    looking: /*#__PURE__*/ lookingSchema.nullable().optional().catch(null),
     /**
      * 2.89.0. The conversation's space, root first with names (`spaces.ts`), which may be deeper than
      * `epic` and `parts` can say: those stay filled by `epicPartsOf`. Absent from an older host, and for
      * a record that says only an epic and parts — then read `spaceFromEpicParts(epic, parts)`.
      */
-    space: spacePathSchema.nullable().optional().catch(undefined),
+    space: /*#__PURE__*/ spacePathSchema.nullable().optional().catch(undefined),
     /**
      * 2.124.0. The step this conversation was started for (`agent.tasks.start { step }`), as the HOST's own record
      * of the start says — never what an agent or a call names. What a door tool that acts on its caller's own
      * step acts on (`caller-step.ts`), and the only thing that makes such a tool listed. Absent or null: the
      * conversation was started for no step, or the host is older.
      */
-    step: placeStepSchema.nullable().optional().catch(undefined),
+    step: /*#__PURE__*/ placeStepSchema.nullable().optional().catch(undefined),
     /**
      * 2.126.0. This conversation only reads (`agent.tasks.start { prepare: true }`), as the HOST's record of the start
      * says. A door lists such a caller only its read-only tools and refuses the rest (`preparingRefuses`). Absent or false:
      * an ordinary conversation, or an older host.
      */
-    prepare: z.boolean().optional().catch(undefined),
+    prepare: /*#__PURE__*/ z.boolean().optional().catch(undefined),
     /**
      * 2.126.0. The draft this conversation was started to prepare (`agent.tasks.start { draft }`), as the HOST's record
      * says: whose draft (`module`), its id, and the epic when it is of an existing one. What a door tool that acts on its
      * caller's own draft acts on (`caller-draft`), and the only thing that makes such a tool listed. Absent or null: none.
      */
-    draft: z
-        .object({ module: z.string().regex(MODULE_ID), id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/), epic: z.string().regex(EPIC_SLUG).nullable().default(null) })
+    draft: /*#__PURE__*/ z
+        .object({ module: /*#__PURE__*/ z.string().regex(MODULE_ID), id: /*#__PURE__*/ z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/), epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable().default(null) })
         .nullable()
         .optional()
         .catch(undefined),
@@ -166,19 +166,19 @@ export const doorPlaceSchema = z.object({
      * caller's own space acts on (`caller-space`), and the only thing that lists such a tool. Absent or null: the
      * conversation was not started by the host in a space, or the host is older.
      */
-    startedIn: spaceRefSchema.nullable().optional().catch(undefined),
+    startedIn: /*#__PURE__*/ spaceRefSchema.nullable().optional().catch(undefined),
     /**
      * 2.138.0. How this conversation's changes land, the person's setting for the project (`AGENT_CHANGES`): `land` (at
      * once, each with a Take back) or `ask` (a door proposes instead). Absent: `land`, or an older host.
      */
-    changes: z.enum(['land', 'ask']).optional().catch(undefined),
+    changes: /*#__PURE__*/ z.enum(['land', 'ask']).optional().catch(undefined),
 });
 /** The host's answer at `/host/place`: the place, or `null` for a token it does not hold. */
-export const placeResult = z.object({
-    ok: z.literal(true),
-    place: doorPlaceSchema.nullable(),
+export const placeResult = /*#__PURE__*/ z.object({
+    ok: /*#__PURE__*/ z.literal(true),
+    place: /*#__PURE__*/ doorPlaceSchema.nullable(),
     /** With no place for a token the host knows: why (its module has no record, or did not answer). */
-    why: z.string().max(LIMITS.REASON).optional().catch(undefined),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).optional().catch(undefined),
 });
 /**
  * A conversation's place is what a RECORD says (2.4.0), kept by the one that owns it: the module that
@@ -188,25 +188,25 @@ export const placeResult = z.object({
  * `POST /host/place` with this body: a module says it issued `token` for a conversation in `project`
  * (`projectId` preferred), started on `kehikko` (its key, or null). Programs on this machine only.
  */
-export const placeIssueSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    token: z.string().regex(PLACE_TOKEN),
-    project: z.string().min(1).max(4096),
-    projectId: z.string().regex(PROJECT_ID).nullable().optional(),
-    kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
+export const placeIssueSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    token: /*#__PURE__*/ z.string().regex(PLACE_TOKEN),
+    project: /*#__PURE__*/ z.string().min(1).max(4096),
+    projectId: /*#__PURE__*/ z.string().regex(PROJECT_ID).nullable().optional(),
+    kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).nullable(),
     /**
      * 2.41.0. `true`: this module says its session's unread messages in the notes (`sessionNotes`), so
      * hand them in the answer (`messages`) and count them delivered — the host moves the session's cursor
      * past what it hands. Absent: none are handed and the cursor stays, so a module that cannot say them
      * never makes them read.
      */
-    messages: z.boolean().optional(),
+    messages: /*#__PURE__*/ z.boolean().optional(),
     /**
      * 2.114.0. `true`: this module says the notice board in its session's notes (`NotesInput.board`), so
      * hand it in the answer (`notices`). The host keeps nothing of what was told: the module does
      * (`NotesTold.board`). Absent: none is handed.
      */
-    notices: z.boolean().optional(),
+    notices: /*#__PURE__*/ z.boolean().optional(),
 });
 /**
  * The host's answer to an issue: every Kehikot MCP door the session should be given, each with the
@@ -221,17 +221,17 @@ export const placeIssueSchema = z.object({
  * and never the skills of another module that runs agent sessions: those are written for that
  * module's own agent.
  */
-export const everywhereSkillSchema = z.object({
-    module: z.string().min(1).max(128),
+export const everywhereSkillSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().min(1).max(128),
     name: skillNameSchema,
-    version: z.string().min(1).max(LIMITS.SKILL_VERSION),
-    origin: z.string().url().max(2048),
+    version: /*#__PURE__*/ z.string().min(1).max(LIMITS.SKILL_VERSION),
+    origin: /*#__PURE__*/ z.string().url().max(2048),
 });
-export const placeDoorsSchema = z.object({
-    ok: z.literal(true),
-    token: z.string().regex(PLACE_TOKEN),
-    doors: z
-        .array(z.object({ module: z.string().min(1).max(128), name: z.string().min(1).max(128), url: z.string().url().max(2048), transport: z.enum(['http', 'sse']).catch('http') }))
+export const placeDoorsSchema = /*#__PURE__*/ z.object({
+    ok: /*#__PURE__*/ z.literal(true),
+    token: /*#__PURE__*/ z.string().regex(PLACE_TOKEN),
+    doors: /*#__PURE__*/ z
+        .array(/*#__PURE__*/ z.object({ module: /*#__PURE__*/ z.string().min(1).max(128), name: /*#__PURE__*/ z.string().min(1).max(128), url: /*#__PURE__*/ z.string().url().max(2048), transport: /*#__PURE__*/ z.enum(['http', 'sse']).catch('http') }))
         .max(128),
     /**
      * The skills this host keeps installed in the person's agent for every conversation, as its
@@ -241,29 +241,29 @@ export const placeDoorsSchema = z.object({
      * keeps for every conversation. Present and empty: the host keeps none. One that does not parse
      * is dropped, not fatal.
      */
-    everywhere: z.array(everywhereSkillSchema).max(LIMITS.EVERYWHERE_SKILLS).optional().catch(undefined),
+    everywhere: /*#__PURE__*/ z.array(everywhereSkillSchema).max(LIMITS.EVERYWHERE_SKILLS).optional().catch(undefined),
     /**
      * The containers on the session's kehikko (2.36.0 gave it a shape; hosts sent it before), in the
      * order the canvas is read, each with its door's name in the session's config, its one line, what
      * it says to agents (`says`, its `agentSays`) and the skills it offers there. What the session is
      * told (`sessionNotes`). Absent: the host did not say; empty: nothing else is on the kehikko.
      */
-    modules: z.array(sessionModuleSchema).max(LIMITS.SESSION_MODULES).optional().catch(undefined),
+    modules: /*#__PURE__*/ z.array(sessionModuleSchema).max(LIMITS.SESSION_MODULES).optional().catch(undefined),
     /**
      * The modules installed on this computer that are NOT on the session's kehikko and say something
      * to sessions there (`absentSays`, 2.36.0), each with that line. Only modules on the host's
      * official list. Absent: the host did not say (before 2.36.0, or the place has no kehikko).
      */
-    absent: z.array(absentModuleSchema).max(LIMITS.ABSENT_MODULES).optional().catch(undefined),
+    absent: /*#__PURE__*/ z.array(absentModuleSchema).max(LIMITS.ABSENT_MODULES).optional().catch(undefined),
     /**
      * 2.41.0. The session's unread messages, oldest first, at most `NOTES_MESSAGES_MOST`, when the module
      * asked with `messages: true`: now counted delivered, for the notes (`NotesInput.messages`). Present
      * (maybe empty) from a host that keeps messages; absent from an older one — then the module offers
      * no message tools.
      */
-    messages: z.array(agentMessageSchema).max(NOTES_MESSAGES_MOST).optional().catch(undefined),
+    messages: /*#__PURE__*/ z.array(agentMessageSchema).max(NOTES_MESSAGES_MOST).optional().catch(undefined),
     /** 2.41.0. How many more unread wait beyond `messages`: handed at the next ask. */
-    messagesMore: z.number().int().min(0).optional().catch(undefined),
+    messagesMore: /*#__PURE__*/ z.number().int().min(0).optional().catch(undefined),
     /**
      * 2.53.0. The skills the person wrote for the session's kehikko (`kehikko-skills.ts`), each with its
      * whole SKILL.md: the module loads every one into the session where its agent reads skills, as it
@@ -272,7 +272,7 @@ export const placeDoorsSchema = z.object({
      * and says nothing about them. Present and empty: the kehikko has none. One that does not parse is
      * left out and the rest kept (`kehikkoSkillsSchema`).
      */
-    kehikkoSkills: kehikkoSkillsSchema.optional().catch(undefined),
+    kehikkoSkills: /*#__PURE__*/ kehikkoSkillsSchema.optional().catch(undefined),
     /**
      * 2.61.0. The guards of the modules PLACED on the session's kehikko (`placedGuardSchema`), in the
      * order the canvas is read, each with its module's id and name: what the module that runs the session
@@ -281,20 +281,20 @@ export const placeDoorsSchema = z.object({
      * Absent: the host did not say (before 2.61.0) — guard nothing. Present and empty: none. One that does
      * not parse is left out and the rest kept.
      */
-    guards: placedGuardsSchema.optional().catch(undefined),
+    guards: /*#__PURE__*/ placedGuardsSchema.optional().catch(undefined),
     /**
      * 2.62.0. Kehikot's own changes for agents (`hostChangesSchema`): where it is in its sequence of
      * them, and its recent ones, for the notes to say once to a session started before an update
      * (`NotesInput.host`). Each module in `modules` carries its own (`version`, `changes`). Absent:
      * the host did not say (before 2.62.0), and nothing is said about Kehikot.
      */
-    host: hostChangesSchema.optional().catch(undefined),
+    host: /*#__PURE__*/ hostChangesSchema.optional().catch(undefined),
     /**
      * 2.114.0. The project's notice board for this session (`noticeBoardSchema`), when the module asked with
      * `notices: true`. Absent: the host keeps none (before 2.114.0), the place has no project, or the person
      * turned the module's notices off — nothing is said of notices, and nothing said before is said to have ended.
      */
-    notices: noticeBoardSchema.optional().catch(undefined),
+    notices: /*#__PURE__*/ noticeBoardSchema.optional().catch(undefined),
 });
 /**
  * Where a module that issues tokens answers for one, asked by the host:
@@ -305,24 +305,24 @@ export const placeDoorsSchema = z.object({
 export const RECORDED_PLACE_PATH = '/api/kehikot/place';
 /** 2.114.0. `&facts=1` on that route: the host asks for `facts` too (they cost a look at git). Not asked: a module need not say them. An older one ignores it. */
 export const PLACE_FACTS_PARAM = 'facts';
-export const recordedPlaceResult = z.object({
-    ok: z.literal(true),
-    place: z
+export const recordedPlaceResult = /*#__PURE__*/ z.object({
+    ok: /*#__PURE__*/ z.literal(true),
+    place: /*#__PURE__*/ z
         .object({
-        conversation: z.string().min(1).max(128),
-        epic: z.string().regex(EPIC_SLUG).nullable(),
-        parts: z.array(z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS),
-        kehikko: z.string().regex(KEHIKKO_KEY).nullable(),
+        conversation: /*#__PURE__*/ z.string().min(1).max(128),
+        epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).nullable(),
+        parts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG)).max(LIMITS.PARTS),
+        kehikko: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).nullable(),
         /** 2.89.0. The space the record keeps, by ids, when it keeps one deeper than epic and parts say. 2.150.1: `[]` is Root (`placeSpace`). */
-        space: placeSpace.nullable().optional().catch(undefined),
+        space: /*#__PURE__*/ placeSpace.nullable().optional().catch(undefined),
         /** 2.114.0. What the module knows of the conversation beside its place: what overlaps are read from (`overlapsOf`). Absent: not said. */
-        facts: sessionFactsSchema.optional().catch(undefined),
+        facts: /*#__PURE__*/ sessionFactsSchema.optional().catch(undefined),
         /**
          * 2.124.0. The step the module's record says the conversation was started for (the start's `step`). A hint
          * the host checks against its own record of the starts it made; a host fills `doorPlaceSchema.step` from
          * its own record, never from this alone.
          */
-        step: placeStepSchema.nullable().optional().catch(undefined),
+        step: /*#__PURE__*/ placeStepSchema.nullable().optional().catch(undefined),
     })
         .nullable(),
     /**
@@ -330,7 +330,7 @@ export const recordedPlaceResult = z.object({
      * deleted), so its notices end. A null place without it — a token the module does not know, a record not
      * read yet — ends nothing. Never for one that is idle, put away, stopped or restarting.
      */
-    closed: z.literal(true).optional().catch(undefined),
+    closed: /*#__PURE__*/ z.literal(true).optional().catch(undefined),
 });
 /**
  * THE RULE (2.4.0): what a call is about. An argument the agent passed wins; otherwise the
@@ -425,11 +425,11 @@ export const SHOW_OUTCOMES = ['shown', 'unseen', 'declined'];
  * sent to, for one whose pages do not. Never how many people saw it. Other fields pass through. Showing saves nothing: the person can turn
  * the page away, and the answer is the same whether or not they do.
  */
-export const showAnswerSchema = z
+export const showAnswerSchema = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(SHOW_OUTCOMES),
-    pages: z.number().int().min(0).default(0),
-    why: z.string().max(LIMITS.REASON).default(''),
+    outcome: /*#__PURE__*/ z.enum(SHOW_OUTCOMES),
+    pages: /*#__PURE__*/ z.number().int().min(0).default(0),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 })
     .passthrough();
 /** `showAnswerSchema` as the JSON Schema a tool lists under `outputSchema`. */
@@ -451,16 +451,16 @@ export const SHOW_OUTPUT_SCHEMA = {
  * nothing has that id — which is not `waiting`.
  */
 export const DONE_STATES = ['done', 'waiting', 'unavailable', 'unknown'];
-export const doneItemSchema = z.object({ id: z.string().min(1).max(LIMITS.SUBJECT_ID), state: z.enum(DONE_STATES) }).passthrough();
+export const doneItemSchema = /*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.string().min(1).max(LIMITS.SUBJECT_ID), state: /*#__PURE__*/ z.enum(DONE_STATES) }).passthrough();
 /**
  * A `done` tool's `structuredContent`: one record per thing asked about, and `done`, which is true
  * only when there is at least one and every one is `done`. A caller waits on `done` and gives up
  * on `unavailable` or `unknown`. A module's own facts (a verdict, a time) pass through on each item.
  */
-export const doneAnswerSchema = z
+export const doneAnswerSchema = /*#__PURE__*/ z
     .object({
-    done: z.boolean(),
-    items: z.array(doneItemSchema).max(LIMITS.DONE_ITEMS),
+    done: /*#__PURE__*/ z.boolean(),
+    items: /*#__PURE__*/ z.array(doneItemSchema).max(LIMITS.DONE_ITEMS),
 })
     .passthrough();
 /** The answer for these items, with `done` worked out by the one rule. Pure. */
@@ -494,13 +494,13 @@ export const DONE_OUTPUT_SCHEMA = {
  * One tool as a door lists it (`tools/list`): the fields this protocol reads, with everything else
  * passed through. `annotations` is MCP's own: `readOnlyHint` and `destructiveHint`.
  */
-export const doorToolSchema = z
+export const doorToolSchema = /*#__PURE__*/ z
     .object({
-    name: z.string().min(1).max(LIMITS.TOOL),
-    inputSchema: z.object({ properties: z.record(z.string(), z.unknown()).optional() }).passthrough().optional(),
-    outputSchema: z.object({ properties: z.record(z.string(), z.unknown()).optional() }).passthrough().optional(),
-    annotations: z
-        .object({ readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional() })
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.TOOL),
+    inputSchema: /*#__PURE__*/ z.object({ properties: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).optional() }).passthrough().optional(),
+    outputSchema: /*#__PURE__*/ z.object({ properties: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).optional() }).passthrough().optional(),
+    annotations: /*#__PURE__*/ z
+        .object({ readOnlyHint: /*#__PURE__*/ z.boolean().optional(), destructiveHint: /*#__PURE__*/ z.boolean().optional() })
         .passthrough()
         .optional(),
     /**
@@ -508,7 +508,7 @@ export const doorToolSchema = z
      * `caller-step`, the step the calling conversation was started for, by its place token alone. A word a
      * later version adds reads as absent.
      */
-    acts: z.enum(['caller-step']).optional().catch(undefined),
+    acts: /*#__PURE__*/ z.enum(['caller-step']).optional().catch(undefined),
 })
     .passthrough();
 /**

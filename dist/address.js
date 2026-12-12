@@ -60,7 +60,7 @@ export function isWebAddress(value) {
     return addressRefusal(value) === null;
 }
 /** A web address under the rules of `addressRefusal`, kept exactly as it was written. */
-export const webAddress = z.string().superRefine((value, ctx) => {
+export const webAddress = /*#__PURE__*/ z.string().superRefine((value, ctx) => {
     const why = addressRefusal(value);
     if (why !== null)
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: why });
@@ -72,26 +72,26 @@ export const webAddress = z.string().superRefine((value, ctx) => {
  * word with dashes, at most 30 characters. No slot is the one page every reader shows, as before.
  */
 export const ADDRESS_SLOT = /^[a-z][a-z0-9-]{0,29}$/;
-export const addressSlot = z.string().regex(ADDRESS_SLOT, 'a slot is a lowercase word with dashes, at most 30 characters');
+export const addressSlot = /*#__PURE__*/ z.string().regex(ADDRESS_SLOT, 'a slot is a lowercase word with dashes, at most 30 characters');
 /** 2.166.0. How many addresses `context.addresses` carries at most: the newest per sender and slot. */
 export const ADDRESS_SLOTS_MOST = 8;
 /** What a person reads the page as, when the sender knows: trimmed, at most `LIMITS.TITLE`. */
-const addressTitle = z.string().trim().min(1).max(LIMITS.TITLE);
+const addressTitle = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.TITLE);
 /**
  * An address as the context carries it: the page, its title when the sender gave one, why
  * (`intent`), and — the host's own facts — which module asked (`by`), whether an agent asked through
  * the host's own door instead (`agent`), and when (`at`, ISO 8601, new on every hand-over). `at`
  * is what makes it news: the same address handed over twice is two requests to open it.
  */
-export const sharedAddressSchema = z.object({
+export const sharedAddressSchema = /*#__PURE__*/ z.object({
     url: webAddress,
-    title: addressTitle.optional(),
-    intent: z.enum(ADDRESS_INTENTS).catch('show'),
+    title: /*#__PURE__*/ addressTitle.optional(),
+    intent: /*#__PURE__*/ z.enum(ADDRESS_INTENTS).catch('show'),
     /** 2.166.0. The sender's slot for it (`ADDRESS_SLOT`); absent: the one page every reader shows. Dropped, not fatal, when it does not read. */
-    slot: addressSlot.optional().catch(undefined),
-    by: z.string().regex(MODULE_ID).optional(),
-    agent: z.literal(true).optional(),
-    at: z.string().min(1).max(40).optional(),
+    slot: /*#__PURE__*/ addressSlot.optional().catch(undefined),
+    by: /*#__PURE__*/ z.string().regex(MODULE_ID).optional(),
+    agent: /*#__PURE__*/ z.literal(true).optional(),
+    at: /*#__PURE__*/ z.string().min(1).max(40).optional(),
 });
 /**
  * Whether a consumer has something to do: an address is here and its `at` is not the one it last

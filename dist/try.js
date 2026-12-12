@@ -132,7 +132,7 @@ export const TRY_LIMITS = {
     PATH: 200,
 };
 /** A shell line: one line, no control characters. Run by `sh -c` from the app's root. */
-const shellLine = z
+const shellLine = /*#__PURE__*/ z
     .string()
     .trim()
     .min(1)
@@ -140,13 +140,13 @@ const shellLine = z
     .refine((line) => !/[\u0000-\u001f\u007f]/.test(line), { message: 'one line of text' });
 /** An environment variable's name, as a shell spells one. */
 export const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
-const envName = z.string().regex(ENV_NAME, 'an environment variable’s name');
+const envName = /*#__PURE__*/ z.string().regex(ENV_NAME, 'an environment variable’s name');
 /** A process's name: a lowercase word with dashes. Another process and a view name it. */
-export const TRY_PROCESS_NAME = new RegExp(`^[a-z][a-z0-9-]{0,${TRY_LIMITS.NAME - 1}}$`);
+export const TRY_PROCESS_NAME = /*#__PURE__*/ new RegExp(`^[a-z][a-z0-9-]{0,${TRY_LIMITS.NAME - 1}}$`);
 /** Names a process of the app this one is tried inside (`within`): `within.<name>`. */
 export const TRY_WITHIN_PREFIX = 'within.';
 /** A path on a process's own origin: `/` and what follows, no spaces. */
-const originPath = z
+const originPath = /*#__PURE__*/ z
     .string()
     .max(TRY_LIMITS.PATH)
     .regex(/^\/[^\s\u0000-\u001f\u007f]*$/, 'a path on the process’s own address, starting with /');
@@ -179,36 +179,36 @@ export function placeholdersIn(value) {
  *   before this one, or `within.*`.
  * - `ready`: a path that answers once it is up (default `/`). The starter waits for any HTTP answer there.
  */
-export const tryProcessSchema = z.object({
-    name: z.string().regex(TRY_PROCESS_NAME, 'a process’s name is a lowercase word with dashes'),
+export const tryProcessSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ z.string().regex(TRY_PROCESS_NAME, 'a process’s name is a lowercase word with dashes'),
     start: shellLine,
-    port: envName.default('PORT'),
-    env: z
-        .record(envName, z.string().max(LIMITS.SERVICE_LINE))
+    port: /*#__PURE__*/ envName.default('PORT'),
+    env: /*#__PURE__*/ z
+        .record(envName, /*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE))
         .refine((env) => Object.keys(env).length <= TRY_LIMITS.ENV, { message: `at most ${TRY_LIMITS.ENV} variables` })
         .default({}),
-    ready: originPath.default('/'),
+    ready: /*#__PURE__*/ originPath.default('/'),
 });
 /** A page that shows the app: what to call it, which process serves it, and where on that process. */
-export const tryViewSchema = z.object({
-    name: z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
-    process: z.string().min(1).max(TRY_LIMITS.NAME + TRY_WITHIN_PREFIX.length),
-    path: originPath.default('/'),
+export const tryViewSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
+    process: /*#__PURE__*/ z.string().min(1).max(TRY_LIMITS.NAME + TRY_WITHIN_PREFIX.length),
+    path: /*#__PURE__*/ originPath.default('/'),
 });
 /**
  * The app this one is only seen inside (a Kehikot module inside a host): its repository (`owner/repo`
  * as the tracker spells it) and the ref to start it at (default `main`). That app is started first, from
  * its own recipe, on the same scratch, and its processes are `within.<name>` here.
  */
-export const tryWithinSchema = z.object({
-    repo: z.string().regex(/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/, 'owner/repo'),
-    ref: z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/, 'a branch name').default('main'),
+export const tryWithinSchema = /*#__PURE__*/ z.object({
+    repo: /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/, 'owner/repo'),
+    ref: /*#__PURE__*/ z.string().min(1).max(LIMITS.BRANCH).regex(/^[A-Za-z0-9._/-]+$/, 'a branch name').default('main'),
 });
 const unique = (names) => new Set(names).size === names.length;
 /** 2.169.0. A file of the app's a person may be shown: its name, and its path from `{scratch}/` or `{root}/`, no `..`. */
-export const tryFileSchema = z.object({
-    name: z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
-    path: z
+export const tryFileSchema = /*#__PURE__*/ z.object({
+    name: /*#__PURE__*/ z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
+    path: /*#__PURE__*/ z
         .string()
         .max(TRY_LIMITS.PATH)
         .regex(/^\{(scratch|root)\}\/[^\u0000-\u001f\u007f]+$/, 'a path that starts {scratch}/ or {root}/')
@@ -226,25 +226,25 @@ export const tryFileSchema = z.object({
  *   scratch, beside the locations every run gets (`SCRATCH_LOCATIONS`).
  * - `within` (`tryWithinSchema`): the app this one is seen inside, when it is not seen alone.
  */
-export const tryRecipeSchema = z
+export const tryRecipeSchema = /*#__PURE__*/ z
     .object({
-    version: z.literal(TRY_RECIPE_VERSION),
-    install: z.array(shellLine).max(TRY_LIMITS.INSTALL).default([]),
-    processes: z.array(tryProcessSchema).min(1).max(TRY_LIMITS.PROCESSES),
-    views: z.array(tryViewSchema).max(TRY_LIMITS.VIEWS).default([]),
-    data: z.array(envName).max(TRY_LIMITS.DATA).default([]),
+    version: /*#__PURE__*/ z.literal(TRY_RECIPE_VERSION),
+    install: /*#__PURE__*/ z.array(shellLine).max(TRY_LIMITS.INSTALL).default([]),
+    processes: /*#__PURE__*/ z.array(tryProcessSchema).min(1).max(TRY_LIMITS.PROCESSES),
+    views: /*#__PURE__*/ z.array(tryViewSchema).max(TRY_LIMITS.VIEWS).default([]),
+    data: /*#__PURE__*/ z.array(envName).max(TRY_LIMITS.DATA).default([]),
     /**
      * 2.169.0. Variables naming a build cache the app keeps (`TURBO_CACHE_DIR`), each pointed at a folder the starter
      * shares between every try of this repository, as the package manager's cache is shared: a second try does not
      * rebuild what the first built. Never on scratch.
      */
-    cache: z.array(envName).max(TRY_LIMITS.CACHE).default([]),
+    cache: /*#__PURE__*/ z.array(envName).max(TRY_LIMITS.CACHE).default([]),
     /**
      * 2.169.0. Files the app writes that a person needs to find (first-run admin credentials, a log): what to call
      * each and where it is, under `{scratch}` or `{root}`. A starter offers to show each, on the person's press only.
      */
-    files: z.array(tryFileSchema).max(TRY_LIMITS.FILES).default([]),
-    within: tryWithinSchema.optional(),
+    files: /*#__PURE__*/ z.array(tryFileSchema).max(TRY_LIMITS.FILES).default([]),
+    within: /*#__PURE__*/ tryWithinSchema.optional(),
 })
     .superRefine((recipe, ctx) => {
     const names = recipe.processes.map((one) => one.name);

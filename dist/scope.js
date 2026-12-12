@@ -43,13 +43,13 @@ export function scopeNeedsEpic(scope) {
  * author, and read through `readScope`, so a manifest from an older module or a newer protocol still
  * parses: `global`, an unknown word and absence all read as `epic`.
  */
-export const modeScopeSchema = z
+export const modeScopeSchema = /*#__PURE__*/ z
     .enum(['machine', 'project', 'epic', 'part', 'kehikko', 'global'])
     .optional()
     .catch(undefined)
     .transform((word) => readScope(word));
 /** A mode's `scopeSays`: what the module shows at that scope, in one line. Optional; trimmed; empty reads as absent. */
-export const scopeSaysSchema = z
+export const scopeSaysSchema = /*#__PURE__*/ z
     .string()
     .trim()
     .max(LIMITS.SUMMARY)

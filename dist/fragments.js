@@ -9,16 +9,16 @@ import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js';
  * Design notes: docs/wire.md.
  */
 /** A reference like `gh#41`, `gl#340`, `gh:owner/repo#12`. The same bound wherever one appears. */
-export const ref = z.string().min(1).max(LIMITS.REF);
+export const ref = /*#__PURE__*/ z.string().min(1).max(LIMITS.REF);
 /**
  * A reference a walk is aimed at. Bounded at `GOTO_REF` rather than `REF`, and
  * refused rather than clipped: a clipped ref is a different ref.
  */
-export const gotoRef = z.string().min(1).max(LIMITS.GOTO_REF);
+export const gotoRef = /*#__PURE__*/ z.string().min(1).max(LIMITS.GOTO_REF);
 /** The highest step number a walk or a request can name. */
 const STEP_MAX = 999;
 /** A step of an epic, counted from one. */
-export const stepNumber = z.number().int().min(1).max(STEP_MAX);
+export const stepNumber = /*#__PURE__*/ z.number().int().min(1).max(STEP_MAX);
 /** The longest name a kehikko carries on the wire. */
 const KEHIKKO_NAME = 80;
 /**
@@ -31,18 +31,18 @@ const KEHIKKO_NAME = 80;
  * so it is stored beside (or inside) the project. Optional, not defaulted: a host that
  * does not know the field does not send it, and a reader then has only `id`.
  */
-export const kehikkoSchema = z.object({
-    id: z.number().int(),
-    name: z.string().max(KEHIKKO_NAME),
-    key: z.string().regex(KEHIKKO_KEY).optional(),
+export const kehikkoSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.number().int(),
+    name: /*#__PURE__*/ z.string().max(KEHIKKO_NAME),
+    key: /*#__PURE__*/ z.string().regex(KEHIKKO_KEY).optional(),
 });
 /**
  * A place to be taken to, beyond an epic (1.4.0): which parts to pick out, and which kehikko to be
  * on. `parts` are ids from `context.parts`, never names; `kehikko` is a kehikko's `key`, the identity
  * that is stored, never its row number. Both are only meaningful beside an epic.
  */
-export const placeParts = z.array(z.string().regex(EPIC_SLUG) /* a part id's shape is an epic slug's: `PART_ID` in parts.ts */).min(1).max(LIMITS.PLACE_PARTS);
-export const placeKehikko = z.string().regex(KEHIKKO_KEY);
+export const placeParts = /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(EPIC_SLUG) /* a part id's shape is an epic slug's: `PART_ID` in parts.ts */).min(1).max(LIMITS.PLACE_PARTS);
+export const placeKehikko = /*#__PURE__*/ z.string().regex(KEHIKKO_KEY);
 /**
  * A place, as a notification line and an activity item both carry it (1.4.0, 1.5.0): the epic, the
  * parts to pick out, the kehikko to be on. A press answers with `view.goto` carrying the same three.
@@ -52,13 +52,13 @@ export const placeKehikko = z.string().regex(KEHIKKO_KEY);
  * host does not guess one. A host before 2.142.0 refuses `space: []`; the protocol's client sends it only to a
  * host that said it takes it (`activitySetResult.roots`), and leaves the space out for any other.
  */
-export const placeSchema = z
+export const placeSchema = /*#__PURE__*/ z
     .object({
-    epic: z.string().regex(EPIC_SLUG).optional(),
-    parts: placeParts.optional(),
-    kehikko: placeKehikko.optional(),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG).optional(),
+    parts: /*#__PURE__*/ placeParts.optional(),
+    kehikko: /*#__PURE__*/ placeKehikko.optional(),
     /** 2.89.0. The space, as a path of ids, with the `epic` it is in (its first id); see `spaces.ts`. 2.142.0: `[]` is Root. */
-    space: spaceRefSchema.optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional(),
 })
     .refine(spaceGoesWithEpic, { message: SPACE_WITH_EPIC, path: ['space'] })
     .refine((place) => !(place.space?.length === 0 && place.parts !== undefined), { message: 'a place of Root (`space: []`) names no parts', path: ['parts'] });

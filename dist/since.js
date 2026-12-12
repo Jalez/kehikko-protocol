@@ -195,7 +195,7 @@ export const DECLARATION_SINCE = {
     'declares.navigates': '2.28.0',
     'modes.scope': '2.29.0',
 };
-export const DECLARATION_NAMES = Object.keys(DECLARATION_SINCE);
+export const DECLARATION_NAMES = /*#__PURE__*/ Object.keys(DECLARATION_SINCE);
 /**
  * The fields of a tracker row (`trackerRowSchema`) added after the tracker reading first had a shape,
  * and the version that added each (2.26.0). Nothing a manifest names, so `needsOf` and `fitOf` do not

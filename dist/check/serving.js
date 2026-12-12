@@ -46,9 +46,9 @@ const DEV_SERVERS = [
     { program: 'nodemon', sub: null },
 ];
 /** What may stand in front of the program: skipped to reach it. */
-const RUNNERS = new Set(['bunx', 'npx', 'pnpx', 'exec', 'env', 'nice', 'nohup']);
+const RUNNERS = /*#__PURE__*/ new Set(['bunx', 'npx', 'pnpx', 'exec', 'env', 'nice', 'nohup']);
 /** Package managers: `<pm> x|exec|dlx <program>` runs a program, `<pm> run <script>` another script. */
-const MANAGERS = new Set(['bun', 'npm', 'pnpm', 'yarn']);
+const MANAGERS = /*#__PURE__*/ new Set(['bun', 'npm', 'pnpm', 'yarn']);
 /**
  * Why a module's `start` script runs a dev server, or null when it does not. Pure. Every command of
  * the line (split at `&&`, `||`, `;`, `|`) is read, with environment assignments, a runner in front

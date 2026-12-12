@@ -38,34 +38,34 @@ export const FOOTER_PRESSABLE = ['switch', 'toggle', 'go', 'run'];
 /** What every footer item has besides its kind's own fields. */
 const placed = {
     /** The group the item stands in. Items keep declaration order within their group. */
-    align: z.enum(FOOTER_ALIGNS).default('start'),
+    align: /*#__PURE__*/ z.enum(FOOTER_ALIGNS).default('start'),
     /**
      * The first to go when the row is narrow (see `footerLayout`): under `FOOTER_ICONS_BELOW` an optional
      * text or meter is not drawn, and an optional pressable item moves into the row's "⋯" menu.
      */
-    optional: z.boolean().default(false),
+    optional: /*#__PURE__*/ z.boolean().default(false),
     /** More than the row has room for, as a sentence shown on hover and focus. Text, never markup. */
-    tooltip: z.string().min(1).max(LIMITS.FOOTER_TOOLTIP).optional(),
+    tooltip: /*#__PURE__*/ z.string().min(1).max(LIMITS.FOOTER_TOOLTIP).optional(),
 };
-const level = z.enum(FOOTER_LEVELS).default('normal');
-const textItem = z.object({
-    kind: z.literal('text'),
+const level = /*#__PURE__*/ z.enum(FOOTER_LEVELS).default('normal');
+const textItem = /*#__PURE__*/ z.object({
+    kind: /*#__PURE__*/ z.literal('text'),
     id: headerIdSchema,
     /** The words: a status line or a count. One line; a host cuts it with an ellipsis and shows it whole on hover. */
-    text: z.string().min(1).max(LIMITS.FOOTER_TEXT),
+    text: /*#__PURE__*/ z.string().min(1).max(LIMITS.FOOTER_TEXT),
     level,
     ...placed,
 });
-const meterItem = z.object({
-    kind: z.literal('meter'),
+const meterItem = /*#__PURE__*/ z.object({
+    kind: /*#__PURE__*/ z.literal('meter'),
     id: headerIdSchema,
     /** What is being measured: `Context`, `Usage`. Also the meter's accessible name. */
     label: headerLabelSchema,
     /** How full, from 0 to 1. A module that thinks in percent divides by 100. */
-    value: z.number().min(0).max(1),
+    value: /*#__PURE__*/ z.number().min(0).max(1),
     level,
     /** What to show for the value instead of the rounded percentage: `41k / 200k`. */
-    text: z.string().min(1).max(LIMITS.FOOTER_METER_TEXT).optional(),
+    text: /*#__PURE__*/ z.string().min(1).max(LIMITS.FOOTER_METER_TEXT).optional(),
     ...placed,
 });
 /**
@@ -75,31 +75,31 @@ const meterItem = z.object({
  * footer shows rather than on how the module is set up, which `rowsAdvice` would otherwise point out.
  * See docs/footer.md, "What goes in the header, and what in the footer".
  */
-const actsOn = { actsOn: headerIdSchema.optional() };
+const actsOn = { actsOn: /*#__PURE__*/ headerIdSchema.optional() };
 /* The header's own kinds, with the same fields and rules. A run in a footer is always a button, so
    `pinned` means nothing here, and `surface` (full screen) is the header's alone: both are stripped. */
-const switchItem = HEADER_ITEM_SHAPES.switch.extend(placed).extend(actsOn);
-const toggleItem = HEADER_ITEM_SHAPES.toggle.extend(placed).extend(actsOn);
-const goItem = HEADER_ITEM_SHAPES.go.extend(placed).extend(actsOn);
-const runItem = HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true }).extend(placed).extend(actsOn);
+const switchItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.switch.extend(placed).extend(actsOn);
+const toggleItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.toggle.extend(placed).extend(actsOn);
+const goItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.go.extend(placed).extend(actsOn);
+const runItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true }).extend(placed).extend(actsOn);
 /**
  * A field the person types one line into (2.46.0): an address, a search, a filter. The module owns
  * the text: `value` is what it holds now, and the host draws it in the field until the person types.
  * Enter sends the typed text as a press (`text`, `place: 'footer'`); Escape puts `value` back.
  */
-const inputItem = z.object({
-    kind: z.literal('input'),
+const inputItem = /*#__PURE__*/ z.object({
+    kind: /*#__PURE__*/ z.literal('input'),
     id: headerIdSchema,
     /** The field's accessible name: `Address`, `Search`. Not drawn beside it; the placeholder is what shows. */
     label: headerLabelSchema,
     /** The text the module holds now. Drawn in the field whenever the person is not typing in it. */
-    value: z.string().max(LIMITS.FOOTER_INPUT).default(''),
+    value: /*#__PURE__*/ z.string().max(LIMITS.FOOTER_INPUT).default(''),
     /** What the empty field says: `Type an address`. Text, never markup. */
-    placeholder: z.string().min(1).max(LIMITS.FOOTER_PLACEHOLDER).optional(),
+    placeholder: /*#__PURE__*/ z.string().min(1).max(LIMITS.FOOTER_PLACEHOLDER).optional(),
     /** Take the width the row has left over. Without it the field keeps a modest width and still shrinks. */
-    grow: z.boolean().default(false),
+    grow: /*#__PURE__*/ z.boolean().default(false),
     /** Whether an agent may submit text into it through the host. False unless said. */
-    agents: z.boolean().default(false),
+    agents: /*#__PURE__*/ z.boolean().default(false),
     ...placed,
 });
 /**
@@ -107,14 +107,14 @@ const inputItem = z.object({
  * with how worried to be about it. `switch`, `toggle`, `go`, `run`: the header's kinds, the same
  * fields and the same press. `input` (2.46.0): a one-line field, submitted with Enter.
  */
-export const footerItemSchema = z
+export const footerItemSchema = /*#__PURE__*/ z
     .discriminatedUnion('kind', [textItem, meterItem, switchItem, toggleItem, goItem, runItem, inputItem])
     .superRefine((item, ctx) => {
     if (pressableFooterItem(item))
         checkPressable(item, ctx);
 });
 /** A module's whole footer: every item, in order within its group. Ids are unique within the footer. */
-export const footerItemsSchema = z
+export const footerItemsSchema = /*#__PURE__*/ z
     .array(footerItemSchema)
     .max(LIMITS.FOOTER_ITEMS)
     .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {

@@ -30,15 +30,15 @@ export const SPACE_KIND = /^[a-z][a-z0-9-]{0,31}$/;
  * done mark (`marked`), set aside (`aside`) and its kind. The same at every depth. Read leniently (`spaceOwnIn`): a
  * field that does not parse is dropped, never the rest.
  */
-export const spaceOwnSchema = z.object({
-    doneWhen: z
+export const spaceOwnSchema = /*#__PURE__*/ z.object({
+    doneWhen: /*#__PURE__*/ z
         .array(planDoneSchema)
         .max(LIMITS.PLAN_DONE)
         .refine((list) => new Set(list.map((one) => one.id)).size === list.length, { message: 'two outcomes of one space cannot share an id' })
         .optional(),
-    marked: planMarkSchema.optional(),
-    aside: planAsideSchema.optional(),
-    kind: z.string().regex(SPACE_KIND).optional(),
+    marked: /*#__PURE__*/ planMarkSchema.optional(),
+    aside: /*#__PURE__*/ planAsideSchema.optional(),
+    kind: /*#__PURE__*/ z.string().regex(SPACE_KIND).optional(),
 });
 /** A space's own facts out of anything: each field that parses, the rest left out; null for a non-object. Never throws. */
 export function spaceOwnIn(raw) {
@@ -72,11 +72,11 @@ export function spaceOwnIn(raw) {
  * The params of `steps.list` and `steps.status` (2.138.0): the space asked about, at any depth (`[]` is Root), or
  * the older `epic`, read as `[epic]`. Exactly one.
  */
-export const stepsSpaceParams = z
+export const stepsSpaceParams = /*#__PURE__*/ z
     .object({
-    space: spaceRefSchema.optional(),
+    space: /*#__PURE__*/ spaceRefSchema.optional(),
     /** The older spelling of `space: [epic]`. */
-    epic: z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes').optional(),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes').optional(),
 })
     .refine((asked) => (asked.space === undefined) !== (asked.epic === undefined), { message: 'name the space (or, older, the epic): exactly one' });
 /** The space a `{ space }` or older `{ epic }` names, as ids (`[]` is Root); null when it names neither. Pure. */
@@ -125,27 +125,27 @@ export const AGENT_CHANGES = {
     land: 'Agents’ changes land at once, each with a Take back.',
     ask: 'Ask before agents change things.',
 };
-export const AGENT_CHANGES_NAMES = Object.keys(AGENT_CHANGES);
+export const AGENT_CHANGES_NAMES = /*#__PURE__*/ Object.keys(AGENT_CHANGES);
 /** The setting's name, as a host keeps it per project, and its label as the person reads it. */
 export const AGENT_CHANGES_SETTING = { key: 'agentChanges', label: 'Ask before agents change things', default: 'land' };
 /** Whether an agent's change lands now (`land`) rather than being proposed first. Anything but `ask` lands: the default. Pure. */
 export const changeLands = (setting) => setting !== 'ask';
 /* ---------------------------------------------------------------- Take back, through the host */
-const RECORD_OP = new RegExp(`^[A-Za-z0-9_.:-]{1,${LIMITS.RECORD_ID}}$`);
+const RECORD_OP = /*#__PURE__*/ new RegExp(`^[A-Za-z0-9_.:-]{1,${LIMITS.RECORD_ID}}$`);
 /** What the host posts to `changes.takeBack`: the project's folder, the space the row is on, the row's `takeBack.op`, the row's id. */
-export const takeBackParams = z.object({
-    project: z.string().min(1).max(LIMITS.PATH),
+export const takeBackParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH),
     space: spaceRefSchema,
-    op: z.string().regex(RECORD_OP),
-    row: z.string().regex(RECORD_OP),
+    op: /*#__PURE__*/ z.string().regex(RECORD_OP),
+    row: /*#__PURE__*/ z.string().regex(RECORD_OP),
 });
 /**
  * What came of a take back: `taken-back`; `refused`, with why in words (something now depends on it); `gone`, it was
  * undone already or the module no longer knows the op. A host adds a `changed` row saying so.
  */
 export const TAKE_BACK_OUTCOMES = ['taken-back', 'refused', 'gone'];
-export const takeBackResult = z
-    .object({ outcome: z.enum(TAKE_BACK_OUTCOMES), why: z.string().max(LIMITS.REASON).default('') })
+export const takeBackResult = /*#__PURE__*/ z
+    .object({ outcome: /*#__PURE__*/ z.enum(TAKE_BACK_OUTCOMES), why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default('') })
     .refine((result) => result.outcome !== 'refused' || result.why.trim() !== '', { message: 'a refusal says why', path: ['why'] });
 /** The words a host says of a take back it answers itself, before any module is asked. */
 export const TAKE_BACK_SAYS = {

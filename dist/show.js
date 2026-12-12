@@ -23,10 +23,10 @@ export const NAVIGATES = {
     /** `view.goto { show }`: ask for one thing to be shown on the kehikko the move ends on. */
     show: 'Asks the host to have one thing shown on the kehikko it goes to, by a module there that shows it.',
 };
-export const NAVIGATES_NAMES = Object.keys(NAVIGATES);
+export const NAVIGATES_NAMES = /*#__PURE__*/ Object.keys(NAVIGATES);
 /** `declares.navigates`: words, each once. Free strings like `provides`: a word a later version adds still parses. */
-export const navigatesSchema = z
-    .array(z.string().trim().min(1).max(LIMITS.CAPABILITY))
+export const navigatesSchema = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z.string().trim().min(1).max(LIMITS.CAPABILITY))
     .max(LIMITS.NAVIGATES)
     .refine((words) => new Set(words).size === words.length, { message: 'a module says each navigation once' });
 /**
@@ -38,9 +38,9 @@ export const SHOW_SUBJECTS = {
     'agent-session': 'One conversation with an agent, by the id its module keeps for it.',
 };
 /** A subject's word: a lowercase letter, then lowercase letters, digits and dashes. */
-export const showSubject = z.string().regex(new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`), 'a subject is a lowercase word with dashes');
+export const showSubject = /*#__PURE__*/ z.string().regex(/*#__PURE__*/ new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`), 'a subject is a lowercase word with dashes');
 /** `shows` in a manifest: subjects, each once. */
-export const showsSchema = z
+export const showsSchema = /*#__PURE__*/ z
     .array(showSubject)
     .max(LIMITS.SHOWS)
     .refine((words) => new Set(words).size === words.length, { message: 'a module says it shows each subject once' });
@@ -49,9 +49,9 @@ export const showsSchema = z
  * it spells it. The asker's word, never checked against anything by the host: whichever module holds
  * it shows it, and the others do nothing.
  */
-export const showAskSchema = z.object({
+export const showAskSchema = /*#__PURE__*/ z.object({
     subject: showSubject,
-    id: z.string().min(1).max(LIMITS.SHOW_ID),
+    id: /*#__PURE__*/ z.string().min(1).max(LIMITS.SHOW_ID),
 });
 /**
  * `context.show`, as a host relays it: the ask, which module asked (`by`, the host's own fact from the
@@ -59,9 +59,9 @@ export const showAskSchema = z.object({
  * asks). Sent only to the containers on the kehikko the move ended on whose manifests say `shows`
  * that subject; everybody else is told `null`.
  */
-export const sharedShowSchema = showAskSchema.extend({
-    by: z.string().regex(MODULE_ID).optional(),
-    at: z.string().min(1).max(40).optional(),
+export const sharedShowSchema = /*#__PURE__*/ showAskSchema.extend({
+    by: /*#__PURE__*/ z.string().regex(MODULE_ID).optional(),
+    at: /*#__PURE__*/ z.string().min(1).max(40).optional(),
 });
 /**
  * Whether a module has something to do: a show is here and its `at` is not the one it last acted on
@@ -94,7 +94,7 @@ export function navigatesOf(manifest) {
  * caller has one, else its absolute folder (`context.projectPath`) — what `projectKey` gives. A host
  * matches the id first; a path names the project at that folder now, or one that was there.
  */
-export const gotoProject = z.string().trim().min(1).max(LIMITS.PATH);
+export const gotoProject = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.PATH);
 /** Whether a `view.goto`'s `project` is an id (`PROJECT_ID`) rather than a folder. */
 export function gotoProjectIsId(project) {
     return PROJECT_ID.test(project);

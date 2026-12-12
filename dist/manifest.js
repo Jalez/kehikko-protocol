@@ -24,9 +24,9 @@ import { modeScopeSchema, scopeSaysSchema, supportedScopes } from './scope.js';
  * `LIMITS`, including the next one added. No field asks for or models a permission.
  * Design notes: docs/manifest.md.
  */
-const modeSchema = z.object({
-    id: z.string().regex(MODE_ID, 'lowercase, digits and dashes only'),
-    label: z.string().min(1).max(LIMITS.LABEL),
+const modeSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().regex(MODE_ID, 'lowercase, digits and dashes only'),
+    label: /*#__PURE__*/ z.string().min(1).max(LIMITS.LABEL),
     /**
      * 2.29.0. What the module's content belongs to while it works in this mode: one of
      * `MODULE_SCOPES` (`machine`, `project`, `epic`, `part`, `kehikko`). A module lists one mode per
@@ -46,7 +46,7 @@ const modeSchema = z.object({
  * resolved. Whether a module may point at the address is the host's question, asked where the fetch
  * origin is known.
  */
-const url = z.string().min(1).max(LIMITS.URL);
+const url = /*#__PURE__*/ z.string().min(1).max(LIMITS.URL);
 /**
  * The context kinds a module can say it REACTS to, each with what it means. Documentation only: a host must not
  * gate, filter, withhold or route anything on it; every framed module gets the whole context. One exception,
@@ -100,7 +100,7 @@ export const REACTS_TO = {
      */
     parts: 'Does something when the parts of the epic somebody picked out change — narrows to them, and says what it left out.',
 };
-export const REACTION_NAMES = Object.keys(REACTS_TO);
+export const REACTION_NAMES = /*#__PURE__*/ Object.keys(REACTS_TO);
 /**
  * The category words this version suggests for `tags`, each with what it is for. A suggestion, not
  * a registry: `tags` is not checked against it, and a host shows an unknown word as it is.
@@ -114,31 +114,31 @@ export const TAGS = {
     agents: 'Running agents and hearing back from them.',
     tests: 'Running checks and reading what they said.',
 };
-export const TAG_NAMES = Object.keys(TAGS);
+export const TAG_NAMES = /*#__PURE__*/ Object.keys(TAGS);
 /* Lowercase and hyphenated, starting with a letter, so a tag is a word a host
    can put in a heading or a search box and never a sentence or a path. The
    length is `LIMITS.TAG`, said here because a regex cannot read a constant. */
-const tag = z.string().regex(new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`));
+const tag = /*#__PURE__*/ z.string().regex(/*#__PURE__*/ new RegExp(`^[a-z][a-z0-9-]{0,${LIMITS.TAG - 1}}$`));
 /** The name of a tool at an MCP door, in MCP's own alphabet. */
-const toolName = z.string().regex(new RegExp(`^[A-Za-z0-9_.-]{1,${LIMITS.TOOL}}$`), 'a tool name: letters, digits, _ . and -');
+const toolName = /*#__PURE__*/ z.string().regex(/*#__PURE__*/ new RegExp(`^[A-Za-z0-9_.-]{1,${LIMITS.TOOL}}$`), 'a tool name: letters, digits, _ . and -');
 /**
  * One kind of thing a module can be asked to show, or to answer for, and the tools at its MCP door
  * that do it. `show` points the open page at one (and saves nothing); `release` lets go of what
  * `show` held, and is absent when a pointing holds nothing; `done` answers "is this done?". Each
  * tool spells its context arguments `project` and `epic`. See docs/asking.md and `door.ts`.
  */
-const subjectSchema = z
+const subjectSchema = /*#__PURE__*/ z
     .object({
     /** The word for the kind, as a caller would say it: `slide`, `question`, `flow`. Unique in a module. */
     kind: tag,
     /** What one of these is, in a line, for somebody choosing what to ask for. */
-    about: z.string().max(LIMITS.SUMMARY).default(''),
+    about: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
     /** The tool that shows one. It answers with `showAnswerSchema`, and must be read-only. */
-    show: toolName.optional(),
+    show: /*#__PURE__*/ toolName.optional(),
     /** The tool that stops showing. Called with the context arguments and nothing else. */
-    release: toolName.optional(),
+    release: /*#__PURE__*/ toolName.optional(),
     /** The tool that says whether one is done. It answers with `doneAnswerSchema`, and must be read-only. */
-    done: toolName.optional(),
+    done: /*#__PURE__*/ toolName.optional(),
 })
     .refine((subject) => subject.show !== undefined || subject.done !== undefined, {
     message: 'a subject names the tool that shows it, the tool that says whether it is done, or both',
@@ -153,44 +153,44 @@ const subjectSchema = z
  * the server from the tool in `mcp__<server>__<tool>`. At most `LIMITS.DOOR_NAME` characters.
  */
 export const DOOR_NAME = /^[a-z](?:[a-z0-9-]|_(?=[a-z0-9-]))*$/;
-const doorName = z
+const doorName = /*#__PURE__*/ z
     .string()
     .max(LIMITS.DOOR_NAME)
     .regex(DOOR_NAME, 'a door name is a lowercase letter, then lowercase letters, digits, - and _, never __ and never ending in _');
 /* An extension name, as written. */
-const extensionName = z.string().min(1).max(LIMITS.EXTENSION);
+const extensionName = /*#__PURE__*/ z.string().min(1).max(LIMITS.EXTENSION);
 /** Every field of a manifest, before the one rule that needs two of them. See `manifestSchema`. */
-const manifestFields = z.object({
+const manifestFields = /*#__PURE__*/ z.object({
     /** The word that makes this a manifest claim rather than a hopeful GET. */
-    kind: z.literal(MANIFEST_KIND),
+    kind: /*#__PURE__*/ z.literal(MANIFEST_KIND),
     /** Which protocol this module was built against, as a single integer. */
-    protocol: z.number().int().min(1),
-    id: z.string().regex(MODULE_ID, 'lowercase reverse-DNS: letters, digits, dots and dashes'),
-    name: z.string().min(1).max(LIMITS.NAME),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    id: /*#__PURE__*/ z.string().regex(MODULE_ID, 'lowercase reverse-DNS: letters, digits, dots and dashes'),
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.NAME),
     /**
      * The module's own version. Shown to a person; this protocol never parses or compares it, and it
      * has no agreed grammar for a host to decide anything from.
      */
-    version: z.string().min(1).max(LIMITS.VERSION).default('0'),
+    version: /*#__PURE__*/ z.string().min(1).max(LIMITS.VERSION).default('0'),
     /**
      * Which FORMAT this module writes its project data in (the files under `<project>/.kehikot/<module>/`): a
      * positive integer, absent means 1. A host refuses a version numbered lower than the highest already run for
      * the project. Raise it only in the release that first writes data an earlier release cannot read.
      */
-    dataVersion: z.number().int().min(1).max(LIMITS.DATA_VERSION).default(1),
-    summary: z.string().max(LIMITS.SUMMARY).default(''),
+    dataVersion: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.DATA_VERSION).default(1),
+    summary: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
     /**
      * The categories this module files itself under, most fitting first: the first tag is where a
      * host puts a module it shows once, the rest only widen a search. See `TAGS`; a word outside it
      * is carried as written. Empty means no category.
      */
-    tags: z.array(tag).max(LIMITS.TAGS).default([]),
+    tags: /*#__PURE__*/ z.array(tag).max(LIMITS.TAGS).default([]),
     /**
      * What an agent should do about this module, given that it is here: what its presence implies,
      * written by the module's author and the same on every canvas. A module's own claim: a host
      * relays it attributed to the module, before `context.prompt`. Empty by default.
      */
-    guidance: z.string().max(LIMITS.GUIDANCE).default(''),
+    guidance: /*#__PURE__*/ z.string().max(LIMITS.GUIDANCE).default(''),
     /** The page a host would frame. Relative to the module's own origin. */
     entry: url,
     /**
@@ -200,36 +200,36 @@ const manifestFields = z.object({
      * string it does not know — including the image URL this field held before 2.14.0 — as its own
      * neutral icon. Any short string still parses, so no manifest is refused for it. See `icon.ts`.
      */
-    icon: z.string().max(LIMITS.URL).optional(),
+    icon: /*#__PURE__*/ z.string().max(LIMITS.URL).optional(),
     /**
      * Cheap liveness, so that "not running" and "broken" can be different words. Carried on the
      * parsed manifest, though no host polls it yet. A host must resolve it against the origin the
      * manifest came from and refuse it if it leaves.
      */
-    health: z.string().max(LIMITS.URL).optional(),
+    health: /*#__PURE__*/ z.string().max(LIMITS.URL).optional(),
     /**
      * Where the module's OWN MCP server answers. A host does not proxy it or speak to it; it only
      * says where it is, so a person can connect a session and an agent can be told which tools belong
      * to which module.
      */
-    mcp: z
+    mcp: /*#__PURE__*/ z
         .object({
         url,
-        transport: z.enum(['http', 'sse', 'stdio']).default('http'),
+        transport: /*#__PURE__*/ z.enum(['http', 'sse', 'stdio']).default('http'),
         /** What an agent would be connecting to, in one line, for the list. */
-        about: z.string().max(LIMITS.SUMMARY).default(''),
+        about: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
         /**
          * The server name an agent host should register this door under (1.3.0), when the module
          * wants another than the one a host would derive from its id. It becomes part of every tool's
          * name (`mcp__<as>__<tool>`) and an argument on a command line, so the shape is strict: see
          * `DOOR_NAME`. Absent by default; a host that does not know the field names the door itself.
          */
-        as: doorName.optional(),
+        as: /*#__PURE__*/ doorName.optional(),
         /**
          * What this door can be asked to show and to answer for, by kind. The declaration that lets a
          * caller who has never heard of this module find "the tool that points". Empty by default.
          */
-        subjects: z
+        subjects: /*#__PURE__*/ z
             .array(subjectSchema)
             .max(LIMITS.SUBJECTS)
             .refine((subjects) => new Set(subjects.map((s) => s.kind)).size === subjects.length, {
@@ -243,10 +243,10 @@ const manifestFields = z.object({
      * what it will show. Neither list is checked against the extensions this package knows; a host
      * that does not know a name does not route it.
      */
-    extensions: z
+    extensions: /*#__PURE__*/ z
         .object({
-        emits: z.array(extensionName).max(LIMITS.EXTENSIONS).default([]),
-        consumes: z.array(extensionName).max(LIMITS.EXTENSIONS).default([]),
+        emits: /*#__PURE__*/ z.array(extensionName).max(LIMITS.EXTENSIONS).default([]),
+        consumes: /*#__PURE__*/ z.array(extensionName).max(LIMITS.EXTENSIONS).default([]),
     })
         .default({ emits: [], consumes: [] }),
     /**
@@ -254,20 +254,20 @@ const manifestFields = z.object({
      * unchecked account, unlike `extensions`, which the host carries. List only what the program
      * actually moves for; empty is the common answer.
      */
-    reacts: z.array(z.string().min(1).max(LIMITS.REACTION)).max(LIMITS.REACTIONS).default([]),
+    reacts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.REACTION)).max(LIMITS.REACTIONS).default([]),
     /**
      * Why this module has nothing to narrow to the picked parts, in one sentence, for a module that
      * does not say `reacts: ['parts']`. Optional and never defaulted; a manifest says one or the
      * other, and `manifestSchema` refuses one that says neither or both (`partsDeclaration`).
      */
-    partless: z.string().trim().min(1).max(LIMITS.SUMMARY).optional(),
+    partless: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.SUMMARY).optional(),
     /**
      * 2.28.0. The subjects this module can be asked to show (`SHOW_SUBJECTS`: `agent-session`), by a
      * `view.goto { show }` another module makes: the host relays the ask as `context.show` to it and to
      * nobody who does not say it. What the module says about itself, like `reacts`: a host that does not
      * know the field still runs it and relays nothing. Optional; one that does not parse is dropped.
      */
-    shows: showsSchema.optional().catch(undefined),
+    shows: /*#__PURE__*/ showsSchema.optional().catch(undefined),
     /**
      * 2.31.0. The Inbox events this module may name on an activity item (`event`): each a named case of
      * one state ("Research complete", a `done`) that a host shows by its `says` and lets a person give
@@ -276,27 +276,27 @@ const manifestFields = z.object({
      * newer protocol (`fitOf`) and would not run the module, while it ignores this. Optional; a list
      * that does not parse is dropped, not fatal.
      */
-    events: inboxEventsSchema.optional().catch(undefined),
+    events: /*#__PURE__*/ inboxEventsSchema.optional().catch(undefined),
     /**
      * 2.33.0. What this module can open when the host points the canvas at it (`OPENS`: `file`). A host
      * with a file to show a person offers to open it with a module that says `file`, and names none.
      * What the module says about itself, at the top level like `shows` and for the same reason: a host
      * before 2.33.0 ignores it and runs the module. Optional; one that does not parse is dropped.
      */
-    opens: opensSchema.optional().catch(undefined),
+    opens: /*#__PURE__*/ opensSchema.optional().catch(undefined),
     /**
      * 2.33.0. What this module holds that a restart of it ends (`HOLDS`: `live-sessions`). A host does
      * not restart such a module on its own account, and says so when a person's press would. Top-level,
      * optional, dropped when it does not parse, like `opens`.
      */
-    holds: holdsSchema.optional().catch(undefined),
+    holds: /*#__PURE__*/ holdsSchema.optional().catch(undefined),
     /**
      * 2.81.0. The services this module provides to other modules (`SERVICES`), each with its descriptor
      * in the shape that service's schema gives (`services.ts`): `services['work.queue']` is how to hand
      * heavy work to it. A consumer finds a provider through `services.find` and never names it. Top-level,
      * optional, dropped when it does not parse, like `opens`, so a host before 2.81.0 runs the module.
      */
-    services: servicesSchema.optional().catch(undefined),
+    services: /*#__PURE__*/ servicesSchema.optional().catch(undefined),
     /**
      * 2.42.0. How the host's revealed header and footer meet this module's page (`REVEAL_MODES`):
      * `push` (the default) shrinks the frame to make room; `over` keeps the frame's size and draws the
@@ -304,7 +304,7 @@ const manifestFields = z.object({
      * costs dearly — a terminal, whose pty redraws on every size. Top-level, optional, dropped when it
      * does not parse, like `opens`; a host before 2.42.0 ignores it. See `reveal.ts`.
      */
-    reveal: revealModeSchema.optional().catch(undefined),
+    reveal: /*#__PURE__*/ revealModeSchema.optional().catch(undefined),
     /**
      * 2.36.0. When an agent should use this module, in one line said beside its name to every agent
      * session on a kehikko it is on ("Queue heavy test runs here instead of running them in the shell,
@@ -312,7 +312,7 @@ const manifestFields = z.object({
      * Top-level like `shows`, so a host before 2.36.0 ignores it and runs the module; one that does not
      * parse is dropped. See `sessionNotes`.
      */
-    agentSays: agentSaysSchema.optional().catch(undefined),
+    agentSays: /*#__PURE__*/ agentSaysSchema.optional().catch(undefined),
     /**
      * 2.36.0. What an agent session should know on a kehikko this module is NOT on, while it is
      * installed on this computer ("Don't start heavy test runs directly. If the person insists, suggest
@@ -320,7 +320,7 @@ const manifestFields = z.object({
      * says it only for a module on its official list. Top-level, optional, dropped when it does not
      * parse, like `agentSays`.
      */
-    absentSays: agentSaysSchema.optional().catch(undefined),
+    absentSays: /*#__PURE__*/ agentSaysSchema.optional().catch(undefined),
     /**
      * 2.61.0. The shell commands this module guards in agent sessions on a kehikko it is placed on
      * (`guardSchema`): each one matched commands and scripts, and either run through the module's own
@@ -329,7 +329,7 @@ const manifestFields = z.object({
      * optional; a guard that does not parse is dropped and the rest kept, like `agentSays`. A host before
      * 2.61.0 ignores it. See `guards.ts`.
      */
-    guards: guardsSchema.optional().catch(undefined),
+    guards: /*#__PURE__*/ guardsSchema.optional().catch(undefined),
     /**
      * 2.52.0. How to use this module, for a person: a one-line `summary` and short `sections` of
      * points (`helpSchema`, bounded by `HELP_LIMITS`). Plain text only: a host draws every string as
@@ -337,7 +337,7 @@ const manifestFields = z.object({
      * optional, dropped when it does not parse, like `agentSays`; a host before 2.52.0 ignores it.
      * See `help.ts`.
      */
-    help: helpSchema.optional().catch(undefined),
+    help: /*#__PURE__*/ helpSchema.optional().catch(undefined),
     /**
      * 2.57.0. This module's own short introduction, for a person: 1 to 6 slides, each a title, a
      * sentence or two and an optional picture said as shapes the host draws (`introSchema`, bounded by
@@ -346,7 +346,7 @@ const manifestFields = z.object({
      * optional, dropped when it does not parse, like `help`; a host before 2.57.0 ignores it. See
      * `intro.ts`.
      */
-    intro: introSchema.optional().catch(undefined),
+    intro: /*#__PURE__*/ introSchema.optional().catch(undefined),
     /**
      * 2.124.0. The sections this module contributes beside a step's record (`sectionsSchema`): each an id, an
      * `order`, a one-line `title` and the `view` of its own page that draws it, `/app?…{step}…`. The step's page
@@ -354,61 +354,61 @@ const manifestFields = z.object({
      * dropped and the rest kept, and a list that is not one is none. A host before 2.124.0 ignores it. See
      * `sections.ts`.
      */
-    sections: sectionsSchema.optional().catch(undefined),
+    sections: /*#__PURE__*/ sectionsSchema.optional().catch(undefined),
     /**
      * The scopes this module can work at, as modes: one per scope, the default first (2.29.0; see
      * `modeSchema.scope`). Required, at least one, so a host older than 2.29.0 still parses it.
      */
-    modes: z.array(modeSchema).min(1).max(LIMITS.MODES),
+    modes: /*#__PURE__*/ z.array(modeSchema).min(1).max(LIMITS.MODES),
     /**
      * What the module says about itself and its host: a statement of intent a person can read before
      * installing, and that a host may show, log, ignore or contradict. Nothing is granted by it and
      * nothing is unlocked by it.
      */
-    declares: z
+    declares: /*#__PURE__*/ z
         .object({
         /**
          * The protocol range this module can speak, e.g. `>=1 <2`. See `speaks`.
          */
-        protocol: z.string().max(LIMITS.RANGE).default(`>=${PROTOCOL}`),
+        protocol: /*#__PURE__*/ z.string().max(LIMITS.RANGE).default(`>=${PROTOCOL}`),
         /**
          * What it intends to call. Free strings, not an enum; see `CAPABILITIES` in `methods.ts`.
          * Documentation only: the host refuses or allows each call itself and does not check against
          * this list.
          */
-        uses: z.array(z.string().min(1).max(LIMITS.CAPABILITY)).max(LIMITS.CAPABILITIES).default([]),
+        uses: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(LIMITS.CAPABILITY)).max(LIMITS.CAPABILITIES).default([]),
         /**
          * Whether the frame needs its own origin back (cookies, localStorage, IndexedDB). False by default: the
          * module runs on an opaque origin and cannot reach its own storage. The host decides; always refusing is
          * conforming. With an origin, messages can be addressed to it rather than `'*'`.
          */
-        storage: z.boolean().default(false),
+        storage: /*#__PURE__*/ z.boolean().default(false),
         /**
          * Whether this module has a use for a prompt somebody writes for it. A declaration, not a
          * demand: it lets a host offer one. A module declaring this must still work with
          * `context.prompt` null.
          */
-        prompt: z.boolean().default(false),
+        prompt: /*#__PURE__*/ z.boolean().default(false),
         /**
          * Agent skills this module offers a person (2.5.0): name, summary, version, and what each
          * needs on the kehikko. Each one's text is served at `skillPath(name)`. An offer, not an
          * install: the host shows the text and the person decides. Optional and never defaulted;
          * absent means none.
          */
-        skills: moduleSkillsSchema.optional(),
+        skills: /*#__PURE__*/ moduleSkillsSchema.optional(),
         /**
          * What this module publishes for others to read (2.21.0): words of `PROVIDES` — `steps` (its
          * `steps.json`), `documents` and `refs` (its `parts.json`) — or a word a later version adds.
          * What a skill's `{ provides }` need is met by, and how a reader finds "any steps provider"
          * without an id. Optional and never defaulted; one that does not parse is dropped, not fatal.
          */
-        provides: providesSchema.optional().catch(undefined),
+        provides: /*#__PURE__*/ providesSchema.optional().catch(undefined),
         /**
          * That this module runs agent sessions (2.21.0), and whether it loads skills into them
          * (`loadsSkills`): a host routes kehikko-bound skills to such a module, never to one by name.
          * Optional; absent means it runs none. One that does not parse is dropped, not fatal.
          */
-        agentSessions: agentSessionsSchema.optional().catch(undefined),
+        agentSessions: /*#__PURE__*/ agentSessionsSchema.optional().catch(undefined),
         /**
          * DEPRECATED (2.29.0): list a mode with `scope: 'project'` instead. Which scopes of
          * `context.scope` this module can show (2.9.0): `epic` for one epic, `project` for every epic of
@@ -416,7 +416,7 @@ const manifestFields = z.object({
          * (`supportedScopes`). Keep it beside the mode while a host older than 2.29.0 should still
          * leave the module uncovered on "All epics".
          */
-        scopes: z.array(z.enum(CONTEXT_SCOPES)).min(1).max(CONTEXT_SCOPES.length)
+        scopes: /*#__PURE__*/ z.array(/*#__PURE__*/ z.enum(CONTEXT_SCOPES)).min(1).max(CONTEXT_SCOPES.length)
             .refine((scopes) => new Set(scopes).size === scopes.length, { message: 'a scope is listed once' })
             .optional(),
         /**
@@ -425,7 +425,7 @@ const manifestFields = z.object({
          * `settings.ts`. Optional and never defaulted; absent means none. A list that does not parse is
          * dropped, not fatal: the module then shows no settings in the host, and nothing else changes.
          */
-        settings: settingsDeclarationSchema.optional().catch(undefined),
+        settings: /*#__PURE__*/ settingsDeclarationSchema.optional().catch(undefined),
         /**
          * What this module's `view.goto` carries that a host before 2.28.0 does not know (`NAVIGATES`):
          * `project` (it switches project first) and `show` (it asks for one thing to be shown there).
@@ -434,14 +434,14 @@ const manifestFields = z.object({
          * to the epic of that name in the project it has open. Optional; one that does not parse is
          * dropped, not fatal.
          */
-        navigates: navigatesSchema.optional().catch(undefined),
+        navigates: /*#__PURE__*/ navigatesSchema.optional().catch(undefined),
     })
         .default({ protocol: `>=${PROTOCOL}`, uses: [], storage: false, prompt: false }),
     /**
      * What the server answering is built from, and when it started. Optional, added by `doors()`;
      * a malformed one reads as absent rather than failing the manifest. See `build.ts`.
      */
-    build: buildSchema.optional().catch(undefined),
+    build: /*#__PURE__*/ buildSchema.optional().catch(undefined),
 });
 /**
  * The manifest. Every field above, and one rule over two of them: a module either follows the
@@ -449,7 +449,7 @@ const manifestFields = z.object({
  * manifest that says neither, or both, does not parse, and the issue is the sentence saying what
  * to add (`partsDeclaration`). A `ZodEffects`, so it has no `.shape`; nothing else changed.
  */
-export const manifestSchema = manifestFields.superRefine((manifest, context) => {
+export const manifestSchema = /*#__PURE__*/ manifestFields.superRefine((manifest, context) => {
     for (const message of partsDeclaration(manifest)) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ['partless'], message });
     }
@@ -531,6 +531,6 @@ export function scopesOf(manifest) {
 export function showsProject(manifest) {
     return supportedScopes(manifest).some((one) => one.scope === 'project');
 }
-const EPIC_AND_PROJECT = Object.freeze(['epic', 'project']);
-const ONE_EPIC = Object.freeze(['epic']);
+const EPIC_AND_PROJECT = /*#__PURE__*/ Object.freeze(['epic', 'project']);
+const ONE_EPIC = /*#__PURE__*/ Object.freeze(['epic']);
 export const MODULE_CONDITIONS = ['ready', 'incompatible', 'silent'];

@@ -142,7 +142,7 @@ function platformsOf(dir) {
     }
     return found;
 }
-const PACKAGE_LEFT_OUT_FOLDERS = new Set(['src', 'deps', 'third_party', 'scripts', 'test', 'tests', '__tests__', 'typings', 'docs', 'doc', 'example', 'examples', 'benchmark', 'benchmarks', '.github', 'obj.target', '.deps']);
+const PACKAGE_LEFT_OUT_FOLDERS = /*#__PURE__*/ new Set(['src', 'deps', 'third_party', 'scripts', 'test', 'tests', '__tests__', 'typings', 'docs', 'doc', 'example', 'examples', 'benchmark', 'benchmarks', '.github', 'obj.target', '.deps']);
 const PACKAGE_LEFT_OUT_FILE = /\.(test|spec)\.[cm]?js$|\.(md|markdown|d\.ts|d\.mts|d\.cts|map|gyp|gypi|cc|cpp|cxx|c|h|hh|hpp|o|a|mk|tsbuildinfo)$|(^|\/)(Makefile|binding\.gyp|\.npmignore|\.eslintrc[^/]*|tsconfig[^/]*\.json|CHANGELOG[^/]*)$/i;
 /** The files of a carried package that a running module needs: no sources, docs or other platforms' binaries. */
 function packageFiles(dir, platforms) {

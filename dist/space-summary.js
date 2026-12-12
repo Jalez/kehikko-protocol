@@ -54,9 +54,9 @@ export function summaryRead(raw) {
     return text || null;
 }
 /** `summaryRead` as a schema: what `spaces.tree` parses a node's `summary` with. */
-export const spaceSummarySchema = z.unknown().transform(summaryRead);
+export const spaceSummarySchema = /*#__PURE__*/ z.unknown().transform(summaryRead);
 /** A summary as an edit gives it: held to `summaryRefusal`, kept as `summaryText` makes it. */
-export const spaceSummaryInput = z
+export const spaceSummaryInput = /*#__PURE__*/ z
     .string()
     .max(LIMITS.SPACE_SUMMARY * 4)
     .superRefine((text, ctx) => {
@@ -79,7 +79,7 @@ export function missingSummaryLine(children) {
 }
 /* ---------------------------------------------------------------- spaces.describe */
 /** `spaces.describe`: the summary of the space `space` (a path of ids at any depth; Root has none) is `summary`. */
-export const spacesDescribeParams = z.object({
+export const spacesDescribeParams = /*#__PURE__*/ z.object({
     space: spaceIdsSchema,
     summary: spaceSummaryInput,
 });
@@ -88,10 +88,10 @@ export const spacesDescribeParams = z.object({
  * such space, a summary over the limit, not now), and `why` says so. `summary`: the space's summary after (null with a
  * no).
  */
-export const spacesDescribeResult = z
+export const spacesDescribeResult = /*#__PURE__*/ z
     .object({
-    outcome: z.enum(['changed', 'unchanged', 'declined']),
-    why: z.string().max(LIMITS.REASON).default(''),
+    outcome: /*#__PURE__*/ z.enum(['changed', 'unchanged', 'declined']),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
     summary: spaceSummarySchema,
 })
     .refine((r) => r.outcome !== 'declined' || r.why.trim() !== '', { message: 'a no says why', path: ['why'] });

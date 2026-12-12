@@ -24,7 +24,7 @@ export const COMMIT_SHA = /^[0-9a-f]{7,64}$/;
  * no `.` or `..` segment, no empty segment, no backslash, no NUL. Refused rather than normalised: a
  * normalised path is a different claim. A consumer that reads the file still owes its own confinement.
  */
-export const repoPath = z
+export const repoPath = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.PATH)
@@ -32,7 +32,7 @@ export const repoPath = z
     .refine((p) => p.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..'), {
     message: 'a repository path is relative to the root: no leading or doubled slash, no . or .. segment',
 });
-const line = z.number().int().min(1).max(LIMITS.CODE_LINE);
+const line = /*#__PURE__*/ z.number().int().min(1).max(LIMITS.CODE_LINE);
 /** The fields of a code location, before the rule that ties `endLine` to `line`. */
 const codeLocationFields = {
     /** The change (a merge request, a pull request) the place is in: the ref spelling `selection` carries. */
@@ -42,14 +42,14 @@ const codeLocationFields = {
     /** The first line, counted from one, on `side`. */
     line,
     /** The last line of a range, inclusive, at least `line`. Absent: the one line. */
-    endLine: line.optional(),
+    endLine: /*#__PURE__*/ line.optional(),
     /** Which side of the diff `line` and `endLine` count on. `new` is the head; `old` is the base. */
-    side: z.enum(CODE_SIDES),
+    side: /*#__PURE__*/ z.enum(CODE_SIDES),
     /**
      * The commit the lines were counted at, when the sender knows it: the head sha for `new`, the
      * base sha for `old`. A consumer at another commit may still show it, and says that it moved.
      */
-    commit: z.string().regex(COMMIT_SHA).optional(),
+    commit: /*#__PURE__*/ z.string().regex(COMMIT_SHA).optional(),
 };
 const endsAtOrAfter = (place) => place.endLine === undefined || place.endLine >= place.line;
 const ENDS = { message: 'a code location ends at or after the line it starts on' };
@@ -57,19 +57,19 @@ const ENDS = { message: 'a code location ends at or after the line it starts on'
  * A place in a change's code. Every field is the sender's claim: the host relays it unchecked,
  * against no repository, and a consumer reading the file checks `path` itself.
  */
-export const codeLocationSchema = z.object(codeLocationFields).refine(endsAtOrAfter, ENDS);
+export const codeLocationSchema = /*#__PURE__*/ z.object(codeLocationFields).refine(endsAtOrAfter, ENDS);
 /**
  * A code location as the context carries it: the place, why it was pointed at, and — the host's own
  * facts, absent from a host that does not say — which module pointed (`by`) and when (`at`, ISO 8601).
  * `at` moves on every `location.set`, so pointing again at the same line is still news: "comment here"
  * twice is two requests.
  */
-export const sharedLocationSchema = z
+export const sharedLocationSchema = /*#__PURE__*/ z
     .object({
     ...codeLocationFields,
-    intent: z.enum(LOCATION_INTENTS).catch('show'),
-    by: z.string().regex(MODULE_ID).optional(),
-    at: z.string().min(1).max(40).optional(),
+    intent: /*#__PURE__*/ z.enum(LOCATION_INTENTS).catch('show'),
+    by: /*#__PURE__*/ z.string().regex(MODULE_ID).optional(),
+    at: /*#__PURE__*/ z.string().min(1).max(40).optional(),
 })
     .refine(endsAtOrAfter, ENDS);
 /**

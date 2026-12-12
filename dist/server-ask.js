@@ -118,7 +118,7 @@ export const needsProject = (method) => SERVER_PROJECT_METHODS.includes(method);
 /** A pass a module's server mints for one question: 32 to 64 URL-safe characters. */
 export const SERVER_PASS = /^[A-Za-z0-9_-]{32,64}$/;
 /** The project a question is about: its absolute folder, as a door is handed it. */
-const projectFolder = z
+const projectFolder = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.PATH)
@@ -128,21 +128,21 @@ const projectFolder = z
  * project the host holds, or it is refused), and `method` and `params` the call as a page would make
  * it — held to `methodParams[method]`.
  */
-export const serverAskSchema = z
+export const serverAskSchema = /*#__PURE__*/ z
     .object({
-    module: z.string().regex(MODULE_ID),
-    pass: z.string().regex(SERVER_PASS),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    pass: /*#__PURE__*/ z.string().regex(SERVER_PASS),
     /** Required for `SERVER_PROJECT_METHODS`; absent for a question about this computer (2.20.0). */
-    project: projectFolder.optional(),
-    method: z.enum(SERVER_METHODS),
-    params: z.record(z.string(), z.unknown()).default({}),
+    project: /*#__PURE__*/ projectFolder.optional(),
+    method: /*#__PURE__*/ z.enum(SERVER_METHODS),
+    params: /*#__PURE__*/ z.record(/*#__PURE__*/ z.string(), /*#__PURE__*/ z.unknown()).default({}),
 })
     .refine((ask) => ask.project !== undefined || !needsProject(ask.method), {
     message: 'this question is about a project, so it names the project',
     path: ['project'],
 });
 /** What the module answers about a pass: whether it minted it (and has now spent it). */
-export const serverPassResult = z.object({ ok: z.literal(true), minted: z.boolean() });
+export const serverPassResult = /*#__PURE__*/ z.object({ ok: /*#__PURE__*/ z.literal(true), minted: /*#__PURE__*/ z.boolean() });
 /**
  * Why a host would not take a question, beside `reason: 'failed'`. `module`: no module is registered
  * under that id. `pass`: the module at its registered origin did not vouch for the pass (it is not
@@ -155,13 +155,13 @@ export const SERVER_ASK_REFUSALS = ['module', 'pass', 'grant', 'project'];
  * or a refusal — a `reason` from `responseFailureReasons`, a sentence, and `refused` when it was who
  * asked or about what, rather than the call.
  */
-export const serverAskResult = z.discriminatedUnion('ok', [
-    z.object({ ok: z.literal(true), data: z.unknown() }),
-    z.object({
-        ok: z.literal(false),
-        reason: z.enum(responseFailureReasons),
-        error: z.string().max(LIMITS.REASON),
-        refused: z.enum(SERVER_ASK_REFUSALS).optional().catch(undefined),
+export const serverAskResult = /*#__PURE__*/ z.discriminatedUnion('ok', [
+    /*#__PURE__*/ z.object({ ok: /*#__PURE__*/ z.literal(true), data: /*#__PURE__*/ z.unknown() }),
+    /*#__PURE__*/ z.object({
+        ok: /*#__PURE__*/ z.literal(false),
+        reason: /*#__PURE__*/ z.enum(responseFailureReasons),
+        error: /*#__PURE__*/ z.string().max(LIMITS.REASON),
+        refused: /*#__PURE__*/ z.enum(SERVER_ASK_REFUSALS).optional().catch(undefined),
         /** 2.22.0. `host-too-old` for a method this host's server does not answer yet. See `declinedFields`. */
         ...declinedFields,
     }),

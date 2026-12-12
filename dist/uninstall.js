@@ -30,16 +30,16 @@ import { LIMITS } from './limits.js';
 export const UNINSTALL_SCRIPT = 'uninstall.ts';
 /** What the report's line starts with on stdout. Anything else the script prints is ignored. */
 export const UNINSTALL_MARK = 'kehikot-uninstall ';
-const what = z.string().trim().min(1).max(LIMITS.REASON);
-const where = z.string().min(1).max(LIMITS.PATH);
+const what = /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.REASON);
+const where = /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH);
 /** One thing removed: what it was, in words a person reads ("Its SessionStart hook"), and where. */
-export const uninstallItemSchema = z.object({ what, path: where.optional() });
+export const uninstallItemSchema = /*#__PURE__*/ z.object({ what, path: /*#__PURE__*/ where.optional() });
 /** One thing left in place: what, where, and why ("you changed it", "it could not be read"). */
-export const uninstallLeftSchema = z.object({ what, path: where.optional(), why: what });
+export const uninstallLeftSchema = /*#__PURE__*/ z.object({ what, path: /*#__PURE__*/ where.optional(), why: what });
 /* Typed by hand, so its declaration prints the same on every build (an inferred one's key order followed tsc's own). */
-export const uninstallReportSchema = z.object({
-    removed: z.array(uninstallItemSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
-    left: z.array(uninstallLeftSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
+export const uninstallReportSchema = /*#__PURE__*/ z.object({
+    removed: /*#__PURE__*/ z.array(uninstallItemSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
+    left: /*#__PURE__*/ z.array(uninstallLeftSchema).default([]).transform((items) => items.slice(0, LIMITS.UNINSTALL_ITEMS)),
 });
 /** The line a clean-up prints. */
 export function uninstallLine(report) {

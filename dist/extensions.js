@@ -11,43 +11,43 @@ import { placeSchema, ref } from './fragments.js';
  * An epic slug, since everything here is filed against one. Restated here because `events.emit`
  * carries its slug inside a payload, which the bridge's own slug check does not see.
  */
-const epic = z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes');
+const epic = /*#__PURE__*/ z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, digits and dashes');
 /** A reference like `gh#41`. The same bound wherever one appears. */
-const refs = z.array(ref).max(LIMITS.REFS).default([]);
+const refs = /*#__PURE__*/ z.array(ref).max(LIMITS.REFS).default([]);
 /**
  * `kehikot.notifications@1` — a line on a notification panel: what happened, and on which work
  * (`refs`). There is no field for who sent it, and there must never be: the side doing the showing
  * states the by-line.
  */
-export const notificationPayload = z.object({
+export const notificationPayload = /*#__PURE__*/ z.object({
     epic,
-    message: z.string().min(1).max(LIMITS.MESSAGE),
-    level: z.enum(['info', 'attention', 'done', 'blocked']).default('info'),
+    message: /*#__PURE__*/ z.string().min(1).max(LIMITS.MESSAGE),
+    level: /*#__PURE__*/ z.enum(['info', 'attention', 'done', 'blocked']).default('info'),
     refs,
-    step: z.number().int().min(1).optional(),
+    step: /*#__PURE__*/ z.number().int().min(1).optional(),
     /**
      * 1.4.0. Where a press on this line goes, more exactly than `epic` alone: parts to pick out
      * (`context.parts` ids) and the kehikko to be on (its `key`). A panel answers a press with
      * `view.goto` carrying the same three. Optional: a line without it goes to its epic as before, and
      * a reader before 1.4.0 strips it.
      */
-    place: placeSchema.optional(),
+    place: /*#__PURE__*/ placeSchema.optional(),
 });
 /**
  * `kehikot.calls@1` — one call somebody made, whether or not the host made it: a module reporting
  * its own traffic. Reported, not intercepted; whether a row was reported or observed is stated by
  * the recorder and is not a field here.
  */
-export const callPayload = z.object({
+export const callPayload = /*#__PURE__*/ z.object({
     /** What was called, as a person would name it: `api.github.com`, `tectonic`. */
-    target: z.string().min(1).max(LIMITS.PROJECT),
-    ok: z.boolean(),
+    target: /*#__PURE__*/ z.string().min(1).max(LIMITS.PROJECT),
+    ok: /*#__PURE__*/ z.boolean(),
     /** How long it took. Bounded at an hour, which is longer than anything worth charting. */
-    ms: z.number().int().min(0).max(3_600_000),
+    ms: /*#__PURE__*/ z.number().int().min(0).max(3_600_000),
     /** Optional, for a call that concerns particular work. */
     refs,
     /** Free, short, and only worth showing when the call failed. */
-    why: z.string().max(LIMITS.SUMMARY).default(''),
+    why: /*#__PURE__*/ z.string().max(LIMITS.SUMMARY).default(''),
 });
 /**
  * The formats this version of the protocol describes. A plain object: look names up with `known()`
@@ -64,7 +64,7 @@ export const EXTENSIONS = {
         payload: callPayload,
     },
 };
-export const EXTENSION_NAMES = Object.keys(EXTENSIONS);
+export const EXTENSION_NAMES = /*#__PURE__*/ Object.keys(EXTENSIONS);
 /**
  * A name this version of the protocol can check, which is the only kind worth accepting. Exact:
  * the name as `EXTENSIONS` spells it.

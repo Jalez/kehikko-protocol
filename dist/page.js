@@ -114,7 +114,7 @@ export const BACKGROUND_STYLE_ID = 'kehikot-background';
  * over it. A module that needs an opaque surface for legibility keeps one under
  * `html[data-kehikot-background="card"]` (or on an element inside the marked one).
  */
-export const BACKGROUND_CSS = [
+export const BACKGROUND_CSS = /*#__PURE__*/ [
     'html',
     'body',
     `#${ROOT_ELEMENT}`,

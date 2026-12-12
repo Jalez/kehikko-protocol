@@ -103,7 +103,7 @@ export const ANSWERS_MORE_METHODS = [
     'inbox.adoptMany',
     'inbox.untrackMany',
 ];
-const inAnswers = new Set(ANSWERS_METHODS);
+const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */
 const isName = (name) => typeof name === 'string' && name.length > 0 && name.length <= LIMITS.METHOD;
 /**
@@ -130,4 +130,4 @@ export function readAnswers(hello) {
  * `hello.answersMore` as it is read: it never costs the greeting. Not a list: absent. An entry that is no
  * name is dropped, and past `LIMITS.ANSWERS_MORE` the rest are left out.
  */
-export const answersMoreSchema = z.unknown().transform((said) => Array.isArray(said) ? said.filter(isName).slice(0, LIMITS.ANSWERS_MORE) : undefined);
+export const answersMoreSchema = /*#__PURE__*/ z.unknown().transform((said) => Array.isArray(said) ? said.filter(isName).slice(0, LIMITS.ANSWERS_MORE) : undefined);

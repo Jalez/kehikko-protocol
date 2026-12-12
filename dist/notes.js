@@ -29,10 +29,10 @@ import { PARENT_TOOL_NAMES, SUB_SPACES_HEAD } from './orchestrator.js';
 /** How long `agentSays` and `absentSays` may be, in characters. */
 export const AGENT_SAYS_MAX = LIMITS.SUMMARY;
 /** `agentSays` / `absentSays` in a manifest: one line of text. One that does not parse is dropped, not fatal. */
-export const agentSaysSchema = z.string().trim().min(1).max(AGENT_SAYS_MAX);
+export const agentSaysSchema = /*#__PURE__*/ z.string().trim().min(1).max(AGENT_SAYS_MAX);
 /** Control characters, line and paragraph separators, zero-width and direction marks: none survive into a line. */
 const range = (from, to) => `${String.fromCharCode(from)}-${String.fromCharCode(to)}`;
-const UNSAFE = new RegExp(`[\\s${range(0, 0x1f)}${range(0x7f, 0x9f)}${range(0x200b, 0x200f)}${range(0x2028, 0x202e)}${range(0x2060, 0x206f)}${String.fromCharCode(0xfeff)}]+`, 'g');
+const UNSAFE = /*#__PURE__*/ new RegExp(`[\\s${/*#__PURE__*/ range(0, 0x1f)}${/*#__PURE__*/ range(0x7f, 0x9f)}${/*#__PURE__*/ range(0x200b, 0x200f)}${/*#__PURE__*/ range(0x2028, 0x202e)}${/*#__PURE__*/ range(0x2060, 0x206f)}${/*#__PURE__*/ String.fromCharCode(0xfeff)}]+`, 'g');
 /**
  * A module's words as one line of plain text, at most `max` characters (an ellipsis when clipped):
  * whitespace and control, bidi and zero-width characters become one space. `''` for anything else.
@@ -58,20 +58,20 @@ export function absentSaysOf(manifest) {
  */
 export const AGENT_CHANGES_MOST = { lines: 5, chars: 300, releases: 12 };
 /** A release's version as notes files and tags spell it: `1.4.0` (a leading `v` is dropped). */
-const releaseVersion = z
+const releaseVersion = /*#__PURE__*/ z
     .string()
     .trim()
     .max(32)
     .transform((said) => said.replace(/^v/, ''))
     .refine((said) => versionParts(said) !== null, 'a version is major.minor.patch');
 /** 2.62.0. One release's lines for agents: `{ version: '1.4.0', lines: ['queue_wait waits for a run…'] }`. */
-export const agentChangeSchema = z.object({
+export const agentChangeSchema = /*#__PURE__*/ z.object({
     version: releaseVersion,
-    lines: z.array(z.string().trim().min(1).max(AGENT_CHANGES_MOST.chars)).min(1).max(AGENT_CHANGES_MOST.lines),
+    lines: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().trim().min(1).max(AGENT_CHANGES_MOST.chars)).min(1).max(AGENT_CHANGES_MOST.lines),
 });
 /** 2.62.0. Releases' lines for agents, newest first; one that does not parse is left out and the rest kept. */
-export const agentChangesSchema = z
-    .array(z.unknown())
+export const agentChangesSchema = /*#__PURE__*/ z
+    .array(/*#__PURE__*/ z.unknown())
     .max(AGENT_CHANGES_MOST.releases)
     .transform((all) => all.flatMap((one) => {
     const parsed = agentChangeSchema.safeParse(one);
@@ -82,37 +82,37 @@ export const agentChangesSchema = z
  * `version` names where it is now in ITS sequence of changes for agents (not an app version — a host
  * may not know which app it is in), `changes` its recent ones, newest first.
  */
-export const hostChangesSchema = z.object({
+export const hostChangesSchema = /*#__PURE__*/ z.object({
     version: releaseVersion,
-    changes: agentChangesSchema.catch([]),
+    changes: /*#__PURE__*/ agentChangesSchema.catch([]),
 });
 /**
  * One container on a session's kehikko, as the host lists it beside the doors (`modules` in
  * `placeDoorsSchema`). `says` is its `agentSays` (2.36.0); `summary` its one line, for a module
  * that says nothing to agents and for a reader before 2.36.0.
  */
-export const sessionModuleSchema = z.object({
-    module: z.string().min(1).max(128),
-    name: z.string().max(80),
-    summary: z.string().max(AGENT_SAYS_MAX).catch(''),
-    says: z.string().max(AGENT_SAYS_MAX).optional().catch(undefined),
+export const sessionModuleSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().min(1).max(128),
+    name: /*#__PURE__*/ z.string().max(80),
+    summary: /*#__PURE__*/ z.string().max(AGENT_SAYS_MAX).catch(''),
+    says: /*#__PURE__*/ z.string().max(AGENT_SAYS_MAX).optional().catch(undefined),
     /** The name its MCP door has in the session's config, or null for a module with none. */
-    door: z.string().min(1).max(128).nullable().catch(null),
+    door: /*#__PURE__*/ z.string().min(1).max(128).nullable().catch(null),
     /** The skills it offers that can work on this kehikko. */
-    skills: z.array(z.string().min(1).max(64)).max(64).catch([]),
+    skills: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().min(1).max(64)).max(64).catch([]),
     /** 2.62.0. Its version as it runs here (`major.minor.patch`); absent when the host did not say. */
-    version: releaseVersion.optional().catch(undefined),
+    version: /*#__PURE__*/ releaseVersion.optional().catch(undefined),
     /**
      * 2.62.0. What its recent releases, up to `version`, say to agents (their notes' "For agents"
      * section), newest first: told once to a session that was told an older version (`NotesTold.versions`).
      */
-    changes: agentChangesSchema.optional().catch(undefined),
+    changes: /*#__PURE__*/ agentChangesSchema.optional().catch(undefined),
 });
 /** A module installed on this computer, not on the session's kehikko, with what it says there (`absent`, 2.36.0). */
-export const absentModuleSchema = z.object({
-    module: z.string().min(1).max(128),
-    name: z.string().max(80),
-    says: z.string().min(1).max(AGENT_SAYS_MAX),
+export const absentModuleSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().min(1).max(128),
+    name: /*#__PURE__*/ z.string().max(80),
+    says: /*#__PURE__*/ z.string().min(1).max(AGENT_SAYS_MAX),
 });
 /**
  * 2.37.0. The version of the notes' wording and content. Bump it WHENEVER the text a session is told

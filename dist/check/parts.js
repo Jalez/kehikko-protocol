@@ -119,7 +119,7 @@ export function checkParts(manifest, sources) {
         notes,
     };
 }
-const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage', 'test', 'tests', 'dev', 'public', 'template']);
+const SKIP = /*#__PURE__*/ new Set(['node_modules', 'dist', 'build', 'coverage', 'test', 'tests', 'dev', 'public', 'template']);
 /**
  * A module's own source files: not its dependencies, its build, its tests or its dev scripts.
  *

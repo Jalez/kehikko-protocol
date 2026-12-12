@@ -133,12 +133,12 @@ export const ORCHESTRATION_EVENTS = {
     'child-waits': { class: 'own', means: 'The conversation of one of its direct sub-spaces waits for the person: a decision, an answer, a permission.' },
     'child-report': { class: 'own', means: 'The conversation of one of its direct sub-spaces sent a report.' },
 };
-export const ORCHESTRATION_EVENT_KINDS = Object.keys(ORCHESTRATION_EVENTS);
+export const ORCHESTRATION_EVENT_KINDS = /*#__PURE__*/ Object.keys(ORCHESTRATION_EVENTS);
 /** 2.122.0. A step of a plan, as an event, a watch and a start name it: the module that publishes the plan, the epic, the step. */
-export const orchestrationStepSchema = z.object({
-    module: z.string().regex(MODULE_ID),
-    epic: z.string().regex(EPIC_SLUG),
-    id: z.string().regex(PLAN_ID),
+export const orchestrationStepSchema = /*#__PURE__*/ z.object({
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    epic: /*#__PURE__*/ z.string().regex(EPIC_SLUG),
+    id: /*#__PURE__*/ z.string().regex(PLAN_ID),
 });
 /** 2.122.0. Who waits a run waits for: the person's permission (which the orchestrator never gives), their answer or decision, or someone. */
 export const RUN_WAITS = ['permission', 'answer', 'decision', 'someone'];
@@ -152,7 +152,7 @@ export const WATCH_FIRES = {
     merged: ['change-merged'],
     report: ['report'],
 };
-export const WATCH_WHEN_NAMES = Object.keys(WATCH_FIRES);
+export const WATCH_WHEN_NAMES = /*#__PURE__*/ Object.keys(WATCH_FIRES);
 /** 2.128.0. The kinds that concern a parent by the relation: about one of its direct sub-spaces. */
 export const CHILD_KINDS = ['child-finished', 'child-waits', 'child-report'];
 const samePath = (a, b) => a !== undefined && a.length === b.length && a.every((id, i) => id === b[i]);
@@ -214,18 +214,18 @@ export function concernsOf(event, business) {
 /** 2.122.0. A watch's id, as the host makes it and the tool takes it back. */
 export const WATCH_ID = /^[A-Za-z0-9_-]{1,40}$/;
 /** 2.122.0. What a watch is about: one space by ids, or one step of a plan. Never both. */
-export const watchAboutSchema = z.union([z.object({ space: spaceIdsSchema }).strict(), z.object({ step: orchestrationStepSchema }).strict()]);
+export const watchAboutSchema = /*#__PURE__*/ z.union([/*#__PURE__*/ z.object({ space: spaceIdsSchema }).strict(), /*#__PURE__*/ z.object({ step: orchestrationStepSchema }).strict()]);
 /**
  * 2.122.0. The `watch` tool's ask: ONE space or step, ONE condition, why in one line, and optionally when it ends
  * (24 h by default, 7 days at most: `watchRefusal`). It fires once, then ends. Only in its own project, which the
  * host holds: the ask names none.
  */
-export const watchSchema = z
+export const watchSchema = /*#__PURE__*/ z
     .object({
     about: watchAboutSchema,
-    when: z.enum(WATCH_WHEN_NAMES),
-    until: z.string().datetime({ offset: true }).optional(),
-    why: z
+    when: /*#__PURE__*/ z.enum(WATCH_WHEN_NAMES),
+    until: /*#__PURE__*/ z.string().datetime({ offset: true }).optional(),
+    why: /*#__PURE__*/ z
         .string()
         .trim()
         .min(1, 'say why in a few words')
@@ -234,7 +234,7 @@ export const watchSchema = z
 })
     .strict();
 /** 2.122.0. The `watch` tool's other ask: remove one of its open watches by id. */
-export const watchRemoveSchema = z.object({ remove: z.string().regex(WATCH_ID) }).strict();
+export const watchRemoveSchema = /*#__PURE__*/ z.object({ remove: /*#__PURE__*/ z.string().regex(WATCH_ID) }).strict();
 /** 2.122.0. When a watch asked now ends: its `until`, or `WATCH_DEFAULT_MS` from now. */
 export const watchUntil = (ask, now) => ask.until ?? new Date(now + ORCHESTRATION.WATCH_DEFAULT_MS).toISOString();
 /** 2.122.0. Why a watch cannot be made, in words for the agent, or null: too many open, an end past or too far, the same watch again. */

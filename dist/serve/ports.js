@@ -62,7 +62,7 @@ export function inModulePorts(port) {
     return Number.isInteger(port) && port >= MODULE_PORTS.from && port <= MODULE_PORTS.to;
 }
 /** The errors that say an address does not exist here (no IPv6 loopback), rather than that it is held. */
-const NO_SUCH_ADDRESS = new Set(['EADDRNOTAVAIL', 'EAFNOSUPPORT', 'EPROTONOSUPPORT']);
+const NO_SUCH_ADDRESS = /*#__PURE__*/ new Set(['EADDRNOTAVAIL', 'EAFNOSUPPORT', 'EPROTONOSUPPORT']);
 function bindsOn(port, host) {
     return new Promise((resolve) => {
         /* A connection that arrives while the probe listens (somebody polling the port) is dropped:

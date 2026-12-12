@@ -10,7 +10,7 @@ function ItemGroup({ className, ...props }) {
 function ItemSeparator({ className, ...props }) {
     return _jsx(Separator, { "data-slot": "item-separator", orientation: "horizontal", className: cn('my-0', className), ...props });
 }
-const itemVariants = cva('group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50', {
+const itemVariants = /*#__PURE__*/ cva('group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50', {
     variants: {
         variant: {
             default: 'bg-transparent',
@@ -28,7 +28,7 @@ function Item({ className, variant = 'default', size = 'default', asChild = fals
     const Comp = asChild ? Slot : 'div';
     return _jsx(Comp, { "data-slot": "item", "data-variant": variant, "data-size": size, className: cn(itemVariants({ variant, size, className })), ...props });
 }
-const itemMediaVariants = cva('flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&_svg]:pointer-events-none', {
+const itemMediaVariants = /*#__PURE__*/ cva('flex shrink-0 items-center justify-center gap-2 group-has-[[data-slot=item-description]]/item:translate-y-0.5 group-has-[[data-slot=item-description]]/item:self-start [&_svg]:pointer-events-none', {
     variants: {
         variant: {
             default: 'bg-transparent',

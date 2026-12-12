@@ -31,16 +31,16 @@ export const FIND_DIRECTIONS = ['first', 'next', 'prev', 'close'];
 /** The two ways a search can be narrowed. Both default to off. */
 export const findOptionsFields = {
     /** Match letters' case exactly. Off: `Find` matches `find`. */
-    caseSensitive: z.boolean().default(false),
+    caseSensitive: /*#__PURE__*/ z.boolean().default(false),
     /** Match only whole words: `find` does not match inside `finder`. */
-    wholeWord: z.boolean().default(false),
+    wholeWord: /*#__PURE__*/ z.boolean().default(false),
 };
 /** The query, bounded: a search box, not a document. */
-export const findQuerySchema = z.string().max(LIMITS.FIND_QUERY);
+export const findQuerySchema = /*#__PURE__*/ z.string().max(LIMITS.FIND_QUERY);
 /** A count as it travels: whole numbers, `current` never past `total`. */
 export const findCountFields = {
-    total: z.number().int().min(0),
-    current: z.number().int().min(0),
+    total: /*#__PURE__*/ z.number().int().min(0),
+    current: /*#__PURE__*/ z.number().int().min(0),
 };
 /**
  * Where every match of `query` is in `text`: `[start, end)` offsets, in order, never overlapping.

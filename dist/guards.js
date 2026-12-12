@@ -73,8 +73,8 @@ export const GUARD_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 export const GUARD_PATTERN = /^[A-Za-z0-9_@./:=+,%*-]+(?: [A-Za-z0-9_@./:=+,%*-]+)*$/;
 /** A package.json script name, as `match.scripts` names one. */
 export const GUARD_SCRIPT = /^[A-Za-z0-9_@./:+-]{1,64}$/;
-const pattern = z.string().max(GUARD_LIMITS.PATTERN).regex(GUARD_PATTERN);
-const patterns = z.array(pattern).max(GUARD_LIMITS.PATTERNS);
+const pattern = /*#__PURE__*/ z.string().max(GUARD_LIMITS.PATTERN).regex(GUARD_PATTERN);
+const patterns = /*#__PURE__*/ z.array(pattern).max(GUARD_LIMITS.PATTERNS);
 /**
  * 2.78.0. A path pattern for an `edit` guard: absolute (`/`) or under the home folder (`~/`), segments
  * separated by `/`. A segment `*` is any one name, `**` any number of them (none included), and `*`
@@ -88,8 +88,8 @@ export function pathPatternOk(text) {
         return false;
     return !text.split('/').some((segment) => segment === '.' || segment === '..');
 }
-const pathPattern = z.string().refine(pathPatternOk, 'a path pattern is absolute or starts with ~/, with no . or .. segments');
-const pathPatterns = z.array(pathPattern).max(GUARD_LIMITS.PATTERNS);
+const pathPattern = /*#__PURE__*/ z.string().refine(pathPatternOk, 'a path pattern is absolute or starts with ~/, with no . or .. segments');
+const pathPatterns = /*#__PURE__*/ z.array(pathPattern).max(GUARD_LIMITS.PATTERNS);
 /**
  * 2.78.0. The kinds of checkout an `edit` guard can name in `match.checkouts`. `main`: a file inside a
  * git repository's main checkout — the nearest `.git` above it is a directory — as opposed to a linked
@@ -109,29 +109,29 @@ export function templateOk(template) {
     return !/[{}]/.test(parts.join(''));
 }
 /** One guard, as a manifest declares it. */
-export const guardSchema = z
+export const guardSchema = /*#__PURE__*/ z
     .object({
-    id: z.string().regex(GUARD_ID),
-    tool: z.enum(GUARD_TOOLS),
-    match: z.object({
+    id: /*#__PURE__*/ z.string().regex(GUARD_ID),
+    tool: /*#__PURE__*/ z.enum(GUARD_TOOLS),
+    match: /*#__PURE__*/ z.object({
         /** Command patterns (`GUARD_PATTERN`): `tsc`, `bun test`, `npx playwright`. A `shell` guard's. */
-        commands: patterns.default([]),
+        commands: /*#__PURE__*/ patterns.default([]),
         /** package.json script names, matched as `bun run <name>`, `npm run <name>`, `npm test`, `pnpm <name>`, `yarn <name>`. A `shell` guard's. */
-        scripts: z.array(z.string().regex(GUARD_SCRIPT)).max(GUARD_LIMITS.PATTERNS).optional(),
+        scripts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().regex(GUARD_SCRIPT)).max(GUARD_LIMITS.PATTERNS).optional(),
         /** (2.78.0) Path patterns (`GUARD_PATH`) of the files it is about. An `edit` guard's. */
-        paths: pathPatterns.optional(),
+        paths: /*#__PURE__*/ pathPatterns.optional(),
         /** (2.78.0) Kinds of checkout (`GUARD_CHECKOUTS`) whose files it is about: `main`. An `edit` guard's. */
-        checkouts: z.array(z.enum(GUARD_CHECKOUTS)).max(GUARD_CHECKOUTS.length).optional(),
+        checkouts: /*#__PURE__*/ z.array(/*#__PURE__*/ z.enum(GUARD_CHECKOUTS)).max(GUARD_CHECKOUTS.length).optional(),
     }),
     /** Command patterns that pass this guard even when `match` names them: `tsc --version`, `bun test --help`. A `shell` guard's. */
-    allow: patterns.optional(),
+    allow: /*#__PURE__*/ patterns.optional(),
     /** (2.78.0) Path patterns that pass this guard even when `match` names them. An `edit` guard's. */
-    allowPaths: pathPatterns.optional(),
-    action: z.enum(GUARD_ACTIONS),
+    allowPaths: /*#__PURE__*/ pathPatterns.optional(),
+    action: /*#__PURE__*/ z.enum(GUARD_ACTIONS),
     /** For `rewrite`: the command to run instead, naming `{command}` once (`templateOk`). */
-    rewrite: z.string().optional(),
+    rewrite: /*#__PURE__*/ z.string().optional(),
     /** Why, in plain text, said to the agent whenever the guard acts. */
-    why: z.string().trim().min(1).max(GUARD_LIMITS.WHY),
+    why: /*#__PURE__*/ z.string().trim().min(1).max(GUARD_LIMITS.WHY),
 })
     .refine((g) => g.tool !== 'shell' || g.match.commands.length > 0 || (g.match.scripts?.length ?? 0) > 0, 'a shell guard matches at least one command or script')
     .refine((g) => g.tool !== 'edit' || (g.match.paths?.length ?? 0) > 0 || (g.match.checkouts?.length ?? 0) > 0, 'an edit guard matches at least one path or kind of checkout')
@@ -159,16 +159,16 @@ function keepParsed(raw, schema, most, key = (one) => one.id) {
  * `guards` in a manifest: the ones that parse, first of each id, at most `GUARD_LIMITS.GUARDS`. One that
  * does not parse is dropped and the rest kept, never fatal.
  */
-export const guardsSchema = z.unknown().transform((raw) => keepParsed(raw, guardSchema, GUARD_LIMITS.GUARDS));
+export const guardsSchema = /*#__PURE__*/ z.unknown().transform((raw) => keepParsed(raw, guardSchema, GUARD_LIMITS.GUARDS));
 /** A guard as the host hands it for a session: the guard, and which placed module it is from. */
-export const placedGuardSchema = z
+export const placedGuardSchema = /*#__PURE__*/ z
     .object({
-    module: z.string().regex(MODULE_ID),
-    name: z.string().max(80).catch(''),
+    module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+    name: /*#__PURE__*/ z.string().max(80).catch(''),
     guard: guardSchema,
 });
 /** `guards` in the host's answer: the ones that parse, first of each module and id. */
-export const placedGuardsSchema = z
+export const placedGuardsSchema = /*#__PURE__*/ z
     .unknown()
     .transform((raw) => keepParsed(raw, placedGuardSchema, GUARD_LIMITS.PLACED, (one) => `${one.module}/${one.guard.id}`));
 const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/;
@@ -748,40 +748,40 @@ const patch = (key) => ({ kind: 'edit', patch: key });
 export const CLI_TOOLS = {
     /* Claude Code: PreToolUse `tool_name` / `tool_input`. */
     claude: {
-        Bash: shell(),
-        Edit: files('file_path'),
-        Write: files('file_path'),
-        MultiEdit: files('file_path'),
-        NotebookEdit: files('notebook_path'),
+        Bash: /*#__PURE__*/ shell(),
+        Edit: /*#__PURE__*/ files('file_path'),
+        Write: /*#__PURE__*/ files('file_path'),
+        MultiEdit: /*#__PURE__*/ files('file_path'),
+        NotebookEdit: /*#__PURE__*/ files('notebook_path'),
     },
     /* Codex: PreToolUse names its shell tools `Bash` and its file edits `apply_patch`, both with the text in `tool_input.command`. */
     codex: {
-        Bash: shell(),
-        apply_patch: patch('command'),
+        Bash: /*#__PURE__*/ shell(),
+        apply_patch: /*#__PURE__*/ patch('command'),
     },
     /* Mistral Vibe: `pre_tool` with qualified names; `process.start` takes its own `env`. */
     vibe: {
-        'file_system.bash': shell(),
-        'process.start': shell('command', 'env'),
-        'file_system.write_file': files('file_path', 'path'),
-        'file_system.edit': files('file_path', 'path'),
-        'file_system.search_replace': files('file_path', 'path'),
+        'file_system.bash': /*#__PURE__*/ shell(),
+        'process.start': /*#__PURE__*/ shell('command', 'env'),
+        'file_system.write_file': /*#__PURE__*/ files('file_path', 'path'),
+        'file_system.edit': /*#__PURE__*/ files('file_path', 'path'),
+        'file_system.search_replace': /*#__PURE__*/ files('file_path', 'path'),
     },
     /* Antigravity (`agy`): PreToolUse `toolCall: { name, args }`. */
     antigravity: {
-        run_command: shell('CommandLine'),
-        write_to_file: files('TargetFile'),
-        replace_file_content: files('TargetFile'),
-        multi_replace_file_content: files('TargetFile'),
+        run_command: /*#__PURE__*/ shell('CommandLine'),
+        write_to_file: /*#__PURE__*/ files('TargetFile'),
+        replace_file_content: /*#__PURE__*/ files('TargetFile'),
+        multi_replace_file_content: /*#__PURE__*/ files('TargetFile'),
     },
     /* OpenCode: a plugin's `tool.execute.before` (`tool`, `args`); `path` in newer releases, `filePath` before. */
     opencode: {
-        bash: shell(),
-        edit: files('filePath', 'path'),
-        write: files('filePath', 'path'),
-        multiedit: files('filePath', 'path'),
-        patch: patch('patchText'),
-        apply_patch: patch('patchText'),
+        bash: /*#__PURE__*/ shell(),
+        edit: /*#__PURE__*/ files('filePath', 'path'),
+        write: /*#__PURE__*/ files('filePath', 'path'),
+        multiedit: /*#__PURE__*/ files('filePath', 'path'),
+        patch: /*#__PURE__*/ patch('patchText'),
+        apply_patch: /*#__PURE__*/ patch('patchText'),
     },
 };
 /** How a CLI's tool is read (`CLI_TOOLS`), or null for a CLI or tool this protocol does not know. */

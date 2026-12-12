@@ -90,52 +90,52 @@ export const INTRO_MOTIONS = {
     fill: 'Fills from left to right, as progress, and starts over.',
     spin: 'Turns around its centre, as work in progress.',
 };
-const motions = Object.keys(INTRO_MOTIONS);
+const motions = /*#__PURE__*/ Object.keys(INTRO_MOTIONS);
 const coord = (max) => z.number().finite().min(0).max(max);
-const X = coord(INTRO_VIEW.width);
-const Y = coord(INTRO_VIEW.height);
-const W = z.number().finite().positive().max(INTRO_VIEW.width);
-const H = z.number().finite().positive().max(INTRO_VIEW.height);
+const X = /*#__PURE__*/ coord(INTRO_VIEW.width);
+const Y = /*#__PURE__*/ coord(INTRO_VIEW.height);
+const W = /*#__PURE__*/ z.number().finite().positive().max(INTRO_VIEW.width);
+const H = /*#__PURE__*/ z.number().finite().positive().max(INTRO_VIEW.height);
 const text = (max) => z.string().trim().min(1).max(max);
 /** What every shape may carry besides its place. */
 const common = {
-    tone: z.enum(INTRO_TONES).optional(),
-    motion: z.enum(motions).optional(),
+    tone: /*#__PURE__*/ z.enum(INTRO_TONES).optional(),
+    motion: /*#__PURE__*/ z.enum(motions).optional(),
     /** Seconds after the slide shows before its motion starts. */
-    delay: z.number().finite().min(0).max(INTRO_LIMITS.DELAY).optional(),
+    delay: /*#__PURE__*/ z.number().finite().min(0).max(INTRO_LIMITS.DELAY).optional(),
 };
 /** A container the way a host draws one: a rounded box with a header strip. */
-export const introPaneSchema = z.object({ kind: z.literal('pane'), x: X, y: Y, w: W, h: H, ...common }).strict();
+export const introPaneSchema = /*#__PURE__*/ z.object({ kind: /*#__PURE__*/ z.literal('pane'), x: X, y: Y, w: W, h: H, ...common }).strict();
 /** A rounded box: a button, a card, a chip. `round` is the corner radius. */
-export const introBoxSchema = z
-    .object({ kind: z.literal('box'), x: X, y: Y, w: W, h: H, round: z.number().finite().min(0).max(75).optional(), dashed: z.boolean().optional(), ...common })
+export const introBoxSchema = /*#__PURE__*/ z
+    .object({ kind: /*#__PURE__*/ z.literal('box'), x: X, y: Y, w: W, h: H, round: /*#__PURE__*/ z.number().finite().min(0).max(75).optional(), dashed: /*#__PURE__*/ z.boolean().optional(), ...common })
     .strict();
 /** Lines of text, drawn as bars: one bar per width, `gap` apart, top to bottom. */
-export const introRowsSchema = z
-    .object({ kind: z.literal('rows'), x: X, y: Y, widths: z.array(W).min(1).max(INTRO_LIMITS.ROWS), gap: z.number().finite().min(4).max(40).optional(), ...common })
+export const introRowsSchema = /*#__PURE__*/ z
+    .object({ kind: /*#__PURE__*/ z.literal('rows'), x: X, y: Y, widths: /*#__PURE__*/ z.array(W).min(1).max(INTRO_LIMITS.ROWS), gap: /*#__PURE__*/ z.number().finite().min(4).max(40).optional(), ...common })
     .strict();
 /** A dot: a status light, a badge. */
-export const introDotSchema = z.object({ kind: z.literal('dot'), x: X, y: Y, r: z.number().finite().positive().max(40), ...common }).strict();
+export const introDotSchema = /*#__PURE__*/ z.object({ kind: /*#__PURE__*/ z.literal('dot'), x: X, y: Y, r: /*#__PURE__*/ z.number().finite().positive().max(40), ...common }).strict();
 /** A straight line: a link between two things, a divider. */
-export const introLineSchema = z
-    .object({ kind: z.literal('line'), x: X, y: Y, x2: X, y2: Y, dashed: z.boolean().optional(), ...common })
+export const introLineSchema = /*#__PURE__*/ z
+    .object({ kind: /*#__PURE__*/ z.literal('line'), x: X, y: Y, x2: X, y2: Y, dashed: /*#__PURE__*/ z.boolean().optional(), ...common })
     .strict();
 /** A word or two on the drawing, plain text. `x` is where it starts, or its middle with `middle`. */
-export const introTextSchema = z
+export const introTextSchema = /*#__PURE__*/ z
     .object({
-    kind: z.literal('text'),
+    kind: /*#__PURE__*/ z.literal('text'),
     x: X,
     y: Y,
-    text: text(INTRO_LIMITS.TEXT),
-    size: z.number().finite().min(6).max(20).optional(),
-    middle: z.boolean().optional(),
-    mono: z.boolean().optional(),
+    text: /*#__PURE__*/ text(INTRO_LIMITS.TEXT),
+    size: /*#__PURE__*/ z.number().finite().min(6).max(20).optional(),
+    middle: /*#__PURE__*/ z.boolean().optional(),
+    mono: /*#__PURE__*/ z.boolean().optional(),
     ...common,
 })
     .strict();
 /** A mouse pointer, its tip at (`x`, `y`): where a person would press. */
-export const introPointerSchema = z.object({ kind: z.literal('pointer'), x: X, y: Y, ...common }).strict();
-export const introShapeSchema = z.discriminatedUnion('kind', [
+export const introPointerSchema = /*#__PURE__*/ z.object({ kind: /*#__PURE__*/ z.literal('pointer'), x: X, y: Y, ...common }).strict();
+export const introShapeSchema = /*#__PURE__*/ z.discriminatedUnion('kind', [
     introPaneSchema,
     introBoxSchema,
     introRowsSchema,
@@ -145,19 +145,19 @@ export const introShapeSchema = z.discriminatedUnion('kind', [
     introPointerSchema,
 ]);
 /** A slide's picture: what it shows in words, and the shapes, drawn in order (later on top). */
-export const introArtSchema = z.object({
-    label: text(INTRO_LIMITS.LABEL),
-    shapes: z.array(introShapeSchema).min(1).max(INTRO_LIMITS.SHAPES),
+export const introArtSchema = /*#__PURE__*/ z.object({
+    label: /*#__PURE__*/ text(INTRO_LIMITS.LABEL),
+    shapes: /*#__PURE__*/ z.array(introShapeSchema).min(1).max(INTRO_LIMITS.SHAPES),
 });
 /** One slide. A picture that does not parse is dropped on its own; the words stay. */
-export const introSlideSchema = z.object({
-    title: text(INTRO_LIMITS.TITLE),
-    body: text(INTRO_LIMITS.BODY),
-    art: introArtSchema.optional().catch(undefined),
+export const introSlideSchema = /*#__PURE__*/ z.object({
+    title: /*#__PURE__*/ text(INTRO_LIMITS.TITLE),
+    body: /*#__PURE__*/ text(INTRO_LIMITS.BODY),
+    art: /*#__PURE__*/ introArtSchema.optional().catch(undefined),
 });
 /** `intro` in a manifest. A manifest's `intro` that fails is dropped, not fatal. */
-export const introSchema = z.object({
-    slides: z.array(introSlideSchema).min(1).max(INTRO_LIMITS.SLIDES),
+export const introSchema = /*#__PURE__*/ z.object({
+    slides: /*#__PURE__*/ z.array(introSlideSchema).min(1).max(INTRO_LIMITS.SLIDES),
 });
 /**
  * A module's introduction, ready to draw, or `null` when it has none (or one that does not parse).

@@ -42,7 +42,7 @@ const absolute = (path) => path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path);
  * A path inside a project, relative to it: forward slashes, no leading slash, no drive, no empty,
  * `.` or `..` segment, no NUL. At most `LIMITS.PATH`.
  */
-export const projectPathSchema = z
+export const projectPathSchema = /*#__PURE__*/ z
     .string()
     .min(1)
     .max(LIMITS.PATH)
@@ -52,15 +52,15 @@ export const projectPathSchema = z
     message: 'a project path has no empty, "." or ".." part, so it stays inside the project',
 });
 /** One dragged file or folder: the project's absolute folder, and the path inside it. */
-export const fileDragSchema = z.object({
-    project: z
+export const fileDragSchema = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z
         .string()
         .min(1)
         .max(LIMITS.PATH)
         .refine((path) => !path.includes('\0'), { message: 'a folder has no NUL' })
         .refine(absolute, { message: 'the project is its absolute folder' }),
     path: projectPathSchema,
-    kind: z.enum(FILE_DRAG_KINDS).default('file'),
+    kind: /*#__PURE__*/ z.enum(FILE_DRAG_KINDS).default('file'),
 });
 const trimEnd = (folder) => (folder.length > 1 ? folder.replace(/[\\/]+$/, '') : folder);
 /** The file's absolute path, as the dragging page names it. */

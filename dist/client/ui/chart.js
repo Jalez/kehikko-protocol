@@ -12,7 +12,7 @@ import { cn } from "./utils.js";
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" };
 const INITIAL_DIMENSION = { width: 320, height: 200 };
-const ChartContext = React.createContext(null);
+const ChartContext = /*#__PURE__*/ React.createContext(null);
 function useChart() {
     const context = React.useContext(ChartContext);
     if (!context) {

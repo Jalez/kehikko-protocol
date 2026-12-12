@@ -1,7 +1,7 @@
 import { hunksOf } from './diff.js';
 /** Scripts written without spaces between words: one character is one token, so that part of a sentence going is seen. */
 const UNSPACED = String.raw `\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}`;
-const TOKENS = new RegExp(String.raw `\\(?:[a-zA-Z@]+\*?|[^a-zA-Z@\s])|\n|[^\S\n]+|[${UNSPACED}]\p{M}*|(?:(?![${UNSPACED}])[\p{L}\p{N}_])(?:(?![${UNSPACED}])[\p{L}\p{N}\p{M}_])*|.`, 'gsu');
+const TOKENS = /*#__PURE__*/ new RegExp(String.raw `\\(?:[a-zA-Z@]+\*?|[^a-zA-Z@\s])|\n|[^\S\n]+|[${UNSPACED}]\p{M}*|(?:(?![${UNSPACED}])[\p{L}\p{N}_])(?:(?![${UNSPACED}])[\p{L}\p{N}\p{M}_])*|.`, 'gsu');
 const WORD = /^[\p{L}\p{N}_]/u;
 /** Markup is never reworded: one of these that went is a deletion, whatever came. */
 const MARKUP = /^[\\{}[\]<>&$%^~#|`*\n]/;

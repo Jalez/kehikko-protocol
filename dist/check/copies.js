@@ -164,7 +164,7 @@ export function readCopiesRecord(raw) {
     }
     return { modules: one.modules, count: one.count, allow: allow };
 }
-const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage']);
+const SKIP = /*#__PURE__*/ new Set(['node_modules', 'dist', 'build', 'coverage']);
 /** A module's sources, its tests included: every script file but its dependencies and its build. */
 export function copiesSourcesOf(dir) {
     const out = [];

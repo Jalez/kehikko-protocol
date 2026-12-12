@@ -38,7 +38,7 @@ export const CANCELLED = 'That was cancelled.';
 /** The most a browser will carry in a `keepalive` request is 64 KiB across all of them; this leaves room. */
 export const KEEPALIVE_BYTES = 48_000;
 let standing = 'up';
-const watchers = new Set();
+const watchers = /*#__PURE__*/ new Set();
 function stand(next) {
     /* Stale does not heal: the ticket in this document will never be right again. */
     if (standing === next || standing === 'stale')
