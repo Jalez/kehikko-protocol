@@ -114,7 +114,7 @@ export function hostStore(id, events = {}, options = {}) {
     let headerWritten = null;
     const relays = new Set();
     const relayStops = new Map();
-    let standing = { where: 'listening', context: null, ...hostFields(null), theme: pageTheme() ?? 'light', kept: null, answers: null, drawsHeader: null, drawsFooter: null, hostCarries: null, footerKinds: null, covered: NOT_COVERED, visible: true };
+    let standing = { where: 'listening', context: null, ...hostFields(null), theme: pageTheme() ?? 'light', kept: null, answers: null, drawsHeader: null, headerPressed: false, drawsFooter: null, hostCarries: null, footerKinds: null, covered: NOT_COVERED, visible: true };
     const hearers = new Set();
     let live = null;
     let stopped = false;
@@ -390,7 +390,18 @@ export function hostStore(id, events = {}, options = {}) {
                         events.onInbox?.(signal);
                 },
                 /* Only when the page takes presses: without a listener the connection answers for it. */
-                ...(events.onPress ? { onPress: (press) => (stopped ? false : events.onPress(press)) } : {}),
+                ...(events.onPress
+                    ? {
+                        onPress: (press) => {
+                            if (stopped)
+                                return false;
+                            /* 2.176.0. A header press proves the host draws the header (`headerPressed`). */
+                            if (press.place !== 'footer' && !standing.headerPressed)
+                                change({ headerPressed: true });
+                            return events.onPress(press);
+                        },
+                    }
+                    : {}),
                 /* 2.69.0. Only when the page searches itself: without a listener the client searches the page. */
                 ...(events.onFind ? { onFind: (query, ask) => (stopped ? undefined : events.onFind(query, ask)) } : {}),
             }, { ...connectOptions, appearance: connectOptions.appearance ?? themed });

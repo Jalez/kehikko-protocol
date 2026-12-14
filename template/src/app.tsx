@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { headerItemsSchema, type HeaderItem, type PressValue } from 'kehikot-module-protocol'
 import { Cover, coverFor, useServerStanding } from 'kehikot-module-protocol/client/react'
+import { HeaderFallback } from 'kehikot-module-protocol/client/header-fallback'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { HeaderMenus } from '@/components/header-menus'
 import { Input } from '@/components/ui/input'
 import { Switcher, type Item } from '@/switcher'
 import { api as realApi, type Api } from '@/wire/api'
@@ -109,8 +109,9 @@ function Header({ host, menus, onPress }: { host: Host; menus: HeaderItem[]; onP
           return true
         }}
       />
-      {/* Hosted, the host draws these in the container's own header. Alone, the page does. */}
-      {host.where === 'unhosted' ? <HeaderMenus items={menus} onPress={onPress} /> : null}
+      {/* The host draws these in the container's own header. Where none does (alone, or a host that
+          draws no header), the protocol's one "⋯" control does: see docs/header.md. */}
+      <HeaderFallback host={host} items={menus} onPress={onPress} className="relative shrink-0" />
       <Badge variant="outline" className="ml-auto" data-testid="where">
         {host.where}
       </Badge>
