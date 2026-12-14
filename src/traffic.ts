@@ -245,6 +245,37 @@ export const trafficProcessesSchema = z.object({
 export type TrafficProcesses = z.infer<typeof trafficProcessesSchema>
 
 /**
+ * How a Worker's `elu` was told (2.180.0). `loop`: `performance.eventLoopUtilization()` in the Worker,
+ * when the runtime measures it. `cpu`: its thread's CPU over the time since the last look — what a
+ * runtime that answers `eventLoopUtilization()` with zeros (Bun 1.4) leaves.
+ */
+export const TRAFFIC_WORKER_BUSY = ['loop', 'cpu'] as const
+
+/**
+ * A module the host runs as a Worker in its shared module host, rather than as a process of its own
+ * (2.180.0). Its `pid` is the module host's, shared with every other Worker there: a reader that tells
+ * a module's CPU and memory by its pid (`ps`, `lsof` on its port) tells them by this row instead.
+ * `heapBytes`: its heap. `cpuMs`: CPU its own thread has used since it started, null when the runtime
+ * cannot say it per thread; a reader's CPU over a window is the difference of two rows of the same run
+ * (`uptimeS` did not go back). `elu`: how busy its event loop was over the host's last look, 0 to 1.
+ * `at`: when the host last looked, at most a few seconds old.
+ */
+export const trafficWorkerSchema = z.object({
+  id: z.string().max(LIMITS.TRAFFIC_BY),
+  pid: z.number().int().min(0),
+  heapBytes: z.number().min(0),
+  cpuMs: z.number().min(0).nullable().default(null),
+  elu: z.number().min(0).max(1).nullable().default(null),
+  eluFrom: z.enum(TRAFFIC_WORKER_BUSY).nullable().default(null),
+  uptimeS: z.number().min(0),
+  at: instant,
+})
+export type TrafficWorker = z.infer<typeof trafficWorkerSchema>
+
+/** At most this many Workers in one answer. */
+export const TRAFFIC_WORKERS_MAX = 256
+
+/**
  * `traffic.read`'s answer. `calls`: the rows after `since`, oldest first, at most `limit`. `newest`:
  * the last `seq` written (ask again with it as `since`). `oldest`: the first still kept; a `since`
  * older than it lost rows, and `gap` says so. `kept`: how many rows the host keeps at most.
@@ -266,6 +297,12 @@ export const trafficReadResult = z.object({
    * keeps working. One that does not parse is dropped, not fatal.
    */
   limits: trafficLimitsSchema.optional().catch(undefined),
+  /**
+   * The modules run as Workers in the host's shared module host, one row each (2.180.0;
+   * `trafficWorkerSchema`). Absent from a host before 2.180.0 and from one that runs none; a reader
+   * then tells every module by its pid, as before. One that does not parse is dropped, not fatal.
+   */
+  workers: z.array(trafficWorkerSchema).max(TRAFFIC_WORKERS_MAX).optional().catch(undefined),
 })
 export type TrafficReadResult = z.infer<typeof trafficReadResult>
 

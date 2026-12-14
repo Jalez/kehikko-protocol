@@ -160,6 +160,28 @@ Older readers keep working: `budgets` is still filled, and a reader before 2.24.
 A reader of 2.24.0 against an older host finds it absent. One that does not parse is dropped, not
 fatal: the rest of the answer stands.
 
+#### `trafficWorkerSchema` (2.180.0)
+
+The modules a host runs as Workers in one shared module host, on `traffic.read`'s `workers`, one row each:
+
+```ts
+workers?: [{
+  id: 'kehikot.inbox',
+  pid: 51234,             // the module host's, shared by every Worker in it
+  heapBytes: 44040192,
+  cpuMs: 1830,            // its own thread's CPU since it started; null when the runtime cannot say it
+  elu: 0.04,              // how busy its loop was over the host's last look, 0 to 1
+  eluFrom: 'cpu',         // 'loop': eventLoopUtilization(); 'cpu': its thread's CPU over that time
+  uptimeS: 3120,
+  at,                     // when the host last looked
+}]
+```
+
+A module in `workers` shares its pid: a reader that tells modules by their pid (`ps`, `lsof` on a module's
+port) tells this one by its row instead, and the pid's own numbers are the module host's, for all of them
+together. CPU over a window is the difference of two rows of the same run (`uptimeS` did not go back).
+Absent from a host before 2.180.0 and from one that runs no Worker; one that does not parse is dropped.
+
 #### `trafficConnectionSchema`, `trafficProcessesSchema`
 
 What the host saw open on its processes when it last looked: the process, the other end, the bytes
