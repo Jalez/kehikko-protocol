@@ -13,6 +13,15 @@ export declare const BUNDLE_RUN = "run.sh";
 /** The platforms a bundle can name. A bundle with no native code names none: it runs anywhere Bun does. */
 export declare const BUNDLE_PLATFORMS: readonly ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"];
 export type BundlePlatform = (typeof BUNDLE_PLATFORMS)[number];
+/**
+ * How a host may run a bundle (2.177.0): `worker`, in a Worker of a process it shares with other
+ * modules, or `process`, as its own process. Absent is `process`, so a bundle built before this
+ * runs as it always did. docs/workers.md says what a module promises when it says `worker`.
+ */
+export declare const BUNDLE_RUNS: readonly ["worker", "process"];
+export type BundleRuns = (typeof BUNDLE_RUNS)[number];
+/** How a bundle may be run: what it says, and `process` when it says nothing. Pure. */
+export declare function runsOf(info: Pick<BundleInfo, 'runs'>): BundleRuns;
 export interface BundleFile {
     sha256: string;
     size: number;
@@ -44,6 +53,8 @@ export interface BundleInfo {
     bun: string | null;
     /** Null when it runs on any platform; otherwise the only ones it has native code for. */
     platforms: BundlePlatform[] | null;
+    /** `worker` when it may share a process, in a Worker (2.177.0). Absent: `process`. */
+    runs?: BundleRuns;
     /** Packages carried under `node_modules/`, each with why. Empty for most modules. */
     native: BundleNative[];
     /** Every other file of the bundle, by its relative path. */

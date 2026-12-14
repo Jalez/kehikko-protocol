@@ -1,5 +1,6 @@
 import { MODULE_PORTS, claim, modulePort, sayClaim } from './ports.js';
 import { registerAt, takesOver } from './registry.js';
+import { WORKER_LEAVING, tellParent } from './worker.js';
 /**
  * Whether the host asked for ANY free port (2.65.0): `PORT=0`. A host that reaches modules at
  * stable addresses of its own does not need a module on a port it knows in advance; it reads the
@@ -65,12 +66,15 @@ export function serves({ id, prefer, dir, span, timeoutMs }) {
  */
 export async function claimOrLeave(options) {
     const claimed = await claim(options);
+    /* In a Worker (2.177.0) the supervisor is told first; the exit then ends only the Worker. */
     if (claimed.status === 'already-running') {
         console.log(sayClaim(claimed));
+        tellParent({ type: WORKER_LEAVING, id: options.id, status: 'already-running', why: sayClaim(claimed), code: 0 });
         process.exit(0);
     }
     if (claimed.status === 'nowhere') {
         console.error(sayClaim(claimed));
+        tellParent({ type: WORKER_LEAVING, id: options.id, status: 'nowhere', why: sayClaim(claimed), code: 1 });
         process.exit(1);
     }
     if (claimed.moved)
@@ -87,7 +91,9 @@ export async function claimOrLeave(options) {
 export async function anyPortOrLeave(id) {
     const port = await modulePort();
     if (port === null) {
-        console.error(`${id} could not find a free port: every port from ${MODULE_PORTS.from} to ${MODULE_PORTS.to} is held`);
+        const why = `${id} could not find a free port: every port from ${MODULE_PORTS.from} to ${MODULE_PORTS.to} is held`;
+        console.error(why);
+        tellParent({ type: WORKER_LEAVING, id, status: 'no-free-port', why, code: 1 });
         process.exit(1);
     }
     return port;

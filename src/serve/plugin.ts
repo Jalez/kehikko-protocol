@@ -1,5 +1,6 @@
 import { MODULE_PORTS, claim, modulePort, sayClaim, type Claimed } from './ports.js'
 import { registerAt, takesOver } from './registry.js'
+import { WORKER_LEAVING, tellParent } from './worker.js'
 
 /**
  * Options for `serves`, a module's whole port story as one line in its `vite.config.ts`:
@@ -115,12 +116,15 @@ export function serves({ id, prefer, dir, span, timeoutMs }: ServesOptions): Ser
  */
 export async function claimOrLeave(options: { id: string; prefer: number; span?: number; timeoutMs?: number }): Promise<Extract<Claimed, { status: 'claimed' }>> {
   const claimed = await claim(options)
+  /* In a Worker (2.177.0) the supervisor is told first; the exit then ends only the Worker. */
   if (claimed.status === 'already-running') {
     console.log(sayClaim(claimed))
+    tellParent({ type: WORKER_LEAVING, id: options.id, status: 'already-running', why: sayClaim(claimed), code: 0 })
     process.exit(0)
   }
   if (claimed.status === 'nowhere') {
     console.error(sayClaim(claimed))
+    tellParent({ type: WORKER_LEAVING, id: options.id, status: 'nowhere', why: sayClaim(claimed), code: 1 })
     process.exit(1)
   }
   if (claimed.moved) console.log(sayClaim(claimed))
@@ -137,7 +141,9 @@ export async function claimOrLeave(options: { id: string; prefer: number; span?:
 export async function anyPortOrLeave(id: string): Promise<number> {
   const port = await modulePort()
   if (port === null) {
-    console.error(`${id} could not find a free port: every port from ${MODULE_PORTS.from} to ${MODULE_PORTS.to} is held`)
+    const why = `${id} could not find a free port: every port from ${MODULE_PORTS.from} to ${MODULE_PORTS.to} is held`
+    console.error(why)
+    tellParent({ type: WORKER_LEAVING, id, status: 'no-free-port', why, code: 1 })
     process.exit(1)
   }
   return port

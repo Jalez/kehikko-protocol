@@ -138,6 +138,7 @@ The source says what each field is and what it is bounded by, in a line or three
 | [The shared plumbing of a module](docs/module-plumbing.md) | What every module used to type out for itself, behind `/serve`, `/client` and `/client/react`: the page document and its first paint, the write ticket, the JSON body reader, the `doors()` plugin, `ask()`, `useHost`, the one not-ready screen `Cover`, and the build identity. |
 | [A module served ready-built](docs/ready-built.md) | `/run` and `/build` (2.17.0): the built page, the same doors as the dev server, sockets, `before` and `cors` (2.18.0), and the stamp that keeps a stale build from being served. |
 | [A module installed ready-built](docs/bundles.md) | `/bundle` and `kehikot-bundle` (2.102.0): one archive per release, what it holds, how it is checked and unpacked, native code, and the smoke run CI makes. |
+| [A module run in a Worker](docs/workers.md) | 2.177.0: what `run()` says and is told in a Worker of a shared process, `runs` in `bundle.json`, and what a module promises when it may share one. |
 | [Packaging](PACKAGING.md) | How this package is consumed straight from git, and why `dist/` is committed. |
 
 ## One spelling
@@ -229,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.177.0 | 2026-12-14 | Additive. `run()` in a Worker: no signal handlers, `kehikot.stop` → `kehikot.stopped`, `kehikot.listening`, `kehikot.leaving`. `bundle.json` `runs: "worker" \| "process"` (absent: process), written by `kehikot-bundle`; the contract in docs/workers.md. |
 | 2.176.1 | 2026-12-14 | Fix. Schemas bind their methods on first use (`src/zod.ts`): importing the package holds 107k fewer functions and 9 MB less heap. |
 | 2.176.0 | 2026-12-14 | Additive. `client/header-fallback`: `HeaderFallback` and `headerFallbackShows`, the one fallback for a page whose header no host draws; `headerPressed` on the host's standing. The template uses it. |
 | 2.175.1 | 2026-12-12 | Fix. `dist/` marks top-level calls pure (`dev/pure.ts`): a page's bundler drops the schemas it does not use (a page with the client's hooks: 237 KB → 200 KB). |

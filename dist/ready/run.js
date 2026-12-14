@@ -8,7 +8,9 @@ import { PAGE_PATHS, doorsFetch } from '../serve/doors.js';
 import { frameOrigins } from '../serve/origins.js';
 import { fillPage } from '../serve/page.js';
 import { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound } from '../serve/plugin.js';
+import { WORKER_LISTENING, inWorker, stopOnMessage, tellParent } from '../serve/worker.js';
 import { readStamp, readiness } from './stamp.js';
+export { WORKER_LEAVING, WORKER_LISTENING, WORKER_STOP, WORKER_STOPPED, inWorker, } from '../serve/worker.js';
 export { STAMP_FILE, readStamp, readiness } from './stamp.js';
 export { beforeDoors, beforeHandler, beforeInfo } from '../serve/before.js';
 /**
@@ -279,6 +281,7 @@ export async function run(options) {
     port = server.port ?? claimed.port;
     const origin = `http://127.0.0.1:${port}`;
     registerBound(id, origin, dir);
+    tellParent({ type: WORKER_LISTENING, id, port });
     console.log(`${id} serves its built page on ${origin}/app${ready.ok ? ` (${ready.commit.slice(0, 7)})` : ' — refused, see above'}`);
     /*
      * Stopping happens once, whoever asks first. `onStop` may be asynchronous, and a signal waits for
@@ -325,6 +328,12 @@ export async function run(options) {
         })();
         return stopping;
     };
+    /* In a Worker (2.177.0) signals and the exit are the supervisor's process's, not this module's:
+       it is stopped by `kehikot.stop` and answers `kehikot.stopped` (docs/workers.md). */
+    if (inWorker()) {
+        stopOnMessage(id, stop);
+        return { port, origin, ready, stop };
+    }
     for (const signal of ['SIGINT', 'SIGTERM']) {
         process.once(signal, () => {
             void stop().finally(() => process.exit(0));

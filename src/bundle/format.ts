@@ -20,6 +20,19 @@ export const BUNDLE_RUN = 'run.sh'
 export const BUNDLE_PLATFORMS = ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'] as const
 export type BundlePlatform = (typeof BUNDLE_PLATFORMS)[number]
 
+/**
+ * How a host may run a bundle (2.177.0): `worker`, in a Worker of a process it shares with other
+ * modules, or `process`, as its own process. Absent is `process`, so a bundle built before this
+ * runs as it always did. docs/workers.md says what a module promises when it says `worker`.
+ */
+export const BUNDLE_RUNS = ['worker', 'process'] as const
+export type BundleRuns = (typeof BUNDLE_RUNS)[number]
+
+/** How a bundle may be run: what it says, and `process` when it says nothing. Pure. */
+export function runsOf(info: Pick<BundleInfo, 'runs'>): BundleRuns {
+  return info.runs === 'worker' ? 'worker' : 'process'
+}
+
 export interface BundleFile {
   sha256: string
   size: number
@@ -53,6 +66,8 @@ export interface BundleInfo {
   bun: string | null
   /** Null when it runs on any platform; otherwise the only ones it has native code for. */
   platforms: BundlePlatform[] | null
+  /** `worker` when it may share a process, in a Worker (2.177.0). Absent: `process`. */
+  runs?: BundleRuns
   /** Packages carried under `node_modules/`, each with why. Empty for most modules. */
   native: BundleNative[]
   /** Every other file of the bundle, by its relative path. */
@@ -88,6 +103,7 @@ export function bundleInfoOf(value: unknown): { ok: true; info: BundleInfo } | {
   if (v.platforms !== null && (!Array.isArray(v.platforms) || v.platforms.length === 0 || !v.platforms.every((one) => (BUNDLE_PLATFORMS as readonly unknown[]).includes(one)))) {
     return no(`platforms is not null or a list of ${BUNDLE_PLATFORMS.join(', ')}.`)
   }
+  if (v.runs !== undefined && !(BUNDLE_RUNS as readonly unknown[]).includes(v.runs)) return no(`runs is not ${BUNDLE_RUNS.join(' or ')}.`)
   if (!Array.isArray(v.native) || !v.native.every((one) => one && typeof one === 'object' && typeof one.name === 'string' && typeof one.version === 'string' && (one.why === 'native' || one.why === 'declared'))) {
     return no('native is not a list of { name, version, why }.')
   }

@@ -103,6 +103,20 @@ export {
   type ServesOptions,
   type ServesPlugin,
 } from './plugin.js'
+export {
+  WORKER_LEAVING,
+  WORKER_LISTENING,
+  WORKER_STOP,
+  WORKER_STOPPED,
+  inWorker,
+  isStop,
+  type FromWorker,
+  type LeavingStatus,
+  type WorkerLeaving,
+  type WorkerListening,
+  type WorkerStop,
+  type WorkerStopped,
+} from './worker.js'
 
 /* Another module, as this one can learn of it: its manifest and the tools at its door. */
 export {

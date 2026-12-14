@@ -12,6 +12,7 @@ export { hostHasProject, hostIsProjectUrls, hostProject, forgetHostProjects, res
 export { DOOR_PROJECT_SAYS, DOOR_PLACE_SAYS, PLACE_PARAM, placeDefaults, type DoorPlace } from '../door.js';
 export { neighbourPorts, portOf, readRegistration, registerAt, registerNotice, takesOver, registryDir, type Registered, type Registration, } from './registry.js';
 export { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound, serves, type DevServerLike, type HttpServerLike, type ServesOptions, type ServesPlugin, } from './plugin.js';
+export { WORKER_LEAVING, WORKER_LISTENING, WORKER_STOP, WORKER_STOPPED, inWorker, isStop, type FromWorker, type LeavingStatus, type WorkerLeaving, type WorkerListening, type WorkerStop, type WorkerStopped, } from './worker.js';
 export { doorOf, listTools, readNeighbour, readNeighbours, NEIGHBOUR_TIMEOUT_MS, type Neighbour, type NeighbourOptions, } from './neighbours.js';
 export { findService, callServiceTool, fetchService, callerHeaders, vouchCaller, vouchHost, acceptTask, type AcceptTaskOptions, type TaskStarting, type VouchHostOptions, type FoundService, type FindServiceOptions, type CallServiceOptions, type VouchOptions, } from './services.js';
 export { readJourney, readJourneys } from './journeys.js';

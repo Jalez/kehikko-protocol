@@ -1,4 +1,4 @@
-import { type BundleInfo } from './format.js';
+import { type BundleRuns, type BundleInfo } from './format.js';
 /**
  * Build a module's ready-built bundle from its checkout (2.102.0): `kehikot-bundle build`. Bun only
  * (it calls `Bun.build`). Design notes: docs/bundles.md.
@@ -39,6 +39,11 @@ export interface BundleConfig {
     /** `false` (with `why`) keeps the module on the git path: no bundle is made. */
     enabled?: boolean;
     why?: string;
+    /**
+     * `"process"` keeps the bundle in a process of its own, out of a shared one (2.177.0). Default
+     * `"worker"` on a protocol that has `WORKERS_SINCE`: the module keeps docs/workers.md's contract.
+     */
+    runs?: BundleRuns;
 }
 export interface BuildBundleOptions {
     /** The module's checkout, built (`bun run build`) and with its dependencies installed. */
@@ -70,6 +75,23 @@ export type BundleBuilt = {
 };
 /** The first protocol whose `run` serves a bundle's page (it reads the commit from `bundle.json`). */
 export declare const BUNDLES_SINCE = "2.102.0";
+/** The protocol whose `run()` knows it is in a Worker (2.177.0): a bundle on an older one runs as a process. */
+export declare const WORKERS_SINCE = "2.177.0";
+/**
+ * How the bundle says it may be run (2.177.0): `worker` unless the module said `process` or its
+ * `run()` is older than `WORKERS_SINCE`. Pure.
+ */
+export declare function runsFor(config: BundleConfig, protocol: string): {
+    runs: BundleRuns;
+    why: string | null;
+};
+/**
+ * What in a bundled script breaks the Worker contract and can be seen in its text (2.177.0): a
+ * `process.chdir` (Bun throws it in a Worker) and a write to `process.env` (in a shared process,
+ * other modules' code would see it). Each a sentence. Pure; comments and strings may match, which is
+ * only a warning.
+ */
+export declare function workerWarnings(path: string, text: string): string[];
 /**
  * The oldest Bun that bundles a module correctly (2.108.1). Bun 1.4.0's `Bun.build` silently drops
  * code it should keep: bundling this package's own `index.js` leaves 17 KB with `export { agentSetupSettings }`

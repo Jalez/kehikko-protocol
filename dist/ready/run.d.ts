@@ -1,6 +1,7 @@
 import { type Before } from '../serve/before.js';
 import { type DoorsOptions } from '../serve/doors.js';
 import { type Readiness } from './stamp.js';
+export { WORKER_LEAVING, WORKER_LISTENING, WORKER_STOP, WORKER_STOPPED, inWorker, type FromWorker, type LeavingStatus, type WorkerLeaving, type WorkerListening, type WorkerStop, type WorkerStopped, } from '../serve/worker.js';
 export { STAMP_FILE, readStamp, readiness, type Readiness } from './stamp.js';
 export { beforeDoors, beforeHandler, beforeInfo, type Before, type BeforeInfo } from '../serve/before.js';
 /**
@@ -87,6 +88,7 @@ export interface RunOptions<T = unknown> extends Omit<DoorsOptions, 'page'> {
     timeoutMs?: number;
     /**
      * Called once when the process is asked to stop (SIGINT, SIGTERM) or exits: end what it started.
+     * In a Worker (2.177.0), when the supervisor posts `kehikot.stop` instead; awaited the same way.
      * A promise it returns is awaited on a signal (2.18.1), for at most `stopTimeoutMs`, before the
      * process exits: a browser told to close writes its cookies, one killed does not. On a plain exit
      * (`process.exit`, the event loop running dry) nothing can be awaited: it is called and not waited for.
