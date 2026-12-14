@@ -13,3 +13,15 @@
 export declare function launchDir(env?: Record<string, string | undefined>, platform?: string): string;
 /** The launch secret file of the host at `origin` (a loopback origin with a port), or null for anything else. */
 export declare function launchSecretFile(origin: string | null | undefined, env?: Record<string, string | undefined>, platform?: string): string | null;
+/**
+ * The launch key a program carries to the host at `origin` (2.178.0): the secret it was started with
+ * (`KEHIKOT_LAUNCH_SECRET`) when it has one, else the one the host keeps for that origin's port
+ * (`launchSecretFile`) when that file and its folder are this account's alone and it holds a secret;
+ * otherwise null, and the program carries nothing — the compatibility window, as before.
+ *
+ * Why both: a host hands modules the secret in their environment only once it holds callers to it, because a
+ * module holding it fences its own doors (`launched`). Before that, a module that writes its agents' doors
+ * (an agent module) still has to put the key in them, so the doors carry it on the day the host starts asking.
+ * The file is read, never printed; a file someone else could have written is never taken as the key.
+ */
+export declare function launchKeyOf(origin: string | null | undefined, env?: Record<string, string | undefined>, platform?: string): string | null;
