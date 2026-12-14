@@ -1252,12 +1252,31 @@ export declare const methodParams: {
      * tells every container in the project through `context.content`, the caller's included. Whose material and
      * `at` are the host's facts, not params. Report AFTER the write has landed.
      */
-    readonly 'content.changed': z.ZodObject<{
+    readonly 'content.changed': z.ZodEffects<z.ZodObject<{
         epic: z.ZodOptional<z.ZodString>;
+        /**
+         * 2.179.0. `facts` (`NEWS_FACTS`): not this module's material but the place or facts of one of its agent sessions
+         * moved, the session `token` names; the host reads that session's place and facts again once, instead of asking
+         * every session on a clock. A host before 2.179.0 drops both and records an ordinary change.
+         */
+        topic: z.ZodOptional<z.ZodLiteral<"facts">>;
+        token: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         epic?: string | undefined;
+        token?: string | undefined;
+        topic?: "facts" | undefined;
     }, {
         epic?: string | undefined;
+        token?: string | undefined;
+        topic?: "facts" | undefined;
+    }>, {
+        epic?: string | undefined;
+        token?: string | undefined;
+        topic?: "facts" | undefined;
+    }, {
+        epic?: string | undefined;
+        token?: string | undefined;
+        topic?: "facts" | undefined;
     }>;
     /**
      * Ask the host to make ONE edit to an epic's list of parts; answered with `partsSetResult`, which carries the

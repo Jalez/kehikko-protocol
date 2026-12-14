@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.178.1",
+  "version": "2.179.0",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -82,6 +82,10 @@
       "types": "./dist/bundle/index.d.ts",
       "default": "./dist/bundle/index.js"
     },
+    "./check/polling": {
+      "types": "./dist/check/polling.d.ts",
+      "default": "./dist/check/polling.js"
+    },
     "./testing": {
       "types": "./dist/testing/index.d.ts",
       "default": "./dist/testing/index.js"
@@ -104,6 +108,7 @@
     "kehikot-check-serving": "./bin/check-serving.ts",
     "kehikot-check-addresses": "./bin/check-addresses.ts",
     "kehikot-check-copies": "./bin/check-copies.ts",
+    "kehikot-check-polling": "./bin/check-polling.ts",
     "kehikot-bundle": "./bin/bundle.ts"
   },
   "files": [
@@ -144,6 +149,7 @@
     "check:serving": "bun run bin/check-serving.ts",
     "check:addresses": "bun run bin/check-addresses.ts",
     "check:copies": "bun run bin/check-copies.ts",
+    "check:polling": "bun run bin/check-polling.ts",
     "bundle": "bun run bin/bundle.ts"
   },
   "peerDependencies": {

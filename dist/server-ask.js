@@ -83,6 +83,8 @@ export const SERVER_METHODS = [
     'spaces.describe',
     /* 2.161.0: the runs spaces started, at work and waiting: a read of one project, so it names it. Its cancel (`spaces.unqueue`) is a page's only. */
     'spaces.runs',
+    /* 2.179.0: what a module's server says moved. With topic facts the session token names the project; otherwise it names its project. */
+    'content.changed',
 ];
 /**
  * The server methods that are about one project, and so name it. The traffic methods (2.20.0) are

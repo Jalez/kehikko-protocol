@@ -347,6 +347,8 @@ export {
   type KnownProjectsOptions,
   type KnownProjectsTick,
 } from './known-projects.js'
+/* 2.179.0: follow the host's news by topic from a module's server, instead of asking on a clock. */
+export { followNews, newsUrl, sseMessages, type FollowNewsOptions, type NewsFollowState, type NewsFollower } from './news.js'
 /* A question the host is too old for (2.22.0): read it off an `AskedHost`, show the one line. */
 export { hostTooOld, FIT_SAYS, type HostTooOld } from '../fit.js'
 

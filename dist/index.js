@@ -133,6 +133,8 @@ export { AGENT_TASK_CALL_BRIEF_MAX, SERVICE_CALL_OUTCOMES, SERVICE_CALL_SAYS, SE
 export { CONTENT_HOST, CONTENT_STEPS, CONTENT_STEP_STATUS, CONTENT_STEP_RECORD, CONTENT_MESSAGES, contentChangeSchema, contentSignalSchema, contentStamp, } from './content.js';
 /* 2.146.0: news — re-read on a push, never on a timer. See `news.ts`. */
 export { NEWS_COALESCE_MS, NEWS_FOR_METHOD, NEWS_TRACKER, NewsReader, newsStamp } from './news.js';
+/* 2.179.0: the host's own topics, the module→host facts topic, and `/host/news`, the feed for a module's server. */
+export { NEWS_INBOX, NEWS_NOTICES, NEWS_PROJECTS, NEWS_REGISTRY, NEWS_ORCHESTRATION, NEWS_FACTS, NEWS_GLOBAL_TOPICS, NEWS_ALSO_HELD_BY, NEWS_TOPICS, NEWS_PATH, NEWS_SINCE, NEWS_BEAT_MS, NEWS_MOST_TOPICS, NEWS_KEPT, NEWS_SAFETY_MS, newsTopicMethods, newsRevision, newsSeq, newsHelloSchema, newsMovedSchema, newsEvent, newsTopicsOf, } from './news.js';
 export { notificationPayload, callPayload, EXTENSIONS, EXTENSION_NAMES, known, schemaFor, } from './extensions.js';
 export { CITE_STATUSES, CITE_MARKER, parseSource, serialiseSource, uncitable, markersIn, replaceMarkers, normaliseQuote, findQuote, resolveSource, linesOf, } from './citations.js';
 /* The names a module's server and its own page agree on. See `page.ts`. */

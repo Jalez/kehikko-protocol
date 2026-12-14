@@ -17,6 +17,9 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
  * to it, and every other client test builds its own inbox with `makeMailbox`
  * precisely so that it never depends on which of those two happened.
  */
+/* The runtime's own AbortController, before happy-dom puts its own in the global: Bun's fetch takes only its own
+   signal, and the tests of a module's server (`followNews`, 2.179.0) hand it one (`nativeFetch` in v2-179.test.ts). */
+;(globalThis as unknown as { NativeAbortController: typeof AbortController }).NativeAbortController = AbortController
 GlobalRegistrator.register()
 
 /**

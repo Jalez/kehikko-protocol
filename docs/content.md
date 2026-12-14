@@ -157,10 +157,50 @@ with `content.changed` — or `NEWS_TRACKER`, the tracker reading
   moved, at most once per burst (`NEWS_COALESCE_MS`, 50 ms), and not while
   the page is hidden: a hidden page reads once when it is shown, if anything
   moved meanwhile.
+- **A module's server (2.179.0)** follows the same news on `GET /host/news`
+  with `followNews` (`kehikot-module-protocol/serve`): one SSE stream from the
+  module to the host, opened with the module's id and a pass it minted (the
+  host asks the module whether it minted it, as for `/host/server-ask`), each
+  topic held to the methods of it the module declares (`newsTopicMethods`).
+  The host's own topics join the content sources: `inbox`, `notices`,
+  `orchestration`, and, for every project at once, `projects` and `registry`.
+- **The wire.** `event: hello` once (`boot`, `seq`, each topic's revision
+  `<boot>.<n>`), then `event: moved` (`topic`, `rev`, `epic?`, `seq`, `after`)
+  gathered over 50 ms, and `: beat` every 25 s. `after` is the `seq` of the
+  event before it on the same feed: a follower that sees another one missed
+  something and opens the feed again with `since` and `boot`.
+- **Nothing lost silently.** On `since` of the same boot, the host replays the
+  moves after it from a ring of the last `NEWS_KEPT` (512) moves and says
+  `replayed: true`; past the ring, or on a new boot, it says `replayed: false`
+  and the follower reads each topic once. The ring, like the revisions, is in
+  memory only and bounded: nothing is written per move, and a host restart
+  starts a new boot with nothing kept. That is still "no log".
+- **Push is never the only way.** `followNews`, `NewsReader` and `useNews`
+  read on a slow safety clock (`NEWS_SAFETY_MS`, 3 min, on by default). The
+  server follower asks the revisions first (`once=1`, one request): a topic
+  that moved with no news of it reaching the feed is a catch, logged `BUG:`
+  and counted in `state().caught`. A healthy run has none.
+- **An older host** answers `/host/news` with 404; `followNews` then runs
+  `fallback.read` every `fallback.everyMs`, the module's interval from before,
+  on a line with `// kehikot-polling: allow fallback for hosts before 2.179.0`.
+- **Facts go the other way.** A module tells the host that one of its agent
+  sessions' place or facts moved with `content.changed` `{ topic: 'facts',
+  token }`; the host reads that session once, and otherwise only on its
+  10-minute safety net, instead of every minute.
 - `NEWS_FOR_METHOD` names the topic of every method whose answer the host
   pushes news of. `bun run check:polling <module dir>` fails a module whose
   own sources ask one of them on a repeating timer (`setInterval`); a timer
   with a real reason says it on its line: `// kehikot-polling: allow <reason>`.
+- **`check:polling` v2 (2.179.0), report-only.** Every repeating timer —
+  `setInterval(`, a `setTimeout(` whose callback schedules its own function
+  again, `refetchInterval:` — needs `// kehikot-polling: allow <reason>` on its
+  line or the line above, the reason naming the outside source (git, gh, lsof,
+  a transcript, a fallback, a safety net). One that asks a `NEWS_FOR_METHOD`
+  method inside its callback is reported even with a reason. Sources only, not
+  bundles: a file with Bun's `// @bun` banner (after a `#!` line too), a
+  `// node_modules/…` path comment or a bundler helper (`__toESM`,
+  `__accessProp`, …) near its top is read by neither this report nor the rule
+  above. It prints and counts in this release; a later release fails.
 
 #### `contentChangeSchema`
 
