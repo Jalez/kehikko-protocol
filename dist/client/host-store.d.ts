@@ -165,6 +165,13 @@ export interface HostStanding<Kept = unknown> extends HostFields {
     /** Whether the host draws this module's header (1.4.0), or `null` when it did not say. See docs/header.md. */
     drawsHeader: boolean | null;
     /**
+     * 2.176.0. Whether a host has pressed one of this page's header items since it loaded (a press in
+     * the footer does not count). Only a host that draws the header sends one, so it settles
+     * `drawsHeader: null`; `headerFallbackShows` (`client/header-fallback`) reads it. Optional so a
+     * standing made by hand in a test need not say it: absent is `false`.
+     */
+    headerPressed?: boolean;
+    /**
      * 2.38.0. Whether the host draws this module's declared footer, or `null` when it did not say (a host
      * before 2.38.0, which does not). Declare a footer and draw none of your own only when this is `true`.
      * See docs/footer.md.

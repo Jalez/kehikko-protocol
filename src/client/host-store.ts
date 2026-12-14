@@ -208,6 +208,13 @@ export interface HostStanding<Kept = unknown> extends HostFields {
   /** Whether the host draws this module's header (1.4.0), or `null` when it did not say. See docs/header.md. */
   drawsHeader: boolean | null
   /**
+   * 2.176.0. Whether a host has pressed one of this page's header items since it loaded (a press in
+   * the footer does not count). Only a host that draws the header sends one, so it settles
+   * `drawsHeader: null`; `headerFallbackShows` (`client/header-fallback`) reads it. Optional so a
+   * standing made by hand in a test need not say it: absent is `false`.
+   */
+  headerPressed?: boolean
+  /**
    * 2.38.0. Whether the host draws this module's declared footer, or `null` when it did not say (a host
    * before 2.38.0, which does not). Declare a footer and draw none of your own only when this is `true`.
    * See docs/footer.md.
@@ -386,7 +393,7 @@ export function hostStore<Kept = unknown>(
   const relays = new Set<PointerTarget>()
   const relayStops = new Map<PointerTarget, () => void>()
 
-  let standing: HostStanding<Kept> = { where: 'listening', context: null, ...hostFields(null), theme: pageTheme() ?? 'light', kept: null, answers: null, drawsHeader: null, drawsFooter: null, hostCarries: null, footerKinds: null, covered: NOT_COVERED, visible: true }
+  let standing: HostStanding<Kept> = { where: 'listening', context: null, ...hostFields(null), theme: pageTheme() ?? 'light', kept: null, answers: null, drawsHeader: null, headerPressed: false, drawsFooter: null, hostCarries: null, footerKinds: null, covered: NOT_COVERED, visible: true }
   const hearers = new Set<() => void>()
   let live: Connection | null = null
   let stopped = false
@@ -622,7 +629,16 @@ export function hostStore<Kept = unknown>(
             if (!stopped) events.onInbox?.(signal)
           },
           /* Only when the page takes presses: without a listener the connection answers for it. */
-          ...(events.onPress ? { onPress: (press) => (stopped ? false : events.onPress!(press)) } : {}),
+          ...(events.onPress
+            ? {
+                onPress: (press) => {
+                  if (stopped) return false
+                  /* 2.176.0. A header press proves the host draws the header (`headerPressed`). */
+                  if (press.place !== 'footer' && !standing.headerPressed) change({ headerPressed: true })
+                  return events.onPress!(press)
+                },
+              }
+            : {}),
           /* 2.69.0. Only when the page searches itself: without a listener the client searches the page. */
           ...(events.onFind ? { onFind: (query, ask) => (stopped ? undefined : events.onFind!(query, ask)) } : {}),
         },

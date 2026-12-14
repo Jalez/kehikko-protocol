@@ -11,6 +11,26 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.176.0 — 2026-12-14
+
+Kind: feature
+
+- **One header fallback.** `kehikot-module-protocol/client/header-fallback`: `HeaderFallback`, the page's own
+  control for its declared header items where no host draws them, and `headerFallbackShows(host)`, the one rule
+  for when (docs/header.md, "When the host does not draw it"): unhosted, yes; still listening, not yet; a host
+  that says `drawsHeader`, the opposite of what it says; a host that says nothing, until its first header press.
+  ONE "⋯" control, 20×16 px, that takes no row (fits 380, 280, 200 px and folded); behind it View, Go, Run in
+  the host's order, item and option groups as headings, a confirmed run armed by the first press, more than
+  four options as a select, every string as text. Drawn with the module's Tailwind (`@source` this package's
+  `dist/client`). Replaces two hand copies: the template's `components/header-menus.tsx` (twelve modules;
+  drawn only unhosted, so a framed page on a host that draws no header had no controls) and
+  `header-fallback.tsx` (eight modules; this rule, the press remembered in `localStorage`).
+- **`headerPressed`** on the host's standing (`useHost()`, `hostStore().get()`): whether a host has pressed one
+  of the page's header items since it loaded (a footer press does not count). Optional in the type; absent is
+  `false`.
+- **The template** (`kehikot-create`) draws its header items with `HeaderFallback` and reads `dist/client` as a
+  Tailwind source; `components/header-menus.tsx` is gone from it.
+
 ## 2.175.1 — 2026-12-12
 
 Kind: fix

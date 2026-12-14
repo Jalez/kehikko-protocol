@@ -98,6 +98,7 @@ And behind subpaths, which are not shapes and say so:
 | `kehikot-module-protocol/client/react` | `useHost`, `Cover` and `coverFor`, and `useFocus` (0.34.0), the parts focus as one value. Optional; `react` is an optional peer dependency and `client` does not import it. |
 | `kehikot-module-protocol/client/mount` | `mountPage` (2.70.0): the page in `StrictMode` inside `ReportErrors`. Needs `react-dom`, an optional peer dependency. |
 | `kehikot-module-protocol/proposals`, `kehikot-module-protocol/proposals/store`, `kehikot-module-protocol/client/proposals` | Proposed changes to a text a module keeps (2.71.0): the model (`Proposal`, `file`, `measure`, `apply`, `decide`, `hunksOf`), a module's site (`fileProposal`, `decideProposal`, `withdrawProposal`) and the four MCP tools (`proposalTools`, `answerProposalTool`); the book in `<project>/.kehikot/<module>/proposals/` (`fileKeeper`, `textFiles`); and `ProposalView`, `ProposalList`, `useProposalWalk`, `proposalsFooter` for the page, built from shadcn/ui. See [proposals](docs/proposals.md). |
+| `kehikot-module-protocol/client/header-fallback` | The page's own header control where no host draws it (2.176.0): `HeaderFallback`, one "⋯" with the declared items behind it, and `headerFallbackShows`, the one rule for when (docs/header.md). Needs `react`; drawn with the module's Tailwind (`@source` this package's `dist/client`). |
 | `kehikot-module-protocol/client/ui` | shadcn/ui, vendored once (2.72.0): `Button`, `Badge`, `Textarea`, `Tooltip`, `ScrollArea`, `Separator`, `Collapsible`, `Empty`, `Item` and `Kbd` (2.154.0) and `cn`, shadcn's standard sources on Radix, with the class names and CSS variables a module's own `components/ui` uses. A module's Tailwind reads `dist/client` as a source. |
 | `kehikot-module-protocol/client/ui/chart` | shadcn/ui's chart, vendored once (2.78.0): `ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`, `ChartConfig`, on Recharts 3 (an optional peer, needed only here); and `useTip`/`showTip`/`hideTip`, one chart tooltip on the page at a time that never sticks when the pointer leaves the frame. |
 
@@ -228,6 +229,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.176.0 | 2026-12-14 | Additive. `client/header-fallback`: `HeaderFallback` and `headerFallbackShows`, the one fallback for a page whose header no host draws; `headerPressed` on the host's standing. The template uses it. |
 | 2.175.1 | 2026-12-12 | Fix. `dist/` marks top-level calls pure (`dev/pure.ts`): a page's bundler drops the schemas it does not use (a page with the client's hooks: 237 KB → 200 KB). |
 | 2.175.0 | 2026-12-11 | Additive. `bumpFor` and friends: one semver rule for every release (while 0.x a feature moves the minor); `kindHint` warns at a feature filed as a fix. |
 | 2.174.0 | 2026-12-11 | Additive. `messages.send { key }` and `messageSendResult.repeated`: a message sent again with its key is not sent twice; forwarders make one and ask once more. |

@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.175.1",
+  "version": "2.176.0",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -53,6 +53,10 @@
     "./client/proposals": {
       "types": "./dist/client/proposals.d.ts",
       "default": "./dist/client/proposals.js"
+    },
+    "./client/header-fallback": {
+      "types": "./dist/client/header-fallback.d.ts",
+      "default": "./dist/client/header-fallback.js"
     },
     "./client/ui": {
       "types": "./dist/client/ui/index.d.ts",

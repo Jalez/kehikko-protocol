@@ -151,30 +151,47 @@ useEffect(() => host.header(items), [host.header, pane, auto, sections, compilin
 
 Slides follows the same lines: Edit / Preview is a switch; the decks are a Go item; Present, Presenter view, Export PDF and History are Run items. Presenter is a run, not a view: it opens another window. A Go item over the slides themselves would say `tool: 'show_slide'`.
 
-## Unhosted: the template's copy
+## When the host does not draw it (2.176.0)
 
-A page opened on its own port has no host to draw anything. `template/src/components/header-menus.tsx` is the one copy of the menus for that case: it takes the same `items` and calls the same handler the host's presses reach.
+A page opened on its own port has no host to draw anything, and a host may frame a page and draw no
+header. For both, the page draws its declared items itself, with the protocol's one control:
 
 ```tsx
-{host.where === 'unhosted' ? <HeaderMenus items={items} onPress={press} /> : null}
+import { HeaderFallback } from 'kehikot-module-protocol/client/header-fallback'
+
+<HeaderFallback host={host} items={items} onPress={press} className="absolute top-1 right-1" />
 ```
 
-It is a copy and not an export because the protocol package has no Radix and no Tailwind; a module made with `kehikot-create` gets the file, and an older module copies it.
+`host` is `useHost()` (or anything with its `where`, `drawsHeader` and `headerPressed`); `items` the
+list declared with `host.header(items)`; `onPress` the handler the host's presses reach, so a press
+here does what a press there does. It is ONE "⋯" control, twenty pixels by sixteen, where it takes
+no row, so it fits a container of any width and a folded one: the module places it (`className`)
+at the end of a line it already has, or over a corner. Behind it are the items in the host's
+menus' order (View, Go, Run), with item and option groups as headings; a confirmed run is armed by
+the first press; more than four options are a native select. Every string is text, never markup.
+It is drawn with the module's Tailwind: the module's CSS needs
+`@source "../node_modules/kehikot-module-protocol/dist/client";`.
 
-## Does the host draw it? (1.4.0)
+### Does the host draw it? (1.4.0) The rule, written once
 
-A module that draws a "⋯" control of its own, for a host that does not draw headers, has until now
-had to guess. The greeting says: `hello.header` is `true` when the host draws the module's header,
-`false` when it does not, and absent from a host before 1.4.0. In the client it is
-`useHost().drawsHeader` (and `facts.header` in `onHello`): `boolean | null`.
+The greeting says: `hello.header` is `true` when the host draws the module's header, `false` when
+it does not, and absent from a host before 1.4.0. In the client it is `useHost().drawsHeader` (and
+`facts.header` in `onHello`): `boolean | null`. `headerFallbackShows(host)` is the rule, and
+`HeaderFallback` draws itself only when it says so:
 
-The rule, written once:
+- `where === 'unhosted'` (nobody frames the page): draw it.
+- `where === 'listening'` (no greeting yet, at most `GREETING_GRACE_MS`): not yet. A framed page
+  would flash it; an unframed one turns `unhosted` within the grace.
+- `drawsHeader === true`: do not draw it. The host has menus.
+- `drawsHeader === false`: draw it, as in an unhosted page.
+- `drawsHeader === null` (a host before 1.4.0): draw it until the first header press
+  (`headerPressed`, 2.176.0, set by the client): a press arriving proves the host draws the header.
+  Kept for the page's life, not across loads.
 
-- `drawsHeader === true`: draw no fallback control. The host has menus.
-- `drawsHeader === false`: draw the module's own control, as in an unhosted page.
-- `drawsHeader === null` (an older host, or no greeting yet): what Paper and Slides do today —
-  show the "⋯" fallback, and **hide it after the first `kehikot.press`**: a press arriving proves
-  the host draws the header. Keep it hidden for the session.
+Before 2.176.0 this was copied by hand, two ways: the template's `components/header-menus.tsx` (the
+host's three menus, drawn only when `unhosted`, so a framed page on a host that draws no header had
+no controls at all), and a "⋯" `header-fallback.tsx` in eight modules (this rule, with the press
+remembered in `localStorage`). Both are replaced by this.
 
 A module may declare its header whichever way it draws; the host that does not draw it drops it.
 

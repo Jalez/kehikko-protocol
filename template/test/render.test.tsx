@@ -10,6 +10,7 @@ afterEach(cleanup)
 function host(over: Partial<Host> = {}): Host {
   return {
     where: 'hosted',
+    drawsHeader: true,
     project: 'Thesis',
     projectPath: '/work/thesis',
     epic: 'write-chapter-two',
@@ -56,12 +57,15 @@ describe('the screen', () => {
     }
   })
 
-  test('alone, the page draws its own header items; hosted, the host does', () => {
+  test('alone, or on a host that draws no header, the page draws its own header items; else the host does', () => {
     render(<Screen host={host({ where: 'unhosted' })} api={fakeApi(null)} />)
-    expect(screen.getByRole('button', { name: /View/ })).toBeDefined()
+    expect(screen.getByRole('button', { name: /^Menu/ })).toBeDefined()
+    cleanup()
+    render(<Screen host={host({ drawsHeader: false })} api={fakeApi(null)} />)
+    expect(screen.getByRole('button', { name: /^Menu/ })).toBeDefined()
     cleanup()
     render(<Screen host={host()} api={fakeApi(null)} />)
-    expect(screen.queryByRole('button', { name: /View/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Menu/ })).toBeNull()
   })
 
   test('the toggle it declares decides whether what the host said is drawn', () => {
