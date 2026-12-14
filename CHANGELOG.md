@@ -11,6 +11,42 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.179.0 — 2026-12-14
+
+Kind: feature
+
+- **One change feed, by topic, for module servers as well as pages.** `GET /host/news?module=&pass=&topics=&project=`
+  (`NEWS_PATH`): an SSE stream from a module's server to the host, behind the same pass as `/host/server-ask`, each
+  topic held to the methods of it the module declares (`newsTopicMethods`). It sends `event: hello` (`newsHelloSchema`:
+  `boot`, `seq`, the revision of every topic asked for), then `event: moved` (`newsMovedSchema`: `topic`, `rev`, `epic?`,
+  `seq`, `after`) gathered over `NEWS_COALESCE_MS`, and `: beat` every `NEWS_BEAT_MS` (25 s). `once=1` answers the hello
+  as JSON.
+- **Nothing lost silently.** Every `moved` carries the host's `seq` and the `after` it follows on that feed; a gap, or a
+  reconnect, opens the feed again with `since`/`boot`, and the host replays from a ring of the last `NEWS_KEPT` (512)
+  moves in memory, or says `replayed: false` and every topic is read once. A new `boot` (a host restart) reads every
+  topic once. Revisions and the ring are memory only; nothing is written per move.
+- **`followNews({ module, topics, project, onMoved, fallback })`** (`kehikot-module-protocol/serve`): follows the feed,
+  reconnects with backoff (500 ms doubling to 30 s) on a drop or a silent feed (2 × the beat), replays or reads each
+  topic once, and on a host before 2.179.0 (a 404) runs `fallback.read` every `fallback.everyMs`. A **safety net** reads
+  every topic every `safetyMs` (`NEWS_SAFETY_MS`, 3 min, on by default) after asking the revisions once; a revision
+  that moved with no news of it is a catch, logged as `BUG:` and counted (`state().caught`). `state()` says the mode,
+  boot, seq, reconnects, gaps, replays and catches.
+- **New topics:** `NEWS_INBOX`, `NEWS_NOTICES`, `NEWS_PROJECTS`, `NEWS_REGISTRY`, `NEWS_ORCHESTRATION`
+  (`NEWS_GLOBAL_TOPICS`: projects and registry hold for every project), and `NEWS_TOPICS`. `NEWS_FOR_METHOD` gains
+  `projects.mine`, `inbox.read`, `inbox.log`, `inbox.adoption`, `inbox.notices` and `notices.read`;
+  `NEWS_ALSO_HELD_BY` holds `orchestration` to `spaces.runs`/`spaces.states`, and leaves `registry` open.
+- **Module → host facts:** `content.changed` takes `topic: 'facts'` with a session `token` (`NEWS_FACTS`): the place
+  or facts of one of the module's agent sessions moved, so the host reads that session once instead of on a clock.
+  `content.changed` is a server method too (`SERVER_METHODS`, since 2.179.0). A host before it drops both fields.
+- **`NewsReader` and `useNews` read on a safety clock too** (`safetyMs`, default `NEWS_SAFETY_MS`; `0` turns it off),
+  and a hidden page reads once when shown if that clock ran out meanwhile.
+- **`check:polling` v2, report-only.** Every repeating timer — `setInterval(`, a `setTimeout(` whose callback schedules
+  its own function again, `refetchInterval:` — needs `// kehikot-polling: allow <reason>` on its line or the line above;
+  one that asks a `NEWS_FOR_METHOD` method inside its callback is reported even with one (`pollingTimers`,
+  `PollingCheck.timers`). It is printed with a count and never fails in this release; built bundles (`// @bun`) are not
+  read. `bun run check:polling` is a script, `kehikot-check-polling` a bin, and `kehikot-module-protocol/check/polling`
+  an export, so a host can run it over its own sources and its modules'.
+
 ## 2.178.1 — 2026-12-14
 
 Kind: fix

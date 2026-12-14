@@ -44,6 +44,7 @@ export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, type TypedOptions, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, type DeliveryState, type MessageToolDefinition, } from '../agent-messages.js';
 export { callService, relayServiceCall, type CallThroughHostOptions, type Relayed, type RelayOptions } from './service-call.js';
 export { watchKnownProjects, KNOWN_PROJECTS_EVERY_MS, KNOWN_PROJECTS_RETRY_MS, type KnownProjects, type KnownProjectsOptions, type KnownProjectsTick, } from './known-projects.js';
+export { followNews, newsUrl, sseMessages, type FollowNewsOptions, type NewsFollowState, type NewsFollower } from './news.js';
 export { hostTooOld, FIT_SAYS, type HostTooOld } from '../fit.js';
 export { trafficNotes, TRAFFIC_FLUSH_MS, TRAFFIC_PENDING, type TrafficNotes, type TrafficNotesOptions, type TrafficCallSaid, } from './traffic.js';
 export { trafficTarget, trafficPath, trafficCommand } from '../traffic.js';

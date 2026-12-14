@@ -67,6 +67,8 @@ export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTIN
 export { callService, relayServiceCall } from './service-call.js';
 /* The projects this module keeps something in, asked at start and on a slow clock, each handed to its own `know` (2.76.0). */
 export { watchKnownProjects, KNOWN_PROJECTS_EVERY_MS, KNOWN_PROJECTS_RETRY_MS, } from './known-projects.js';
+/* 2.179.0: follow the host's news by topic from a module's server, instead of asking on a clock. */
+export { followNews, newsUrl, sseMessages } from './news.js';
 /* A question the host is too old for (2.22.0): read it off an `AskedHost`, show the one line. */
 export { hostTooOld, FIT_SAYS } from '../fit.js';
 /* A module's server noting its own calls, with their reasons, in the host's record of traffic (2.20.0). */

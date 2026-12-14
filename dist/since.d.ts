@@ -170,6 +170,7 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'spaces.describe': "2.159.0";
     readonly 'spaces.runs': "2.161.0";
     readonly 'messages.peek': "2.163.0";
+    readonly 'content.changed': "2.179.0";
 };
 /**
  * The manifest declarations a host has to know to do what the module asks, and the version that
@@ -552,6 +553,7 @@ export declare const SINCE: {
         readonly 'spaces.describe': "2.159.0";
         readonly 'spaces.runs': "2.161.0";
         readonly 'messages.peek': "2.163.0";
+        readonly 'content.changed': "2.179.0";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "1.1.0";

@@ -1,7 +1,10 @@
 import { resolve } from 'node:path';
 import { NEWS_FOR_METHOD } from '../news.js';
 import { sourcesOf } from './parts.js';
+/* 2.179.0: what a host reads a module's sources with, so it holds its own and its modules' timers to the same rule. */
+export { sourcesOf };
 const ALLOW = /kehikot-polling:\s*allow\s+\S/;
+const REASON = /kehikot-polling:\s*allow\s+(.+?)\s*(?:\*\/)?\s*$/;
 /** How many calls deep a timer's callback is followed through the functions of its own file. */
 export const REACH = 3;
 /** The methods with a topic a file asks for inside a repeating timer's callback with no allowance. Pure. */
@@ -18,10 +21,66 @@ export function pollsForNews(text) {
     }
     return Object.keys(NEWS_FOR_METHOD).filter((method) => asked.has(method));
 }
+/**
+ * 2.179.0, check:polling v2: every repeating timer in one file, judged. A timer repeats when it is a `setInterval(`, a
+ * `setTimeout(` whose callback calls (`REACH` deep) the function the `setTimeout` is written in, or `refetchInterval:`
+ * with a value other than `false`. Each needs `// kehikot-polling: allow <reason>` on its line or the line above; one
+ * that asks a `NEWS_FOR_METHOD` method inside its callback is reported even with it. Answers only what is reported. Pure.
+ */
+export function pollingTimers(path, text) {
+    if (isBundle(text))
+        return [];
+    const said = text.split('\n');
+    const code = withoutComments(text);
+    const ranges = functionRanges(code);
+    const out = [];
+    const reasonAt = (line) => {
+        for (const at of [line, line - 1]) {
+            const found = (said[at] ?? '').match(REASON);
+            if (found)
+                return found[1].trim();
+        }
+        return undefined;
+    };
+    const judge = (kind, at, callback) => {
+        const line = code.slice(0, at).split('\n').length - 1;
+        const reason = reasonAt(line);
+        const methods = callback === null ? [] : Object.keys(NEWS_FOR_METHOD).filter((method) => reachedFrom(code, callback).some((body) => quotes(body, method)));
+        if (methods.length)
+            out.push({ path, line: line + 1, kind, why: 'news', methods, ...(reason ? { reason } : {}) });
+        else if (!reason)
+            out.push({ path, line: line + 1, kind, why: 'unsaid' });
+    };
+    for (const found of code.matchAll(/\bsetInterval\s*\(/g)) {
+        const start = (found.index ?? 0) + found[0].length;
+        judge('interval', found.index ?? 0, code.slice(start, argumentEnd(code, start)));
+    }
+    for (const found of code.matchAll(/\bsetTimeout\s*\(/g)) {
+        const at = found.index ?? 0;
+        const start = at + found[0].length;
+        const callback = code.slice(start, argumentEnd(code, start));
+        const inside = ranges.filter((range) => range.start <= at && at < range.end).sort((a, b) => a.end - a.start - (b.end - b.start))[0];
+        if (!inside)
+            continue;
+        const reached = reachedNames(code, callback);
+        if (!reached.has(inside.name))
+            continue;
+        judge('rearm', at, callback);
+    }
+    for (const found of code.matchAll(/\brefetchInterval\s*:(?!\s*false\b)/g))
+        judge('refetch', found.index ?? 0, null);
+    return out.sort((a, b) => a.line - b.line);
+}
+/** A built bundle, not a source: Bun's banner, or a file too big to be written by hand. */
+function isBundle(text) {
+    return text.startsWith('// @bun') || text.length > 2_000_000;
+}
 /** The checks on what was read. Pure. */
 export function checkPollingSources(module, sources) {
     const failures = [];
+    const timers = [];
     for (const { path, text } of sources) {
+        timers.push(...pollingTimers(path, text));
         const methods = pollsForNews(text);
         if (!methods.length)
             continue;
@@ -29,18 +88,28 @@ export function checkPollingSources(module, sources) {
         failures.push(`${path}: asks ${methods.join(', ')} on a repeating timer, but the host pushes news of it (topic ${topics.join(', ')}). `
             + 'Re-read when newsStamp moves (NewsReader, or useNews from kehikot-module-protocol/client/react), or say why on the timer’s line: // kehikot-polling: allow <reason>.');
     }
-    return { module, failures };
+    return { module, failures, timers };
 }
 /** One module directory, read and checked. */
 export function checkModulePolling(dir) {
     const at = resolve(dir);
     return checkPollingSources(at, sourcesOf(at));
 }
-/** What a person is told. */
+/** What a person is told. The v2 report (`timers`) follows, said as report-only. */
 export function saidPolling(check) {
-    if (!check.failures.length)
-        return `${check.module}: re-reads on news, not on a timer.`;
-    return [`${check.module}: FAILS check:polling`, ...check.failures.map((failure) => `  - ${failure}`)].join('\n');
+    const head = !check.failures.length
+        ? [`${check.module}: re-reads on news, not on a timer.`]
+        : [`${check.module}: FAILS check:polling`, ...check.failures.map((failure) => `  - ${failure}`)];
+    if (!check.timers.length)
+        return head.join('\n');
+    return [...head, `  check:polling v2 (report-only, 2.179.0): ${check.timers.length} repeating timer${check.timers.length === 1 ? '' : 's'} to answer for`, ...check.timers.map((timer) => `    ${saidTimer(timer)}`)].join('\n');
+}
+/** One reported timer, on one line. */
+export function saidTimer(timer) {
+    const what = timer.kind === 'interval' ? 'setInterval' : timer.kind === 'rearm' ? 'setTimeout that schedules itself again' : 'refetchInterval';
+    if (timer.why === 'news')
+        return `${timer.path}:${timer.line}: ${what} asks ${timer.methods.join(', ')} inside it; the host pushes news of that — follow the topic (followNews, useNews), whatever the reason${timer.reason ? ` ("${timer.reason}")` : ''}`;
+    return `${timer.path}:${timer.line}: ${what} with no reason — say why on its line: // kehikot-polling: allow <reason>`;
 }
 /** Comments out, so a sentence about `messages.mine` is not a call. Lines are kept where they were, so a line's allowance is read beside it. */
 function withoutComments(text) {
@@ -59,6 +128,48 @@ function timerCallbacks(code, said) {
         callbacks.push(code.slice(start, argumentEnd(code, start)));
     }
     return callbacks;
+}
+/** The names a callback reaches through the functions of its file, `REACH` calls deep. */
+function reachedNames(code, callback) {
+    const names = new Set();
+    let edge = [callback];
+    for (let depth = 0; depth < REACH && edge.length; depth++) {
+        const next = [];
+        for (const body of edge) {
+            for (const name of calledNames(body)) {
+                if (names.has(name))
+                    continue;
+                names.add(name);
+                next.push(...definitionsOf(code, name));
+            }
+        }
+        edge = next;
+    }
+    return names;
+}
+/** Where each named function of a file starts and ends: `function name(…) {…}`, `name = (…) => {…}` or `function`, a method `name(…) {…}`. */
+function functionRanges(code) {
+    const out = [];
+    for (const found of code.matchAll(/\bfunction\b\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/g)) {
+        const open = code.indexOf('{', argumentEnd(code, (found.index ?? 0) + found[0].length));
+        if (open >= 0)
+            out.push({ name: found[1], start: open, end: blockEnd(code, open) });
+    }
+    for (const found of code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=(?![=>])\s*(?:async\s*)?(?:function\b[^{]*|\([^)]*\)\s*(?::[^=]+)?=>\s*|[A-Za-z_$][\w$]*\s*=>\s*)\{/g)) {
+        const open = (found.index ?? 0) + found[0].length - 1;
+        out.push({ name: found[1], start: open, end: blockEnd(code, open) });
+    }
+    for (const found of code.matchAll(/^[ \t]*(?:(?:public|private|protected|static|async|override)\s+)*#?([A-Za-z_$][\w$]*)\s*\(/gm)) {
+        if (NOT_NAMES.has(found[1]))
+            continue;
+        const close = argumentEnd(code, (found.index ?? 0) + found[0].length);
+        const after = code.slice(close + 1).match(/^\s*(?::[^{;\n]*)?\{/);
+        if (!after)
+            continue;
+        const open = close + 1 + after[0].length - 1;
+        out.push({ name: found[1], start: open, end: blockEnd(code, open) });
+    }
+    return out;
 }
 /** The callback and the bodies of the functions of this file it reaches, `REACH` calls deep. */
 function reachedFrom(code, callback) {
@@ -89,7 +200,7 @@ function calledNames(code) {
     const named = code.match(/^\s*(?:this\.)?([A-Za-z_$][\w$]*)\s*(?:\.bind\s*\(|$)/);
     if (named && !NOT_NAMES.has(named[1]))
         names.add(named[1]);
-    for (const found of code.matchAll(/(?:\bthis\.|(?<![.\w$]))([A-Za-z_$][\w$]*)\s*\(/g)) {
+    for (const found of code.matchAll(/(?:\bthis\.#?|(?<![.\w$#]))([A-Za-z_$][\w$]*)\s*\(/g)) {
         if (!NOT_NAMES.has(found[1]))
             names.add(found[1]);
     }
@@ -108,7 +219,7 @@ function definitionsOf(code, name) {
         const start = (found.index ?? 0) + found[0].length;
         bodies.push(code.slice(start, expressionEnd(code, start)));
     }
-    for (const found of code.matchAll(new RegExp(`^[ \\t]*(?:(?:public|private|protected|static|async|override|get)\\s+)*${escaped}\\s*\\(`, 'gm'))) {
+    for (const found of code.matchAll(new RegExp(`^[ \\t]*(?:(?:public|private|protected|static|async|override|get)\\s+)*#?${escaped}\\s*\\(`, 'gm'))) {
         const close = argumentEnd(code, (found.index ?? 0) + found[0].length);
         const after = code.slice(close + 1).match(/^\s*(?::[^{;\n]*)?\{/);
         if (!after)

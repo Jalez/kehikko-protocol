@@ -178,6 +178,7 @@ export const SERVER_METHOD_SINCE = {
   'spaces.describe': '2.159.0',
   'spaces.runs': '2.161.0',
   'messages.peek': '2.163.0',
+  'content.changed': '2.179.0',
 } as const satisfies Record<ServerMethod, string>
 
 /**

@@ -726,7 +726,18 @@ export const methodParams = {
    * tells every container in the project through `context.content`, the caller's included. Whose material and
    * `at` are the host's facts, not params. Report AFTER the write has landed.
    */
-  'content.changed': z.object({ epic: epic.optional() }),
+  'content.changed': z
+    .object({
+      epic: epic.optional(),
+      /**
+       * 2.179.0. `facts` (`NEWS_FACTS`): not this module's material but the place or facts of one of its agent sessions
+       * moved, the session `token` names; the host reads that session's place and facts again once, instead of asking
+       * every session on a clock. A host before 2.179.0 drops both and records an ordinary change.
+       */
+      topic: z.literal('facts').optional(),
+      token: z.string().regex(/^[A-Za-z0-9_-]{22,64}$/).optional(),
+    })
+    .refine((said) => (said.topic === 'facts') === (said.token !== undefined), { message: 'topic facts goes with the session token, and a token only with it', path: ['token'] }),
   /**
    * Ask the host to make ONE edit to an epic's list of parts; answered with `partsSetResult`, which carries the
    * list as it then stands. Exactly one of `add`, `rename`, `move`, `remove`. `epic` is required: the edit is

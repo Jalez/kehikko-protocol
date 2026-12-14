@@ -146,6 +146,8 @@ export interface ServerAnswers {
   'tasks.report': TasksReportResult
   /** 2.110.0. What the host did with a held restart released. */
   'restart.release': RestartReleaseResult
+  /** 2.179.0. That the host took what a module's server said moved. */
+  'content.changed': Record<string, unknown>
 }
 
 /**
