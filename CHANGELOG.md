@@ -11,6 +11,20 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.181.0 — 2026-12-14
+
+Kind: feature
+
+- **check:copies counts the copied lines, with no cutoff.** Beside the count (unchanged), `kehikot-check-copies` reports
+  the copied lines: every run of 8 (`COPIED_RUN`) or more consecutive normalized lines that another module also has
+  is a copy, and each of its lines is counted once, except at the run's first occurrence (modules in the record's
+  order, then files, then lines). There is no 0.85 gate, so a body that crosses the similarity line no longer adds or
+  takes away hundreds of lines at once, and lines a module has only on its own never count. Same input, same number.
+  `copiedLines` is the work; every group says its `copied` too, and `copiedFiles` says where they are.
+- **The kit records both, and the check holds both.** `copies.json` takes `copied` beside `count`. The check fails
+  when either is above its record and names which one (`copiesAbove`). A record without `copied` holds the count
+  only, as before. `--json` prints the result as JSON (`copiesJson`).
+
 ## 2.180.0 — 2026-12-14
 
 Kind: feature

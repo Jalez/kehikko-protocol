@@ -22,6 +22,18 @@
  *   or a top-level `name`, each with its `reason`). The check fails when the count is above the
  *   recorded one, and says so when it is below, so the record can come down with the change that
  *   lowered it.
+ * - **The copied lines** (2.181.0): a second number beside the count, with no similarity cutoff. A near
+ *   group exists only at 0.85 or more, so a body at 0.84 counts nothing and one more matching line can
+ *   bring hundreds into the count at once (and take them out again): a change that removes copied lines
+ *   can be hidden by another body crossing the line. The copied lines are found by aligning the files of
+ *   different modules: every run of 8 (`COPIED_RUN`) or more consecutive normalized lines (a file's
+ *   bodies, in order, so comments, blank lines and imports never break a run) that also occurs in another
+ *   module is a copy, and every line of a copy is counted once — except at the run's first occurrence. The
+ *   first occurrence is the earliest in a fixed order: modules as the record lists them, then each
+ *   module's files by path, then by line. So the same input gives the same number, a line counts once
+ *   however many copies cover it, and the original of each copy is never counted. Allowed bodies take no
+ *   part. The kit records it too (`copies.json`: `copied`), and the check fails when either number is
+ *   above its record, naming which.
  *
  * Tests count too: a test of a copy is a copy. Node-only; it reads files and writes nothing.
  */
@@ -29,6 +41,8 @@
 export interface CopiesRecord {
     modules: string[];
     count: number;
+    /** The copied lines the modules may hold at most (2.181.0); absent in an older record, which holds the count only. */
+    copied?: number;
     allow: CopyAllowance[];
 }
 /** A body that may stay copied: by its hash (exactly that body) or its top-level name (every body of that name). */
@@ -54,19 +68,33 @@ export interface Body {
 export interface CopyGroup {
     kind: 'exact' | 'near';
     bodies: Body[];
+    /** What the group adds to the count: an exact group's lines times one less than its copies, a near group's variants but the longest. */
     redundant: number;
+    /** How many of its bodies' lines are copied lines (the cutoff-free count, `copiedLines`); a line copied from outside the group counts here too. */
+    copied: number;
 }
 export interface CopiesFound {
     groups: CopyGroup[];
     exact: number;
     near: number;
     count: number;
+    /** The copied lines: lines in a run of `COPIED_RUN` or more that another module also has, beyond the run's first occurrence. */
+    copied: number;
+    /** Where the copied lines are, by file, most first. */
+    copiedFiles: {
+        module: string;
+        path: string;
+        lines: number;
+        copied: number;
+    }[];
     /** Groups the allowance kept out of the count. */
     allowed: number;
 }
 export declare const EXACT_LINES = 8;
 export declare const NEAR_LINES = 30;
 export declare const NEAR_SIMILARITY = 0.85;
+/** The shortest run of matching lines that is a copied line's (2.181.0). */
+export declare const COPIED_RUN = 8;
 /** The program a module's repository is named for: `claude` for `Jalez/kehikko-claude`. */
 export declare function programOf(repo: string): string;
 /** The top-level bodies of one file, normalized; `programs` are the names that read as one placeholder. Pure. */
@@ -83,6 +111,16 @@ export declare function moduleBodies(modules: readonly {
         text: string;
     }[];
 }[], programs: readonly string[]): Body[];
+/**
+ * The copied lines of bodies (2.181.0): each file is its bodies' lines in order; every window of `run`
+ * consecutive lines that occurs in two or more modules marks its lines copied, at every occurrence but the
+ * first (modules, then files, in the order given; lines in order). A line is counted once, however many
+ * windows cover it. The result per body is in `perBody` (same order as `bodies`). Pure.
+ */
+export declare function copiedLines(bodies: readonly Pick<Body, 'module' | 'path' | 'line' | 'lines'>[], run?: number): {
+    copied: number;
+    perBody: number[];
+};
 /** The copies among bodies: exact ones, then near ones, less what is allowed. Pure. */
 export declare function findCopies(bodies: readonly Body[], allow?: readonly CopyAllowance[]): CopiesFound;
 /** The kit's record, checked: every module an `owner/repo`, a whole count, every allowance with a reason. Throws on a bad one. */
@@ -93,20 +131,63 @@ export declare function copiesSourcesOf(dir: string): {
     text: string;
 }[];
 /** The modules in their directories, read and checked against the record. */
+/** What was found, with the record it is held to: `recordedCopied` is null when the record has no `copied`. */
+export type CopiesChecked = CopiesFound & {
+    recorded: number;
+    recordedCopied: number | null;
+};
 export declare function checkCopies(record: CopiesRecord, dirs: readonly {
     repo: string;
     dir: string;
-}[]): CopiesFound & {
-    recorded: number;
-};
+}[]): CopiesChecked;
 /** The record at a path, read and checked. */
 export declare function readCopiesFile(file: string): CopiesRecord;
-/** Whether the count is within the record. */
+/** Which numbers are above their record: `count`, `copied`, both or neither. A record without `copied` holds the count only. */
+export declare function copiesAbove(found: {
+    count: number;
+    recorded: number;
+    copied?: number;
+    recordedCopied?: number | null;
+}): ('count' | 'copied')[];
+/** Whether either number is above its record. */
 export declare const copiesFail: (found: {
     count: number;
     recorded: number;
+    copied?: number;
+    recordedCopied?: number | null;
 }) => boolean;
-/** What a person is told: the count against the record, then the largest copies. */
+/** What a person is told: both numbers against the record, then the largest copies. */
 export declare function saidCopies(found: CopiesFound & {
     recorded: number;
+    recordedCopied?: number | null;
 }, most?: number): string;
+/** The same as JSON (`--json`): both numbers, the record, the verdict, and every group. */
+export declare function copiesJson(found: CopiesChecked): {
+    count: number;
+    exact: number;
+    near: number;
+    copied: number;
+    recorded: number;
+    recordedCopied: number | null;
+    allowed: number;
+    above: ("count" | "copied")[];
+    copiedFiles: {
+        module: string;
+        path: string;
+        lines: number;
+        copied: number;
+    }[];
+    groups: {
+        kind: "exact" | "near";
+        name: string | null;
+        hash: string;
+        redundant: number;
+        copied: number;
+        bodies: {
+            module: string;
+            path: string;
+            line: number;
+            lines: number;
+        }[];
+    }[];
+};
