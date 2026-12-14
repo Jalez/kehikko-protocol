@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.178.0 — 2026-12-14
+
+Kind: feature
+
+- **`launchKeyOf(origin, env)`** (`/serve`, `launch-file.ts`): the launch key a program carries to the host at
+  `origin`. It is the `KEHIKOT_LAUNCH_SECRET` the program was started with; failing that, the secret the host keeps
+  for that origin's port (`launchSecretFile`), but only when that file and its folder are this account's alone
+  (no group or other bits) and it holds a secret; otherwise null. A host hands modules the secret in their
+  environment only once it holds callers to it (a module holding it fences its own doors, `launched`), so before
+  then an agent module reads the key here to write it into its sessions' doors, and they carry it on the day the
+  host starts asking. **Additive**; nothing is fenced that was not.
+
 ## 2.177.0 — 2026-12-14
 
 Kind: feature
