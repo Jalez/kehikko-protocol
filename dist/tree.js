@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 import { KEHIKOT_DIR, STORAGE_TREE, TREE_MODULES, TREE_SPACES } from './project.js';
 import { SPACE_ID, spaceIdsSchema } from './spaces.js';

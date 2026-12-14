@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * What a closed reference came to: the four answers people give for why it closed. Open to
  * extension: a module meeting a value it does not know treats the ref as closed for a reason it cannot name.
@@ -702,12 +702,12 @@ export declare const contextSchema: z.ZodObject<{
         name: z.ZodString;
         key: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        id: number;
         name: string;
+        id: number;
         key?: string | undefined;
     }, {
-        id: number;
         name: string;
+        id: number;
         key?: string | undefined;
     }>>>;
     /**
@@ -1048,8 +1048,8 @@ export declare const contextSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -1058,8 +1058,8 @@ export declare const contextSchema: z.ZodObject<{
         branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         path: {
-            id: string;
             name: string;
+            id: string;
         }[];
         id: string;
         picked: string[];
@@ -1074,8 +1074,8 @@ export declare const contextSchema: z.ZodObject<{
         branch?: unknown;
     }>, {
         path: {
-            id: string;
             name: string;
+            id: string;
         }[];
         id: string;
         picked: string[];
@@ -1117,8 +1117,8 @@ export declare const contextSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     space: {
         path: {
-            id: string;
             name: string;
+            id: string;
         }[];
         id: string;
         picked: string[];
@@ -1134,8 +1134,8 @@ export declare const contextSchema: z.ZodObject<{
         documents?: string[] | undefined;
     }[];
     kehikko: {
-        id: number;
         name: string;
+        id: number;
         key?: string | undefined;
     } | null;
     projectId: string | null;
@@ -1265,8 +1265,8 @@ export declare const contextSchema: z.ZodObject<{
         documents?: string[] | undefined;
     }[] | undefined;
     kehikko?: {
-        id: number;
         name: string;
+        id: number;
         key?: string | undefined;
     } | null | undefined;
     projectId?: string | null | undefined;

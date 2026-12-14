@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { EPIC_SLUG, KEHIKKO_KEY } from './ids.js';
 import { LIMITS } from './limits.js';
 import { spaceRefSchema } from './spaces.js';

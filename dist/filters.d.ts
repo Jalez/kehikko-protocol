@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * One value a module can be narrowed to: an id and a word, nothing else. The host does not know
  * what an option means; it draws a menu and reports a press. Any count rides in the label, and a

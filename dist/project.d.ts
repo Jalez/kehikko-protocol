@@ -5,7 +5,7 @@
  * schema and pure functions only: no I/O, and paths are joined POSIX-style with `/`.
  * Design notes: docs/project-data.md.
  */
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SpaceLike } from './spaces.js';
 /**
  * The folder in a project that holds the app's data, spelled once; this is the only place it is

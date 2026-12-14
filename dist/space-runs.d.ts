@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.161.0. Space runs: the runs that spaces started, at work and waiting, as the host's orchestration holds them, for a
  * module to draw (a "Space runs" section, a map's marks on queued and running spaces). The host keeps the runs, the
@@ -253,8 +253,8 @@ export declare const spaceRunsProjectSchema: z.ZodObject<{
         queued: number;
     }>;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
     limits: {
         depth: number;
         atWork: number;
@@ -461,8 +461,8 @@ export declare const spacesRunsResult: z.ZodObject<{
             queued: number;
         }>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
         limits: {
             depth: number;
             atWork: number;
@@ -522,8 +522,8 @@ export declare const spacesRunsResult: z.ZodObject<{
         queued: number;
     };
     projects?: {
-        id: string;
         name: string;
+        id: string;
         limits: {
             depth: number;
             atWork: number;

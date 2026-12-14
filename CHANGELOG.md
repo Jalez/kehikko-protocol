@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.176.1 — 2026-12-14
+
+Kind: fix
+
+- **Every process that imports this package holds 9 MB less.** zod 3 binds 24 methods onto every schema it makes,
+  in its constructor; the ~4,300 schemas built on import held ~107,000 functions nobody called. Every file now
+  takes `z` from `src/zod.ts`, which, before any schema is built, makes those methods accessors on
+  `ZodType.prototype` that bind on first read and keep the bound function on the schema, so a detached
+  `schema.parse` still works. Importing the index: heap +13.5 MB → +4.0 MB, functions +107,650 → +9,140, same import
+  time. Installed once per copy of zod, only for a zod that binds in its constructor (3.24–3.25), and taken back
+  out if a schema built afterwards does not answer as before.
 ## 2.176.0 — 2026-12-14
 
 Kind: feature

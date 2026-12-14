@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.13.0. A place in the code of a change: which change, which file, which lines, on which side of
  * the diff, at which commit. What Review's comments point at, what Source opens and Diff scrolls to.

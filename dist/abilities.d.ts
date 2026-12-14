@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.33.0. Two things a module says about itself that a host acts on without naming the module:
  * what it can open when the host points the canvas at it (`opens`), and what it holds that a

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.171.0. A person's press, proven (Jalez/kehikko#779). A module may need a third party to believe that the person,
  * not an agent, asked for something — a work queue marking a dev-server lease as the person's, outside the limit it

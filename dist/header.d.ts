@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /** The id of a header item, or of one option of a switch or a go item. */
 export declare const headerIdSchema: z.ZodEffects<z.ZodString, string, string>;
 /** The words on an item or an option. Shared with the footer (2.38.0). */

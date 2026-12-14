@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * 2.29.0. A module's SCOPE: what its content belongs to. Five words, each with the name a person is

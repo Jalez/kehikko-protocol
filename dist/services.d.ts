@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import type { SpaceLike } from './spaces.js';
 import { type ConversationPlace } from './inbox.js';
 /**
@@ -598,8 +598,8 @@ export declare const checklistJson: z.ZodObject<{
         byPerson?: boolean | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
     held: string[];
     items: {
         id: string;
@@ -610,8 +610,8 @@ export declare const checklistJson: z.ZodObject<{
         note?: string | undefined;
     }[];
 }, {
-    id: string;
     name: string;
+    id: string;
     held?: string[] | undefined;
     items?: {
         id: string;
@@ -630,24 +630,24 @@ export declare const checklistListsJson: z.ZodObject<{
         name: z.ZodString;
         held: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
         held: string[];
     }, {
-        id: string;
         name: string;
+        id: string;
         held?: string[] | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     lists: {
-        id: string;
         name: string;
+        id: string;
         held: string[];
     }[];
 }, {
     lists: {
-        id: string;
         name: string;
+        id: string;
         held?: string[] | undefined;
     }[];
 }>;
@@ -2599,8 +2599,8 @@ export declare const serviceProviderSchema: z.ZodObject<{
 }, {
     name: string;
     module: string;
-    placed?: boolean | null | undefined;
     descriptor?: unknown;
+    placed?: boolean | null | undefined;
 }>;
 export type ServiceProvider = z.infer<typeof serviceProviderSchema>;
 /**
@@ -2622,8 +2622,8 @@ export declare const servicesFindResult: z.ZodObject<{
     }, {
         name: string;
         module: string;
-        placed?: boolean | null | undefined;
         descriptor?: unknown;
+        placed?: boolean | null | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
     providers: {
@@ -2636,8 +2636,8 @@ export declare const servicesFindResult: z.ZodObject<{
     providers: {
         name: string;
         module: string;
-        placed?: boolean | null | undefined;
         descriptor?: unknown;
+        placed?: boolean | null | undefined;
     }[];
 }>;
 export type ServicesFindResult = z.infer<typeof servicesFindResult>;

@@ -229,6 +229,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.176.1 | 2026-12-14 | Fix. Schemas bind their methods on first use (`src/zod.ts`): importing the package holds 107k fewer functions and 9 MB less heap. |
 | 2.176.0 | 2026-12-14 | Additive. `client/header-fallback`: `HeaderFallback` and `headerFallbackShows`, the one fallback for a page whose header no host draws; `headerPressed` on the host's standing. The template uses it. |
 | 2.175.1 | 2026-12-12 | Fix. `dist/` marks top-level calls pure (`dev/pure.ts`): a page's bundler drops the schemas it does not use (a page with the client's hooks: 237 KB → 200 KB). |
 | 2.175.0 | 2026-12-11 | Additive. `bumpFor` and friends: one semver rule for every release (while 0.x a feature moves the minor); `kindHint` warns at a feature filed as a fix. |

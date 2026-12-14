@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.176.0",
+  "version": "2.176.1",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -114,6 +114,8 @@
     "README.md"
   ],
   "sideEffects": [
+    "./dist/zod.js",
+    "./src/zod.ts",
     "./dist/client/mailbox.js",
     "./dist/client/errors.js",
     "./dist/client/index.js",

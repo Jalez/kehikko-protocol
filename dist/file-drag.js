@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * A file in a project, dragged from one module's page and dropped on another's (2.94.0).

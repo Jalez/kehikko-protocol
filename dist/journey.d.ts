@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type Plan } from './plan.js';
 /**
  * @deprecated 2.21.0, as where an epic's STEPS are. Steps are a holding any module publishes —

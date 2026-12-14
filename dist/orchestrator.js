@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { EPIC_SLUG, MODULE_ID } from './ids.js';
 import { plainWords } from './plain.js';
 import { PLAN_ID } from './plan.js';

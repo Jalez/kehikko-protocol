@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * `kehikot.notifications@1` — a line on a notification panel: what happened, and on which work
  * (`refs`). There is no field for who sent it, and there must never be: the side doing the showing

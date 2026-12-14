@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 import { LIMITS } from './limits.js'
 import { EPIC_SLUG, slugFrom } from './ids.js'
 import { ref } from './fragments.js'

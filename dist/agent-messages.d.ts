@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SessionRole } from './orchestrator.js';
 /** A thread's name: a short word a sender picks (`auth-refactor`), so replies can be read together. */
 export declare const MESSAGE_THREAD: RegExp;

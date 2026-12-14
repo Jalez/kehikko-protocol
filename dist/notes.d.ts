@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type AgentMessage } from './agent-messages.js';
 import { type BoardTold, type NoticeBoard } from './notices.js';
 import type { KehikkoSkill } from './kehikko-skills.js';

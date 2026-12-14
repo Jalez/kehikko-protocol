@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SpaceLike } from './spaces.js';
 import { type SpaceRef } from './subtree.js';
 import { turnOf, type TurnInput } from './step-status.js';

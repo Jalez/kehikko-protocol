@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 import { plainWords, whySaid } from './plain.js';
 import { DRAFT_ID, agentTaskStartParams, agentTaskStartResult, agentTaskStopParams, agentTaskStopResult, serviceAskerSchema, serviceName, taskStepSchema, taskTaken } from './services.js';

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.69.0. Find: searching what a module's page shows, with one bar the host draws.
  *

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.53.0. A kehikko's own skills: instructions the PERSON wrote for every agent session on one
  * kehikko, whichever module runs it and whichever epic it works on. A host keeps them (with the

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.124.0. Sections CONTRIBUTED beside a step's record (its "inspector"), never named by the page that shows
  * them. A module says in its manifest which sections it adds (`sections`), each with an `order`, a `title` and

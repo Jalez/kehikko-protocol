@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * What a module's MCP door agrees with every other module's: how its tools spell the two context
  * arguments, how a tool says whether it only reads, and the shape of the two answers a caller acts
@@ -89,8 +89,8 @@ export declare const lookingSchema: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodCatch<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
         id: string;
         name?: unknown;
@@ -105,8 +105,8 @@ export declare const lookingSchema: z.ZodObject<{
     projectId: string | null;
     project: string | null;
     space?: {
-        id: string;
         name: string;
+        id: string;
     }[] | null | undefined;
 }, {
     epic: string | null;
@@ -178,8 +178,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -194,8 +194,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
         projectId: string | null;
         project: string | null;
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | null | undefined;
     }, {
         epic: string | null;
@@ -214,8 +214,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodCatch<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
         id: string;
         name?: unknown;
@@ -286,8 +286,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
     project: string;
     token: string;
     space?: {
-        id: string;
         name: string;
+        id: string;
     }[] | null | undefined;
     step?: {
         id: string;
@@ -316,8 +316,8 @@ export declare const doorPlaceSchema: z.ZodObject<{
         projectId: string | null;
         project: string | null;
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | null | undefined;
     } | null | undefined;
     startedIn?: string[] | null | undefined;
@@ -402,8 +402,8 @@ export declare const placeResult: z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
-                id: string;
                 name: string;
+                id: string;
             }, {
                 id: string;
                 name?: unknown;
@@ -418,8 +418,8 @@ export declare const placeResult: z.ZodObject<{
             projectId: string | null;
             project: string | null;
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | null | undefined;
         }, {
             epic: string | null;
@@ -438,8 +438,8 @@ export declare const placeResult: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -510,8 +510,8 @@ export declare const placeResult: z.ZodObject<{
         project: string;
         token: string;
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | null | undefined;
         step?: {
             id: string;
@@ -540,8 +540,8 @@ export declare const placeResult: z.ZodObject<{
             projectId: string | null;
             project: string | null;
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | null | undefined;
         } | null | undefined;
         startedIn?: string[] | null | undefined;
@@ -581,8 +581,8 @@ export declare const placeResult: z.ZodObject<{
         project: string;
         token: string;
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | null | undefined;
         step?: {
             id: string;
@@ -611,8 +611,8 @@ export declare const placeResult: z.ZodObject<{
             projectId: string | null;
             project: string | null;
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | null | undefined;
         } | null | undefined;
         startedIn?: string[] | null | undefined;

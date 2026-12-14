@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.136.0. `.kehikot/` mirrors the tree of spaces (see `TREE_MODULES` in `project.ts` and
  * docs/project-data.md, "The tree"). Pure: what a module needs to know whether a project has moved,

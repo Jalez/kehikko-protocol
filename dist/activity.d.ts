@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.55.0. A question an item asks the person, answered from the Inbox itself: the host shows `text`
  * in full in the row and its notice, `choices` as buttons, and a reply field; an answer goes to the

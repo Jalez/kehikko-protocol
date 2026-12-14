@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * Content: the signal that the material a container shows for an epic changed. The context says
  * that something changed, whose it was and for which epic; the module re-reads the material itself.

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * Traffic (2.20.0): the record of the calls Kehikot and its modules make and receive on this

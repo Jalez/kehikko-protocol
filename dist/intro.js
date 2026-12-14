@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { oneLine } from './notes.js';
 /**
  * 2.57.0. A module's own short introduction, as DATA a host shows in its own introduction dialog:

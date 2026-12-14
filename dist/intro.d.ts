@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.57.0. A module's own short introduction, as DATA a host shows in its own introduction dialog:
  * a few slides, each a title, a sentence or two, and an optional picture. Nothing plays inside the
@@ -106,8 +106,8 @@ export declare const introPaneSchema: z.ZodObject<{
     w: z.ZodNumber;
     h: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "pane";
     x: number;
+    kind: "pane";
     y: number;
     w: number;
     h: number;
@@ -115,8 +115,8 @@ export declare const introPaneSchema: z.ZodObject<{
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "pane";
     x: number;
+    kind: "pane";
     y: number;
     w: number;
     h: number;
@@ -138,8 +138,8 @@ export declare const introBoxSchema: z.ZodObject<{
     round: z.ZodOptional<z.ZodNumber>;
     dashed: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
-    kind: "box";
     x: number;
+    kind: "box";
     y: number;
     w: number;
     h: number;
@@ -149,8 +149,8 @@ export declare const introBoxSchema: z.ZodObject<{
     round?: number | undefined;
     dashed?: boolean | undefined;
 }, {
-    kind: "box";
     x: number;
+    kind: "box";
     y: number;
     w: number;
     h: number;
@@ -172,8 +172,8 @@ export declare const introRowsSchema: z.ZodObject<{
     widths: z.ZodArray<z.ZodNumber, "many">;
     gap: z.ZodOptional<z.ZodNumber>;
 }, "strict", z.ZodTypeAny, {
-    kind: "rows";
     x: number;
+    kind: "rows";
     y: number;
     widths: number[];
     gap?: number | undefined;
@@ -181,8 +181,8 @@ export declare const introRowsSchema: z.ZodObject<{
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "rows";
     x: number;
+    kind: "rows";
     y: number;
     widths: number[];
     gap?: number | undefined;
@@ -201,16 +201,16 @@ export declare const introDotSchema: z.ZodObject<{
     y: z.ZodNumber;
     r: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "dot";
     x: number;
+    kind: "dot";
     y: number;
     r: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "dot";
     x: number;
+    kind: "dot";
     y: number;
     r: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -230,8 +230,8 @@ export declare const introLineSchema: z.ZodObject<{
     y2: z.ZodNumber;
     dashed: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
-    kind: "line";
     x: number;
+    kind: "line";
     y: number;
     x2: number;
     y2: number;
@@ -240,8 +240,8 @@ export declare const introLineSchema: z.ZodObject<{
     delay?: number | undefined;
     dashed?: boolean | undefined;
 }, {
-    kind: "line";
     x: number;
+    kind: "line";
     y: number;
     x2: number;
     y2: number;
@@ -264,9 +264,9 @@ export declare const introTextSchema: z.ZodObject<{
     middle: z.ZodOptional<z.ZodBoolean>;
     mono: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
+    x: number;
     kind: "text";
     text: string;
-    x: number;
     y: number;
     size?: number | undefined;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -275,9 +275,9 @@ export declare const introTextSchema: z.ZodObject<{
     middle?: boolean | undefined;
     mono?: boolean | undefined;
 }, {
+    x: number;
     kind: "text";
     text: string;
-    x: number;
     y: number;
     size?: number | undefined;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -296,15 +296,15 @@ export declare const introPointerSchema: z.ZodObject<{
     x: z.ZodNumber;
     y: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "pointer";
     x: number;
+    kind: "pointer";
     y: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "pointer";
     x: number;
+    kind: "pointer";
     y: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -321,8 +321,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     w: z.ZodNumber;
     h: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "pane";
     x: number;
+    kind: "pane";
     y: number;
     w: number;
     h: number;
@@ -330,8 +330,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "pane";
     x: number;
+    kind: "pane";
     y: number;
     w: number;
     h: number;
@@ -351,8 +351,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     round: z.ZodOptional<z.ZodNumber>;
     dashed: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
-    kind: "box";
     x: number;
+    kind: "box";
     y: number;
     w: number;
     h: number;
@@ -362,8 +362,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     round?: number | undefined;
     dashed?: boolean | undefined;
 }, {
-    kind: "box";
     x: number;
+    kind: "box";
     y: number;
     w: number;
     h: number;
@@ -383,8 +383,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     widths: z.ZodArray<z.ZodNumber, "many">;
     gap: z.ZodOptional<z.ZodNumber>;
 }, "strict", z.ZodTypeAny, {
-    kind: "rows";
     x: number;
+    kind: "rows";
     y: number;
     widths: number[];
     gap?: number | undefined;
@@ -392,8 +392,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "rows";
     x: number;
+    kind: "rows";
     y: number;
     widths: number[];
     gap?: number | undefined;
@@ -410,16 +410,16 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     y: z.ZodNumber;
     r: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "dot";
     x: number;
+    kind: "dot";
     y: number;
     r: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "dot";
     x: number;
+    kind: "dot";
     y: number;
     r: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -437,8 +437,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     y2: z.ZodNumber;
     dashed: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
-    kind: "line";
     x: number;
+    kind: "line";
     y: number;
     x2: number;
     y2: number;
@@ -447,8 +447,8 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     delay?: number | undefined;
     dashed?: boolean | undefined;
 }, {
-    kind: "line";
     x: number;
+    kind: "line";
     y: number;
     x2: number;
     y2: number;
@@ -469,9 +469,9 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     middle: z.ZodOptional<z.ZodBoolean>;
     mono: z.ZodOptional<z.ZodBoolean>;
 }, "strict", z.ZodTypeAny, {
+    x: number;
     kind: "text";
     text: string;
-    x: number;
     y: number;
     size?: number | undefined;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -480,9 +480,9 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     middle?: boolean | undefined;
     mono?: boolean | undefined;
 }, {
+    x: number;
     kind: "text";
     text: string;
-    x: number;
     y: number;
     size?: number | undefined;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -499,15 +499,15 @@ export declare const introShapeSchema: z.ZodDiscriminatedUnion<"kind", [z.ZodObj
     x: z.ZodNumber;
     y: z.ZodNumber;
 }, "strict", z.ZodTypeAny, {
-    kind: "pointer";
     x: number;
+    kind: "pointer";
     y: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
     delay?: number | undefined;
 }, {
-    kind: "pointer";
     x: number;
+    kind: "pointer";
     y: number;
     tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
     motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -529,8 +529,8 @@ export declare const introArtSchema: z.ZodObject<{
         w: z.ZodNumber;
         h: z.ZodNumber;
     }, "strict", z.ZodTypeAny, {
-        kind: "pane";
         x: number;
+        kind: "pane";
         y: number;
         w: number;
         h: number;
@@ -538,8 +538,8 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     }, {
-        kind: "pane";
         x: number;
+        kind: "pane";
         y: number;
         w: number;
         h: number;
@@ -559,8 +559,8 @@ export declare const introArtSchema: z.ZodObject<{
         round: z.ZodOptional<z.ZodNumber>;
         dashed: z.ZodOptional<z.ZodBoolean>;
     }, "strict", z.ZodTypeAny, {
-        kind: "box";
         x: number;
+        kind: "box";
         y: number;
         w: number;
         h: number;
@@ -570,8 +570,8 @@ export declare const introArtSchema: z.ZodObject<{
         round?: number | undefined;
         dashed?: boolean | undefined;
     }, {
-        kind: "box";
         x: number;
+        kind: "box";
         y: number;
         w: number;
         h: number;
@@ -591,8 +591,8 @@ export declare const introArtSchema: z.ZodObject<{
         widths: z.ZodArray<z.ZodNumber, "many">;
         gap: z.ZodOptional<z.ZodNumber>;
     }, "strict", z.ZodTypeAny, {
-        kind: "rows";
         x: number;
+        kind: "rows";
         y: number;
         widths: number[];
         gap?: number | undefined;
@@ -600,8 +600,8 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     }, {
-        kind: "rows";
         x: number;
+        kind: "rows";
         y: number;
         widths: number[];
         gap?: number | undefined;
@@ -618,16 +618,16 @@ export declare const introArtSchema: z.ZodObject<{
         y: z.ZodNumber;
         r: z.ZodNumber;
     }, "strict", z.ZodTypeAny, {
-        kind: "dot";
         x: number;
+        kind: "dot";
         y: number;
         r: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     }, {
-        kind: "dot";
         x: number;
+        kind: "dot";
         y: number;
         r: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -645,8 +645,8 @@ export declare const introArtSchema: z.ZodObject<{
         y2: z.ZodNumber;
         dashed: z.ZodOptional<z.ZodBoolean>;
     }, "strict", z.ZodTypeAny, {
-        kind: "line";
         x: number;
+        kind: "line";
         y: number;
         x2: number;
         y2: number;
@@ -655,8 +655,8 @@ export declare const introArtSchema: z.ZodObject<{
         delay?: number | undefined;
         dashed?: boolean | undefined;
     }, {
-        kind: "line";
         x: number;
+        kind: "line";
         y: number;
         x2: number;
         y2: number;
@@ -677,9 +677,9 @@ export declare const introArtSchema: z.ZodObject<{
         middle: z.ZodOptional<z.ZodBoolean>;
         mono: z.ZodOptional<z.ZodBoolean>;
     }, "strict", z.ZodTypeAny, {
+        x: number;
         kind: "text";
         text: string;
-        x: number;
         y: number;
         size?: number | undefined;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -688,9 +688,9 @@ export declare const introArtSchema: z.ZodObject<{
         middle?: boolean | undefined;
         mono?: boolean | undefined;
     }, {
+        x: number;
         kind: "text";
         text: string;
-        x: number;
         y: number;
         size?: number | undefined;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -707,15 +707,15 @@ export declare const introArtSchema: z.ZodObject<{
         x: z.ZodNumber;
         y: z.ZodNumber;
     }, "strict", z.ZodTypeAny, {
-        kind: "pointer";
         x: number;
+        kind: "pointer";
         y: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     }, {
-        kind: "pointer";
         x: number;
+        kind: "pointer";
         y: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -724,8 +724,8 @@ export declare const introArtSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     label: string;
     shapes: ({
-        kind: "pane";
         x: number;
+        kind: "pane";
         y: number;
         w: number;
         h: number;
@@ -733,8 +733,8 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "box";
         x: number;
+        kind: "box";
         y: number;
         w: number;
         h: number;
@@ -744,8 +744,8 @@ export declare const introArtSchema: z.ZodObject<{
         round?: number | undefined;
         dashed?: boolean | undefined;
     } | {
-        kind: "rows";
         x: number;
+        kind: "rows";
         y: number;
         widths: number[];
         gap?: number | undefined;
@@ -753,16 +753,16 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "dot";
         x: number;
+        kind: "dot";
         y: number;
         r: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "line";
         x: number;
+        kind: "line";
         y: number;
         x2: number;
         y2: number;
@@ -771,9 +771,9 @@ export declare const introArtSchema: z.ZodObject<{
         delay?: number | undefined;
         dashed?: boolean | undefined;
     } | {
+        x: number;
         kind: "text";
         text: string;
-        x: number;
         y: number;
         size?: number | undefined;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -782,8 +782,8 @@ export declare const introArtSchema: z.ZodObject<{
         middle?: boolean | undefined;
         mono?: boolean | undefined;
     } | {
-        kind: "pointer";
         x: number;
+        kind: "pointer";
         y: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -792,8 +792,8 @@ export declare const introArtSchema: z.ZodObject<{
 }, {
     label: string;
     shapes: ({
-        kind: "pane";
         x: number;
+        kind: "pane";
         y: number;
         w: number;
         h: number;
@@ -801,8 +801,8 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "box";
         x: number;
+        kind: "box";
         y: number;
         w: number;
         h: number;
@@ -812,8 +812,8 @@ export declare const introArtSchema: z.ZodObject<{
         round?: number | undefined;
         dashed?: boolean | undefined;
     } | {
-        kind: "rows";
         x: number;
+        kind: "rows";
         y: number;
         widths: number[];
         gap?: number | undefined;
@@ -821,16 +821,16 @@ export declare const introArtSchema: z.ZodObject<{
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "dot";
         x: number;
+        kind: "dot";
         y: number;
         r: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
         delay?: number | undefined;
     } | {
-        kind: "line";
         x: number;
+        kind: "line";
         y: number;
         x2: number;
         y2: number;
@@ -839,9 +839,9 @@ export declare const introArtSchema: z.ZodObject<{
         delay?: number | undefined;
         dashed?: boolean | undefined;
     } | {
+        x: number;
         kind: "text";
         text: string;
-        x: number;
         y: number;
         size?: number | undefined;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -850,8 +850,8 @@ export declare const introArtSchema: z.ZodObject<{
         middle?: boolean | undefined;
         mono?: boolean | undefined;
     } | {
-        kind: "pointer";
         x: number;
+        kind: "pointer";
         y: number;
         tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
         motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -876,8 +876,8 @@ export declare const introSlideSchema: z.ZodObject<{
             w: z.ZodNumber;
             h: z.ZodNumber;
         }, "strict", z.ZodTypeAny, {
-            kind: "pane";
             x: number;
+            kind: "pane";
             y: number;
             w: number;
             h: number;
@@ -885,8 +885,8 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         }, {
-            kind: "pane";
             x: number;
+            kind: "pane";
             y: number;
             w: number;
             h: number;
@@ -906,8 +906,8 @@ export declare const introSlideSchema: z.ZodObject<{
             round: z.ZodOptional<z.ZodNumber>;
             dashed: z.ZodOptional<z.ZodBoolean>;
         }, "strict", z.ZodTypeAny, {
-            kind: "box";
             x: number;
+            kind: "box";
             y: number;
             w: number;
             h: number;
@@ -917,8 +917,8 @@ export declare const introSlideSchema: z.ZodObject<{
             round?: number | undefined;
             dashed?: boolean | undefined;
         }, {
-            kind: "box";
             x: number;
+            kind: "box";
             y: number;
             w: number;
             h: number;
@@ -938,8 +938,8 @@ export declare const introSlideSchema: z.ZodObject<{
             widths: z.ZodArray<z.ZodNumber, "many">;
             gap: z.ZodOptional<z.ZodNumber>;
         }, "strict", z.ZodTypeAny, {
-            kind: "rows";
             x: number;
+            kind: "rows";
             y: number;
             widths: number[];
             gap?: number | undefined;
@@ -947,8 +947,8 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         }, {
-            kind: "rows";
             x: number;
+            kind: "rows";
             y: number;
             widths: number[];
             gap?: number | undefined;
@@ -965,16 +965,16 @@ export declare const introSlideSchema: z.ZodObject<{
             y: z.ZodNumber;
             r: z.ZodNumber;
         }, "strict", z.ZodTypeAny, {
-            kind: "dot";
             x: number;
+            kind: "dot";
             y: number;
             r: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         }, {
-            kind: "dot";
             x: number;
+            kind: "dot";
             y: number;
             r: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -992,8 +992,8 @@ export declare const introSlideSchema: z.ZodObject<{
             y2: z.ZodNumber;
             dashed: z.ZodOptional<z.ZodBoolean>;
         }, "strict", z.ZodTypeAny, {
-            kind: "line";
             x: number;
+            kind: "line";
             y: number;
             x2: number;
             y2: number;
@@ -1002,8 +1002,8 @@ export declare const introSlideSchema: z.ZodObject<{
             delay?: number | undefined;
             dashed?: boolean | undefined;
         }, {
-            kind: "line";
             x: number;
+            kind: "line";
             y: number;
             x2: number;
             y2: number;
@@ -1024,9 +1024,9 @@ export declare const introSlideSchema: z.ZodObject<{
             middle: z.ZodOptional<z.ZodBoolean>;
             mono: z.ZodOptional<z.ZodBoolean>;
         }, "strict", z.ZodTypeAny, {
+            x: number;
             kind: "text";
             text: string;
-            x: number;
             y: number;
             size?: number | undefined;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1035,9 +1035,9 @@ export declare const introSlideSchema: z.ZodObject<{
             middle?: boolean | undefined;
             mono?: boolean | undefined;
         }, {
+            x: number;
             kind: "text";
             text: string;
-            x: number;
             y: number;
             size?: number | undefined;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1054,15 +1054,15 @@ export declare const introSlideSchema: z.ZodObject<{
             x: z.ZodNumber;
             y: z.ZodNumber;
         }, "strict", z.ZodTypeAny, {
-            kind: "pointer";
             x: number;
+            kind: "pointer";
             y: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         }, {
-            kind: "pointer";
             x: number;
+            kind: "pointer";
             y: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1071,8 +1071,8 @@ export declare const introSlideSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         label: string;
         shapes: ({
-            kind: "pane";
             x: number;
+            kind: "pane";
             y: number;
             w: number;
             h: number;
@@ -1080,8 +1080,8 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "box";
             x: number;
+            kind: "box";
             y: number;
             w: number;
             h: number;
@@ -1091,8 +1091,8 @@ export declare const introSlideSchema: z.ZodObject<{
             round?: number | undefined;
             dashed?: boolean | undefined;
         } | {
-            kind: "rows";
             x: number;
+            kind: "rows";
             y: number;
             widths: number[];
             gap?: number | undefined;
@@ -1100,16 +1100,16 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "dot";
             x: number;
+            kind: "dot";
             y: number;
             r: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "line";
             x: number;
+            kind: "line";
             y: number;
             x2: number;
             y2: number;
@@ -1118,9 +1118,9 @@ export declare const introSlideSchema: z.ZodObject<{
             delay?: number | undefined;
             dashed?: boolean | undefined;
         } | {
+            x: number;
             kind: "text";
             text: string;
-            x: number;
             y: number;
             size?: number | undefined;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1129,8 +1129,8 @@ export declare const introSlideSchema: z.ZodObject<{
             middle?: boolean | undefined;
             mono?: boolean | undefined;
         } | {
-            kind: "pointer";
             x: number;
+            kind: "pointer";
             y: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1139,8 +1139,8 @@ export declare const introSlideSchema: z.ZodObject<{
     }, {
         label: string;
         shapes: ({
-            kind: "pane";
             x: number;
+            kind: "pane";
             y: number;
             w: number;
             h: number;
@@ -1148,8 +1148,8 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "box";
             x: number;
+            kind: "box";
             y: number;
             w: number;
             h: number;
@@ -1159,8 +1159,8 @@ export declare const introSlideSchema: z.ZodObject<{
             round?: number | undefined;
             dashed?: boolean | undefined;
         } | {
-            kind: "rows";
             x: number;
+            kind: "rows";
             y: number;
             widths: number[];
             gap?: number | undefined;
@@ -1168,16 +1168,16 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "dot";
             x: number;
+            kind: "dot";
             y: number;
             r: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "line";
             x: number;
+            kind: "line";
             y: number;
             x2: number;
             y2: number;
@@ -1186,9 +1186,9 @@ export declare const introSlideSchema: z.ZodObject<{
             delay?: number | undefined;
             dashed?: boolean | undefined;
         } | {
+            x: number;
             kind: "text";
             text: string;
-            x: number;
             y: number;
             size?: number | undefined;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1197,8 +1197,8 @@ export declare const introSlideSchema: z.ZodObject<{
             middle?: boolean | undefined;
             mono?: boolean | undefined;
         } | {
-            kind: "pointer";
             x: number;
+            kind: "pointer";
             y: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1211,8 +1211,8 @@ export declare const introSlideSchema: z.ZodObject<{
     art?: {
         label: string;
         shapes: ({
-            kind: "pane";
             x: number;
+            kind: "pane";
             y: number;
             w: number;
             h: number;
@@ -1220,8 +1220,8 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "box";
             x: number;
+            kind: "box";
             y: number;
             w: number;
             h: number;
@@ -1231,8 +1231,8 @@ export declare const introSlideSchema: z.ZodObject<{
             round?: number | undefined;
             dashed?: boolean | undefined;
         } | {
-            kind: "rows";
             x: number;
+            kind: "rows";
             y: number;
             widths: number[];
             gap?: number | undefined;
@@ -1240,16 +1240,16 @@ export declare const introSlideSchema: z.ZodObject<{
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "dot";
             x: number;
+            kind: "dot";
             y: number;
             r: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
             delay?: number | undefined;
         } | {
-            kind: "line";
             x: number;
+            kind: "line";
             y: number;
             x2: number;
             y2: number;
@@ -1258,9 +1258,9 @@ export declare const introSlideSchema: z.ZodObject<{
             delay?: number | undefined;
             dashed?: boolean | undefined;
         } | {
+            x: number;
             kind: "text";
             text: string;
-            x: number;
             y: number;
             size?: number | undefined;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1269,8 +1269,8 @@ export declare const introSlideSchema: z.ZodObject<{
             middle?: boolean | undefined;
             mono?: boolean | undefined;
         } | {
-            kind: "pointer";
             x: number;
+            kind: "pointer";
             y: number;
             tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
             motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1301,8 +1301,8 @@ export declare const introSchema: z.ZodObject<{
                 w: z.ZodNumber;
                 h: z.ZodNumber;
             }, "strict", z.ZodTypeAny, {
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1310,8 +1310,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             }, {
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1331,8 +1331,8 @@ export declare const introSchema: z.ZodObject<{
                 round: z.ZodOptional<z.ZodNumber>;
                 dashed: z.ZodOptional<z.ZodBoolean>;
             }, "strict", z.ZodTypeAny, {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1342,8 +1342,8 @@ export declare const introSchema: z.ZodObject<{
                 round?: number | undefined;
                 dashed?: boolean | undefined;
             }, {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1363,8 +1363,8 @@ export declare const introSchema: z.ZodObject<{
                 widths: z.ZodArray<z.ZodNumber, "many">;
                 gap: z.ZodOptional<z.ZodNumber>;
             }, "strict", z.ZodTypeAny, {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1372,8 +1372,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             }, {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1390,16 +1390,16 @@ export declare const introSchema: z.ZodObject<{
                 y: z.ZodNumber;
                 r: z.ZodNumber;
             }, "strict", z.ZodTypeAny, {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             }, {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1417,8 +1417,8 @@ export declare const introSchema: z.ZodObject<{
                 y2: z.ZodNumber;
                 dashed: z.ZodOptional<z.ZodBoolean>;
             }, "strict", z.ZodTypeAny, {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1427,8 +1427,8 @@ export declare const introSchema: z.ZodObject<{
                 delay?: number | undefined;
                 dashed?: boolean | undefined;
             }, {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1449,9 +1449,9 @@ export declare const introSchema: z.ZodObject<{
                 middle: z.ZodOptional<z.ZodBoolean>;
                 mono: z.ZodOptional<z.ZodBoolean>;
             }, "strict", z.ZodTypeAny, {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1460,9 +1460,9 @@ export declare const introSchema: z.ZodObject<{
                 middle?: boolean | undefined;
                 mono?: boolean | undefined;
             }, {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1479,15 +1479,15 @@ export declare const introSchema: z.ZodObject<{
                 x: z.ZodNumber;
                 y: z.ZodNumber;
             }, "strict", z.ZodTypeAny, {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             }, {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1496,8 +1496,8 @@ export declare const introSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             label: string;
             shapes: ({
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1505,8 +1505,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1516,8 +1516,8 @@ export declare const introSchema: z.ZodObject<{
                 round?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1525,16 +1525,16 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1543,9 +1543,9 @@ export declare const introSchema: z.ZodObject<{
                 delay?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1554,8 +1554,8 @@ export declare const introSchema: z.ZodObject<{
                 middle?: boolean | undefined;
                 mono?: boolean | undefined;
             } | {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1564,8 +1564,8 @@ export declare const introSchema: z.ZodObject<{
         }, {
             label: string;
             shapes: ({
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1573,8 +1573,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1584,8 +1584,8 @@ export declare const introSchema: z.ZodObject<{
                 round?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1593,16 +1593,16 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1611,9 +1611,9 @@ export declare const introSchema: z.ZodObject<{
                 delay?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1622,8 +1622,8 @@ export declare const introSchema: z.ZodObject<{
                 middle?: boolean | undefined;
                 mono?: boolean | undefined;
             } | {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1636,8 +1636,8 @@ export declare const introSchema: z.ZodObject<{
         art?: {
             label: string;
             shapes: ({
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1645,8 +1645,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1656,8 +1656,8 @@ export declare const introSchema: z.ZodObject<{
                 round?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1665,16 +1665,16 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1683,9 +1683,9 @@ export declare const introSchema: z.ZodObject<{
                 delay?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1694,8 +1694,8 @@ export declare const introSchema: z.ZodObject<{
                 middle?: boolean | undefined;
                 mono?: boolean | undefined;
             } | {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
@@ -1714,8 +1714,8 @@ export declare const introSchema: z.ZodObject<{
         art?: {
             label: string;
             shapes: ({
-                kind: "pane";
                 x: number;
+                kind: "pane";
                 y: number;
                 w: number;
                 h: number;
@@ -1723,8 +1723,8 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "box";
                 x: number;
+                kind: "box";
                 y: number;
                 w: number;
                 h: number;
@@ -1734,8 +1734,8 @@ export declare const introSchema: z.ZodObject<{
                 round?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
-                kind: "rows";
                 x: number;
+                kind: "rows";
                 y: number;
                 widths: number[];
                 gap?: number | undefined;
@@ -1743,16 +1743,16 @@ export declare const introSchema: z.ZodObject<{
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "dot";
                 x: number;
+                kind: "dot";
                 y: number;
                 r: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;
                 delay?: number | undefined;
             } | {
-                kind: "line";
                 x: number;
+                kind: "line";
                 y: number;
                 x2: number;
                 y2: number;
@@ -1761,9 +1761,9 @@ export declare const introSchema: z.ZodObject<{
                 delay?: number | undefined;
                 dashed?: boolean | undefined;
             } | {
+                x: number;
                 kind: "text";
                 text: string;
-                x: number;
                 y: number;
                 size?: number | undefined;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
@@ -1772,8 +1772,8 @@ export declare const introSchema: z.ZodObject<{
                 middle?: boolean | undefined;
                 mono?: boolean | undefined;
             } | {
-                kind: "pointer";
                 x: number;
+                kind: "pointer";
                 y: number;
                 tone?: "text" | "ok" | "busy" | "muted" | "warn" | "card" | "faint" | "strong" | "danger" | undefined;
                 motion?: "pop" | "fill" | "blink" | "drop" | "rise" | "draw" | "pulse" | "ping" | "narrow" | "chip" | "spin" | undefined;

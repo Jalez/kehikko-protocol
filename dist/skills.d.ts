@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import type { ProvidingManifest } from './provides.js';
 /**
  * Agent skills a module offers (2.5.0): instructions an agent session loads, one SKILL.md each. A

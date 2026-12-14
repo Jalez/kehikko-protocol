@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.61.0. Guards: what a module says about the shell commands an agent session runs on a kehikko it is
  * placed on, so its rule reaches every agent process there — subagents included — and is held, not

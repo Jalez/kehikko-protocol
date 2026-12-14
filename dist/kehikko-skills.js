@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 import { oneLine } from './notes.js';
 import { isSkillName, skillNameSchema, skillTextBytes, skillTextIssue } from './skills.js';

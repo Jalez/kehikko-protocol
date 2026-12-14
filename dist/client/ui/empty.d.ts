@@ -3,7 +3,7 @@ import type * as React from 'react';
 declare function Empty({ className, ...props }: React.ComponentProps<'div'>): React.JSX.Element;
 declare function EmptyHeader({ className, ...props }: React.ComponentProps<'div'>): React.JSX.Element;
 declare const emptyMediaVariants: (props?: ({
-    variant?: "icon" | "default" | null | undefined;
+    variant?: "default" | "icon" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function EmptyMedia({ className, variant, ...props }: React.ComponentProps<'div'> & VariantProps<typeof emptyMediaVariants>): React.JSX.Element;
 declare function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>): React.JSX.Element;

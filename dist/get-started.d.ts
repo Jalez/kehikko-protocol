@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.149.0. No blank module: what a module with nothing to show yet tells the person, and the two facts
  * that needs from elsewhere. The skills that fill its blank are its own (`starts` on a declared skill,

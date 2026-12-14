@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.16.0. A web address handed to the canvas: a page somebody wants shown that is not a tracker ref
  * — a design document, a deployed preview, a dashboard, a pipeline log. A module asks with

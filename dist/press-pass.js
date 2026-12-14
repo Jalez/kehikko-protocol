@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { MODULE_ID } from './ids.js';
 /**
  * 2.171.0. A person's press, proven (Jalez/kehikko#779). A module may need a third party to believe that the person,

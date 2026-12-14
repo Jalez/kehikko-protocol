@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * The shared tracker reading: what the issues, merge requests and pull requests a project names last said about
  * themselves, read once by the host and handed to every module that asks. A row is assignable to `Sighting`
@@ -1499,10 +1499,10 @@ export declare const trackerSourceSchema: z.ZodObject<{
     error: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     refreshing: z.ZodDefault<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
+    default: boolean;
     at: string | null;
     host: string;
     repo: string;
-    default: boolean;
     tracker: "github" | "gitlab";
     listed: boolean;
     error: string | null;
@@ -1511,8 +1511,8 @@ export declare const trackerSourceSchema: z.ZodObject<{
     host: string;
     repo: string;
     tracker: "github" | "gitlab";
-    at?: string | null | undefined;
     default?: boolean | undefined;
+    at?: string | null | undefined;
     listed?: boolean | undefined;
     error?: string | null | undefined;
     refreshing?: boolean | undefined;
@@ -1567,10 +1567,10 @@ export declare const trackerReadingResult: z.ZodObject<{
         error: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         refreshing: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
+        default: boolean;
         at: string | null;
         host: string;
         repo: string;
-        default: boolean;
         tracker: "github" | "gitlab";
         listed: boolean;
         error: string | null;
@@ -1579,8 +1579,8 @@ export declare const trackerReadingResult: z.ZodObject<{
         host: string;
         repo: string;
         tracker: "github" | "gitlab";
-        at?: string | null | undefined;
         default?: boolean | undefined;
+        at?: string | null | undefined;
         listed?: boolean | undefined;
         error?: string | null | undefined;
         refreshing?: boolean | undefined;
@@ -2535,10 +2535,10 @@ export declare const trackerReadingResult: z.ZodObject<{
     }[];
     refreshing: boolean;
     sources: {
+        default: boolean;
         at: string | null;
         host: string;
         repo: string;
-        default: boolean;
         tracker: "github" | "gitlab";
         listed: boolean;
         error: string | null;
@@ -2661,8 +2661,8 @@ export declare const trackerReadingResult: z.ZodObject<{
         host: string;
         repo: string;
         tracker: "github" | "gitlab";
-        at?: string | null | undefined;
         default?: boolean | undefined;
+        at?: string | null | undefined;
         listed?: boolean | undefined;
         error?: string | null | undefined;
         refreshing?: boolean | undefined;

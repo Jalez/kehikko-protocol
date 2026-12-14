@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.127.0. The worktrees KEHIKOT made, and the one module that removes them.
  *

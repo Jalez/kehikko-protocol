@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.159.0. A space's summary: what the space provides, in at most `LIMITS.SPACE_SUMMARY_WORDS` words, shown on its node
  * of a map and beside its name in a list. The same at every depth. The HOST keeps it in the space's own record, with
