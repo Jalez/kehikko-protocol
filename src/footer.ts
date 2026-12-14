@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 
 import { HEADER_ITEM_SHAPES, checkPressable, headerIdSchema, headerLabelSchema, pressRefusal, type HeaderItem, type PressValue } from './header.js'
 import { LIMITS } from './limits.js'

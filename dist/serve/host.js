@@ -1,7 +1,7 @@
 import { launchHeaders } from './secret.js';
 import { statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { z } from 'zod';
+import { z } from '../zod.js';
 import { DOOR_PROJECT_SAYS, PLACE_PARAM, PLACE_TOKEN, doorContext, placeResult } from '../door.js';
 import { PROJECT_ID } from '../ids.js';
 import { LIMITS } from '../limits.js';

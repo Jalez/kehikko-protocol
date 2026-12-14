@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { slugFrom } from './ids.js';
 import { LIMITS } from './limits.js';
 import { SPACE_ID } from './spaces.js';

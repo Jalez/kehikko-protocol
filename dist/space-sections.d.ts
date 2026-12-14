@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.158.0. A space's sections: an ordered list of named groups its child spaces fall into, the same at every depth
  * (Root's too). The HOST keeps them, with the tree, and is their one writer; `spaces.tree` carries them (`sections` on
@@ -20,11 +20,11 @@ export declare const spaceSectionSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
-    id: string;
     name: string;
+    id: string;
 }>;
 export type SpaceSection = z.infer<typeof spaceSectionSchema>;
 /**
@@ -35,8 +35,8 @@ export type SpaceSection = z.infer<typeof spaceSectionSchema>;
 export declare function sectionsRead(raw: unknown): SpaceSection[];
 /** `sectionsRead` as a schema: what `spaces.tree` parses a node's and Root's `sections` with. */
 export declare const spaceSectionsSchema: z.ZodEffects<z.ZodUnknown, {
-    id: string;
     name: string;
+    id: string;
 }[], unknown>;
 /** A child's `section` as a reader takes it: a section's id, or null for none (and for anything else). */
 export declare const childSectionSchema: z.ZodEffects<z.ZodUnknown, string | null, unknown>;
@@ -162,15 +162,15 @@ export declare const spacesSectionsResult: z.ZodEffects<z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
     section: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     sections: z.ZodDefault<z.ZodEffects<z.ZodUnknown, {
-        id: string;
         name: string;
+        id: string;
     }[], unknown>>;
 }, "strip", z.ZodTypeAny, {
     why: string;
     outcome: "declined" | "changed" | "unchanged";
     sections: {
-        id: string;
         name: string;
+        id: string;
     }[];
     section: string | null;
 }, {
@@ -182,8 +182,8 @@ export declare const spacesSectionsResult: z.ZodEffects<z.ZodObject<{
     why: string;
     outcome: "declined" | "changed" | "unchanged";
     sections: {
-        id: string;
         name: string;
+        id: string;
     }[];
     section: string | null;
 }, {

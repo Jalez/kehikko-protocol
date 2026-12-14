@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 import { LIMITS } from './limits.js'
 import { absentModuleSchema, hostChangesSchema, sessionModuleSchema } from './notes.js'
 import { NOTES_MESSAGES_MOST, agentMessageSchema, agentSessionRefSchema } from './agent-messages.js'

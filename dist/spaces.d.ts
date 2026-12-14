@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * Spaces (2.89.0): one nested concept in place of the two fixed levels "epic → parts".
  *
@@ -19,8 +19,8 @@ export declare const spaceStepSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodCatch<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
     id: string;
     name?: unknown;
@@ -31,8 +31,8 @@ export declare const spacePathSchema: z.ZodArray<z.ZodObject<{
     id: z.ZodString;
     name: z.ZodCatch<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
     id: string;
     name?: unknown;
@@ -50,8 +50,8 @@ export declare const spaceRefPathSchema: z.ZodArray<z.ZodObject<{
     id: z.ZodString;
     name: z.ZodCatch<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
     id: string;
     name?: unknown;
@@ -68,8 +68,8 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
         name: z.ZodCatch<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
         id: string;
         name?: unknown;
@@ -83,8 +83,8 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     branch: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     path: {
-        id: string;
         name: string;
+        id: string;
     }[];
     id: string;
     picked: string[];
@@ -99,8 +99,8 @@ export declare const spaceSchema: z.ZodEffects<z.ZodObject<{
     branch?: unknown;
 }>, {
     path: {
-        id: string;
         name: string;
+        id: string;
     }[];
     id: string;
     picked: string[];

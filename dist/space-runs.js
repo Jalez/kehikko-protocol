@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { MODULE_ID, PROJECT_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { ORCHESTRATION, ORCHESTRATOR_SETTINGS } from './orchestrator.js';

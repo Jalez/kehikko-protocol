@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * A section of a document: its heading, and where it spans when known. The title identifies it
  * across edits; the byte span `from`/`to` is null when the sender does not know it, both or neither.

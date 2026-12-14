@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * The questions a module can ask, by name and by shape: capabilities, methods, each method's
  * params, and a few result schemas. No answering is here: no dispatch table, no handlers. A
@@ -1282,11 +1282,11 @@ export declare const methodParams: {
             id: z.ZodString;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
-            id: string;
             name: string;
+            id: string;
         }>>;
         /** The part `id`, placed by `after`. */
         move: z.ZodOptional<z.ZodObject<{
@@ -1317,8 +1317,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1334,8 +1334,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1351,8 +1351,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1368,8 +1368,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1385,8 +1385,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1402,8 +1402,8 @@ export declare const methodParams: {
             after?: string | null | undefined;
         } | undefined;
         rename?: {
-            id: string;
             name: string;
+            id: string;
         } | undefined;
         move?: {
             id: string;
@@ -1745,8 +1745,8 @@ export declare const methodParams: {
             bytesOut: z.ZodOptional<z.ZodNumber>;
             cache: z.ZodOptional<z.ZodEnum<["hit", "not-modified", "refused"]>>;
         }, "strip", z.ZodTypeAny, {
-            at: number;
             path: string;
+            at: number;
             status: number | null;
             host: string;
             kind: string;
@@ -1757,8 +1757,8 @@ export declare const methodParams: {
             bytesIn?: number | undefined;
             bytesOut?: number | undefined;
         }, {
-            at: number;
             path: string;
+            at: number;
             host: string;
             kind: string;
             status?: number | null | undefined;
@@ -1771,8 +1771,8 @@ export declare const methodParams: {
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         calls: {
-            at: number;
             path: string;
+            at: number;
             status: number | null;
             host: string;
             kind: string;
@@ -1785,8 +1785,8 @@ export declare const methodParams: {
         }[];
     }, {
         calls: {
-            at: number;
             path: string;
+            at: number;
             host: string;
             kind: string;
             status?: number | null | undefined;
@@ -3920,17 +3920,17 @@ export declare const partsSetResult: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
-        id: string;
         name: string;
+        id: string;
     }>, "many">, {
-        id: string;
         name: string;
+        id: string;
     }[], {
-        id: string;
         name: string;
+        id: string;
     }[]>>;
     id: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     why: z.ZodDefault<z.ZodString>;
@@ -3938,8 +3938,8 @@ export declare const partsSetResult: z.ZodObject<{
     id: string | null;
     why: string;
     parts: {
-        id: string;
         name: string;
+        id: string;
     }[];
     outcome: "declined" | "changed" | "unchanged" | "no-such-part";
 }, {
@@ -3947,8 +3947,8 @@ export declare const partsSetResult: z.ZodObject<{
     id?: string | null | undefined;
     why?: string | undefined;
     parts?: {
-        id: string;
         name: string;
+        id: string;
     }[] | undefined;
 }>;
 export type PartsSetResult = z.infer<typeof partsSetResult>;
@@ -4199,8 +4199,8 @@ export declare const pickedProject: z.ZodObject<{
     id?: string | undefined;
 }, {
     path: string;
-    id?: string | undefined;
     name?: string | undefined;
+    id?: string | undefined;
 }>;
 export type PickedProject = z.infer<typeof pickedProject>;
 /**
@@ -4220,8 +4220,8 @@ export declare const projectsMineResult: z.ZodObject<{
         id?: string | undefined;
     }, {
         path: string;
-        id?: string | undefined;
         name?: string | undefined;
+        id?: string | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     projects: {
@@ -4232,8 +4232,8 @@ export declare const projectsMineResult: z.ZodObject<{
 }, {
     projects?: {
         path: string;
-        id?: string | undefined;
         name?: string | undefined;
+        id?: string | undefined;
     }[] | undefined;
 }>;
 export type ProjectsMineResult = z.infer<typeof projectsMineResult>;
@@ -4254,8 +4254,8 @@ export declare const projectPickResult: z.ZodObject<{
         id?: string | undefined;
     }, {
         path: string;
-        id?: string | undefined;
         name?: string | undefined;
+        id?: string | undefined;
     }>>>;
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
@@ -4271,8 +4271,8 @@ export declare const projectPickResult: z.ZodObject<{
     why?: string | undefined;
     project?: {
         path: string;
-        id?: string | undefined;
         name?: string | undefined;
+        id?: string | undefined;
     } | null | undefined;
 }>;
 export type ProjectPickResult = z.infer<typeof projectPickResult>;

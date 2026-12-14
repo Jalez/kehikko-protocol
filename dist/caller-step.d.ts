@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type TaskStep } from './services.js';
 import { type RecordEntry } from './step-record.js';
 import type { DoorPlace } from './door.js';

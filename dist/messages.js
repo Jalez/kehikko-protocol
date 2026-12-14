@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { PRESS_PASS } from './press-pass.js';
 import { MESSAGE, MESSAGE_PREFIX, PROTOCOL } from './constants.js';
 import { LIMITS } from './limits.js';

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 
 import { skillPrefixSchema, type SkillPrefix } from './get-started.js'
 import { LIMITS } from './limits.js'

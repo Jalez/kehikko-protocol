@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.79.0. The person's Inbox, shown by a module's PAGE: the host keeps ONE record of what modules
  * need, are doing and have said (what `activity.set` reports), and a module that declares
@@ -146,8 +146,8 @@ export declare const inboxPlaceSchema: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodCatch<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
         id: string;
         name?: unknown;
@@ -155,8 +155,8 @@ export declare const inboxPlaceSchema: z.ZodObject<{
     kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     space?: {
-        id: string;
         name: string;
+        id: string;
     }[] | undefined;
     kehikko?: string | undefined;
 }, {
@@ -215,8 +215,8 @@ export declare const inboxItemSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -224,8 +224,8 @@ export declare const inboxItemSchema: z.ZodObject<{
         kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     }, {
@@ -348,8 +348,8 @@ export declare const inboxItemSchema: z.ZodObject<{
     } | undefined;
     place?: {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
@@ -439,8 +439,8 @@ export declare const inboxReadResult: z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
-                id: string;
                 name: string;
+                id: string;
             }, {
                 id: string;
                 name?: unknown;
@@ -448,8 +448,8 @@ export declare const inboxReadResult: z.ZodObject<{
             kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         }, {
@@ -572,8 +572,8 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -648,11 +648,11 @@ export declare const inboxReadResult: z.ZodObject<{
             id: z.ZodNumber;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: number;
             name: string;
+            id: number;
         }, {
-            id: number;
             name: string;
+            id: number;
         }>;
         items: z.ZodArray<z.ZodObject<{
             module: z.ZodString;
@@ -673,8 +673,8 @@ export declare const inboxReadResult: z.ZodObject<{
                     id: z.ZodString;
                     name: z.ZodCatch<z.ZodString>;
                 }, "strip", z.ZodTypeAny, {
-                    id: string;
                     name: string;
+                    id: string;
                 }, {
                     id: string;
                     name?: unknown;
@@ -682,8 +682,8 @@ export declare const inboxReadResult: z.ZodObject<{
                 kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             }, "strip", z.ZodTypeAny, {
                 space?: {
-                    id: string;
                     name: string;
+                    id: string;
                 }[] | undefined;
                 kehikko?: string | undefined;
             }, {
@@ -806,8 +806,8 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             place?: {
                 space?: {
-                    id: string;
                     name: string;
+                    id: string;
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
@@ -865,8 +865,8 @@ export declare const inboxReadResult: z.ZodObject<{
         }>, "many">;
     }, "strip", z.ZodTypeAny, {
         project: {
-            id: number;
             name: string;
+            id: number;
         };
         items: {
             id: string;
@@ -894,8 +894,8 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             place?: {
                 space?: {
-                    id: string;
                     name: string;
+                    id: string;
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
@@ -919,8 +919,8 @@ export declare const inboxReadResult: z.ZodObject<{
         }[];
     }, {
         project: {
-            id: number;
             name: string;
+            id: number;
         };
         items: {
             id: string;
@@ -963,11 +963,11 @@ export declare const inboxReadResult: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
-        id: string;
         name: string;
+        id: string;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     rev: number;
@@ -997,8 +997,8 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -1027,8 +1027,8 @@ export declare const inboxReadResult: z.ZodObject<{
     } | null;
     elsewhere: {
         project: {
-            id: number;
             name: string;
+            id: number;
         };
         items: {
             id: string;
@@ -1056,8 +1056,8 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             place?: {
                 space?: {
-                    id: string;
                     name: string;
+                    id: string;
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
@@ -1082,8 +1082,8 @@ export declare const inboxReadResult: z.ZodObject<{
     }[];
     earlier: number;
     muted: {
-        id: string;
         name: string;
+        id: string;
     }[];
 }, {
     rev: number;
@@ -1129,8 +1129,8 @@ export declare const inboxReadResult: z.ZodObject<{
     } | null | undefined;
     elsewhere?: {
         project: {
-            id: number;
             name: string;
+            id: number;
         };
         items: {
             id: string;
@@ -1170,8 +1170,8 @@ export declare const inboxReadResult: z.ZodObject<{
     }[] | undefined;
     earlier?: number | undefined;
     muted?: {
-        id: string;
         name: string;
+        id: string;
     }[] | undefined;
 }>;
 export type InboxReadResult = z.infer<typeof inboxReadResult>;
@@ -1214,8 +1214,8 @@ export declare const inboxLogRowSchema: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -1223,8 +1223,8 @@ export declare const inboxLogRowSchema: z.ZodObject<{
         kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     }, {
@@ -1247,8 +1247,8 @@ export declare const inboxLogRowSchema: z.ZodObject<{
     what: string;
     place?: {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
@@ -1283,8 +1283,8 @@ export declare const inboxLogResult: z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
-                id: string;
                 name: string;
+                id: string;
             }, {
                 id: string;
                 name?: unknown;
@@ -1292,8 +1292,8 @@ export declare const inboxLogResult: z.ZodObject<{
             kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         }, {
@@ -1316,8 +1316,8 @@ export declare const inboxLogResult: z.ZodObject<{
         what: string;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -1352,8 +1352,8 @@ export declare const inboxLogResult: z.ZodObject<{
         what: string;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -1745,18 +1745,18 @@ export declare const inboxAdoptionResult: z.ZodObject<{
             id: z.ZodString;
             name: z.ZodString;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
-            id: string;
             name: string;
+            id: string;
         }>, "many">>;
         refs: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
         epic: string;
         parts: {
-            id: string;
             name: string;
+            id: string;
         }[];
         refs: string[];
         title: string;
@@ -1764,8 +1764,8 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         epic: string;
         title: string;
         parts?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         refs?: string[] | undefined;
     }>, "many">>;
@@ -1921,8 +1921,8 @@ export declare const inboxAdoptionResult: z.ZodObject<{
     epics: {
         epic: string;
         parts: {
-            id: string;
             name: string;
+            id: string;
         }[];
         refs: string[];
         title: string;
@@ -1983,8 +1983,8 @@ export declare const inboxAdoptionResult: z.ZodObject<{
         epic: string;
         title: string;
         parts?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         refs?: string[] | undefined;
     }[] | undefined;
@@ -2591,8 +2591,8 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
             id: z.ZodString;
             name: z.ZodCatch<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
-            id: string;
             name: string;
+            id: string;
         }, {
             id: string;
             name?: unknown;
@@ -2600,8 +2600,8 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
         kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     }, {
@@ -2648,8 +2648,8 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
     permanent: boolean;
     place?: {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
@@ -2729,8 +2729,8 @@ export declare const inboxNoticeSchema: z.ZodEffects<z.ZodObject<{
     permanent: boolean;
     place?: {
         space?: {
-            id: string;
             name: string;
+            id: string;
         }[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
@@ -3031,8 +3031,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
                 id: z.ZodString;
                 name: z.ZodCatch<z.ZodString>;
             }, "strip", z.ZodTypeAny, {
-                id: string;
                 name: string;
+                id: string;
             }, {
                 id: string;
                 name?: unknown;
@@ -3040,8 +3040,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
             kehikko: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         }, {
@@ -3088,8 +3088,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
         permanent: boolean;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -3169,8 +3169,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
         permanent: boolean;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -3306,11 +3306,11 @@ export declare const inboxNoticesResult: z.ZodObject<{
         id: z.ZodString;
         name: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         name: string;
+        id: string;
     }, {
-        id: string;
         name: string;
+        id: string;
     }>, "many">>;
     ended: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
@@ -3353,8 +3353,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
         permanent: boolean;
         place?: {
             space?: {
-                id: string;
                 name: string;
+                id: string;
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
@@ -3383,8 +3383,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
         kind: "branch" | "space" | "ref" | "folder";
     }[];
     off: {
-        id: string;
         name: string;
+        id: string;
     }[];
     ended: number;
 }, {
@@ -3441,8 +3441,8 @@ export declare const inboxNoticesResult: z.ZodObject<{
         kind: "branch" | "space" | "ref" | "folder";
     }[] | undefined;
     off?: {
-        id: string;
         name: string;
+        id: string;
     }[] | undefined;
     ended?: number | undefined;
 }>;

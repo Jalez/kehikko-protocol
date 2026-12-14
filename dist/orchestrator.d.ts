@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.122.0. The project orchestrator: ONE conversation per project, in a space the person chose in Settings, that
  * acts for the person inside that project only. Shapes and pure rules — the tables, the watcher, the door's tools

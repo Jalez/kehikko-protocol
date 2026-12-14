@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.28.0. Going somewhere in ANOTHER project, and asking for one thing to be shown once there.
  *

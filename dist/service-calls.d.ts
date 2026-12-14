@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { plainWords, whySaid } from './plain.js';
 import type { Plan } from './plan.js';
 import { type AgentTaskStopResult, type Service, type ServiceAsker, type TaskStep } from './services.js';

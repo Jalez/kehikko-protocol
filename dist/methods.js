@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 import { EPIC_SLUG, MODULE_ID, PROJECT_ID } from './ids.js';
 import { gotoRef, placeKehikko, placeParts, ref, stepNumber } from './fragments.js';

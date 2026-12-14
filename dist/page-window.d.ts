@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.117.0. A page a module made, shown in a window of its own OUTSIDE the canvas (`page.window`): only from the
  * module's page, only on the person's fresh press there, and the HOST asks the person EVERY time before

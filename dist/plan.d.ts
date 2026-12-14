@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type FolderDocument } from './holdings.js';
 /**
  * An epic's plan (2.21.0): its steps, the phases they fall in, what each waits for and the gates that

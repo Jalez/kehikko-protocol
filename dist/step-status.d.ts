@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type PlanAside, type PlanGate, type PlanMark, type PlanStep } from './plan.js';
 /**
  * 2.119.0. Whose turn a step is, READ, never stored (`steps.status`). A host works it out on every ask from

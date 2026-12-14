@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * The header a module declares: its view switches, toggles, jumps and runs, drawn by the host in

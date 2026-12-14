@@ -1,7 +1,7 @@
 import { launchHeaders } from './secret.js';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
+import { z } from '../zod.js';
 import { WELL_KNOWN } from '../constants.js';
 import { doorToolSchema } from '../door.js';
 import { MODULE_ID } from '../ids.js';

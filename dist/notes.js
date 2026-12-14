@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 import { spaceWords } from './spaces.js';
 import { messagesNotes, markersNote, messagingLine } from './agent-messages.js';

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 import { MANIFEST_KIND, PROTOCOL } from './constants.js'
 import { inboxEventsSchema } from './activity.js'
 import { LIMITS } from './limits.js'

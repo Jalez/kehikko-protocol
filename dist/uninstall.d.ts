@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * A module's own clean-up when a person uninstalls it (2.108.0). Shapes only; the running is
  * `runUninstall` in `/serve`. Design notes: docs/uninstall.md.

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type AgentSessionRef } from './agent-messages.js';
 import { type AgentCli, type ToolCall } from './guards.js';
 /**

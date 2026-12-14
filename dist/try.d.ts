@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.165.0. Trying a branch: an app as another ref has it, started beside the person's own, on data
  * that is nobody's. Two contracts live here, because two parties who never meet both need them:

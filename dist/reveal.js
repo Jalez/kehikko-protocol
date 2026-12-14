@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * 2.42.0. How a module's page meets the host's header and footer when a host reveals them on

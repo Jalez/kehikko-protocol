@@ -5,7 +5,7 @@
  * schema and pure functions only: no I/O, and paths are joined POSIX-style with `/`.
  * Design notes: docs/project-data.md.
  */
-import { z } from 'zod';
+import { z } from './zod.js';
 import { MESSAGE_PREFIX } from './constants.js';
 import { MODULE_ID, PROJECT_ID } from './ids.js';
 import { LIMITS } from './limits.js';

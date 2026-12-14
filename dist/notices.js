@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { clipText, flat, fromPlaceWords, messageToWords, agentMessageSchema, agentSessionRefSchema, messageFromPlaceSchema, messagePlaceSchema, PLACE_TOKEN_ARG, PLACE_TOKEN_PROPERTY, TO_SCHEMA, quotedBody } from './agent-messages.js';
 import { ref } from './fragments.js';
 import { editedFiles, pathMatches, pathPatternOk, plainPath } from './guards.js';

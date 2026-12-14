@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SpaceSection } from './space-sections.js';
 import { type SpaceNode } from './spaces.js';
 /**
@@ -49,8 +49,8 @@ export declare const spaceKehikkoSchema: z.ZodObject<{
 }, {
     key: string;
     own: boolean;
-    id?: unknown;
     name?: unknown;
+    id?: unknown;
 }>;
 export type SpaceKehikko = z.infer<typeof spaceKehikkoSchema>;
 /** 2.134.0. A space of `spaces.tree`: a space of the tree (`spaceNodeSchema`) with the kehikko it uses. */
@@ -97,8 +97,8 @@ export declare const spacesTreeResult: z.ZodObject<{
         }, {
             key: string;
             own: boolean;
-            id?: unknown;
             name?: unknown;
+            id?: unknown;
         }>>>>, {
             name: string;
             key: string;
@@ -106,8 +106,8 @@ export declare const spacesTreeResult: z.ZodObject<{
             id?: number | undefined;
         } | null, unknown>;
         sections: z.ZodEffects<z.ZodUnknown, {
-            id: string;
             name: string;
+            id: string;
         }[], unknown>;
     }, "strip", z.ZodTypeAny, {
         kehikko: {
@@ -117,8 +117,8 @@ export declare const spacesTreeResult: z.ZodObject<{
             id?: number | undefined;
         } | null;
         sections: {
-            id: string;
             name: string;
+            id: string;
         }[];
     }, {
         kehikko?: unknown;
@@ -156,8 +156,8 @@ export declare const spacesTreeResult: z.ZodObject<{
             id?: number | undefined;
         } | null;
         sections: {
-            id: string;
             name: string;
+            id: string;
         }[];
     };
     finished: string[][];

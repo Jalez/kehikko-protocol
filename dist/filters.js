@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /* ------------------------------------------------------------------------ *
  * Filters: what a module offers to be narrowed by, and what was chosen

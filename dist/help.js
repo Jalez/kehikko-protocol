@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { oneLine } from './notes.js';
 /**
  * 2.52.0. How to use a module, in the module's own words, for a person: one line saying what it is

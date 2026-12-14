@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * Schema fragments that more than one file spells, written once: a reference, a step number, the
  * kehikko something happened on. Nothing here is exported from the package.
@@ -28,12 +28,12 @@ export declare const kehikkoSchema: z.ZodObject<{
     name: z.ZodString;
     key: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    id: number;
     name: string;
+    id: number;
     key?: string | undefined;
 }, {
-    id: number;
     name: string;
+    id: number;
     key?: string | undefined;
 }>;
 /**

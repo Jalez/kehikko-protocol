@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * A module's SERVER asking the host a question (2.19.0): the same answers its page gets through the
  * frame, for the process with no frame — its MCP door, a job it runs. Shapes only; the asking is

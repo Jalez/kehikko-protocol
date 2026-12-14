@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * Traffic (2.20.0): the record of the calls Kehikot and its modules make and receive on this
  * computer — when, what kind, to where, and for what reason — and never what they carried. Shapes
@@ -50,8 +50,8 @@ export declare const trafficNoteSchema: z.ZodObject<{
     bytesOut: z.ZodOptional<z.ZodNumber>;
     cache: z.ZodOptional<z.ZodEnum<["hit", "not-modified", "refused"]>>;
 }, "strip", z.ZodTypeAny, {
-    at: number;
     path: string;
+    at: number;
     status: number | null;
     host: string;
     kind: string;
@@ -62,8 +62,8 @@ export declare const trafficNoteSchema: z.ZodObject<{
     bytesIn?: number | undefined;
     bytesOut?: number | undefined;
 }, {
-    at: number;
     path: string;
+    at: number;
     host: string;
     kind: string;
     status?: number | null | undefined;
@@ -179,8 +179,8 @@ export declare const trafficCallSchema: z.ZodObject<{
         pid?: number | undefined;
     }>>>;
 }, "strip", z.ZodTypeAny, {
-    at: number;
     path: string;
+    at: number;
     status: number | null;
     host: string;
     by: string;
@@ -205,8 +205,8 @@ export declare const trafficCallSchema: z.ZodObject<{
         pid?: number | undefined;
     } | undefined;
 }, {
-    at: number;
     path: string;
+    at: number;
     host: string;
     by: string;
     kind: string;
@@ -1224,8 +1224,8 @@ export declare const trafficReadResult: z.ZodObject<{
             pid?: number | undefined;
         }>>>;
     }, "strip", z.ZodTypeAny, {
-        at: number;
         path: string;
+        at: number;
         status: number | null;
         host: string;
         by: string;
@@ -1250,8 +1250,8 @@ export declare const trafficReadResult: z.ZodObject<{
             pid?: number | undefined;
         } | undefined;
     }, {
-        at: number;
         path: string;
+        at: number;
         host: string;
         by: string;
         kind: string;
@@ -1962,8 +1962,8 @@ export declare const trafficReadResult: z.ZodObject<{
     started: number;
     kept: number;
     calls: {
-        at: number;
         path: string;
+        at: number;
         status: number | null;
         host: string;
         by: string;
@@ -2093,8 +2093,8 @@ export declare const trafficReadResult: z.ZodObject<{
     started: number;
     kept: number;
     calls: {
-        at: number;
         path: string;
+        at: number;
         host: string;
         by: string;
         kind: string;

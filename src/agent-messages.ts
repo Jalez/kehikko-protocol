@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 
 import { EPIC_SLUG, KEHIKKO_KEY, MODULE_ID } from './ids.js'
 import { placeSpace, spaceWords } from './spaces.js'

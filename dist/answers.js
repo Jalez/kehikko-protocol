@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * What a host says it answers, in two fields of the greeting (2.118.0). Every module released before

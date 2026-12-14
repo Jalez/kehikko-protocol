@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod.js'
 import { LIMITS } from './limits.js'
 import { placeSchema, ref } from './fragments.js'
 import { PROJECT_ID } from './ids.js'

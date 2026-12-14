@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../zod.js';
 import { type DoorPlace } from '../door.js';
 /**
  * Asking the host one question a module's SERVER has: is this folder a project a person added here?
@@ -124,15 +124,15 @@ export declare const projectNamedResult: z.ZodObject<{
     project: boolean;
     ok: true;
     path?: string | undefined;
-    id?: string | undefined;
     name?: string | undefined;
+    id?: string | undefined;
     why?: string | undefined;
 }, {
     project: boolean;
     ok: true;
     path?: unknown;
-    id?: unknown;
     name?: unknown;
+    id?: unknown;
     why?: unknown;
 }>;
 export type ProjectNamedResult = z.infer<typeof projectNamedResult>;

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * A part's id: the same class of characters as an epic's slug (`EPIC_SLUG`). What a step's `part`
  * holds and what a host stores for the focus; never the heading, which is free to be reworded.
@@ -130,11 +130,11 @@ export declare const listedPartSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
-    id: string;
     name: string;
+    id: string;
 }>;
 export type ListedPart = z.infer<typeof listedPartSchema>;
 /** An epic's whole list of parts, in order: at most `LIMITS.PARTS`, and no id twice. */
@@ -142,17 +142,17 @@ export declare const partListSchema: z.ZodEffects<z.ZodArray<z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     name: string;
+    id: string;
 }, {
-    id: string;
     name: string;
+    id: string;
 }>, "many">, {
-    id: string;
     name: string;
+    id: string;
 }[], {
-    id: string;
     name: string;
+    id: string;
 }[]>;
 /**
  * The id a new part is given, from its name: `slugFrom(name)`, or `part` when the name has nothing

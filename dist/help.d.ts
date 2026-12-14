@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * 2.52.0. How to use a module, in the module's own words, for a person: one line saying what it is
  * for and a few short sections of points. A host that has it offers "How to use" for the module and

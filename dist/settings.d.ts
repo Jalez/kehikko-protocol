@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * A module's settings, as a host shows them and a person changes them (2.15.0).
  *
@@ -72,22 +72,22 @@ declare const fieldShape: z.ZodObject<{
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }, {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }>;
 /** A setting's whole declaration. Checked: `choices` iff `choice`, choices unique, and `default` of the type. */
@@ -125,22 +125,22 @@ export declare const settingFieldSchema: z.ZodEffects<z.ZodObject<{
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }, {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }>, {
     type: "string" | "number" | "boolean" | "list" | "choice";
@@ -149,22 +149,22 @@ export declare const settingFieldSchema: z.ZodEffects<z.ZodObject<{
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }, {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }>;
 export type SettingField = z.infer<typeof fieldShape>;
@@ -204,22 +204,22 @@ export declare const settingsDeclarationSchema: z.ZodEffects<z.ZodArray<z.ZodEff
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }, {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }>, {
     type: "string" | "number" | "boolean" | "list" | "choice";
@@ -228,22 +228,22 @@ export declare const settingsDeclarationSchema: z.ZodEffects<z.ZodArray<z.ZodEff
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }, {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }>, "many">, {
     type: "string" | "number" | "boolean" | "list" | "choice";
@@ -252,22 +252,22 @@ export declare const settingsDeclarationSchema: z.ZodEffects<z.ZodArray<z.ZodEff
     scope: "project" | "machine";
     description: string;
     personOnly: boolean;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
-    default?: unknown;
 }[], {
     type: "string" | "number" | "boolean" | "list" | "choice";
     key: string;
     label: string;
+    default?: unknown;
     choices?: {
         value: string;
         label: string;
     }[] | undefined;
     scope?: "project" | "machine" | undefined;
     description?: string | undefined;
-    default?: unknown;
     personOnly?: boolean | undefined;
 }[]>;
 export type SettingsDeclaration = z.infer<typeof settingsDeclarationSchema>;

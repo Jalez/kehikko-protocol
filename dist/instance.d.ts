@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SpaceLike } from './spaces.js';
 /** An instance key's spelling: a space path (possibly empty), a colon, a module id. */
 export declare const INSTANCE_KEY: RegExp;

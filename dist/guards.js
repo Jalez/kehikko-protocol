@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { MODULE_ID } from './ids.js';
 /**
  * 2.61.0. Guards: what a module says about the shell commands an agent session runs on a kehikko it is

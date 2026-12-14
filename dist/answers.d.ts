@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * What a host says it answers, in two fields of the greeting (2.118.0). Every module released before
  * 2.118.0 reads `hello.answers` strictly: one name over 64, and it refuses the WHOLE greeting and never

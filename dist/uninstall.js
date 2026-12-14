@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { LIMITS } from './limits.js';
 /**
  * A module's own clean-up when a person uninstalls it (2.108.0). Shapes only; the running is

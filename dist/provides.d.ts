@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SkillPrefix } from './get-started.js';
 /**
  * What a module PUBLISHES for other modules and the host to read (2.21.0): the words of

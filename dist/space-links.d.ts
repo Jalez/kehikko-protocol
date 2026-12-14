@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { type SpaceNode } from './spaces.js';
 import type { StepTurn } from './step-status.js';
 /**

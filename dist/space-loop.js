@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 import { EPIC_SLUG, MODULE_ID } from './ids.js';
 import { LIMITS } from './limits.js';
 import { planAsideSchema, planDoneSchema, planMarkSchema } from './plan.js';

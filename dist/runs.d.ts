@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.js';
 /**
  * Run results (2.27.0): what ANY module that runs things — a test suite, a typecheck, a build —
  * publishes about each run and the work it is for. `runs.json` in the publisher's own folder,
