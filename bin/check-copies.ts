@@ -3,21 +3,23 @@
  * Check how much code the agent modules hold in more than one copy, against the number the agent kit
  * records (it may only go down).
  *
- *   bun run check:copies [--kit <copies.json>] [--clone] [<module dir> …]
+ *   bun run check:copies [--kit <copies.json>] [--clone] [--json] [<module dir> …]
  *
  * `--kit` is the kit's record (default `node_modules/kehikot-agent-kit/copies.json`, or `./copies.json`
  * in the kit itself): the modules to read (`owner/repo`), the count and what may stay copied. With no
  * directory, each module is the one this is run in when its `origin` is that repository, else a folder
  * of the repository's name beside it, else (`--clone`) a shallow clone of its `main` into a temporary
- * folder, removed after. Directories given are read in the record's order. Exits 1 when the count is
- * above the record. The work is in `src/check/copies.ts`.
+ * folder, removed after. Directories given are read in the record's order. Two numbers: the count (a
+ * near group's variants but the longest) and the copied lines (every occurrence of a line beyond its first
+ * copy, 2.181.0). Exits 1 when either is above its record (`count`, `copied`). `--json` prints the result
+ * as JSON instead of words. The work is in `src/check/copies.ts`.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 
-import { checkCopies, copiesFail, readCopiesFile, saidCopies } from '../src/check/copies.ts'
+import { checkCopies, copiesFail, copiesJson, readCopiesFile, saidCopies } from '../src/check/copies.ts'
 
 const args = process.argv.slice(2)
 const flag = (name: string): string | null => {
@@ -29,7 +31,8 @@ const flag = (name: string): string | null => {
 }
 const kitArg = flag('--kit')
 const clone = args.includes('--clone')
-const dirs = args.filter((arg) => arg !== '--clone')
+const json = args.includes('--json')
+const dirs = args.filter((arg) => arg !== '--clone' && arg !== '--json')
 
 const own = (() => {
   try {
@@ -73,7 +76,7 @@ try {
     process.exitCode = 1
   } else {
     const result = checkCopies(record, found)
-    console.log(saidCopies(result))
+    console.log(json ? JSON.stringify(copiesJson(result), null, 2) : saidCopies(result))
     process.exitCode = copiesFail(result) ? 1 : 0
   }
 } finally {
