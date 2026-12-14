@@ -96,4 +96,39 @@ describe('2.146.0: news, not timers', () => {
     expect(check.failures[0]).toContain('src/app.tsx')
     expect(check.failures[0]).toContain(CONTENT_MESSAGES)
   })
+
+  test('check:polling (2.178.1) judges a method asked inside the timer, not one elsewhere in its file', () => {
+    // An agent module's live.ts: spaces.tree asked once per session start, beside unrelated clocks.
+    const beside = [
+      'class Live {',
+      '  start() {',
+      '    setInterval(() => this.rest(), 60_000)',
+      '    setInterval(() => void lookAll(), 5000)',
+      '  }',
+      '  rest() { this.idle = [] }',
+      '}',
+      'const lookAll = async () => { await look() }',
+      "const context = { spacesTree: (project) => askHost('spaces.tree', {}, { project }) }",
+    ].join('\n')
+    expect(pollsForNews(beside)).toEqual([])
+    // Asked through a function of the file the callback calls: still the timer's.
+    const through = [
+      "const read = useCallback(async () => { await bridge.request('messages.mine', { since }) }, [clock])",
+      'useEffect(() => {',
+      '  const timer = setInterval(() => void read(), 4000)',
+      '  return () => clearInterval(timer)',
+      '}, [read])',
+    ].join('\n')
+    expect(pollsForNews(through)).toEqual(['messages.mine'])
+    const method = [
+      'class Watcher {',
+      '  start() { setInterval(() => this.tick(), 1000) }',
+      '  async tick() { await this.again() }',
+      "  private async again(): Promise<void> { await askHost('spaces.tree') }",
+      '}',
+    ].join('\n')
+    expect(pollsForNews(method)).toEqual(['spaces.tree'])
+    expect(pollsForNews("function poll() { request('spaces.tree') }\nsetInterval(poll, 1000)")).toEqual(['spaces.tree'])
+    expect(pollsForNews("function poll() { request('spaces.tree') }\nsetInterval(poll, 1000) // kehikot-polling: allow an older host")).toEqual([])
+  })
 })

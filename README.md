@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.178.1 | 2026-12-14 | Fix. `check:polling` fails a news method only when a repeating timer asks it in its own callback, or in a function of the same file the callback calls (`REACH` = 3 deep); a method asked elsewhere in a file that also has a timer passes. |
 | 2.178.0 | 2026-12-14 | Additive. `launchKeyOf(origin, env)`: the key a program carries to a host — its `KEHIKOT_LAUNCH_SECRET`, else the host's launch file for that port when it is this account's alone. For agent modules writing their sessions' doors before the host hands modules the secret. |
 | 2.177.0 | 2026-12-14 | Additive. `run()` in a Worker: no signal handlers, `kehikot.stop` → `kehikot.stopped`, `kehikot.listening`, `kehikot.leaving`. `bundle.json` `runs: "worker" \| "process"` (absent: process), written by `kehikot-bundle`; the contract in docs/workers.md. |
 | 2.176.1 | 2026-12-14 | Fix. Schemas bind their methods on first use (`src/zod.ts`): importing the package holds 107k fewer functions and 9 MB less heap. |

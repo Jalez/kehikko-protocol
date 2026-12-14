@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.178.1 — 2026-12-14
+
+Kind: fix
+
+- **`check:polling` judges the timer, not the file.** It failed any file that had a `setInterval` and quoted a
+  `NEWS_FOR_METHOD` method anywhere, so the five agent modules failed for `spaces.tree`, asked once per session
+  start, beside their unrelated clocks (rest, meters, delivery). `pollsForNews` now reads each timer's callback
+  and the functions of the same file it calls — `name(…)` and `this.name(…)`, defined as `function name`,
+  `name = …` or a method — `REACH` (3) calls deep, and fails only a method asked there. The allowance is
+  unchanged: `// kehikot-polling: allow <reason>` on the timer's line.
+
 ## 2.178.0 — 2026-12-14
 
 Kind: feature
