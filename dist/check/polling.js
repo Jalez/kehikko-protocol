@@ -71,15 +71,24 @@ export function pollingTimers(path, text) {
         judge('refetch', found.index ?? 0, null);
     return out.sort((a, b) => a.line - b.line);
 }
-/** A built bundle, not a source: Bun's banner, or a file too big to be written by hand. */
-function isBundle(text) {
-    return text.startsWith('// @bun') || text.length > 2_000_000;
+/**
+ * A built bundle, not a source: Bun's banner (after a `#!` line, as a module's `serve.ts` has it), a path comment the
+ * bundler writes over each file it took from `node_modules/`, one of the bundler's own helpers near the top, or a file too
+ * big to be written by hand. Neither rule reads one: what it calls is the code of everything it bundled.
+ */
+export function isBundle(text) {
+    if (text.length > 2_000_000)
+        return true;
+    const head = text.slice(0, 4096).replace(/^#![^\n]*\n/, '');
+    return head.startsWith('// @bun') || /^\/\/ node_modules\//m.test(head) || /\b(?:function|var|const|let) __(?:accessProp|toESM|commonJS|defProp|export|require)\b/.test(head);
 }
 /** The checks on what was read. Pure. */
 export function checkPollingSources(module, sources) {
     const failures = [];
     const timers = [];
     for (const { path, text } of sources) {
+        if (isBundle(text))
+            continue;
         timers.push(...pollingTimers(path, text));
         const methods = pollsForNews(text);
         if (!methods.length)

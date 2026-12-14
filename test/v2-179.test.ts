@@ -15,7 +15,7 @@ import {
   newsTopicsOf,
 } from '../src/index.ts'
 import { followNews, sseMessages, type NewsFollower } from '../src/serve/news.ts'
-import { checkPollingSources, pollingTimers } from '../src/check/polling.ts'
+import { checkPollingSources, isBundle, pollingTimers } from '../src/check/polling.ts'
 
 /** Bun's fetch with the runtime's own signal: the preload's happy-dom signal is refused by it. */
 const Native = (globalThis as unknown as { NativeAbortController: typeof AbortController }).NativeAbortController
@@ -264,6 +264,17 @@ describe('2.179.0 check:polling v2 (report-only)', () => {
     expect(pollingTimers('a.ts', said)).toEqual([
       { path: 'a.ts', line: 1, kind: 'interval', why: 'news', methods: ['messages.mine'], reason: 'an older host' },
     ])
+  })
+
+  test('a bundle behind a #! line, or one known by the bundler’s helpers, is read by neither rule', () => {
+    const timer = 'setInterval(() => ask("messages.mine"), 1000)\n'
+    expect(isBundle('#!/usr/bin/env bun\n// @bun\n' + timer)).toBe(true)
+    expect(isBundle('#!/usr/bin/env bun\nfunction __accessProp(key) {}\n' + timer)).toBe(true)
+    expect(isBundle('#!/usr/bin/env bun\n// node_modules/kehikot-module-protocol/dist/ready/run.js\n' + timer)).toBe(true)
+    expect(isBundle('#!/usr/bin/env bun\nimport { x } from "./x"\n' + timer)).toBe(false)
+    const check = checkPollingSources('m', [{ path: 'serve.ts', text: '#!/usr/bin/env bun\nvar __toESM = 1\n' + timer }])
+    expect(check.failures).toEqual([])
+    expect(check.timers).toEqual([])
   })
 
   test('a bundle is not read; the report never fails the check', () => {

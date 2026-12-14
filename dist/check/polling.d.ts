@@ -48,6 +48,12 @@ export declare function pollsForNews(text: string): string[];
  * that asks a `NEWS_FOR_METHOD` method inside its callback is reported even with it. Answers only what is reported. Pure.
  */
 export declare function pollingTimers(path: string, text: string): PollingTimer[];
+/**
+ * A built bundle, not a source: Bun's banner (after a `#!` line, as a module's `serve.ts` has it), a path comment the
+ * bundler writes over each file it took from `node_modules/`, one of the bundler's own helpers near the top, or a file too
+ * big to be written by hand. Neither rule reads one: what it calls is the code of everything it bundled.
+ */
+export declare function isBundle(text: string): boolean;
 /** The checks on what was read. Pure. */
 export declare function checkPollingSources(module: string, sources: readonly {
     path: string;

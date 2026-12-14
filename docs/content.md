@@ -197,7 +197,10 @@ with `content.changed` — or `NEWS_TRACKER`, the tracker reading
   line or the line above, the reason naming the outside source (git, gh, lsof,
   a transcript, a fallback, a safety net). One that asks a `NEWS_FOR_METHOD`
   method inside its callback is reported even with a reason. Sources only, not
-  bundles. It prints and counts in this release; a later release fails.
+  bundles: a file with Bun's `// @bun` banner (after a `#!` line too), a
+  `// node_modules/…` path comment or a bundler helper (`__toESM`,
+  `__accessProp`, …) near its top is read by neither this report nor the rule
+  above. It prints and counts in this release; a later release fails.
 
 #### `contentChangeSchema`
 

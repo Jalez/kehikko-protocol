@@ -43,8 +43,11 @@ Kind: feature
 - **`check:polling` v2, report-only.** Every repeating timer — `setInterval(`, a `setTimeout(` whose callback schedules
   its own function again, `refetchInterval:` — needs `// kehikot-polling: allow <reason>` on its line or the line above;
   one that asks a `NEWS_FOR_METHOD` method inside its callback is reported even with one (`pollingTimers`,
-  `PollingCheck.timers`). It is printed with a count and never fails in this release; built bundles (`// @bun`) are not
-  read. `bun run check:polling` is a script, `kehikot-check-polling` a bin, and `kehikot-module-protocol/check/polling`
+  `PollingCheck.timers`). It is printed with a count and never fails in this release.
+- **Neither rule reads a bundle** (`isBundle`): Bun's `// @bun` banner after a `#!` line (a module's built `serve.ts`)
+  was missed, and a bundle with no banner was read as source. Now the banner after a `#!`, a `// node_modules/…` path
+  comment or a bundler helper (`__toESM`, `__accessProp`, …) near the top marks one, and the 2.146.0 rule skips it too:
+  a bundle's timer reaches everything it bundled. `bun run check:polling` is a script, `kehikot-check-polling` a bin, and `kehikot-module-protocol/check/polling`
   an export, so a host can run it over its own sources and its modules'.
 
 ## 2.178.1 — 2026-12-14
