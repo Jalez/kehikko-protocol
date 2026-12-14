@@ -9,8 +9,22 @@ import { PAGE_PATHS, doorsFetch, type DoorsOptions } from '../serve/doors.js'
 import { frameOrigins } from '../serve/origins.js'
 import { fillPage } from '../serve/page.js'
 import { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound } from '../serve/plugin.js'
+import { WORKER_LISTENING, inWorker, stopOnMessage, tellParent } from '../serve/worker.js'
 import { readStamp, readiness, type Readiness } from './stamp.js'
 
+export {
+  WORKER_LEAVING,
+  WORKER_LISTENING,
+  WORKER_STOP,
+  WORKER_STOPPED,
+  inWorker,
+  type FromWorker,
+  type LeavingStatus,
+  type WorkerLeaving,
+  type WorkerListening,
+  type WorkerStop,
+  type WorkerStopped,
+} from '../serve/worker.js'
 export { STAMP_FILE, readStamp, readiness, type Readiness } from './stamp.js'
 export { beforeDoors, beforeHandler, beforeInfo, type Before, type BeforeInfo } from '../serve/before.js'
 
@@ -97,6 +111,7 @@ export interface RunOptions<T = unknown> extends Omit<DoorsOptions, 'page'> {
   timeoutMs?: number
   /**
    * Called once when the process is asked to stop (SIGINT, SIGTERM) or exits: end what it started.
+   * In a Worker (2.177.0), when the supervisor posts `kehikot.stop` instead; awaited the same way.
    * A promise it returns is awaited on a signal (2.18.1), for at most `stopTimeoutMs`, before the
    * process exits: a browser told to close writes its cookies, one killed does not. On a plain exit
    * (`process.exit`, the event loop running dry) nothing can be awaited: it is called and not waited for.
@@ -427,6 +442,7 @@ export async function run<T = unknown>(options: RunOptions<T>): Promise<Running>
   port = server.port ?? claimed.port
   const origin = `http://127.0.0.1:${port}`
   registerBound(id, origin, dir)
+  tellParent({ type: WORKER_LISTENING, id, port })
   console.log(`${id} serves its built page on ${origin}/app${ready.ok ? ` (${ready.commit.slice(0, 7)})` : ' — refused, see above'}`)
 
   /*
@@ -467,6 +483,12 @@ export async function run<T = unknown>(options: RunOptions<T>): Promise<Running>
       }
     })()
     return stopping
+  }
+  /* In a Worker (2.177.0) signals and the exit are the supervisor's process's, not this module's:
+     it is stopped by `kehikot.stop` and answers `kehikot.stopped` (docs/workers.md). */
+  if (inWorker()) {
+    stopOnMessage(id, stop)
+    return { port, origin, ready, stop }
   }
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {

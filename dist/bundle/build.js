@@ -10,6 +10,34 @@ import { writeTarGz } from './tar.js';
 import { UNINSTALL_SCRIPT } from '../uninstall.js';
 /** The first protocol whose `run` serves a bundle's page (it reads the commit from `bundle.json`). */
 export const BUNDLES_SINCE = '2.102.0';
+/** The protocol whose `run()` knows it is in a Worker (2.177.0): a bundle on an older one runs as a process. */
+export const WORKERS_SINCE = '2.177.0';
+/**
+ * How the bundle says it may be run (2.177.0): `worker` unless the module said `process` or its
+ * `run()` is older than `WORKERS_SINCE`. Pure.
+ */
+export function runsFor(config, protocol) {
+    if (config.runs === 'process')
+        return { runs: 'process', why: 'kehikot.bundle.runs is "process"' };
+    if (!atLeast(protocol, WORKERS_SINCE))
+        return { runs: 'process', why: `protocol ${protocol || '(not installed)'} is older than ${WORKERS_SINCE}, whose run() knows a Worker` };
+    return { runs: 'worker', why: null };
+}
+/**
+ * What in a bundled script breaks the Worker contract and can be seen in its text (2.177.0): a
+ * `process.chdir` (Bun throws it in a Worker) and a write to `process.env` (in a shared process,
+ * other modules' code would see it). Each a sentence. Pure; comments and strings may match, which is
+ * only a warning.
+ */
+export function workerWarnings(path, text) {
+    const said = [];
+    if (/\bprocess\.chdir\s*\(/.test(text))
+        said.push(`${path} calls process.chdir, which throws in a Worker; pass cwd to each spawn instead.`);
+    if (/\bprocess\.env(\.[A-Za-z_$][\w$]*|\[[^\]\n]+\])\s*(=(?!=)|\+=|\?\?=|\|\|=)/.test(text) || /\bdelete\s+process\.env\b/.test(text)) {
+        said.push(`${path} writes process.env, which a module that may share a process must not.`);
+    }
+    return said;
+}
 /**
  * The oldest Bun that bundles a module correctly (2.108.1). Bun 1.4.0's `Bun.build` silently drops
  * code it should keep: bundling this package's own `index.js` leaves 17 KB with `export { agentSetupSettings }`
@@ -489,6 +517,15 @@ export async function buildBundle(options) {
             }
         }
     }
+    const runs = runsFor(config, installed);
+    if (runs.why)
+        log(`runs as a process: ${runs.why}`);
+    else {
+        const texts = [{ path: entry, text: server.text }, ...[...entries].map((path) => ({ path, text: String(new TextDecoder().decode(files.find((file) => file.path === path).data)) }))];
+        for (const { path, text } of texts)
+            for (const warning of workerWarnings(path, text))
+                log(`warning: ${warning} Fix it, or say kehikot.bundle.runs: "process".`);
+    }
     const version = String(pkg.version);
     const builtAt = (options.now ?? new Date()).toISOString();
     const base = {
@@ -502,6 +539,7 @@ export async function buildBundle(options) {
         builtAt,
         bun: globalThis.Bun?.version ?? null,
         platforms,
+        runs: runs.runs,
         native,
     };
     add(BUNDLE_RUN, bundleRunScript(base), true);

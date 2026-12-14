@@ -14,6 +14,16 @@ export const BUNDLE_FORMAT_VERSION = 1;
 export const BUNDLE_RUN = 'run.sh';
 /** The platforms a bundle can name. A bundle with no native code names none: it runs anywhere Bun does. */
 export const BUNDLE_PLATFORMS = ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'];
+/**
+ * How a host may run a bundle (2.177.0): `worker`, in a Worker of a process it shares with other
+ * modules, or `process`, as its own process. Absent is `process`, so a bundle built before this
+ * runs as it always did. docs/workers.md says what a module promises when it says `worker`.
+ */
+export const BUNDLE_RUNS = ['worker', 'process'];
+/** How a bundle may be run: what it says, and `process` when it says nothing. Pure. */
+export function runsOf(info) {
+    return info.runs === 'worker' ? 'worker' : 'process';
+}
 const SHA256 = /^[0-9a-f]{64}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const COMMIT = /^[0-9a-f]{7,64}$/;
@@ -51,6 +61,8 @@ export function bundleInfoOf(value) {
     if (v.platforms !== null && (!Array.isArray(v.platforms) || v.platforms.length === 0 || !v.platforms.every((one) => BUNDLE_PLATFORMS.includes(one)))) {
         return no(`platforms is not null or a list of ${BUNDLE_PLATFORMS.join(', ')}.`);
     }
+    if (v.runs !== undefined && !BUNDLE_RUNS.includes(v.runs))
+        return no(`runs is not ${BUNDLE_RUNS.join(' or ')}.`);
     if (!Array.isArray(v.native) || !v.native.every((one) => one && typeof one === 'object' && typeof one.name === 'string' && typeof one.version === 'string' && (one.why === 'native' || one.why === 'declared'))) {
         return no('native is not a list of { name, version, why }.');
     }

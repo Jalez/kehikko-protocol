@@ -84,10 +84,14 @@ calls it.)
   "commit": "<the commit, 40 hex>", "entry": "serve.ts",
   "builtAt": "2026-11-18T09:00:00.000Z", "bun": "1.4.0",
   "platforms": null,
+  "runs": "worker",
   "native": [{ "name": "node-pty", "version": "1.1.0", "why": "native" }],
   "files": { "serve.ts": { "sha256": "…", "size": 123456 }, "run.sh": { "sha256": "…", "size": 300, "executable": true } }
 }
 ```
+
+`runs` (2.177.0) says whether a host may run it in a Worker of a shared process; absent is
+`process`. See docs/workers.md.
 
 `files` lists every other file of the archive with its sha256 and size. `bundleInfoOf` checks the
 shape.

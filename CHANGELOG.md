@@ -11,6 +11,26 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.177.0 — 2026-12-14
+
+Kind: feature
+
+- **A module can run in a Worker of a shared process.** `run()` (`/run`) tells a Worker from a process's main
+  thread (`isMainThread`). On the main thread nothing changes. In a Worker it registers no `SIGINT`, `SIGTERM`
+  or `exit` handler; it answers `{ type: 'kehikot.stop' }` on `parentPort` with its own `stop()` (`onStop` still
+  flushes, with the same cap) and then `{ type: 'kehikot.stopped', id }`; it posts
+  `{ type: 'kehikot.listening', id, port }` once `Bun.serve` is bound; and before each early exit of
+  `claimOrLeave` / `anyPortOrLeave` it posts `{ type: 'kehikot.leaving', id, status, why, code }` (`status`
+  `already-running` with code 0, `nowhere` or `no-free-port` with code 1). The exit then ends only the Worker.
+  Names and types from `/serve` and `/run`: `WORKER_STOP`, `WORKER_STOPPED`, `WORKER_LISTENING`,
+  `WORKER_LEAVING`, `FromWorker`, `WorkerLeaving`, `LeavingStatus`, `inWorker` (and `isStop` from `/serve`).
+- **`bundle.json` says whether a bundle may share a process: `runs`.** `"worker"` or `"process"`; absent is
+  `"process"` (`runsOf`), so older bundles run as before. `kehikot-bundle` writes `"worker"` for a module on
+  protocol 2.177.0 or later (`WORKERS_SINCE`, `runsFor`) unless its package.json says
+  `kehikot.bundle.runs: "process"`, and warns when the bundled code calls `process.chdir` or writes
+  `process.env` (`workerWarnings`). The contract a `worker` bundle keeps (an explicit `cwd` on every spawn,
+  no writes to `process.env`, no process-wide signals, leaving only through `run()`): docs/workers.md.
+
 ## 2.176.1 — 2026-12-14
 
 Kind: fix

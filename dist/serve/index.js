@@ -14,6 +14,7 @@ export { hostHasProject, hostIsProjectUrls, hostProject, forgetHostProjects, res
 export { DOOR_PROJECT_SAYS, DOOR_PLACE_SAYS, PLACE_PARAM, placeDefaults } from '../door.js';
 export { neighbourPorts, portOf, readRegistration, registerAt, registerNotice, takesOver, registryDir, } from './registry.js';
 export { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound, serves, } from './plugin.js';
+export { WORKER_LEAVING, WORKER_LISTENING, WORKER_STOP, WORKER_STOPPED, inWorker, isStop, } from './worker.js';
 /* Another module, as this one can learn of it: its manifest and the tools at its door. */
 export { doorOf, listTools, readNeighbour, readNeighbours, NEIGHBOUR_TIMEOUT_MS, } from './neighbours.js';
 /* 2.83.0. Using a service from a module's server, and proving who calls one. */

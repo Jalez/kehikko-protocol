@@ -12,6 +12,7 @@ import {
   BUNDLE_FORMAT_VERSION,
   BUNDLE_PLATFORMS,
   BUNDLE_RUN,
+  type BundleRuns,
   bundleArchiveName,
   checksumLine,
   sha256,
@@ -64,6 +65,11 @@ export interface BundleConfig {
   /** `false` (with `why`) keeps the module on the git path: no bundle is made. */
   enabled?: boolean
   why?: string
+  /**
+   * `"process"` keeps the bundle in a process of its own, out of a shared one (2.177.0). Default
+   * `"worker"` on a protocol that has `WORKERS_SINCE`: the module keeps docs/workers.md's contract.
+   */
+  runs?: BundleRuns
 }
 
 export interface BuildBundleOptions {
@@ -88,6 +94,34 @@ export type BundleBuilt =
 
 /** The first protocol whose `run` serves a bundle's page (it reads the commit from `bundle.json`). */
 export const BUNDLES_SINCE = '2.102.0'
+
+/** The protocol whose `run()` knows it is in a Worker (2.177.0): a bundle on an older one runs as a process. */
+export const WORKERS_SINCE = '2.177.0'
+
+/**
+ * How the bundle says it may be run (2.177.0): `worker` unless the module said `process` or its
+ * `run()` is older than `WORKERS_SINCE`. Pure.
+ */
+export function runsFor(config: BundleConfig, protocol: string): { runs: BundleRuns; why: string | null } {
+  if (config.runs === 'process') return { runs: 'process', why: 'kehikot.bundle.runs is "process"' }
+  if (!atLeast(protocol, WORKERS_SINCE)) return { runs: 'process', why: `protocol ${protocol || '(not installed)'} is older than ${WORKERS_SINCE}, whose run() knows a Worker` }
+  return { runs: 'worker', why: null }
+}
+
+/**
+ * What in a bundled script breaks the Worker contract and can be seen in its text (2.177.0): a
+ * `process.chdir` (Bun throws it in a Worker) and a write to `process.env` (in a shared process,
+ * other modules' code would see it). Each a sentence. Pure; comments and strings may match, which is
+ * only a warning.
+ */
+export function workerWarnings(path: string, text: string): string[] {
+  const said: string[] = []
+  if (/\bprocess\.chdir\s*\(/.test(text)) said.push(`${path} calls process.chdir, which throws in a Worker; pass cwd to each spawn instead.`)
+  if (/\bprocess\.env(\.[A-Za-z_$][\w$]*|\[[^\]\n]+\])\s*(=(?!=)|\+=|\?\?=|\|\|=)/.test(text) || /\bdelete\s+process\.env\b/.test(text)) {
+    said.push(`${path} writes process.env, which a module that may share a process must not.`)
+  }
+  return said
+}
 
 /**
  * The oldest Bun that bundles a module correctly (2.108.1). Bun 1.4.0's `Bun.build` silently drops
@@ -541,6 +575,13 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BundleBu
     }
   }
 
+  const runs = runsFor(config, installed)
+  if (runs.why) log(`runs as a process: ${runs.why}`)
+  else {
+    const texts = [{ path: entry, text: server.text }, ...[...entries].map((path) => ({ path, text: String(new TextDecoder().decode(files.find((file) => file.path === path)!.data)) }))]
+    for (const { path, text } of texts) for (const warning of workerWarnings(path, text)) log(`warning: ${warning} Fix it, or say kehikot.bundle.runs: "process".`)
+  }
+
   const version = String(pkg.version)
   const builtAt = (options.now ?? new Date()).toISOString()
   const base: Omit<BundleInfo, 'files'> = {
@@ -554,6 +595,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BundleBu
     builtAt,
     bun: (globalThis as { Bun?: { version: string } }).Bun?.version ?? null,
     platforms,
+    runs: runs.runs,
     native,
   }
   add(BUNDLE_RUN, bundleRunScript(base), true)
