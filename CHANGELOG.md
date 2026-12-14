@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.181.1 — 2026-12-14
+
+Kind: fix
+
+- **A module that loses its port binds the next one.** `run()` binds through `bindRetrying` (`src/ready/bind.ts`):
+  when the port it found free was taken before it bound it, which happens when modules start together as Workers
+  of one process, it binds the next free port (`modulePort`, from the lost one) and says so, at most `BIND_TRIES`
+  (5) times. It used to end before answering, and a host counted that as a failed start. Any other error is
+  thrown as before.
+
 ## 2.181.0 — 2026-12-14
 
 Kind: feature
