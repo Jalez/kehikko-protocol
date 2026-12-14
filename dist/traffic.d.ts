@@ -1172,6 +1172,52 @@ export declare const trafficProcessesSchema: z.ZodObject<{
 }>;
 export type TrafficProcesses = z.infer<typeof trafficProcessesSchema>;
 /**
+ * How a Worker's `elu` was told (2.180.0). `loop`: `performance.eventLoopUtilization()` in the Worker,
+ * when the runtime measures it. `cpu`: its thread's CPU over the time since the last look — what a
+ * runtime that answers `eventLoopUtilization()` with zeros (Bun 1.4) leaves.
+ */
+export declare const TRAFFIC_WORKER_BUSY: readonly ["loop", "cpu"];
+/**
+ * A module the host runs as a Worker in its shared module host, rather than as a process of its own
+ * (2.180.0). Its `pid` is the module host's, shared with every other Worker there: a reader that tells
+ * a module's CPU and memory by its pid (`ps`, `lsof` on its port) tells them by this row instead.
+ * `heapBytes`: its heap. `cpuMs`: CPU its own thread has used since it started, null when the runtime
+ * cannot say it per thread; a reader's CPU over a window is the difference of two rows of the same run
+ * (`uptimeS` did not go back). `elu`: how busy its event loop was over the host's last look, 0 to 1.
+ * `at`: when the host last looked, at most a few seconds old.
+ */
+export declare const trafficWorkerSchema: z.ZodObject<{
+    id: z.ZodString;
+    pid: z.ZodNumber;
+    heapBytes: z.ZodNumber;
+    cpuMs: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+    elu: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+    eluFrom: z.ZodDefault<z.ZodNullable<z.ZodEnum<["loop", "cpu"]>>>;
+    uptimeS: z.ZodNumber;
+    at: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    at: number;
+    id: string;
+    pid: number;
+    heapBytes: number;
+    cpuMs: number | null;
+    elu: number | null;
+    eluFrom: "loop" | "cpu" | null;
+    uptimeS: number;
+}, {
+    at: number;
+    id: string;
+    pid: number;
+    heapBytes: number;
+    uptimeS: number;
+    cpuMs?: number | null | undefined;
+    elu?: number | null | undefined;
+    eluFrom?: "loop" | "cpu" | null | undefined;
+}>;
+export type TrafficWorker = z.infer<typeof trafficWorkerSchema>;
+/** At most this many Workers in one answer. */
+export declare const TRAFFIC_WORKERS_MAX = 256;
+/**
  * `traffic.read`'s answer. `calls`: the rows after `since`, oldest first, at most `limit`. `newest`:
  * the last `seq` written (ask again with it as `since`). `oldest`: the first still kept; a `since`
  * older than it lost rows, and `gap` says so. `kept`: how many rows the host keeps at most.
@@ -1958,6 +2004,39 @@ export declare const trafficReadResult: z.ZodObject<{
             } | null | undefined;
         } | undefined;
     }>>>;
+    /**
+     * The modules run as Workers in the host's shared module host, one row each (2.180.0;
+     * `trafficWorkerSchema`). Absent from a host before 2.180.0 and from one that runs none; a reader
+     * then tells every module by its pid, as before. One that does not parse is dropped, not fatal.
+     */
+    workers: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        pid: z.ZodNumber;
+        heapBytes: z.ZodNumber;
+        cpuMs: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+        elu: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+        eluFrom: z.ZodDefault<z.ZodNullable<z.ZodEnum<["loop", "cpu"]>>>;
+        uptimeS: z.ZodNumber;
+        at: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        at: number;
+        id: string;
+        pid: number;
+        heapBytes: number;
+        cpuMs: number | null;
+        elu: number | null;
+        eluFrom: "loop" | "cpu" | null;
+        uptimeS: number;
+    }, {
+        at: number;
+        id: string;
+        pid: number;
+        heapBytes: number;
+        uptimeS: number;
+        cpuMs?: number | null | undefined;
+        elu?: number | null | undefined;
+        eluFrom?: "loop" | "cpu" | null | undefined;
+    }>, "many">>>;
 }, "strip", z.ZodTypeAny, {
     started: number;
     kept: number;
@@ -2089,6 +2168,16 @@ export declare const trafficReadResult: z.ZodObject<{
             } | null;
         } | undefined;
     } | undefined;
+    workers?: {
+        at: number;
+        id: string;
+        pid: number;
+        heapBytes: number;
+        cpuMs: number | null;
+        elu: number | null;
+        eluFrom: "loop" | "cpu" | null;
+        uptimeS: number;
+    }[] | undefined;
 }, {
     started: number;
     kept: number;
@@ -2141,6 +2230,7 @@ export declare const trafficReadResult: z.ZodObject<{
             bytesOut?: number | undefined;
         }[] | undefined;
     } | null | undefined;
+    workers?: unknown;
 }>;
 export type TrafficReadResult = z.infer<typeof trafficReadResult>;
 /** `traffic.note`'s answer: `taken` with how many rows were written, or `declined` with a sentence. */

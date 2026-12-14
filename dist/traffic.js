@@ -206,6 +206,33 @@ export const trafficProcessesSchema = /*#__PURE__*/ z.object({
     connections: /*#__PURE__*/ z.array(trafficConnectionSchema).max(LIMITS.TRAFFIC_CONNECTIONS).default([]),
 });
 /**
+ * How a Worker's `elu` was told (2.180.0). `loop`: `performance.eventLoopUtilization()` in the Worker,
+ * when the runtime measures it. `cpu`: its thread's CPU over the time since the last look — what a
+ * runtime that answers `eventLoopUtilization()` with zeros (Bun 1.4) leaves.
+ */
+export const TRAFFIC_WORKER_BUSY = ['loop', 'cpu'];
+/**
+ * A module the host runs as a Worker in its shared module host, rather than as a process of its own
+ * (2.180.0). Its `pid` is the module host's, shared with every other Worker there: a reader that tells
+ * a module's CPU and memory by its pid (`ps`, `lsof` on its port) tells them by this row instead.
+ * `heapBytes`: its heap. `cpuMs`: CPU its own thread has used since it started, null when the runtime
+ * cannot say it per thread; a reader's CPU over a window is the difference of two rows of the same run
+ * (`uptimeS` did not go back). `elu`: how busy its event loop was over the host's last look, 0 to 1.
+ * `at`: when the host last looked, at most a few seconds old.
+ */
+export const trafficWorkerSchema = /*#__PURE__*/ z.object({
+    id: /*#__PURE__*/ z.string().max(LIMITS.TRAFFIC_BY),
+    pid: /*#__PURE__*/ z.number().int().min(0),
+    heapBytes: /*#__PURE__*/ z.number().min(0),
+    cpuMs: /*#__PURE__*/ z.number().min(0).nullable().default(null),
+    elu: /*#__PURE__*/ z.number().min(0).max(1).nullable().default(null),
+    eluFrom: /*#__PURE__*/ z.enum(TRAFFIC_WORKER_BUSY).nullable().default(null),
+    uptimeS: /*#__PURE__*/ z.number().min(0),
+    at: instant,
+});
+/** At most this many Workers in one answer. */
+export const TRAFFIC_WORKERS_MAX = 256;
+/**
  * `traffic.read`'s answer. `calls`: the rows after `since`, oldest first, at most `limit`. `newest`:
  * the last `seq` written (ask again with it as `since`). `oldest`: the first still kept; a `since`
  * older than it lost rows, and `gap` says so. `kept`: how many rows the host keeps at most.
@@ -227,6 +254,12 @@ export const trafficReadResult = /*#__PURE__*/ z.object({
      * keeps working. One that does not parse is dropped, not fatal.
      */
     limits: /*#__PURE__*/ trafficLimitsSchema.optional().catch(undefined),
+    /**
+     * The modules run as Workers in the host's shared module host, one row each (2.180.0;
+     * `trafficWorkerSchema`). Absent from a host before 2.180.0 and from one that runs none; a reader
+     * then tells every module by its pid, as before. One that does not parse is dropped, not fatal.
+     */
+    workers: /*#__PURE__*/ z.array(trafficWorkerSchema).max(TRAFFIC_WORKERS_MAX).optional().catch(undefined),
 });
 /** `traffic.note`'s answer: `taken` with how many rows were written, or `declined` with a sentence. */
 export const TRAFFIC_NOTE_OUTCOMES = ['taken', 'declined'];

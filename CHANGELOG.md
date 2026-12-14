@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.180.0 — 2026-12-14
+
+Kind: feature
+
+- **Modules that share a process can be told apart.** A host that runs modules as Workers in one shared module host
+  (2.177.0's `run()` in a Worker) gives every one of them the same pid, so a reader that tells a module's CPU and
+  memory by its pid (`ps`, `lsof` on its port) shows the whole shared process for each. `traffic.read`'s answer gains
+  an optional `workers` (`trafficWorkerSchema`): per module, the module host's `pid`, its `heapBytes`, its own
+  thread's `cpuMs` since it started, `elu` (how busy its loop was over the host's last look, with `eluFrom`:
+  `loop` or `cpu`, `TRAFFIC_WORKER_BUSY`), `uptimeS` and `at`.
+- Absent from an older host and from one that runs no Worker: a reader tells every module by its pid, as before. One
+  that does not parse is dropped, not fatal. At most `TRAFFIC_WORKERS_MAX` (256).
+
 ## 2.179.0 — 2026-12-14
 
 Kind: feature

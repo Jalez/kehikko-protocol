@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.180.0 | 2026-12-14 | Additive. `traffic.read`'s optional `workers` (`trafficWorkerSchema`): each module the host runs as a Worker in its shared module host, with the module host's pid, its heap, its own thread's CPU, how busy its loop was and its uptime — what a reader tells such a module by instead of its pid. |
 | 2.179.0 | 2026-12-14 | Additive. `/host/news`: the change feed for a module's server, by topic (`NEWS_PATH`, `newsHelloSchema`, `newsMovedSchema`), with seq/after gap detection, `since` replay from a memory-only ring (`NEWS_KEPT`), and `followNews` (reconnect, replay, fallback on an older host, safety net with catches counted). New topics inbox, notices, projects, registry, orchestration; `content.changed` with `topic: 'facts'`. `NewsReader`/`useNews` safety net. `check:polling` v2, report-only. |
 | 2.178.1 | 2026-12-14 | Fix. `check:polling` fails a news method only when a repeating timer asks it in its own callback, or in a function of the same file the callback calls (`REACH` = 3 deep); a method asked elsewhere in a file that also has a timer passes. |
 | 2.178.0 | 2026-12-14 | Additive. `launchKeyOf(origin, env)`: the key a program carries to a host — its `KEHIKOT_LAUNCH_SECRET`, else the host's launch file for that port when it is this account's alone. For agent modules writing their sessions' doors before the host hands modules the secret. |
