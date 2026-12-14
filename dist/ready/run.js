@@ -9,6 +9,7 @@ import { frameOrigins } from '../serve/origins.js';
 import { fillPage } from '../serve/page.js';
 import { anyPort, anyPortOrLeave, claimOrLeave, preferred, registerBound } from '../serve/plugin.js';
 import { WORKER_LISTENING, inWorker, stopOnMessage, tellParent } from '../serve/worker.js';
+import { bindRetrying } from './bind.js';
 import { readStamp, readiness } from './stamp.js';
 export { WORKER_LEAVING, WORKER_LISTENING, WORKER_STOP, WORKER_STOPPED, inWorker, } from '../serve/worker.js';
 export { STAMP_FILE, readStamp, readiness } from './stamp.js';
@@ -262,9 +263,10 @@ export async function run(options) {
         }
         return new Response('Not found\n', { status: 404, headers: TEXT });
     };
-    const server = bun.serve({
+    /* Bound where claimed, or, when that port was taken in between (Workers starting together), the next free one. */
+    const { server, port: bound } = await bindRetrying(id, claimed.port, (at) => bun.serve({
         hostname: '127.0.0.1',
-        port: claimed.port,
+        port: at,
         idleTimeout: options.idleTimeout ?? 0,
         async fetch(request, server) {
             return said(await answerOne(request, server));
@@ -277,8 +279,8 @@ export async function run(options) {
             close: (socket, code, reason) => sockets?.close?.(socket, code, reason),
             drain: (socket) => sockets?.drain?.(socket),
         },
-    });
-    port = server.port ?? claimed.port;
+    }));
+    port = server.port ?? bound;
     const origin = `http://127.0.0.1:${port}`;
     registerBound(id, origin, dir);
     tellParent({ type: WORKER_LISTENING, id, port });
