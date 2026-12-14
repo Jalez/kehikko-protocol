@@ -2,19 +2,18 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { HEADER_MENUS, HEADER_MENU_NAMES, optionSections } from '../header.js';
 /**
- * Whether the page draws its own header control. The rule, written once:
+ * Whether the page draws its own header control. The rule, written once (docs/header.md):
  * - nobody frames the page (`unhosted`): yes;
- * - still waiting for a greeting (`listening`, at most `GREETING_GRACE_MS`): not yet — a framed page
- *   would flash it, and an unframed one turns `unhosted` within the grace;
- * - the host said whether it draws the header: the opposite of what it said;
+ * - no greeting yet (`listening`): yes, unless `whileListening: false`;
+ * - the host said whether it draws the header (1.4.0): the opposite of what it said;
  * - the host said nothing (before 1.4.0): until its first header press, which only a host that draws
  *   the header sends. Kept for the page's life, not across loads.
  */
-export function headerFallbackShows(host) {
+export function headerFallbackShows(host, options = {}) {
     if (host.where === 'unhosted')
         return true;
     if (host.where !== 'hosted')
-        return false;
+        return options.whileListening ?? true;
     return !(host.drawsHeader ?? host.headerPressed === true);
 }
 const TITLES = { view: 'View', go: 'Go', run: 'Run' };

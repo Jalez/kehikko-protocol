@@ -20,9 +20,10 @@ describe('headerFallbackShows: one rule', () => {
   test('a page nobody frames draws it', () => {
     expect(at('unhosted', null)).toBe(true)
   })
-  test('not while the page waits for a greeting: a framed page would flash it', () => {
-    expect(at('listening', null)).toBe(false)
-    expect(at('listening', false)).toBe(false)
+  test('while the page waits for a greeting: drawn, unless what is drawn takes a row', () => {
+    expect(at('listening', null)).toBe(true)
+    expect(headerFallbackShows({ where: 'listening' }, { whileListening: false })).toBe(false)
+    expect(headerFallbackShows({ where: 'unhosted' }, { whileListening: false })).toBe(true)
   })
   test('a host that says decides alone, pressed or not', () => {
     expect(at('hosted', true)).toBe(false)

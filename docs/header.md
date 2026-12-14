@@ -180,8 +180,10 @@ it does not, and absent from a host before 1.4.0. In the client it is `useHost()
 `HeaderFallback` draws itself only when it says so:
 
 - `where === 'unhosted'` (nobody frames the page): draw it.
-- `where === 'listening'` (no greeting yet, at most `GREETING_GRACE_MS`): not yet. A framed page
-  would flash it; an unframed one turns `unhosted` within the grace.
+- `where === 'listening'` (no greeting yet, at most `GREETING_GRACE_MS`): draw it — it takes no row.
+  Something that does take a row (a page's own title strip around it) passes
+  `headerFallbackShows(host, { whileListening: false })`, so a framed page does not show it and take
+  it away as the greeting arrives.
 - `drawsHeader === true`: do not draw it. The host has menus.
 - `drawsHeader === false`: draw it, as in an unhosted page.
 - `drawsHeader === null` (a host before 1.4.0): draw it until the first header press

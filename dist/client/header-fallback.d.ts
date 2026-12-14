@@ -28,16 +28,24 @@ export interface HeaderFallbackHost {
     /** Whether a host has pressed a header item on this page since it loaded (2.176.0). Absent: no. */
     headerPressed?: boolean;
 }
+export interface HeaderFallbackShowsOptions {
+    /**
+     * Whether to draw it while the page still waits for a greeting (`listening`, at most
+     * `GREETING_GRACE_MS`). Default `true`, as docs/header.md has said since 1.4.0: the control is
+     * twenty pixels and takes no row. `false` for something that takes a row (a page's own title strip
+     * around it), which a framed page would otherwise show and take away as the greeting arrives.
+     */
+    whileListening?: boolean;
+}
 /**
- * Whether the page draws its own header control. The rule, written once:
+ * Whether the page draws its own header control. The rule, written once (docs/header.md):
  * - nobody frames the page (`unhosted`): yes;
- * - still waiting for a greeting (`listening`, at most `GREETING_GRACE_MS`): not yet — a framed page
- *   would flash it, and an unframed one turns `unhosted` within the grace;
- * - the host said whether it draws the header: the opposite of what it said;
+ * - no greeting yet (`listening`): yes, unless `whileListening: false`;
+ * - the host said whether it draws the header (1.4.0): the opposite of what it said;
  * - the host said nothing (before 1.4.0): until its first header press, which only a host that draws
  *   the header sends. Kept for the page's life, not across loads.
  */
-export declare function headerFallbackShows(host: HeaderFallbackHost): boolean;
+export declare function headerFallbackShows(host: HeaderFallbackHost, options?: HeaderFallbackShowsOptions): boolean;
 export type HeaderFallbackPress = (press: {
     item: string;
     value?: PressValue;

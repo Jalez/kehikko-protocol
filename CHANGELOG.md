@@ -17,7 +17,7 @@ Kind: feature
 
 - **One header fallback.** `kehikot-module-protocol/client/header-fallback`: `HeaderFallback`, the page's own
   control for its declared header items where no host draws them, and `headerFallbackShows(host)`, the one rule
-  for when (docs/header.md, "When the host does not draw it"): unhosted, yes; still listening, not yet; a host
+  for when (docs/header.md, "When the host does not draw it"): unhosted, yes; no greeting yet, yes (`whileListening: false` for a row around it); a host
   that says `drawsHeader`, the opposite of what it says; a host that says nothing, until its first header press.
   ONE "⋯" control, 20×16 px, that takes no row (fits 380, 280, 200 px and folded); behind it View, Go, Run in
   the host's order, item and option groups as headings, a confirmed run armed by the first press, more than
