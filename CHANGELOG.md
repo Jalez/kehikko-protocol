@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.181.2 — 2026-12-16
+
+Kind: fix
+
+- **The idle check judges asks, not timing.** `agentConformance`'s "an idle module asks the host nothing on a
+  clock" counts only the `messages.read` asks in its window about a session the module had already asked about
+  (`clockAsks`, by the ask's `token`). A module's first look at a session is steady state whenever it comes. On a
+  loaded machine it could land after the check had counted the host as quiet, and one late first look failed an
+  agent module that does not poll. A module that asks again about the same session still fails, however late its
+  first look. An ask that names no token still counts.
+
 ## 2.181.1 — 2026-12-14
 
 Kind: fix

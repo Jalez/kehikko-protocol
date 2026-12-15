@@ -44,6 +44,8 @@ import type { Landed, Opened } from '../messages.js';
  *    watched for `IDLE_WINDOW_MS` (longer than two of its looks), once the first looks have passed (an ask
  *    for each session when it is first listed is steady state, 2.103.1): the host is asked nothing more. The host knocks when a message arrives
  *    (`agent.delivery`), so nothing else needs asking. It was 12 asks a minute per session.
+ *    (2.181.2) Only an ask about a session it had already asked about counts (`clockAsks`): a first look that
+ *    lands in the window, as on a loaded machine, is steady state.
  *
  * The stand-in host is the only host the module can reach for the run: `KEHIKOT_HOST`,
  * `KEHIKOT_ORIGINS` and `KEHIKOT_ORIGIN` all name it, and are put back after. Node-only. It writes
@@ -211,6 +213,13 @@ export interface AgentConformance {
 export declare function fakeHost(door: AgentDoor): Promise<FakeHost>;
 /** Run the conformance check; what failed and what passed, in words. */
 export declare function agentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
+/**
+ * 2.181.2. The `messages.read` asks from `from` on that are a clock: each one about a session (its `token`) the
+ * module had already asked about, before the window or in it. A module's first look at a session is steady state
+ * whenever it comes; on a loaded machine it can come after the settle counted the host as quiet, so it is judged by
+ * what it asks about and not by when. An ask that names no token cannot be told apart and counts.
+ */
+export declare function clockAsks(asked: FakeHost['asked'], from: number, module: string): number;
 /** `agentConformance`, throwing one error that lists every failure. For a test. */
 export declare function expectAgentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
 export declare namespace expectAgentConformance {
