@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.181.2 — 2026-12-16
+
+Kind: fix
+
+- **A test's home is the one its preload set.** `launchDir` and `registryDir` read the home folder from the env they
+  are given, else the process's `HOME` as it is now, else `homedir()`. Bun reads `HOME` once, when the process
+  starts, so a module's test preload that moved `HOME` to a scratch folder moved nothing, and a test that passed an
+  env of its own read the person's real launch key (`launchKeyOf`) and registry.
+
 ## 2.181.1 — 2026-12-14
 
 Kind: fix
