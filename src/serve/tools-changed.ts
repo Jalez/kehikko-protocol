@@ -28,10 +28,27 @@ export const MAX_TOOL_STREAMS = 64
 /** How soon an agent is asked to reconnect after the stream drops (the SSE `retry` field), in ms. */
 export const TOOLS_RETRY_MS = 1000
 
+/**
+ * 2.186.0. The host's watch of a door's tools: a listening `GET` of the MCP door that carries this header (`1`), and,
+ * like every MCP call, the launch secret. It is told every `toolsChanged()` call, whether or not any mark moved
+ * (`TOOLS_WATCH_EVENT`), and nothing else. A host that serves agents' listening streams itself, holding none at the
+ * module, opens one of these per module process, asks each of its agents' queries for its mark again when told, and
+ * tells the streams whose mark moved. Without it, a module that changes its tools while it runs would tell no one.
+ */
+export const TOOLS_WATCH_HEADER = 'x-kehikot-tools-watch'
+
+/** The event a watch is told: `event: <this>` and an empty object as its data. */
+export const TOOLS_WATCH_EVENT = 'tools-changed'
+
+/** The most watches one process holds open; past it the `GET` is answered 405. One host needs one. */
+export const MAX_TOOLS_WATCHES = 8
+
 const HUB = Symbol.for('kehikot-module-protocol.tools-changed')
 
 interface Hub {
   streams: Set<() => void>
+  /** The host's watches (2.186.0), each told every call. */
+  watches: Set<() => void>
   /** Per process: an event id is unique across processes and restarts. */
   nonce: string
   next: number
@@ -41,15 +58,41 @@ function hub(): Hub {
   const holder = globalThis as unknown as Record<symbol, Hub | undefined>
   let one = holder[HUB]
   if (!one) {
-    one = { streams: new Set(), nonce: Math.random().toString(36).slice(2, 10), next: 0 }
+    one = { streams: new Set(), watches: new Set(), nonce: Math.random().toString(36).slice(2, 10), next: 0 }
     holder[HUB] = one
   }
+  /* A hub an older copy of this package made in the same process has no watches yet. */
+  one.watches ??= new Set()
   return one
 }
 
 /** Tell every open listening stream to look at the tools again; one whose list changed is told so. */
 export function toolsChanged(): void {
-  for (const look of [...hub().streams]) look()
+  const state = hub()
+  for (const look of [...state.streams]) look()
+  for (const tell of [...state.watches]) tell()
+}
+
+/** Whether a listening `GET` is the host's watch (`TOOLS_WATCH_HEADER`), not an agent's stream. */
+export function wantsToolsWatch(header: string | null | undefined): boolean {
+  return typeof header === 'string' && header.trim() === '1'
+}
+
+/**
+ * The host's watch, before it is opened: its first frame, and how to keep it; `null` past `MAX_TOOLS_WATCHES` (the door
+ * then answers 405). It asks the module for nothing: what moved is for the host to ask, per query.
+ */
+export function toolsWatch(): { first: string; keep(write: (text: string) => void): () => void } | null {
+  const state = hub()
+  if (state.watches.size >= MAX_TOOLS_WATCHES) return null
+  return {
+    first: `retry: ${TOOLS_RETRY_MS}\n: ${TOOLS_WATCH_EVENT} watch\n\n`,
+    keep(write) {
+      const tell = () => write(`event: ${TOOLS_WATCH_EVENT}\ndata: {}\n\n`)
+      state.watches.add(tell)
+      return () => state.watches.delete(tell)
+    },
+  }
 }
 
 /**

@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.186.0 — 2026-12-16
+
+Kind: feature
+
+- **The host's watch of a door's tools.** A listening `GET` of a module's MCP door with `x-kehikot-tools-watch: 1`
+  (`TOOLS_WATCH_HEADER`) and the launch secret is told every `toolsChanged()` call (`event: tools-changed`,
+  `TOOLS_WATCH_EVENT`), whether or not a mark moved; at most `MAX_TOOLS_WATCHES` (8) open, else 405 (`toolsWatch`,
+  `wantsToolsWatch`). It lets a host serve its agents' listening streams itself — one watch per module process instead
+  of one stream per agent per door (about 24 per Claude Code session) — and still tell them when a running module's
+  tools change. Nothing changes for a module. **Additive**; `PROTOCOL` is still 2. See docs/module-plumbing.md,
+  "The host's watch (2.186.0)".
+
 ## 2.185.0 — 2026-12-16
 
 Kind: feature

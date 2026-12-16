@@ -79,7 +79,7 @@ export { attach, eventFrame, events, publish, streams, watching, EVENTS_BAD_TOPI
 /* The environment for what a module starts on the person's behalf, without the host's own Bun. */
 export { personEnv, utf8Locale, HOST_PATH_ENV } from './person.js';
 /* A door's tools changed: MCP's `notifications/tools/list_changed` on its listening stream (2.62.0). See `tools-changed.ts`. */
-export { MAX_TOOL_STREAMS, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, wantsToolStream, } from './tools-changed.js';
+export { MAX_TOOL_STREAMS, MAX_TOOLS_WATCHES, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, TOOLS_WATCH_EVENT, TOOLS_WATCH_HEADER, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, toolsWatch, wantsToolStream, wantsToolsWatch, } from './tools-changed.js';
 /* Which kind of git checkout a file is in, for an edit guard (2.78.0). See `checkout.ts`. */
 export { checkoutOf, checkoutRootOf } from './checkout.js';
 /* Whether a task may run in a folder: a linked worktree of the project's (2.117.0). See `task-folder.ts`. */
