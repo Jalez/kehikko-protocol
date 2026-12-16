@@ -23,8 +23,30 @@ export declare const TOOLS_LIST_CHANGED = "notifications/tools/list_changed";
 export declare const MAX_TOOL_STREAMS = 64;
 /** How soon an agent is asked to reconnect after the stream drops (the SSE `retry` field), in ms. */
 export declare const TOOLS_RETRY_MS = 1000;
+/**
+ * 2.186.0. The host's watch of a door's tools: a listening `GET` of the MCP door that carries this header (`1`), and,
+ * like every MCP call, the launch secret. It is told every `toolsChanged()` call, whether or not any mark moved
+ * (`TOOLS_WATCH_EVENT`), and nothing else. A host that serves agents' listening streams itself, holding none at the
+ * module, opens one of these per module process, asks each of its agents' queries for its mark again when told, and
+ * tells the streams whose mark moved. Without it, a module that changes its tools while it runs would tell no one.
+ */
+export declare const TOOLS_WATCH_HEADER = "x-kehikot-tools-watch";
+/** The event a watch is told: `event: <this>` and an empty object as its data. */
+export declare const TOOLS_WATCH_EVENT = "tools-changed";
+/** The most watches one process holds open; past it the `GET` is answered 405. One host needs one. */
+export declare const MAX_TOOLS_WATCHES = 8;
 /** Tell every open listening stream to look at the tools again; one whose list changed is told so. */
 export declare function toolsChanged(): void;
+/** Whether a listening `GET` is the host's watch (`TOOLS_WATCH_HEADER`), not an agent's stream. */
+export declare function wantsToolsWatch(header: string | null | undefined): boolean;
+/**
+ * The host's watch, before it is opened: its first frame, and how to keep it; `null` past `MAX_TOOLS_WATCHES` (the door
+ * then answers 405). It asks the module for nothing: what moved is for the host to ask, per query.
+ */
+export declare function toolsWatch(): {
+    first: string;
+    keep(write: (text: string) => void): () => void;
+} | null;
 /**
  * A short fingerprint of a tool list (FNV-1a over each tool's name, description and input schema,
  * by name), or null for something that is not one.

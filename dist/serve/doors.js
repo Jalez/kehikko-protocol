@@ -9,7 +9,7 @@ import { sameTicket, ticketOf } from './ticket.js';
 import { serverPassReply } from './ask.js';
 import { SERVER_PASS_PATH } from '../server-ask.js';
 import { eventFrame } from './events.js';
-import { mcpPathOf, sayingListChanged, toolStream, wantsToolStream } from './tools-changed.js';
+import { TOOLS_WATCH_HEADER, mcpPathOf, sayingListChanged, toolStream, toolsWatch, wantsToolStream, wantsToolsWatch } from './tools-changed.js';
 export const PAGE_PATHS = ['/app', '/app/', '/'];
 const oursByDefault = (path) => path === '/healthz' || path === '/mcp' || path.startsWith('/api/');
 /** The path of a manifest's MCP door, of either transport; `/mcp` when it names none. */
@@ -258,7 +258,9 @@ export function doorsHandler(options, transform) {
         }
         /* The MCP door's listening stream: where an agent hears that the door's tools changed (2.62.0). */
         if (wantsToolStream(method, path, mcpPath, headerOf(request.headers, 'accept'))) {
-            void toolStream({ answer: options.answer, path, query: url.searchParams, ticket, lastEventId: headerOf(request.headers, 'last-event-id') })
+            void (wantsToolsWatch(headerOf(request.headers, TOOLS_WATCH_HEADER))
+                ? Promise.resolve(toolsWatch())
+                : toolStream({ answer: options.answer, path, query: url.searchParams, ticket, lastEventId: headerOf(request.headers, 'last-event-id') }))
                 .then((stream) => {
                 if (!stream)
                     return send(NO_TOOL_STREAM);
@@ -391,7 +393,9 @@ export function doorsFetch(options, transform) {
         }
         /* The MCP door's listening stream: where an agent hears that the door's tools changed (2.62.0). */
         if (wantsToolStream(method, path, mcpPath, request.headers.get('accept'))) {
-            const stream = await toolStream({ answer: options.answer, path, query: url.searchParams, ticket, lastEventId: request.headers.get('last-event-id') });
+            const stream = wantsToolsWatch(request.headers.get(TOOLS_WATCH_HEADER))
+                ? toolsWatch()
+                : await toolStream({ answer: options.answer, path, query: url.searchParams, ticket, lastEventId: request.headers.get('last-event-id') });
             if (!stream)
                 return send(NO_TOOL_STREAM);
             const bytes = new TextEncoder();

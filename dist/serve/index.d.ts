@@ -50,7 +50,7 @@ export { trafficNotes, TRAFFIC_FLUSH_MS, TRAFFIC_PENDING, type TrafficNotes, typ
 export { trafficTarget, trafficPath, trafficCommand } from '../traffic.js';
 export { attach, eventFrame, events, publish, streams, watching, EVENTS_BAD_TOPIC, EVENTS_FULL, MAX_EVENT_STREAMS, MAX_TOPIC_LENGTH, type EventRoute, type Initial, } from './events.js';
 export { personEnv, utf8Locale, HOST_PATH_ENV, type PersonEnvOptions } from './person.js';
-export { MAX_TOOL_STREAMS, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, wantsToolStream, } from './tools-changed.js';
+export { MAX_TOOL_STREAMS, MAX_TOOLS_WATCHES, TOOLS_LIST_CHANGED, TOOLS_RETRY_MS, TOOLS_WATCH_EVENT, TOOLS_WATCH_HEADER, markOfEventId, mcpPathOf, sayingListChanged, toolsChanged, toolsMark, toolStream, toolsWatch, wantsToolStream, wantsToolsWatch, } from './tools-changed.js';
 export { checkoutOf, checkoutRootOf } from './checkout.js';
 export { taskFolder, TASK_FOLDER_SAYS, type TaskFolder, type TaskFolderRefusal } from './task-folder.js';
 export { workFactsOf } from './work.js';

@@ -361,6 +361,20 @@ an HTTP MCP door in its manifest — nothing to write (`serve/tools-changed.ts`)
 Best effort: an agent that stopped reconnecting before the new process was up keeps its old list until
 its conversation restarts, which the session's notes say (`CHANGED_TOOLS_LINE`).
 
+### The host’s watch (2.186.0)
+
+A host may serve agents' listening streams itself, so a module process holds no socket per agent: it asks the door's
+`tools/list` for each agent's query once, keeps the mark, and asks again when the module process is started anew. What
+it cannot see that way is a running module calling `toolsChanged()`. For that it holds one watch per module process: a
+listening `GET` of the MCP door with `x-kehikot-tools-watch: 1` (`TOOLS_WATCH_HEADER`) and the launch secret, as every
+MCP call carries.
+
+- The watch opens with `retry: 1000` and a comment, and asks the module for nothing.
+- Every `toolsChanged()` call is told to it as `event: tools-changed` (`TOOLS_WATCH_EVENT`) with `{}` as data, whether
+  or not any mark moved: which queries moved is for the host to ask.
+- At most `MAX_TOOLS_WATCHES` (8) open; past that the `GET` is answered 405.
+- Nothing changes for a module: `toolsChanged()` is called as before.
+
 ## Testing a module on the plumbing
 
 A test that sends a body through `doorsHandler` or `doorsFetch` says `content-type: application/json` on it, as `ask()` does; one that sends none of a browser's headers is read as a program and answered. A test that greets a page gives the greeting any origin it likes while the document carries no `origins` island (a test document does not); to test the refusal, pass `connect(id, events, { origins })` or add the island.
