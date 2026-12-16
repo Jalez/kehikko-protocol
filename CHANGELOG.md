@@ -11,6 +11,20 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.188.0 — 2026-12-16
+
+Kind: feature
+
+- **A turn that ended is not the space done: `left`.** A Map drew a space whose conversation had ended its turn,
+  with its work still open, as `ready` (green, "Ready to start") or `idle`, so the person read green as "finished" when
+  the space had only paused. `SPACE_LEFT` (`paused`, `stalled`), `SpaceLeft`, `SPACE_LEFT_NAMES` and the rule `spaceLeftOf`
+  (none while a conversation here waits or works or once the space is `done`; `stalled` when one stopped without
+  finishing; `paused` when one finished its turn). `spaceStateRowSchema` gains `left` (null from an older host, and
+  for a word it does not know). `SpaceSessionState` gains `stalled` (a turn that stopped without finishing,
+  `STALLED_EVENT`), which `spaceStateOf` says as `you`, "A conversation here stopped without finishing.", after a
+  conversation that waits. `SPACE_STATES` is unchanged, so a page built before reads every row as before. **Additive**;
+  `PROTOCOL` is still 2.
+
 ## 2.187.0 — 2026-12-16
 
 Kind: feature

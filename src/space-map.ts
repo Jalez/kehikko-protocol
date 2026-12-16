@@ -9,7 +9,7 @@ import { ALSO_UNDER_FIELD, spaceIdsSchema, SPACE_ID, withoutEmptyAlsoUnder, type
 import { STEP_TURN_NAMES, type StepTurn } from './step-status.js'
 import { spaceRefSchema } from './subtree.js'
 import { spaceHoldsSchema } from './tree.js'
-import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js'
+import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, SPACE_LEFT_NAMES, spaceLinkBySchema, type SpaceLeft } from './space-links.js'
 
 /**
  * 2.132.0. The spaces' map, read and edited by a module: the project's tree of spaces at any depth, the links between
@@ -182,6 +182,8 @@ export type ParentMark = (typeof PARENT_MARKS)[number]
  * parent (or the host does not say); `finished`: the person finished it.
  * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
  * `spaces.states` was asked about, null for every other space and from an older host.
+ * 2.188.0: `left`, how the conversations here left it when nobody works on it (`spaceLeftOf`): `paused` (a turn ended,
+ * the work still open) or `stalled`; null otherwise and from an older host. Never `done`.
  */
 export const spaceStateRowSchema = z.object({
   space: spaceIdsSchema,
@@ -192,6 +194,7 @@ export const spaceStateRowSchema = z.object({
   finished: z.boolean().default(false),
   turn: z.enum(STEP_TURN_NAMES as [StepTurn, ...StepTurn[]]).nullable().catch(null).default(null),
   turnWhy: z.string().max(LIMITS.REASON).catch('').default(''),
+  left: z.enum(SPACE_LEFT_NAMES as [SpaceLeft, ...SpaceLeft[]]).nullable().catch(null).default(null),
 })
 export type SpaceStateRow = z.infer<typeof spaceStateRowSchema>
 

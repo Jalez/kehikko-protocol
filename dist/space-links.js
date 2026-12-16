@@ -241,7 +241,7 @@ const clip = (line) => (line.length > LIMITS.REASON ? `${line.slice(0, LIMITS.RE
 /**
  * THE RULE: what state one space is drawn in, and why in words. The first that holds:
  *
- * 1. a conversation in it waits for the person → `you`;
+ * 1. a conversation in it waits for the person, or stopped without finishing → `you`;
  * 2. a conversation in it is working → `working`;
  * 3. its step is done, or its change is merged → `done`;
  * 4. its step's turn: `you` → `you`, `agent` → `working`, `blocked` → `blocked`, `aside` → `idle`;
@@ -255,6 +255,8 @@ const clip = (line) => (line.length > LIMITS.REASON ? `${line.slice(0, LIMITS.RE
 export function spaceStateOf(input) {
     if (input.sessions.includes('waits'))
         return { state: 'you', why: 'A conversation here waits for you.' };
+    if (input.sessions.includes('stalled'))
+        return { state: 'you', why: 'A conversation here stopped without finishing.' };
     if (input.sessions.includes('working'))
         return { state: 'working', why: 'A conversation here is at work.' };
     if (input.turn === 'done')
@@ -276,6 +278,31 @@ export function spaceStateOf(input) {
     if (input.sessions.includes('finished'))
         return { state: 'idle', why: 'A conversation here finished its turn.' };
     return { state: 'idle', why: 'Nobody is on it, and it waits for nothing.' };
+}
+/**
+ * 2.188.0. How the conversations here left a space nobody works on: `paused`, one ended its turn and the space is not
+ * done (its work is still open, and nobody is on it); `stalled`, one stopped without finishing. Neither is `done`: a
+ * turn that ended is not the space's work finished (that is its step done, its change merged, or the person finishing
+ * it). A Map draws each in its own word and sign, apart from `ready` and `done` (`SPACE_STATES` says too little: a
+ * paused space is `ready` or `idle` there, a stalled one `you`).
+ */
+export const SPACE_LEFT = {
+    paused: 'Paused: a conversation here ended its turn, and the work is still open. Nobody is on it.',
+    stalled: 'Stalled: a conversation here stopped without finishing.',
+};
+export const SPACE_LEFT_NAMES = /*#__PURE__*/ Object.keys(SPACE_LEFT);
+/**
+ * THE RULE for `SpaceLeft`: none while a conversation here waits for the person or works, or once the space is `done`;
+ * else `stalled` when one stopped without finishing, `paused` when one finished its turn; else none. Pure.
+ */
+export function spaceLeftOf(sessions, state) {
+    if (state === 'done' || sessions.includes('waits') || sessions.includes('working'))
+        return null;
+    if (sessions.includes('stalled'))
+        return 'stalled';
+    if (sessions.includes('finished'))
+        return 'paused';
+    return null;
 }
 /**
  * The state a folded space is said in, from its sub-spaces' states: `you` if one needs the person, else

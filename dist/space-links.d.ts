@@ -202,8 +202,12 @@ export declare const SPACE_STATE_WORDS: Record<SpaceState, string>;
  * (`SPACE_STATE_WORDS`) is its tooltip and its spoken name. Never colour alone.
  */
 export declare const STATE_ICONS: Record<SpaceState, string>;
-/** What one live conversation placed in the space says now, as the host's Inbox and facts read it. */
-export type SpaceSessionState = 'waits' | 'working' | 'finished' | 'asleep' | 'unknown';
+/**
+ * What one live conversation placed in the space says now, as the host's Inbox and facts read it. `finished`: it ended
+ * its turn (told done); `stalled` (2.188.0): its turn stopped without finishing (`STALLED_EVENT`), which needs the person
+ * as `waits` does.
+ */
+export type SpaceSessionState = 'waits' | 'stalled' | 'working' | 'finished' | 'asleep' | 'unknown';
 /** What `spaceStateOf` reads for one space. */
 export interface SpaceStateInput {
     /** The live conversations placed in it: what each says now. */
@@ -220,7 +224,7 @@ export interface SpaceStateInput {
 /**
  * THE RULE: what state one space is drawn in, and why in words. The first that holds:
  *
- * 1. a conversation in it waits for the person → `you`;
+ * 1. a conversation in it waits for the person, or stopped without finishing → `you`;
  * 2. a conversation in it is working → `working`;
  * 3. its step is done, or its change is merged → `done`;
  * 4. its step's turn: `you` → `you`, `agent` → `working`, `blocked` → `blocked`, `aside` → `idle`;
@@ -235,6 +239,24 @@ export declare function spaceStateOf(input: SpaceStateInput): {
     state: SpaceState;
     why: string;
 };
+/**
+ * 2.188.0. How the conversations here left a space nobody works on: `paused`, one ended its turn and the space is not
+ * done (its work is still open, and nobody is on it); `stalled`, one stopped without finishing. Neither is `done`: a
+ * turn that ended is not the space's work finished (that is its step done, its change merged, or the person finishing
+ * it). A Map draws each in its own word and sign, apart from `ready` and `done` (`SPACE_STATES` says too little: a
+ * paused space is `ready` or `idle` there, a stalled one `you`).
+ */
+export declare const SPACE_LEFT: {
+    readonly paused: "Paused: a conversation here ended its turn, and the work is still open. Nobody is on it.";
+    readonly stalled: "Stalled: a conversation here stopped without finishing.";
+};
+export type SpaceLeft = keyof typeof SPACE_LEFT;
+export declare const SPACE_LEFT_NAMES: SpaceLeft[];
+/**
+ * THE RULE for `SpaceLeft`: none while a conversation here waits for the person or works, or once the space is `done`;
+ * else `stalled` when one stopped without finishing, `paused` when one finished its turn; else none. Pure.
+ */
+export declare function spaceLeftOf(sessions: readonly SpaceSessionState[], state: SpaceState): SpaceLeft | null;
 /**
  * The state a folded space is said in, from its sub-spaces' states: `you` if one needs the person, else
  * `working`, else `done` when every one is (and there is one), else `blocked`, else `ready`, else `idle`. Pure.

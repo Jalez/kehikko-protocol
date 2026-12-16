@@ -8,7 +8,7 @@ import { ALSO_UNDER_FIELD, spaceIdsSchema, SPACE_ID, withoutEmptyAlsoUnder } fro
 import { STEP_TURN_NAMES } from './step-status.js';
 import { spaceRefSchema } from './subtree.js';
 import { spaceHoldsSchema } from './tree.js';
-import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, spaceLinkBySchema } from './space-links.js';
+import { SPACE_LINK_KINDS, SPACE_STATE_NAMES, SPACE_LEFT_NAMES, spaceLinkBySchema } from './space-links.js';
 /**
  * 2.132.0. The spaces' map, read and edited by a module: the project's tree of spaces at any depth, the links between
  * them (`space-links.ts`) with whose each is, the state each space is in (`spaceStateOf`), and the person's and an
@@ -143,6 +143,8 @@ export const PARENT_MARKS = ['on', 'off', 'stopped'];
  * parent (or the host does not say); `finished`: the person finished it.
  * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
  * `spaces.states` was asked about, null for every other space and from an older host.
+ * 2.188.0: `left`, how the conversations here left it when nobody works on it (`spaceLeftOf`): `paused` (a turn ended,
+ * the work still open) or `stalled`; null otherwise and from an older host. Never `done`.
  */
 export const spaceStateRowSchema = /*#__PURE__*/ z.object({
     space: spaceIdsSchema,
@@ -153,6 +155,7 @@ export const spaceStateRowSchema = /*#__PURE__*/ z.object({
     finished: /*#__PURE__*/ z.boolean().default(false),
     turn: /*#__PURE__*/ z.enum(STEP_TURN_NAMES).nullable().catch(null).default(null),
     turnWhy: /*#__PURE__*/ z.string().max(LIMITS.REASON).catch('').default(''),
+    left: /*#__PURE__*/ z.enum(SPACE_LEFT_NAMES).nullable().catch(null).default(null),
 });
 /**
  * 2.134.0. One step of the plans of the top-level space `spaces.states` was asked about (`space`), whether or not it
