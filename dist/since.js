@@ -240,6 +240,7 @@ export const TRACKER_DETAIL_FIELD_SINCE = {
     fork: '2.98.0',
     commits: '2.187.0',
     commitsClipped: '2.187.0',
+    commitCount: '2.187.0',
 };
 /**
  * The fields of a comment in a ref's detail (`trackerCommentSchema`) added after it first had a shape

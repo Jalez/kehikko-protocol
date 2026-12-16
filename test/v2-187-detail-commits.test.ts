@@ -21,16 +21,19 @@ describe('detail.commits (2.187.0)', () => {
         { sha: 'b'.repeat(40), title: 'fix: the second' },
       ],
       commitsClipped: true,
+      commitCount: 60,
     })
     expect(detail.commits?.map((c) => c.title)).toEqual(['feat: the first step', 'fix: the second'])
     expect(detail.commits?.[1]).toEqual({ sha: 'b'.repeat(40), title: 'fix: the second' })
     expect(detail.commitsClipped).toBe(true)
+    expect(detail.commitCount).toBe(60)
   })
 
   test('from an older host it is absent, not empty', () => {
     const detail = trackerDetailSchema.parse({ body: '', readAt: at })
     expect(detail).not.toHaveProperty('commits')
     expect(detail).not.toHaveProperty('commitsClipped')
+    expect(detail).not.toHaveProperty('commitCount')
   })
 
   test('drops a list that does not parse and keeps the row', () => {
@@ -45,11 +48,12 @@ describe('detail.commits (2.187.0)', () => {
       title: 'Read the item',
       url: 'https://gitlab.example.org/group/project/-/merge_requests/12',
       readAt: at,
-      detail: { body: 'Still read.', readAt: at, commits: [{ sha: '', title: 'x' }], commitsClipped: 'yes' },
+      detail: { body: 'Still read.', readAt: at, commits: [{ sha: '', title: 'x' }], commitsClipped: 'yes', commitCount: -1 },
     })
     expect(row.detail?.body).toBe('Still read.')
     expect(row.detail?.commits).toBeUndefined()
     expect(row.detail?.commitsClipped).toBeUndefined()
+    expect(row.detail?.commitCount).toBeUndefined()
   })
 
   test('is bounded: how many, a title, a sha, an author', () => {
@@ -73,5 +77,6 @@ describe('detail.commits (2.187.0)', () => {
   test('is dated 2.187.0', () => {
     expect(TRACKER_DETAIL_FIELD_SINCE.commits).toBe('2.187.0')
     expect(TRACKER_DETAIL_FIELD_SINCE.commitsClipped).toBe('2.187.0')
+    expect(TRACKER_DETAIL_FIELD_SINCE.commitCount).toBe('2.187.0')
   })
 })

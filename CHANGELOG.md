@@ -16,8 +16,8 @@ next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, do
 Kind: feature
 
 - **A change's commits in its detail.** `trackerDetailSchema` gains `commits` (`trackerCommitSchema`: `sha`, `title`,
-  `author?`, `at?`), the newest `LIMITS.TRACKER_COMMITS` (50), oldest first, and `commitsClipped` when there were more.
-  A commit's title is the quickest read of what a change was about. Absent from an older host and for an issue;
+  `author?`, `at?`), the newest `LIMITS.TRACKER_COMMITS` (50), oldest first, `commitsClipped` when there were more, and
+  `commitCount`, the tracker's total. A commit's title is the quickest read of what a change was about. Absent from an older host and for an issue;
   dropped, not fatal, when it does not parse (`TRACKER_DETAIL_FIELD_SINCE`). **Additive**; `PROTOCOL` is still 2.
   See docs/tracker.md.
 

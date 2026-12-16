@@ -393,7 +393,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
      * For a change: its commits (2.187.0), the newest `LIMITS.TRACKER_COMMITS`, oldest first, so the
      * last is the newest. A commit's title is the quickest read of what a change was about. Absent for
      * an issue, from an older host and where the host did not read them; dropped, not fatal, when it
-     * does not parse. How many there are in all is the row's `lastActivity.commits`.
+     * does not parse. How many there are in all is `commitCount`.
      */
     commits: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
         sha: z.ZodString;
@@ -413,6 +413,12 @@ export declare const trackerDetailSchema: z.ZodObject<{
     }>, "many">>>;
     /** More commits than `TRACKER_COMMITS` were made, and the list holds the newest. (2.187.0) */
     commitsClipped: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    /**
+     * How many commits the change has in all, by the tracker's count (2.187.0): more than
+     * `commits.length` when the list was clipped, so "and 12 more" is a fact the host read. Absent
+     * when the tracker did not say; dropped, not fatal, when it does not parse.
+     */
+    commitCount: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
     /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
     fork: z.ZodCatch<z.ZodOptional<z.ZodObject<{
         repo: z.ZodString;
@@ -477,6 +483,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
         author?: string | undefined;
     }[] | undefined;
     commitsClipped?: boolean | undefined;
+    commitCount?: number | undefined;
     fork?: {
         branch: string;
         repo: string;
@@ -501,6 +508,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
     checksClipped?: unknown;
     commits?: unknown;
     commitsClipped?: unknown;
+    commitCount?: unknown;
     fork?: unknown;
 }>;
 export type TrackerDetailFacts = z.infer<typeof trackerDetailSchema>;
@@ -1215,7 +1223,7 @@ export declare const trackerRowSchema: z.ZodObject<{
          * For a change: its commits (2.187.0), the newest `LIMITS.TRACKER_COMMITS`, oldest first, so the
          * last is the newest. A commit's title is the quickest read of what a change was about. Absent for
          * an issue, from an older host and where the host did not read them; dropped, not fatal, when it
-         * does not parse. How many there are in all is the row's `lastActivity.commits`.
+         * does not parse. How many there are in all is `commitCount`.
          */
         commits: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
             sha: z.ZodString;
@@ -1235,6 +1243,12 @@ export declare const trackerRowSchema: z.ZodObject<{
         }>, "many">>>;
         /** More commits than `TRACKER_COMMITS` were made, and the list holds the newest. (2.187.0) */
         commitsClipped: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+        /**
+         * How many commits the change has in all, by the tracker's count (2.187.0): more than
+         * `commits.length` when the list was clipped, so "and 12 more" is a fact the host read. Absent
+         * when the tracker did not say; dropped, not fatal, when it does not parse.
+         */
+        commitCount: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
         /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
         fork: z.ZodCatch<z.ZodOptional<z.ZodObject<{
             repo: z.ZodString;
@@ -1299,6 +1313,7 @@ export declare const trackerRowSchema: z.ZodObject<{
             author?: string | undefined;
         }[] | undefined;
         commitsClipped?: boolean | undefined;
+        commitCount?: number | undefined;
         fork?: {
             branch: string;
             repo: string;
@@ -1323,6 +1338,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         checksClipped?: unknown;
         commits?: unknown;
         commitsClipped?: unknown;
+        commitCount?: unknown;
         fork?: unknown;
     }>>;
 }, "strip", z.ZodTypeAny, {
@@ -1396,6 +1412,7 @@ export declare const trackerRowSchema: z.ZodObject<{
             author?: string | undefined;
         }[] | undefined;
         commitsClipped?: boolean | undefined;
+        commitCount?: number | undefined;
         fork?: {
             branch: string;
             repo: string;
@@ -1498,6 +1515,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         checksClipped?: unknown;
         commits?: unknown;
         commitsClipped?: unknown;
+        commitCount?: unknown;
         fork?: unknown;
     } | undefined;
     author?: string | null | undefined;
@@ -2167,7 +2185,7 @@ export declare const trackerReadingResult: z.ZodObject<{
              * For a change: its commits (2.187.0), the newest `LIMITS.TRACKER_COMMITS`, oldest first, so the
              * last is the newest. A commit's title is the quickest read of what a change was about. Absent for
              * an issue, from an older host and where the host did not read them; dropped, not fatal, when it
-             * does not parse. How many there are in all is the row's `lastActivity.commits`.
+             * does not parse. How many there are in all is `commitCount`.
              */
             commits: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodObject<{
                 sha: z.ZodString;
@@ -2187,6 +2205,12 @@ export declare const trackerReadingResult: z.ZodObject<{
             }>, "many">>>;
             /** More commits than `TRACKER_COMMITS` were made, and the list holds the newest. (2.187.0) */
             commitsClipped: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+            /**
+             * How many commits the change has in all, by the tracker's count (2.187.0): more than
+             * `commits.length` when the list was clipped, so "and 12 more" is a fact the host read. Absent
+             * when the tracker did not say; dropped, not fatal, when it does not parse.
+             */
+            commitCount: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
             /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
             fork: z.ZodCatch<z.ZodOptional<z.ZodObject<{
                 repo: z.ZodString;
@@ -2251,6 +2275,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 author?: string | undefined;
             }[] | undefined;
             commitsClipped?: boolean | undefined;
+            commitCount?: number | undefined;
             fork?: {
                 branch: string;
                 repo: string;
@@ -2275,6 +2300,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             checksClipped?: unknown;
             commits?: unknown;
             commitsClipped?: unknown;
+            commitCount?: unknown;
             fork?: unknown;
         }>>;
     }, "strip", z.ZodTypeAny, {
@@ -2348,6 +2374,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 author?: string | undefined;
             }[] | undefined;
             commitsClipped?: boolean | undefined;
+            commitCount?: number | undefined;
             fork?: {
                 branch: string;
                 repo: string;
@@ -2450,6 +2477,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             checksClipped?: unknown;
             commits?: unknown;
             commitsClipped?: unknown;
+            commitCount?: unknown;
             fork?: unknown;
         } | undefined;
         author?: string | null | undefined;
@@ -2609,6 +2637,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 author?: string | undefined;
             }[] | undefined;
             commitsClipped?: boolean | undefined;
+            commitCount?: number | undefined;
             fork?: {
                 branch: string;
                 repo: string;
@@ -2729,6 +2758,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             checksClipped?: unknown;
             commits?: unknown;
             commitsClipped?: unknown;
+            commitCount?: unknown;
             fork?: unknown;
         } | undefined;
         author?: string | null | undefined;

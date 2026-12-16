@@ -356,7 +356,7 @@ one item in full without loading the tracker's website:
   `headBranch`.
 - `commits` (2.187.0) — a change's commits, each `{ sha, title, author?, at? }`:
   the newest `LIMITS.TRACKER_COMMITS` (50), oldest first, `commitsClipped` when
-  there were more (the total is the row's `lastActivity.commits`). `title` is the
+  there were more, and `commitCount`, the tracker's total. `title` is the
   first line of the message, as text; it may be empty. A commit's title is the
   quickest read of what a change was about.
 
