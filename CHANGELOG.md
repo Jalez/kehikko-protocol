@@ -25,6 +25,14 @@ Kind: feature
   page comes back by itself; Try again stays for the person who will not wait. The one `ask` that failed still
   answers `down` to its caller. `standingRules` changes the timings for a test.
 
+## 2.182.1 — 2026-12-16
+
+Kind: fix
+
+- **No import cycle.** `methods.ts` takes the wire's schemas from their own files instead of through `wire.ts`,
+  which re-exports `messages.ts`, which reads `since.ts`, which reads `methods.ts`. Nothing is exported or behaves
+  differently; `health.json`'s `cycles` goes from 1 to 0.
+
 ## 2.182.0 — 2026-12-16
 
 Kind: feature

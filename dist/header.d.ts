@@ -319,21 +319,21 @@ export declare const HEADER_ITEM_SHAPES: {
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }, {
         id: string;
         kind: "run";
@@ -342,18 +342,18 @@ export declare const HEADER_ITEM_SHAPES: {
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }>;
 };
 /**
@@ -621,21 +621,21 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "run";
     state: "idle" | "busy" | "failed";
     label: string;
-    agents: boolean;
     result: string | null;
+    agents: boolean;
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }, {
     id: string;
     kind: "run";
@@ -644,18 +644,18 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
-    result?: string | null | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }>]>, {
     value: string;
     options: {
@@ -702,21 +702,21 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     kind: "run";
     state: "idle" | "busy" | "failed";
     label: string;
-    agents: boolean;
     result: string | null;
+    agents: boolean;
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }, {
     value: string;
     options: {
@@ -766,18 +766,18 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
-    result?: string | null | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }>;
 export type HeaderItem = z.infer<typeof headerItemSchema>;
 /** An item as a module writes it, before defaults are filled in. */
@@ -1025,21 +1025,21 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "run";
     state: "idle" | "busy" | "failed";
     label: string;
-    agents: boolean;
     result: string | null;
+    agents: boolean;
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }, {
     id: string;
     kind: "run";
@@ -1048,18 +1048,18 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
-    result?: string | null | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }>]>, {
     value: string;
     options: {
@@ -1106,21 +1106,21 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "run";
     state: "idle" | "busy" | "failed";
     label: string;
-    agents: boolean;
     result: string | null;
+    agents: boolean;
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }, {
     value: string;
     options: {
@@ -1170,18 +1170,18 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
-    result?: string | null | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 }>, "many">, ({
     value: string;
     options: {
@@ -1228,21 +1228,21 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     kind: "run";
     state: "idle" | "busy" | "failed";
     label: string;
-    agents: boolean;
     result: string | null;
+    agents: boolean;
     disabled: string | null;
     confirm: boolean;
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 })[], ({
     value: string;
     options: {
@@ -1292,18 +1292,18 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     group?: string | undefined;
     tool?: string | undefined;
     icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
-    open?: string | undefined;
     shortcut?: string | undefined;
     agents?: boolean | undefined;
-    result?: string | null | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    pinned?: boolean | undefined;
 })[]>;
 /**
  * The runs a host draws as header buttons (1.6.0): those with `pinned: true`, in declaration order,

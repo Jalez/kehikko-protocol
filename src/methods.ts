@@ -9,10 +9,15 @@ import { spaceRefSchema } from './subtree.js'
 import { activityItemsSchema } from './activity.js'
 import { settingKeySchema } from './settings.js'
 /**
- * `passageSchema` and `filterChoiceSchema` come from `wire.ts` so that both directions share one
- * definition; `wire.ts` imports nothing from here.
+ * `passageSchema` and `filterChoiceSchema` are the wire's, so both directions share one definition.
+ * They come from their own files, never through `wire.ts`: it re-exports `messages.ts`, which reads
+ * `since.ts`, which reads this file, and that is an import cycle (check:health).
  */
-import { ADDRESS_INTENTS, addressSlot, DISPOSITIONS, LOCATION_INTENTS, codeLocationSchema, filterChoiceSchema, passageSchema, webAddress } from './wire.js'
+import { ADDRESS_INTENTS, addressSlot, webAddress } from './address.js'
+import { DISPOSITIONS } from './context.js'
+import { filterChoiceSchema } from './filters.js'
+import { LOCATION_INTENTS, codeLocationSchema } from './location.js'
+import { passageSchema } from './passage.js'
 import { TRACKER_DETAILS, trackerColumnsResult, trackerImageResult, trackerReadingResult, trackerRefreshResult } from './tracker.js'
 import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'

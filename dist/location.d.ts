@@ -49,29 +49,29 @@ export declare const codeLocationSchema: z.ZodEffects<z.ZodObject<{
     change: string;
     line: number;
     side: "new" | "old";
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }, {
     path: string;
     change: string;
     line: number;
     side: "new" | "old";
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }>, {
     path: string;
     change: string;
     line: number;
     side: "new" | "old";
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }, {
     path: string;
     change: string;
     line: number;
     side: "new" | "old";
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }>;
 export type CodeLocation = z.infer<typeof codeLocationSchema>;
 /**
@@ -107,8 +107,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     side: "new" | "old";
     at?: string | undefined;
     by?: string | undefined;
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }, {
     path: string;
     change: string;
@@ -117,8 +117,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     at?: string | undefined;
     by?: string | undefined;
     intent?: unknown;
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }>, {
     path: string;
     intent: "show" | "comment";
@@ -127,8 +127,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     side: "new" | "old";
     at?: string | undefined;
     by?: string | undefined;
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }, {
     path: string;
     change: string;
@@ -137,8 +137,8 @@ export declare const sharedLocationSchema: z.ZodEffects<z.ZodObject<{
     at?: string | undefined;
     by?: string | undefined;
     intent?: unknown;
-    endLine?: number | undefined;
     commit?: string | undefined;
+    endLine?: number | undefined;
 }>;
 export type SharedLocation = z.infer<typeof sharedLocationSchema>;
 /**
