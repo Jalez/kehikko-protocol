@@ -132,7 +132,7 @@ export declare const trackerCommentSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: string;
-    kind: "comment" | "line" | "review";
+    kind: "comment" | "review" | "line";
     body: string;
     bodyClipped: boolean;
     path?: string | undefined;
@@ -147,7 +147,7 @@ export declare const trackerCommentSchema: z.ZodObject<{
     id: string;
     path?: string | undefined;
     name?: string | undefined;
-    kind?: "comment" | "line" | "review" | undefined;
+    kind?: "comment" | "review" | "line" | undefined;
     body?: string | undefined;
     url?: unknown;
     login?: string | undefined;
@@ -293,7 +293,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: string;
-        kind: "comment" | "line" | "review";
+        kind: "comment" | "review" | "line";
         body: string;
         bodyClipped: boolean;
         path?: string | undefined;
@@ -308,7 +308,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
         id: string;
         path?: string | undefined;
         name?: string | undefined;
-        kind?: "comment" | "line" | "review" | undefined;
+        kind?: "comment" | "review" | "line" | undefined;
         body?: string | undefined;
         url?: unknown;
         login?: string | undefined;
@@ -399,7 +399,7 @@ export declare const trackerDetailSchema: z.ZodObject<{
     comments?: {
         at: string;
         id: string;
-        kind: "comment" | "line" | "review";
+        kind: "comment" | "review" | "line";
         body: string;
         bodyClipped: boolean;
         path?: string | undefined;
@@ -584,7 +584,7 @@ export declare const trackerActivitySchema: z.ZodObject<{
     bot: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
 }, "strip", z.ZodTypeAny, {
     at: string;
-    kind: "state" | "comment" | "commit" | "review";
+    kind: "state" | "comment" | "review" | "commit";
     login: string;
     path?: string | undefined;
     line?: number | undefined;
@@ -594,7 +594,7 @@ export declare const trackerActivitySchema: z.ZodObject<{
     commits?: number | undefined;
 }, {
     at: string;
-    kind: "state" | "comment" | "commit" | "review";
+    kind: "state" | "comment" | "review" | "commit";
     login: string;
     path?: unknown;
     line?: unknown;
@@ -936,7 +936,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         bot: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
     }, "strip", z.ZodTypeAny, {
         at: string;
-        kind: "state" | "comment" | "commit" | "review";
+        kind: "state" | "comment" | "review" | "commit";
         login: string;
         path?: string | undefined;
         line?: number | undefined;
@@ -946,7 +946,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         commits?: number | undefined;
     }, {
         at: string;
-        kind: "state" | "comment" | "commit" | "review";
+        kind: "state" | "comment" | "review" | "commit";
         login: string;
         path?: unknown;
         line?: unknown;
@@ -1082,7 +1082,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         }, "strip", z.ZodTypeAny, {
             at: string;
             id: string;
-            kind: "comment" | "line" | "review";
+            kind: "comment" | "review" | "line";
             body: string;
             bodyClipped: boolean;
             path?: string | undefined;
@@ -1097,7 +1097,7 @@ export declare const trackerRowSchema: z.ZodObject<{
             id: string;
             path?: string | undefined;
             name?: string | undefined;
-            kind?: "comment" | "line" | "review" | undefined;
+            kind?: "comment" | "review" | "line" | undefined;
             body?: string | undefined;
             url?: unknown;
             login?: string | undefined;
@@ -1188,7 +1188,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         comments?: {
             at: string;
             id: string;
-            kind: "comment" | "line" | "review";
+            kind: "comment" | "review" | "line";
             body: string;
             bodyClipped: boolean;
             path?: string | undefined;
@@ -1276,7 +1276,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         comments?: {
             at: string;
             id: string;
-            kind: "comment" | "line" | "review";
+            kind: "comment" | "review" | "line";
             body: string;
             bodyClipped: boolean;
             path?: string | undefined;
@@ -1352,7 +1352,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     } | undefined;
     lastActivity?: {
         at: string;
-        kind: "state" | "comment" | "commit" | "review";
+        kind: "state" | "comment" | "review" | "commit";
         login: string;
         path?: string | undefined;
         line?: number | undefined;
@@ -1457,7 +1457,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     } | undefined;
     lastActivity?: {
         at: string;
-        kind: "state" | "comment" | "commit" | "review";
+        kind: "state" | "comment" | "review" | "commit";
         login: string;
         path?: unknown;
         line?: unknown;
@@ -1846,7 +1846,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             bot: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
         }, "strip", z.ZodTypeAny, {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: string | undefined;
             line?: number | undefined;
@@ -1856,7 +1856,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             commits?: number | undefined;
         }, {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: unknown;
             line?: unknown;
@@ -1992,7 +1992,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             }, "strip", z.ZodTypeAny, {
                 at: string;
                 id: string;
-                kind: "comment" | "line" | "review";
+                kind: "comment" | "review" | "line";
                 body: string;
                 bodyClipped: boolean;
                 path?: string | undefined;
@@ -2007,7 +2007,7 @@ export declare const trackerReadingResult: z.ZodObject<{
                 id: string;
                 path?: string | undefined;
                 name?: string | undefined;
-                kind?: "comment" | "line" | "review" | undefined;
+                kind?: "comment" | "review" | "line" | undefined;
                 body?: string | undefined;
                 url?: unknown;
                 login?: string | undefined;
@@ -2098,7 +2098,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             comments?: {
                 at: string;
                 id: string;
-                kind: "comment" | "line" | "review";
+                kind: "comment" | "review" | "line";
                 body: string;
                 bodyClipped: boolean;
                 path?: string | undefined;
@@ -2186,7 +2186,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             comments?: {
                 at: string;
                 id: string;
-                kind: "comment" | "line" | "review";
+                kind: "comment" | "review" | "line";
                 body: string;
                 bodyClipped: boolean;
                 path?: string | undefined;
@@ -2262,7 +2262,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         lastActivity?: {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: string | undefined;
             line?: number | undefined;
@@ -2367,7 +2367,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         lastActivity?: {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: unknown;
             line?: unknown;
@@ -2438,7 +2438,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             comments?: {
                 at: string;
                 id: string;
-                kind: "comment" | "line" | "review";
+                kind: "comment" | "review" | "line";
                 body: string;
                 bodyClipped: boolean;
                 path?: string | undefined;
@@ -2514,7 +2514,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         lastActivity?: {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: string | undefined;
             line?: number | undefined;
@@ -2637,7 +2637,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         lastActivity?: {
             at: string;
-            kind: "state" | "comment" | "commit" | "review";
+            kind: "state" | "comment" | "review" | "commit";
             login: string;
             path?: unknown;
             line?: unknown;
