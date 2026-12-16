@@ -503,4 +503,5 @@ These bound an answer a HOST built from what a tracker said, so like
 `CONTAINERS` they protect a module from a host — and a host from a tracker
 that hands back a ten-megabyte description. Text is clipped to them when
 the host reads it, with a flag where clipping loses something a reader
-would want to know about (`bodyClipped`, `filesClipped`); refs never are.
+would want to know about (`bodyClipped`, `filesClipped`, `checksClipped`,
+`commitsClipped`); refs never are.

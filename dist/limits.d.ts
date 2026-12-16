@@ -240,6 +240,8 @@ export declare const LIMITS: {
     readonly TRACKER_COMMENT: 4000;
     /** How many checks or pipeline jobs one change's `detail` lists (2.98.0). */
     readonly TRACKER_CHECKS: 50;
+    /** How many commits one change's `detail` lists, the newest (2.187.0); `commitsClipped` says when there were more. */
+    readonly TRACKER_COMMITS: 50;
     /** The most bytes of one image `tracker.image` answers with (2.101.0). Bigger is declined as `size`. */
     readonly TRACKER_IMAGE_BYTES: number;
     /** The longest `base64` a `tracker.image` answer carries: `TRACKER_IMAGE_BYTES` spelled in base64. */

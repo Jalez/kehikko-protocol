@@ -122,6 +122,18 @@ export const trackerCheckSchema = /*#__PURE__*/ z.object({
     /** GitLab: the stage the job is in. */
     stage: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_LABEL).optional(),
 });
+/**
+ * One commit of a change (2.187.0): its sha and the first line of its message, as the tracker gave
+ * them. `title` is text, never markup; it may be empty, since git allows an empty message. `author` is
+ * the tracker's login for who wrote it, else the name git recorded; `at` when it was authored. Either
+ * is absent when the tracker did not say, and dropped, not fatal, when it does not parse.
+ */
+export const trackerCommitSchema = /*#__PURE__*/ z.object({
+    sha: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_WORD),
+    title: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+    author: /*#__PURE__*/ person.optional().catch(undefined),
+    at: /*#__PURE__*/ instant.optional().catch(undefined),
+});
 /** The milestone an item is in (2.98.0). `dueOn` is a calendar date, `YYYY-MM-DD`, when it has one. */
 export const trackerMilestoneSchema = /*#__PURE__*/ z.object({
     title: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),
@@ -190,6 +202,21 @@ export const trackerDetailSchema = /*#__PURE__*/ z.object({
         .catch(undefined),
     /** More checks than `TRACKER_CHECKS` ran, and the list stops there. (2.98.0) */
     checksClipped: /*#__PURE__*/ z.boolean().optional().catch(undefined),
+    /**
+     * For a change: its commits (2.187.0), the newest `LIMITS.TRACKER_COMMITS`, oldest first, so the
+     * last is the newest. A commit's title is the quickest read of what a change was about. Absent for
+     * an issue, from an older host and where the host did not read them; dropped, not fatal, when it
+     * does not parse. How many there are in all is `commitCount`.
+     */
+    commits: /*#__PURE__*/ z.array(trackerCommitSchema).max(LIMITS.TRACKER_COMMITS).optional().catch(undefined),
+    /** More commits than `TRACKER_COMMITS` were made, and the list holds the newest. (2.187.0) */
+    commitsClipped: /*#__PURE__*/ z.boolean().optional().catch(undefined),
+    /**
+     * How many commits the change has in all, by the tracker's count (2.187.0): more than
+     * `commits.length` when the list was clipped, so "and 12 more" is a fact the host read. Absent
+     * when the tracker did not say; dropped, not fatal, when it does not parse.
+     */
+    commitCount: /*#__PURE__*/ z.number().int().min(0).optional().catch(undefined),
     /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
     fork: /*#__PURE__*/ trackerForkSchema.optional().catch(undefined),
     /** When this detail was read, which may be earlier than the row's `readAt`. */

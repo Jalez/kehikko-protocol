@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.187.0 | 2026-12-16 | Additive. A change's detail carries its `commits` (`trackerCommitSchema`: `sha`, `title`, `author?`, `at?`), the newest `LIMITS.TRACKER_COMMITS`, oldest first, `commitsClipped` and `commitCount`; `TRACKER_DETAIL_FIELD_SINCE`. |
 | 2.186.0 | 2026-12-16 | Additive. The host's watch of a door's tools: a listening `GET` with `x-kehikot-tools-watch: 1` and the launch secret is told every `toolsChanged()` call (`TOOLS_WATCH_HEADER`, `TOOLS_WATCH_EVENT`, `MAX_TOOLS_WATCHES`, `toolsWatch`). |
 | 2.185.0 | 2026-12-16 | Additive. `context.tracker.changedAt`: when the tracker reading's content last changed, apart from the times a read moves; `trackerChangedAt` (`changedAt`, else `at`) is when to ask `tracker.get` again, and `newsStamp` follows it. |
 | 2.184.0 | 2026-12-16 | Additive. `treeLine(host)`: the tree of spaces in one start-note paragraph, every fact of `parentLine` and `spacesWorkLine` said once; `startNotes` says it in place of the two. |

@@ -238,6 +238,9 @@ export declare const TRACKER_DETAIL_FIELD_SINCE: {
     readonly checks: "2.98.0";
     readonly checksClipped: "2.98.0";
     readonly fork: "2.98.0";
+    readonly commits: "2.187.0";
+    readonly commitsClipped: "2.187.0";
+    readonly commitCount: "2.187.0";
 };
 export type TrackerDetailField = keyof typeof TRACKER_DETAIL_FIELD_SINCE;
 /**

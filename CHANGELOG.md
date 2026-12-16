@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.187.0 — 2026-12-16
+
+Kind: feature
+
+- **A change's commits in its detail.** `trackerDetailSchema` gains `commits` (`trackerCommitSchema`: `sha`, `title`,
+  `author?`, `at?`), the newest `LIMITS.TRACKER_COMMITS` (50), oldest first, `commitsClipped` when there were more, and
+  `commitCount`, the tracker's total. A commit's title is the quickest read of what a change was about. Absent from an older host and for an issue;
+  dropped, not fatal, when it does not parse (`TRACKER_DETAIL_FIELD_SINCE`). **Additive**; `PROTOCOL` is still 2.
+  See docs/tracker.md.
+
 ## 2.186.0 — 2026-12-16
 
 Kind: feature
