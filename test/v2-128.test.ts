@@ -20,6 +20,7 @@ import {
   mapLine,
   parentDigest,
   parentLine,
+  treeLine,
   strictlyBelow,
   startNotes,
   subSpacesMarker,
@@ -119,7 +120,7 @@ describe('notes 15', () => {
 
   test('a start says the parent line, and calls nobody an orchestrator', () => {
     const text = start()
-    expect(text).toContain(parentLine('kehikko'))
+    expect(text).toContain(treeLine('kehikko'))
     expect(text.toLowerCase()).not.toContain('orchestrator')
     expect(text).not.toContain('propose_orchestration')
   })

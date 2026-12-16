@@ -702,6 +702,7 @@ export {
   MAP_TOOL_NAMES,
   parentLine,
   spacesWorkLine,
+  treeLine,
   startNotes,
   changeNotes,
   sessionNotes,

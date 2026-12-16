@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.184.0 | 2026-12-16 | Additive. `treeLine(host)`: the tree of spaces in one start-note paragraph, every fact of `parentLine` and `spacesWorkLine` said once; `startNotes` says it in place of the two. |
 | 2.183.1 | 2026-12-16 | Fix. `check:health` reads a nested project's path aliases (`template/`'s `@/`) from its own `tsconfig.json`, so imports through them count. |
 | 2.183.0 | 2026-12-16 | Additive, a behaviour. A page rides out a blip: a read that reaches nothing is asked again quietly, the standing turns `down` only after 10 s with no answer, and heals by itself with a backoff. `QUIET_RETRY_MS`, `DOWN_AFTER_MS`, `HEAL_MS`, `HEAL_MOST_MS`, `standingRules`. |
 | 2.182.1 | 2026-12-16 | Fix. No import cycle: `methods.ts` takes the wire's schemas from their own files, not through `wire.ts` (`messages` → `since` → `methods` → `wire`). Nothing exported changes. |
