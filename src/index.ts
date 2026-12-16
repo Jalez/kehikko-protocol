@@ -493,6 +493,7 @@ export {
   trackerReadingResult,
   trackerRefreshResult,
   trackerSignalSchema,
+  trackerChangedAt,
   trackerColumnSchema,
   trackerBoardSchema,
   trackerColumnsResult,

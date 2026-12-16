@@ -984,12 +984,15 @@ export declare const contextSchema: z.ZodObject<{
     tracker: z.ZodDefault<z.ZodObject<{
         at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         refreshing: z.ZodDefault<z.ZodBoolean>;
+        changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
     }, "strip", z.ZodTypeAny, {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     }, {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     }>>;
     /**
      * What has changed in the material kept for the open project's epics: the last change per source
@@ -1160,6 +1163,7 @@ export declare const contextSchema: z.ZodObject<{
     tracker: {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     };
     theme: "light" | "dark";
     selection: string[];
@@ -1294,6 +1298,7 @@ export declare const contextSchema: z.ZodObject<{
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     } | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;

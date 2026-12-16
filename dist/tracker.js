@@ -596,14 +596,32 @@ export const trackerImageResult = /*#__PURE__*/ z.discriminatedUnion('outcome', 
 /** How long to wait for a `tracker.refresh` to answer. A read of a few hundred refs over two trackers. */
 export const TRACKER_REFRESH_WITHIN_MS = 90_000;
 /**
- * The half that travels in the context: when the reading last changed, and whether one is in flight. The
- * reading itself is not in the context; a module that declared `reacts: ['tracker']` re-asks `tracker.get` when
- * `at` moves. `{ at: null, refreshing: false }`: nothing read, nothing being read.
+ * The half that travels in the context: when the reading was last read (`at`), whether one is in flight, and
+ * (2.182.0) when its content last changed (`changedAt`). The reading itself is not in the context; a module that
+ * declared `reacts: ['tracker']` re-asks `tracker.get` when `trackerChangedAt` moves. `{ at: null, refreshing: false }`:
+ * nothing read, nothing being read.
  */
 export const trackerSignalSchema = /*#__PURE__*/ z.object({
     at: /*#__PURE__*/ instant.nullable().default(null),
     refreshing: /*#__PURE__*/ z.boolean().default(false),
+    /**
+     * 2.182.0. When what the reading holds last changed: its rows, sources and the rest, apart from the times a read
+     * moves. A scheduled read that found everything as it was moves `at` and leaves this where it was, so a module
+     * asks again only for a real change. Absent from an older host: `trackerChangedAt` falls back to `at`.
+     */
+    changedAt: /*#__PURE__*/ instant.nullable().optional().catch(undefined),
 });
+/**
+ * 2.182.0. When to ask `tracker.get` again: the signal's `changedAt` where the host says it, else `at` (an older host,
+ * which moved `at` on every read). Null when nothing was ever read.
+ */
+export function trackerChangedAt(signal) {
+    if (!signal)
+        return null;
+    if (signal.changedAt !== undefined)
+        return signal.changedAt;
+    return signal.at ?? null;
+}
 const NUMBER = '([1-9][0-9]{0,9})';
 const REPO = '([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)';
 const SPELLINGS = [

@@ -42,10 +42,14 @@ await request('tracker.refresh', { epic: 'modes-are-modules' }, { within: TRACKE
   `/facets` reads, so `facetsOf(row)` and `dispositionOf(row.ref, row,
   context.dispositions)` take a row as it is. Fields a tracker does not record
   are absent, never guessed.
-- **The signal**: `context.tracker` is `{ at, refreshing }` for the open
-  project — the reading's last change and whether a read is in flight. Not the
-  rows: context is broadcast and bounded. A module that re-asks `tracker.get`
-  when `at` moves says `reacts: ['tracker']`.
+- **The signal**: `context.tracker` is `{ at, refreshing, changedAt }` for the
+  open project — the reading's last read, whether a read is in flight, and
+  (2.182.0) when what it holds last changed, apart from the times a read moves.
+  Not the rows: context is broadcast and bounded. A module that re-asks
+  `tracker.get` when `trackerChangedAt(context.tracker)` moves (`changedAt`,
+  else `at` from an older host, which moved it on every read) says
+  `reacts: ['tracker']`. A scheduled read that found everything as it was moves
+  `at` alone, and nobody asks again.
 - **Ref spellings**: `readTrackerRef` reads `gh#41`, `gh:owner/repo#41`,
   `#12`/`gl#12` (GitLab issue), `!7`/`gl!7` (merge request),
   `gl:group/project#12`; `spellTrackerRef` spells a ref the host found.

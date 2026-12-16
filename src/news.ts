@@ -8,6 +8,7 @@ import {
   type ContentChange,
 } from './content.js'
 import { CONTENT_SPACES } from './space-map.js'
+import { trackerChangedAt } from './tracker.js'
 import { z } from './zod.js'
 
 /**
@@ -164,16 +165,17 @@ export const NEWS_COALESCE_MS = 50
 
 /**
  * A string that moves when, and only when, one of `topics` moved: `contentStamp` over the content sources, and the
- * tracker reading's `at` when `NEWS_TRACKER` is among them. `epic` as `contentStamp` takes it.
+ * tracker reading's last change (`trackerChangedAt`, 2.182.0: `changedAt`, else `at`) when `NEWS_TRACKER` is among
+ * them. `epic` as `contentStamp` takes it.
  */
 export function newsStamp(
-  context: { content?: readonly ContentChange[]; tracker?: { at?: string | null } } | null | undefined,
+  context: { content?: readonly ContentChange[]; tracker?: { at?: string | null; changedAt?: string | null } } | null | undefined,
   about: { topics: readonly string[]; epic?: string | null },
 ): string {
   const sources = about.topics.filter((topic) => topic !== NEWS_TRACKER)
   const content = contentStamp(context?.content, { sources, epic: about.epic })
   if (!about.topics.includes(NEWS_TRACKER)) return content
-  return `${content}\n${NEWS_TRACKER} ${context?.tracker?.at ?? '-'}`
+  return `${content}\n${NEWS_TRACKER} ${trackerChangedAt(context?.tracker) ?? '-'}`
 }
 
 /**

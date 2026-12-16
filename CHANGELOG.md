@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.182.0 — 2026-12-16
+
+Kind: feature
+
+- **`context.tracker.changedAt`: ask again only for a real change.** `trackerSignalSchema` gains `changedAt`, when
+  what the reading holds last changed (its rows, sources and the rest, apart from the times a read moves). A host
+  re-reads its trackers on a schedule and moved `at` on every read, so every module that reacts to `tracker` asked
+  `tracker.get` again once a minute for nothing (Map: 11 calls a minute at rest, one per node). `at` keeps its meaning,
+  the last read, for "read X ago". `trackerChangedAt(signal)` is the rule: `changedAt` where the host says it, else
+  `at` (an older host). `newsStamp` follows it for `NEWS_TRACKER`. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.181.4 — 2026-12-16
 
 Kind: fix

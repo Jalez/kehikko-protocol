@@ -2786,21 +2786,38 @@ export type TrackerImage = z.infer<typeof trackerImageResult>;
 /** How long to wait for a `tracker.refresh` to answer. A read of a few hundred refs over two trackers. */
 export declare const TRACKER_REFRESH_WITHIN_MS = 90000;
 /**
- * The half that travels in the context: when the reading last changed, and whether one is in flight. The
- * reading itself is not in the context; a module that declared `reacts: ['tracker']` re-asks `tracker.get` when
- * `at` moves. `{ at: null, refreshing: false }`: nothing read, nothing being read.
+ * The half that travels in the context: when the reading was last read (`at`), whether one is in flight, and
+ * (2.182.0) when its content last changed (`changedAt`). The reading itself is not in the context; a module that
+ * declared `reacts: ['tracker']` re-asks `tracker.get` when `trackerChangedAt` moves. `{ at: null, refreshing: false }`:
+ * nothing read, nothing being read.
  */
 export declare const trackerSignalSchema: z.ZodObject<{
     at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     refreshing: z.ZodDefault<z.ZodBoolean>;
+    /**
+     * 2.182.0. When what the reading holds last changed: its rows, sources and the rest, apart from the times a read
+     * moves. A scheduled read that found everything as it was moves `at` and leaves this where it was, so a module
+     * asks again only for a real change. Absent from an older host: `trackerChangedAt` falls back to `at`.
+     */
+    changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
 }, "strip", z.ZodTypeAny, {
     at: string | null;
     refreshing: boolean;
+    changedAt?: string | null | undefined;
 }, {
     at?: string | null | undefined;
     refreshing?: boolean | undefined;
+    changedAt?: unknown;
 }>;
 export type TrackerSignal = z.infer<typeof trackerSignalSchema>;
+/**
+ * 2.182.0. When to ask `tracker.get` again: the signal's `changedAt` where the host says it, else `at` (an older host,
+ * which moved `at` on every read). Null when nothing was ever read.
+ */
+export declare function trackerChangedAt(signal: {
+    at?: string | null;
+    changedAt?: string | null;
+} | null | undefined): string | null;
 /** What a ref spelling names, before anything is read. */
 export interface TrackerRefName {
     tracker: Tracker;

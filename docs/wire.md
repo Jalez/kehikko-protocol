@@ -1416,8 +1416,9 @@ answer from a host that has never heard of dispositions.
 
 #### `contextSchema.tracker`
 
-When the open project's shared tracker reading last changed, and whether a
-read is in flight. The signal, not the reading — see `trackerSignalSchema`
+When the open project's shared tracker reading was last read (`at`), when what
+it holds last changed (`changedAt`, 2.182.0: a read that changed nothing leaves
+it), and whether a read is in flight. The signal, not the reading — see `trackerSignalSchema`
 in `tracker.ts` for why the rows stay behind `tracker.get`.
 
 Per project, like `dispositions`: a refresh pressed in one container moves
