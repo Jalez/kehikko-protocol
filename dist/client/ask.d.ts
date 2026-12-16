@@ -48,6 +48,8 @@ export interface AskOptions {
     signal?: AbortSignal;
     /** For tests. Default: the page's own `fetch`. */
     fetch?: typeof fetch;
+    /** Asked once, never again on its own: the heal's own knock. */
+    quiet?: boolean;
 }
 /** What a reader is told when nothing answered. One sentence, the same in every module. */
 export declare const SERVER_DOWN = "This app\u2019s own server is not answering.";
@@ -65,11 +67,36 @@ export declare const CANCELLED = "That was cancelled.";
 /** The most a browser will carry in a `keepalive` request is 64 KiB across all of them; this leaves room. */
 export declare const KEEPALIVE_BYTES = 48000;
 export type ServerStanding = 'up' | 'down' | 'stale';
+/**
+ * A blip is not an outage (2.183.0). Nothing answering once — a connection reset while Kehikot holds a thousand
+ * streams, a module's server restarting under a hidden page — used to turn the page `down` at once, and its covers
+ * replaced what it showed with "… own server is not answering." and a button. Now:
+ *
+ *  - a READ that reaches nothing is asked again, quietly, on a fresh request, after each of `QUIET_RETRY_MS`; a
+ *    write never is (it may have landed);
+ *  - the standing turns `down` only when nothing has answered for `DOWN_AFTER_MS` since the first failure: any
+ *    answer, even a refusal, in between, and it never does;
+ *  - while `down`, `/healthz` is asked again with a backoff (`HEAL_MS`, doubling to `HEAL_MOST_MS`) while the page
+ *    is visible, so the page comes back by itself; Try again stays for the person who will not wait.
+ */
+export declare const QUIET_RETRY_MS: readonly number[];
+export declare const DOWN_AFTER_MS = 10000;
+export declare const HEAL_MS = 1000;
+export declare const HEAL_MOST_MS = 15000;
+/** The rules, changeable for a test (`standingRules`). */
+declare const rules: {
+    retries: number[];
+    downAfterMs: number;
+    healMs: number;
+    healMostMs: number;
+};
+/** For tests: change how long a blip is ridden out; `{}` puts the defaults back. */
+export declare function standingRules(next: Partial<typeof rules>): void;
 /** How this page's own server last answered: `up`, `down` (nothing answered) or `stale` (it refused the ticket). */
 export declare function serverStanding(): ServerStanding;
 /** Hear the standing change. Returns the function that stops listening. */
 export declare function onServerStanding(watcher: (standing: ServerStanding) => void): () => void;
-/** For tests: forget what was learned. */
+/** For tests: forget what was learned, and any blip being ridden out. */
 export declare function resetServerStanding(): void;
 /**
  * Ask this page's own server; relative paths, one origin. A write carries the ticket, and so does a
@@ -136,3 +163,4 @@ export declare const STALE_RELOAD_MS = 900;
  * it from its entry. Returns the function that stops watching.
  */
 export declare function reloadWhenStale(delay?: number): () => void;
+export {};

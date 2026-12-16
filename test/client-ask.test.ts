@@ -19,6 +19,7 @@ import {
   onServerStanding,
   resetServerStanding,
   serverStanding,
+  standingRules,
   ticket,
   type Attachment,
 } from '../src/client/index.js'
@@ -49,9 +50,16 @@ const json = (status: number, body: unknown) =>
 
 beforeEach(() => {
   resetServerStanding()
+  /* These tests are about one answer each: nothing answering is down at once (the ride through a blip has its own
+     file, client-blip.test.ts). */
+  standingRules({ retries: [], downAfterMs: 0 })
   island('"the-ticket"')
 })
-afterEach(() => island(null))
+afterEach(() => {
+  island(null)
+  resetServerStanding()
+  standingRules({})
+})
 
 describe('the ticket on the page', () => {
   test('is read from its JSON island, and is empty when there is none or it is not a string', () => {

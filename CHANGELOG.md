@@ -11,6 +11,20 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.183.0 — 2026-12-16
+
+Kind: feature
+
+- **A blip is not an outage.** `ask` used to turn the page's standing `down` on the first request that reached
+  nothing, and every cover then replaced what the page showed with "… own server is not answering." and Try
+  again. A connection reset while Kehikot carries many streams, or a module's server restarting under a hidden
+  page, was enough. Now a READ that reaches nothing is asked again quietly on a fresh request (`QUIET_RETRY_MS`,
+  250 ms then 1 s); a write never is. The standing turns `down` only when nothing has answered for
+  `DOWN_AFTER_MS` (10 s), and any answer in between, even a refusal, ends the blip. While `down`, `/healthz` is
+  asked again with a backoff (`HEAL_MS` 1 s, doubling to `HEAL_MOST_MS` 15 s) while the page is visible, so the
+  page comes back by itself; Try again stays for the person who will not wait. The one `ask` that failed still
+  answers `down` to its caller. `standingRules` changes the timings for a test.
+
 ## 2.182.0 — 2026-12-16
 
 Kind: feature
