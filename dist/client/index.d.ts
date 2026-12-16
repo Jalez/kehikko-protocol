@@ -11,7 +11,7 @@ export { openPageWindow, type PageWindowHost } from './page-window.js';
 export { PAGE_WINDOW_SAYS, pageWindowFits, pageWindowOffered, type PageWindowResult } from '../page-window.js';
 export { pageFind, FIND_HIGHLIGHT, FIND_HIGHLIGHT_CURRENT, FIND_MARK_ATTRIBUTE, FIND_SKIP_ATTRIBUTE, FIND_STYLE_ID, FIND_RECOUNT_MS, FIND_MARK_MAX, FIND_CSS, type PageFind, type PageFindOptions, type HighlightApi, } from './find.js';
 export { findMatches, stepMatch, type FindCount, type FindOptions, type FindDirection } from '../find.js';
-export { ask, answered, replied, probeServer, watchServer, ticket, AskFailed, onServerStanding, serverStanding, resetServerStanding, reloadStalePage, reloadWhenStale, STALE_RELOAD_MS, PAGE_STALE, PAGE_OLD, NOT_A_REPLY, CANCELLED, WATCH_SERVER_MS, KEEPALIVE_BYTES, SERVER_DOWN, type AskFailure, type Asked, type AskOptions as AskServerOptions, type ServerStanding, } from './ask.js';
+export { ask, answered, replied, probeServer, watchServer, ticket, AskFailed, onServerStanding, serverStanding, resetServerStanding, standingRules, QUIET_RETRY_MS, DOWN_AFTER_MS, HEAL_MS, HEAL_MOST_MS, reloadStalePage, reloadWhenStale, STALE_RELOAD_MS, PAGE_STALE, PAGE_OLD, NOT_A_REPLY, CANCELLED, WATCH_SERVER_MS, KEEPALIVE_BYTES, SERVER_DOWN, type AskFailure, type Asked, type AskOptions as AskServerOptions, type ServerStanding, } from './ask.js';
 export { follow, type Attachment, type FollowOptions } from './stream.js';
 export { StreamSource, type StreamMessage, type StreamSourceInit } from './source.js';
 export { subscribe, type SubscribeOptions } from './subscribe.js';

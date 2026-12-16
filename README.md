@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.183.0 | 2026-12-16 | Additive, a behaviour. A page rides out a blip: a read that reaches nothing is asked again quietly, the standing turns `down` only after 10 s with no answer, and heals by itself with a backoff. `QUIET_RETRY_MS`, `DOWN_AFTER_MS`, `HEAL_MS`, `HEAL_MOST_MS`, `standingRules`. |
 | 2.182.1 | 2026-12-16 | Fix. No import cycle: `methods.ts` takes the wire's schemas from their own files, not through `wire.ts` (`messages` → `since` → `methods` → `wire`). Nothing exported changes. |
 | 2.182.0 | 2026-12-16 | Additive, a check. `kehikot-check-health` (`check:health`): five smells of a repository's code — files over 500 lines, functions over 80, import cycles, exported values nothing uses, `any` written out — against the numbers its `health.json` records; fails above a number, and with `--against <ref>` when the record itself went up. `--write` lowers the record. |
 | 2.181.4 | 2026-12-16 | Fix. Fewer words said again to an agent: `guardSays` names a rewrite's template, not the agent's own command said back; `MESSAGES_HEAD_ACT` keeps only the limits of the permission the notes say once; `markersNote(act, permissionSaid)` so the start notes say it once. |
