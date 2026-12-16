@@ -106,6 +106,6 @@ describe("a ref's detail", () => {
   })
 
   test('every new field is dated 2.98.0', () => {
-    expect(new Set(Object.values(TRACKER_DETAIL_FIELD_SINCE))).toEqual(new Set(['2.98.0']))
+    expect(['milestone', 'comments', 'commentCount', 'checks', 'checksClipped', 'fork'].map((f) => TRACKER_DETAIL_FIELD_SINCE[f as keyof typeof TRACKER_DETAIL_FIELD_SINCE])).toEqual(Array(6).fill('2.98.0'))
   })
 })

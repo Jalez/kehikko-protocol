@@ -354,6 +354,11 @@ one item in full without loading the tracker's website:
   `LIMITS.TRACKER_CHECKS`, `checksClipped` when there were more.
 - `fork` — `{ repo, branch }` for a change from a fork, whose row carries no
   `headBranch`.
+- `commits` (2.187.0) — a change's commits, each `{ sha, title, author?, at? }`:
+  the newest `LIMITS.TRACKER_COMMITS` (50), oldest first, `commitsClipped` when
+  there were more (the total is the row's `lastActivity.commits`). `title` is the
+  first line of the message, as text; it may be empty. A commit's title is the
+  quickest read of what a change was about.
 
 Every one is optional and dropped, not fatal, when it does not parse; an older
 host sends none (`TRACKER_DETAIL_FIELD_SINCE`), and absence never means "none".

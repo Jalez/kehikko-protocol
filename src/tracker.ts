@@ -148,6 +148,20 @@ export const trackerCheckSchema = z.object({
 })
 export type TrackerCheck = z.infer<typeof trackerCheckSchema>
 
+/**
+ * One commit of a change (2.187.0): its sha and the first line of its message, as the tracker gave
+ * them. `title` is text, never markup; it may be empty, since git allows an empty message. `author` is
+ * the tracker's login for who wrote it, else the name git recorded; `at` when it was authored. Either
+ * is absent when the tracker did not say, and dropped, not fatal, when it does not parse.
+ */
+export const trackerCommitSchema = z.object({
+  sha: z.string().min(1).max(LIMITS.TRACKER_WORD),
+  title: z.string().max(LIMITS.TITLE),
+  author: person.optional().catch(undefined),
+  at: instant.optional().catch(undefined),
+})
+export type TrackerCommit = z.infer<typeof trackerCommitSchema>
+
 /** The milestone an item is in (2.98.0). `dueOn` is a calendar date, `YYYY-MM-DD`, when it has one. */
 export const trackerMilestoneSchema = z.object({
   title: z.string().min(1).max(LIMITS.TITLE),
@@ -220,6 +234,15 @@ export const trackerDetailSchema = z.object({
     .catch(undefined),
   /** More checks than `TRACKER_CHECKS` ran, and the list stops there. (2.98.0) */
   checksClipped: z.boolean().optional().catch(undefined),
+  /**
+   * For a change: its commits (2.187.0), the newest `LIMITS.TRACKER_COMMITS`, oldest first, so the
+   * last is the newest. A commit's title is the quickest read of what a change was about. Absent for
+   * an issue, from an older host and where the host did not read them; dropped, not fatal, when it
+   * does not parse. How many there are in all is the row's `lastActivity.commits`.
+   */
+  commits: z.array(trackerCommitSchema).max(LIMITS.TRACKER_COMMITS).optional().catch(undefined),
+  /** More commits than `TRACKER_COMMITS` were made, and the list holds the newest. (2.187.0) */
+  commitsClipped: z.boolean().optional().catch(undefined),
   /** For a change from a fork: the fork and its branch (2.98.0). Absent for a change from the row's own repository. */
   fork: trackerForkSchema.optional().catch(undefined),
   /** When this detail was read, which may be earlier than the row's `readAt`. */
