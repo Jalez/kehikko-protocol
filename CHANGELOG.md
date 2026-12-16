@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.182.0 — 2026-12-16
+
+Kind: feature
+
+- **Code health, as numbers that only go down.** `kehikot-check-health` (`check:health`, `src/check/health.ts`)
+  measures five smells of the repository it is run in: source files over 500 lines (`FILE_LINES`), functions whose
+  body is over 80 lines (`FUNCTION_LINES`), import cycles between its own files (a type-only import is no edge),
+  exported values that nothing imports and their own file never uses, and `any` written out. Tests count only for
+  what they import. The repository records each number in `health.json`; the check fails when one is above its
+  record, names what is, and says when one is below so the change that lowered it lowers the record too
+  (`--write`). With `--against <ref>` (CI: `origin/main`) it also fails when `health.json` went up. The protocol
+  records its own and checks it in CI. `typescript`, which every module already has, parses the code.
+
 ## 2.181.4 — 2026-12-16
 
 Kind: fix
