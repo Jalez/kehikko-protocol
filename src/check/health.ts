@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 import ts from 'typescript'
 
@@ -85,11 +85,22 @@ function aliasesOf(dir: string): [string, string][] {
 
 const CANDIDATES = ['', '.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js']
 
-/** The repository's own file an import names, or null for a package or a file not there. */
+/**
+ * The repository's own file an import names, or null for a package or a file not there. An alias is read from the
+ * `tsconfig.json` nearest the importing file, up to the repository's own: a nested project (a template, an example)
+ * spells `@/` against its own folder.
+ */
 function resolver(dir: string) {
-  const aliases = aliasesOf(dir)
+  const near = new Map<string, [string, string][]>()
+  const aliasesNear = (folder: string): [string, string][] => {
+    const known = near.get(folder)
+    if (known) return known
+    const found = existsSync(join(folder, 'tsconfig.json')) || folder === dir || !folder.startsWith(dir + sep) ? aliasesOf(folder) : aliasesNear(dirname(folder))
+    near.set(folder, found)
+    return found
+  }
   return (from: string, spec: string): string | null => {
-    const alias = aliases.find(([prefix]) => prefix && spec.startsWith(prefix))
+    const alias = aliasesNear(dirname(from)).find(([prefix]) => prefix && spec.startsWith(prefix))
     const base = alias ? alias[1] + spec.slice(alias[0].length) : spec.startsWith('.') ? resolve(dirname(from), spec) : null
     if (!base) return null
     for (const stem of [base, base.replace(/\.js$/, '.ts'), base.replace(/\.js$/, '.tsx')]) {

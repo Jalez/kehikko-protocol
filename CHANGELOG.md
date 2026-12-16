@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.183.1 — 2026-12-16
+
+Kind: fix
+
+- **`check:health` reads a nested project's path aliases from its own `tsconfig.json`.** An import was resolved
+  with the repository root's `paths` only, so a nested project (this package's `template/`) that spells `@/`
+  against its own folder had its imports missed: every file it imported that way counted as exported and unused.
+  The alias now comes from the `tsconfig.json` nearest the importing file, up to the repository's. This
+  repository's `unused` falls from 8 to 0. A record can only fall from this; a module's own numbers do not change
+  unless it has a nested project with its own aliases.
+
 ## 2.183.0 — 2026-12-16
 
 Kind: feature
