@@ -561,8 +561,8 @@ export declare const contextSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -571,8 +571,8 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>, {
         path: string;
         intent: "show" | "comment";
@@ -581,8 +581,8 @@ export declare const contextSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -591,8 +591,8 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>>>;
     /**
      * 2.16.0. The last web address handed to this kehikko to be shown, or null; see `address.ts`. Set
@@ -1159,7 +1159,6 @@ export declare const contextSchema: z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     } | null;
-    pinned: boolean;
     tracker: {
         at: string | null;
         refreshing: boolean;
@@ -1187,8 +1186,8 @@ export declare const contextSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null;
     addresses: {
         url: string;
@@ -1199,6 +1198,7 @@ export declare const contextSchema: z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     }[];
+    pinned: boolean;
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -1294,7 +1294,6 @@ export declare const contextSchema: z.ZodObject<{
         slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
@@ -1323,10 +1322,11 @@ export declare const contextSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null | undefined;
     addresses?: unknown;
+    pinned?: boolean | undefined;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;

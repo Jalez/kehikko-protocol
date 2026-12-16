@@ -15,7 +15,7 @@ export { PAGE_WINDOW_SAYS, pageWindowFits, pageWindowOffered } from '../page-win
 export { pageFind, FIND_HIGHLIGHT, FIND_HIGHLIGHT_CURRENT, FIND_MARK_ATTRIBUTE, FIND_SKIP_ATTRIBUTE, FIND_STYLE_ID, FIND_RECOUNT_MS, FIND_MARK_MAX, FIND_CSS, } from './find.js';
 export { findMatches, stepMatch } from '../find.js';
 /* A page asking its own server: the ticket, one fetch helper, one stream helper, the theme. */
-export { ask, answered, replied, probeServer, watchServer, ticket, AskFailed, onServerStanding, serverStanding, resetServerStanding, reloadStalePage, reloadWhenStale, STALE_RELOAD_MS, PAGE_STALE, PAGE_OLD, NOT_A_REPLY, CANCELLED, WATCH_SERVER_MS, KEEPALIVE_BYTES, SERVER_DOWN, } from './ask.js';
+export { ask, answered, replied, probeServer, watchServer, ticket, AskFailed, onServerStanding, serverStanding, resetServerStanding, standingRules, QUIET_RETRY_MS, DOWN_AFTER_MS, HEAL_MS, HEAL_MOST_MS, reloadStalePage, reloadWhenStale, STALE_RELOAD_MS, PAGE_STALE, PAGE_OLD, NOT_A_REPLY, CANCELLED, WATCH_SERVER_MS, KEEPALIVE_BYTES, SERVER_DOWN, } from './ask.js';
 export { follow } from './stream.js';
 /* The stream `follow` reads with (2.152.0): `EventSource`'s rules over `fetch`, so it carries the ticket. */
 export { StreamSource } from './source.js';

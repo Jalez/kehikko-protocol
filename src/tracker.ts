@@ -676,7 +676,7 @@ export const TRACKER_REFRESH_WITHIN_MS = 90_000
 
 /**
  * The half that travels in the context: when the reading was last read (`at`), whether one is in flight, and
- * (2.182.0) when its content last changed (`changedAt`). The reading itself is not in the context; a module that
+ * (2.184.0) when its content last changed (`changedAt`). The reading itself is not in the context; a module that
  * declared `reacts: ['tracker']` re-asks `tracker.get` when `trackerChangedAt` moves. `{ at: null, refreshing: false }`:
  * nothing read, nothing being read.
  */
@@ -684,7 +684,7 @@ export const trackerSignalSchema = z.object({
   at: instant.nullable().default(null),
   refreshing: z.boolean().default(false),
   /**
-   * 2.182.0. When what the reading holds last changed: its rows, sources and the rest, apart from the times a read
+   * 2.184.0. When what the reading holds last changed: its rows, sources and the rest, apart from the times a read
    * moves. A scheduled read that found everything as it was moves `at` and leaves this where it was, so a module
    * asks again only for a real change. Absent from an older host: `trackerChangedAt` falls back to `at`.
    */
@@ -693,7 +693,7 @@ export const trackerSignalSchema = z.object({
 export type TrackerSignal = z.infer<typeof trackerSignalSchema>
 
 /**
- * 2.182.0. When to ask `tracker.get` again: the signal's `changedAt` where the host says it, else `at` (an older host,
+ * 2.184.0. When to ask `tracker.get` again: the signal's `changedAt` where the host says it, else `at` (an older host,
  * which moved `at` on every read). Null when nothing was ever read.
  */
 export function trackerChangedAt(signal: { at?: string | null; changedAt?: string | null } | null | undefined): string | null {

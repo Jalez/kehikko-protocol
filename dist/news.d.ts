@@ -125,7 +125,7 @@ export declare function newsTopicsOf(said: string | null | undefined): string[];
 export declare const NEWS_COALESCE_MS = 50;
 /**
  * A string that moves when, and only when, one of `topics` moved: `contentStamp` over the content sources, and the
- * tracker reading's last change (`trackerChangedAt`, 2.182.0: `changedAt`, else `at`) when `NEWS_TRACKER` is among
+ * tracker reading's last change (`trackerChangedAt`, 2.184.0: `changedAt`, else `at`) when `NEWS_TRACKER` is among
  * them. `epic` as `contentStamp` takes it.
  */
 export declare function newsStamp(context: {

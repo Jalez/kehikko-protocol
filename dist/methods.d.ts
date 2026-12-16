@@ -830,29 +830,29 @@ export declare const methodParams: {
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>, {
             path: string;
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>>;
         intent: z.ZodOptional<z.ZodEnum<["show", "comment"]>>;
     }, "strip", z.ZodTypeAny, {
@@ -861,8 +861,8 @@ export declare const methodParams: {
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         intent?: "show" | "comment" | undefined;
     }, {
@@ -871,8 +871,8 @@ export declare const methodParams: {
             change: string;
             line: number;
             side: "new" | "old";
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         intent?: "show" | "comment" | undefined;
     }>;

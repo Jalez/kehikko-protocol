@@ -3,7 +3,7 @@ import { StrictMode, act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
 import { MESSAGE, PROTOCOL, THEME_KEY } from '../src/index.js'
-import { hostStore, makeMailbox, resetServerStanding, type HostEvents, type HostStanding } from '../src/client/index.js'
+import { hostStore, makeMailbox, resetServerStanding, standingRules, type HostEvents, type HostStanding } from '../src/client/index.js'
 import {
   COVER_STYLE_ID,
   COVER_WORDS,
@@ -735,10 +735,16 @@ describe('useServerStanding', () => {
     const down = (async () => {
       throw new TypeError('Load failed')
     }) as unknown as typeof fetch
-    await act(async () => void (await ask('/api/x', { fetch: down })))
-    expect(latest).toBe('down')
-    const up = (async () => new Response('{}', { status: 200 })) as unknown as typeof fetch
-    await act(async () => void (await ask('/api/x', { fetch: up })))
-    expect(latest).toBe('up')
+    /* Down at once here: what this is about is the hook following the standing (a blip: client-blip.test.ts). */
+    standingRules({ retries: [], downAfterMs: 0 })
+    try {
+      await act(async () => void (await ask('/api/x', { fetch: down })))
+      expect(latest).toBe('down')
+      const up = (async () => new Response('{}', { status: 200 })) as unknown as typeof fetch
+      await act(async () => void (await ask('/api/x', { fetch: up })))
+      expect(latest).toBe('up')
+    } finally {
+      standingRules({})
+    }
   })
 })

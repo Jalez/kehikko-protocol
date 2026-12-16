@@ -44,7 +44,7 @@ await request('tracker.refresh', { epic: 'modes-are-modules' }, { within: TRACKE
   are absent, never guessed.
 - **The signal**: `context.tracker` is `{ at, refreshing, changedAt }` for the
   open project — the reading's last read, whether a read is in flight, and
-  (2.182.0) when what it holds last changed, apart from the times a read moves.
+  (2.184.0) when what it holds last changed, apart from the times a read moves.
   Not the rows: context is broadcast and bounded. A module that re-asks
   `tracker.get` when `trackerChangedAt(context.tracker)` moves (`changedAt`,
   else `at` from an older host, which moved it on every read) says

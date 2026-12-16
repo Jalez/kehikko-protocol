@@ -373,21 +373,21 @@ export declare const headerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }, {
         id: string;
         kind: "run";
@@ -396,18 +396,18 @@ export declare const headerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }>]>, {
         value: string;
         options: {
@@ -454,21 +454,21 @@ export declare const headerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }, {
         value: string;
         options: {
@@ -518,18 +518,18 @@ export declare const headerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -576,21 +576,21 @@ export declare const headerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[], ({
         value: string;
         options: {
@@ -640,18 +640,18 @@ export declare const headerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -701,21 +701,21 @@ export declare const headerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -768,18 +768,18 @@ export declare const headerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[];
 }>;
 export type Header = z.infer<typeof headerSchema>;
@@ -1055,7 +1055,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: z.ZodDefault<z.ZodBoolean>;
         tool: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<"run">;
-    }, "surface" | "pinned"> & {
+    }, "pinned" | "surface"> & {
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
         tooltip: z.ZodOptional<z.ZodString>;
@@ -1067,19 +1067,19 @@ export declare const footerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1092,14 +1092,14 @@ export declare const footerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -1215,19 +1215,19 @@ export declare const footerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1322,14 +1322,14 @@ export declare const footerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -1423,19 +1423,19 @@ export declare const footerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1530,14 +1530,14 @@ export declare const footerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -1634,19 +1634,19 @@ export declare const footerSchema: z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1744,14 +1744,14 @@ export declare const footerSchema: z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -1820,7 +1820,7 @@ export declare const pressSchema: z.ZodObject<{
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
     pass?: string | undefined;
-    carried?: "copy" | "open" | undefined;
+    carried?: "open" | "copy" | undefined;
 }, {
     type: "kehikot.press";
     id: string;
@@ -1830,7 +1830,7 @@ export declare const pressSchema: z.ZodObject<{
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
     pass?: string | undefined;
-    carried?: "copy" | "open" | undefined;
+    carried?: "open" | "copy" | undefined;
 }>;
 export type Press = z.infer<typeof pressSchema>;
 /**
@@ -1998,8 +1998,8 @@ export declare const helloSchema: z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
@@ -2008,8 +2008,8 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>, {
             path: string;
             intent: "show" | "comment";
@@ -2018,8 +2018,8 @@ export declare const helloSchema: z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
@@ -2028,8 +2028,8 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>>>;
         address: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             url: z.ZodEffects<z.ZodString, string, string>;
@@ -2482,7 +2482,6 @@ export declare const helloSchema: z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         } | null;
-        pinned: boolean;
         tracker: {
             at: string | null;
             refreshing: boolean;
@@ -2510,8 +2509,8 @@ export declare const helloSchema: z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         addresses: {
             url: string;
@@ -2522,6 +2521,7 @@ export declare const helloSchema: z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         }[];
+        pinned: boolean;
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -2617,7 +2617,6 @@ export declare const helloSchema: z.ZodObject<{
             slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
@@ -2646,10 +2645,11 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null | undefined;
         addresses?: unknown;
+        pinned?: boolean | undefined;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -2792,7 +2792,6 @@ export declare const helloSchema: z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         } | null;
-        pinned: boolean;
         tracker: {
             at: string | null;
             refreshing: boolean;
@@ -2820,8 +2819,8 @@ export declare const helloSchema: z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         addresses: {
             url: string;
@@ -2832,6 +2831,7 @@ export declare const helloSchema: z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         }[];
+        pinned: boolean;
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -2940,7 +2940,6 @@ export declare const helloSchema: z.ZodObject<{
             slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
@@ -2969,10 +2968,11 @@ export declare const helloSchema: z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null | undefined;
         addresses?: unknown;
+        pinned?: boolean | undefined;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -3161,8 +3161,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -3171,8 +3171,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>, {
         path: string;
         intent: "show" | "comment";
@@ -3181,8 +3181,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -3191,8 +3191,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>>>;
     address: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         url: z.ZodEffects<z.ZodString, string, string>;
@@ -3649,7 +3649,6 @@ export declare const contextMessageSchema: z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     } | null;
-    pinned: boolean;
     tracker: {
         at: string | null;
         refreshing: boolean;
@@ -3678,8 +3677,8 @@ export declare const contextMessageSchema: z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null;
     addresses: {
         url: string;
@@ -3690,6 +3689,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     }[];
+    pinned: boolean;
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -3787,7 +3787,6 @@ export declare const contextMessageSchema: z.ZodObject<{
         slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
@@ -3816,10 +3815,11 @@ export declare const contextMessageSchema: z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null | undefined;
     addresses?: unknown;
+    pinned?: boolean | undefined;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;
@@ -4832,8 +4832,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
@@ -4842,8 +4842,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>, {
             path: string;
             intent: "show" | "comment";
@@ -4852,8 +4852,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }, {
             path: string;
             change: string;
@@ -4862,8 +4862,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         }>>>;
         address: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             url: z.ZodEffects<z.ZodString, string, string>;
@@ -5316,7 +5316,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         } | null;
-        pinned: boolean;
         tracker: {
             at: string | null;
             refreshing: boolean;
@@ -5344,8 +5343,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         addresses: {
             url: string;
@@ -5356,6 +5355,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         }[];
+        pinned: boolean;
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -5451,7 +5451,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
@@ -5480,10 +5479,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null | undefined;
         addresses?: unknown;
+        pinned?: boolean | undefined;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -5626,7 +5626,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         } | null;
-        pinned: boolean;
         tracker: {
             at: string | null;
             refreshing: boolean;
@@ -5654,8 +5653,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             side: "new" | "old";
             at?: string | undefined;
             by?: string | undefined;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null;
         addresses: {
             url: string;
@@ -5666,6 +5665,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: string | undefined;
             agent?: true | undefined;
         }[];
+        pinned: boolean;
         prompt: string | null;
         filters: Record<string, string | string[]>;
         containers: {
@@ -5774,7 +5774,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             slot?: unknown;
             agent?: true | undefined;
         } | null | undefined;
-        pinned?: boolean | undefined;
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
@@ -5803,10 +5802,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             at?: string | undefined;
             by?: string | undefined;
             intent?: unknown;
-            endLine?: number | undefined;
             commit?: string | undefined;
+            endLine?: number | undefined;
         } | null | undefined;
         addresses?: unknown;
+        pinned?: boolean | undefined;
         prompt?: string | null | undefined;
         filters?: Record<string, string | string[]> | undefined;
         kept?: string | null | undefined;
@@ -5989,8 +5989,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -5999,8 +5999,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>, {
         path: string;
         intent: "show" | "comment";
@@ -6009,8 +6009,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }, {
         path: string;
         change: string;
@@ -6019,8 +6019,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     }>>>;
     address: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         url: z.ZodEffects<z.ZodString, string, string>;
@@ -6477,7 +6477,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     } | null;
-    pinned: boolean;
     tracker: {
         at: string | null;
         refreshing: boolean;
@@ -6506,8 +6505,8 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         side: "new" | "old";
         at?: string | undefined;
         by?: string | undefined;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null;
     addresses: {
         url: string;
@@ -6518,6 +6517,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         slot?: string | undefined;
         agent?: true | undefined;
     }[];
+    pinned: boolean;
     prompt: string | null;
     filters: Record<string, string | string[]>;
     containers: {
@@ -6615,7 +6615,6 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         slot?: unknown;
         agent?: true | undefined;
     } | null | undefined;
-    pinned?: boolean | undefined;
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
@@ -6644,10 +6643,11 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         at?: string | undefined;
         by?: string | undefined;
         intent?: unknown;
-        endLine?: number | undefined;
         commit?: string | undefined;
+        endLine?: number | undefined;
     } | null | undefined;
     addresses?: unknown;
+    pinned?: boolean | undefined;
     prompt?: string | null | undefined;
     filters?: Record<string, string | string[]> | undefined;
     kept?: string | null | undefined;
@@ -6873,7 +6873,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
     pass?: string | undefined;
-    carried?: "copy" | "open" | undefined;
+    carried?: "open" | "copy" | undefined;
 }, {
     type: "kehikot.press";
     id: string;
@@ -6883,7 +6883,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     text?: string | undefined;
     place?: "header" | "footer" | undefined;
     pass?: string | undefined;
-    carried?: "copy" | "open" | undefined;
+    carried?: "open" | "copy" | undefined;
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.opened">;
     protocol: z.ZodNumber;
@@ -7464,21 +7464,21 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }, {
         id: string;
         kind: "run";
@@ -7487,18 +7487,18 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }>]>, {
         value: string;
         options: {
@@ -7545,21 +7545,21 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }, {
         value: string;
         options: {
@@ -7609,18 +7609,18 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -7667,21 +7667,21 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[], ({
         value: string;
         options: {
@@ -7731,18 +7731,18 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -7792,21 +7792,21 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -7859,18 +7859,18 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        pinned?: boolean | undefined;
     })[];
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.pressed">;
@@ -8154,7 +8154,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: z.ZodDefault<z.ZodBoolean>;
         tool: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<"run">;
-    }, "surface" | "pinned"> & {
+    }, "pinned" | "surface"> & {
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
         tooltip: z.ZodOptional<z.ZodString>;
@@ -8166,19 +8166,19 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8191,14 +8191,14 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -8314,19 +8314,19 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8421,14 +8421,14 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -8522,19 +8522,19 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8629,14 +8629,14 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
@@ -8733,19 +8733,19 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind: "run";
         state: "idle" | "busy" | "failed";
         label: string;
-        agents: boolean;
         result: string | null;
+        agents: boolean;
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8843,14 +8843,14 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
+        open?: string | undefined;
+        result?: string | null | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
-        open?: string | undefined;
         shortcut?: string | undefined;
         agents?: boolean | undefined;
-        result?: string | null | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;

@@ -39,6 +39,37 @@ export const CANCELLED = 'That was cancelled.';
 export const KEEPALIVE_BYTES = 48_000;
 let standing = 'up';
 const watchers = /*#__PURE__*/ new Set();
+/**
+ * A blip is not an outage (2.183.0). Nothing answering once — a connection reset while Kehikot holds a thousand
+ * streams, a module's server restarting under a hidden page — used to turn the page `down` at once, and its covers
+ * replaced what it showed with "… own server is not answering." and a button. Now:
+ *
+ *  - a READ that reaches nothing is asked again, quietly, on a fresh request, after each of `QUIET_RETRY_MS`; a
+ *    write never is (it may have landed);
+ *  - the standing turns `down` only when nothing has answered for `DOWN_AFTER_MS` since the first failure: any
+ *    answer, even a refusal, in between, and it never does;
+ *  - while `down`, `/healthz` is asked again with a backoff (`HEAL_MS`, doubling to `HEAL_MOST_MS`) while the page
+ *    is visible, so the page comes back by itself; Try again stays for the person who will not wait.
+ */
+export const QUIET_RETRY_MS = [250, 1_000];
+export const DOWN_AFTER_MS = 10_000;
+export const HEAL_MS = 1_000;
+export const HEAL_MOST_MS = 15_000;
+/** The rules, changeable for a test (`standingRules`). */
+const rules = { retries: [...QUIET_RETRY_MS], downAfterMs: DOWN_AFTER_MS, healMs: HEAL_MS, healMostMs: HEAL_MOST_MS };
+/** For tests: change how long a blip is ridden out; `{}` puts the defaults back. */
+export function standingRules(next) {
+    rules.retries = [...(next.retries ?? QUIET_RETRY_MS)];
+    rules.downAfterMs = next.downAfterMs ?? DOWN_AFTER_MS;
+    rules.healMs = next.healMs ?? HEAL_MS;
+    rules.healMostMs = next.healMostMs ?? HEAL_MOST_MS;
+}
+/** When nothing first failed to answer since the last answer; null while answers come. */
+let failingSince = null;
+let downTimer = null;
+let healTimer = null;
+/** The `fetch` the last failure used, for the heal to ask with (a test's own). */
+let healFetch;
 function stand(next) {
     /* Stale does not heal: the ticket in this document will never be right again. */
     if (standing === next || standing === 'stale')
@@ -46,6 +77,55 @@ function stand(next) {
     standing = next;
     for (const watcher of [...watchers])
         watcher(next);
+}
+/** Something answered: the blip, if any, is over. */
+function heard() {
+    failingSince = null;
+    if (downTimer)
+        clearTimeout(downTimer);
+    downTimer = null;
+    if (healTimer)
+        clearTimeout(healTimer);
+    healTimer = null;
+}
+/** Nothing answered: `down` once that has lasted `downAfterMs`, and from then on asked again until something does. */
+function unanswered(using) {
+    healFetch = using;
+    const now = Date.now();
+    if (failingSince === null)
+        failingSince = now;
+    const left = failingSince + rules.downAfterMs - now;
+    if (left <= 0) {
+        goDown();
+        return;
+    }
+    if (!downTimer)
+        downTimer = setTimeout(() => {
+            downTimer = null;
+            if (failingSince !== null)
+                goDown();
+        }, left);
+}
+function goDown() {
+    /* Already down: the heal that is knocking keeps its own backoff; a failed knock must not start it over. */
+    if (standing === 'down')
+        return;
+    stand('down');
+    heal(rules.healMs);
+}
+function heal(after) {
+    if (healTimer || standing !== 'down' || typeof setTimeout === 'undefined')
+        return;
+    healTimer = setTimeout(async () => {
+        healTimer = null;
+        if (standing !== 'down')
+            return;
+        if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+            await ask('/healthz', { ticket: false, fetch: healFetch, quiet: true });
+        }
+        if (standing === 'down')
+            heal(Math.min(after * 2, rules.healMostMs));
+    }, after);
 }
 /** How this page's own server last answered: `up`, `down` (nothing answered) or `stale` (it refused the ticket). */
 export function serverStanding() {
@@ -56,9 +136,10 @@ export function onServerStanding(watcher) {
     watchers.add(watcher);
     return () => watchers.delete(watcher);
 }
-/** For tests: forget what was learned. */
+/** For tests: forget what was learned, and any blip being ridden out. */
 export function resetServerStanding() {
     standing = 'up';
+    heard();
 }
 function sentence(body) {
     if (!body || typeof body !== 'object')
@@ -69,6 +150,25 @@ function sentence(body) {
     /* JSON-RPC's spelling, for a page that asks its own `/mcp`. */
     const message = error?.message;
     return typeof message === 'string' && message ? message : null;
+}
+/** One request, asked again after each of `waits` while nothing answers; `cancelled` once the caller gave up. */
+async function reach(once, waits, signal) {
+    for (let attempt = 0;; attempt++) {
+        try {
+            return await once();
+        }
+        catch {
+            /* A caller that gave up is not a server that stopped, and not a server that said no. */
+            if (signal?.aborted)
+                return 'cancelled';
+            const wait = waits[attempt];
+            if (wait === undefined)
+                return 'down';
+            await new Promise((resolve) => setTimeout(resolve, wait));
+            if (signal?.aborted)
+                return 'cancelled';
+        }
+    }
 }
 /**
  * Ask this page's own server; relative paths, one origin. A write carries the ticket, and so does a
@@ -90,25 +190,24 @@ export async function ask(path, options = {}) {
     const sent = options.body === undefined ? undefined : JSON.stringify(options.body);
     /* Three bytes a character is the most UTF-8 spends on one UTF-16 unit, so most bodies are never encoded to be measured. */
     const outlives = options.keepalive === true && (!sent || sent.length * 3 <= KEEPALIVE_BYTES || new TextEncoder().encode(sent).length <= KEEPALIVE_BYTES);
-    let response;
-    try {
-        response = await (options.fetch ?? fetch)(url, {
-            method,
-            headers,
-            body: sent,
-            signal: options.signal,
-            cache: 'no-store',
-            ...(outlives ? { keepalive: true } : {}),
-        });
-    }
-    catch (caught) {
-        /* A caller that gave up is not a server that stopped, and not a server that said no. */
-        if (options.signal?.aborted)
-            return { ok: false, kind: 'cancelled', status: null, error: CANCELLED, body: null };
-        stand('down');
-        void caught;
+    const once = () => (options.fetch ?? fetch)(url, {
+        method,
+        headers,
+        body: sent,
+        signal: options.signal,
+        cache: 'no-store',
+        ...(outlives ? { keepalive: true } : {}),
+    });
+    /* A read is asked again after a blip; a write is not: it may have landed before the connection went. */
+    const reached = await reach(once, writes || options.quiet ? [] : rules.retries, options.signal);
+    if (reached === 'cancelled')
+        return { ok: false, kind: 'cancelled', status: null, error: CANCELLED, body: null };
+    if (reached === 'down') {
+        unanswered(options.fetch);
         return { ok: false, kind: 'down', status: null, error: SERVER_DOWN, body: null };
     }
+    const response = reached;
+    heard();
     /* Read as text first: an empty body and a body that is not JSON are different answers. */
     let body = null;
     let unreadable = false;
