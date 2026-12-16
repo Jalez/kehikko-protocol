@@ -231,6 +231,26 @@ export async function agentConformance(options) {
         await host.close();
     }
 }
+/**
+ * 2.181.2. The `messages.read` asks from `from` on that are a clock: each one about a session (its `token`) the
+ * module had already asked about, before the window or in it. A module's first look at a session is steady state
+ * whenever it comes; on a loaded machine it can come after the settle counted the host as quiet, so it is judged by
+ * what it asks about and not by when. An ask that names no token cannot be told apart and counts.
+ */
+export function clockAsks(asked, from, module) {
+    const reads = (one) => one.module === module && one.method === 'messages.read';
+    const tokenOf = (one) => (typeof one.params.token === 'string' ? one.params.token : null);
+    const seen = new Set(asked.slice(0, from).filter(reads).map(tokenOf).filter((token) => token !== null));
+    let clock = 0;
+    for (const one of asked.slice(from).filter(reads)) {
+        const token = tokenOf(one);
+        if (token === null || seen.has(token))
+            clock += 1;
+        else
+            seen.add(token);
+    }
+    return clock;
+}
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 /** 10. An idle module asks the host nothing on a clock: after the first look at its session, no `messages.read`. */
 async function idleChecks(options, host, check) {
@@ -258,10 +278,10 @@ async function idleChecks(options, host, check) {
             else if (Date.now() - quietSince >= IDLE_QUIET_MS)
                 break;
         }
-        const first = reads();
+        const first = host.asked.length;
         await pause(options.idleWindowMs ?? IDLE_WINDOW_MS);
-        const more = reads() - first;
-        check(more === 0, 'an idle module asks the host nothing on a clock', `${more} messages.read ask${more === 1 ? '' : 's'} in ${(options.idleWindowMs ?? IDLE_WINDOW_MS) / 1000} s with one idle session and no message. The host knocks agent.delivery when a message arrives: run messageDelivery from kehikot-module-protocol 2.103.0 or later and have nothing of your own ask on a timer.`);
+        const more = clockAsks(host.asked, first, manifest.id);
+        check(more === 0, 'an idle module asks the host nothing on a clock', `${more} messages.read ask${more === 1 ? '' : 's'} in ${(options.idleWindowMs ?? IDLE_WINDOW_MS) / 1000} s about a session it had already asked about, with one idle session and no message. The host knocks agent.delivery when a message arrives: run messageDelivery from kehikot-module-protocol 2.103.0 or later and have nothing of your own ask on a timer.`);
     }
     finally {
         await end();

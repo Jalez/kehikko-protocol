@@ -11,7 +11,7 @@ export function registryDir(env = process.env) {
     const said = env.KEHIKOT_MODULES_DIR;
     if (said)
         return said;
-    /* The process's HOME as it is now before `homedir()`: Bun reads HOME once, at start, so a test preload that moves it would move nothing (2.181.2). */
+    /* The process's HOME as it is now before `homedir()`: Bun reads HOME once, at start, so a test preload that moves it would move nothing (2.181.3). */
     const home = env.HOME || process.env.HOME || homedir();
     if (process.platform === 'darwin')
         return join(home, 'Library', 'Application Support', 'Kehikot', 'modules');

@@ -16,6 +16,7 @@ import {
 import { answerMessageTool, deliveryReply, freshPlaceToken, issuePlaceToken, messageToolsFor, askHost } from '../src/serve/index.js'
 import { DELIVERY_SAFETY_MS, WAKE_EVERY_MS, messageDelivery, type DeliverySession } from '../src/serve/index.js'
 import { agentConformance, type AgentDoor, type FakeHost } from '../src/testing/index.js'
+import { IDLE_QUIET_MS } from '../src/testing/agent.js'
 
 /**
  * 2.103.0: an idle agent module does not poll the host. `messageDelivery`'s timer looked at every idle
@@ -276,6 +277,38 @@ describe('the agent conformance holds an idle module to it', () => {
       }),
     )
     expect(said.failures).toEqual([])
+  }, 40_000)
+
+  /* 2.181.2: on a loaded machine a module's first look at a session can come after the check has counted the host
+     as quiet, so it lands in the watched window. That one ask is steady state, whenever it comes: only asking
+     again about a session already asked about is a clock. */
+  test('a first look at a session that lands in the watched window, as on a loaded machine, is not a clock', async () => {
+    const built = moduleDoor()
+    const said = await agentConformance(
+      base(built, async () => {
+        const token = await built.place('conv-slow')
+        const late = setTimeout(() => void askHost('messages.read', { token, limit: 20 }, { module: ID }), IDLE_QUIET_MS + 400)
+        return () => clearTimeout(late)
+      }),
+    )
+    expect(said.failures).toEqual([])
+    expect(said.passed).toContain('an idle module asks the host nothing on a clock')
+  }, 40_000)
+
+  test('a module that asks again about the same session in the window fails, however late its first look', async () => {
+    const built = moduleDoor()
+    const said = await agentConformance(
+      base(built, async () => {
+        const token = await built.place('conv-slow-poll')
+        let timer: ReturnType<typeof setInterval> | undefined
+        const late = setTimeout(() => {
+          void askHost('messages.read', { token, limit: 20 }, { module: ID })
+          timer = setInterval(() => void askHost('messages.read', { token, limit: 20 }, { module: ID }), 300)
+        }, IDLE_QUIET_MS + 400)
+        return () => (clearTimeout(late), clearInterval(timer))
+      }),
+    )
+    expect(said.failures.find((one) => one.startsWith('an idle module asks the host nothing on a clock'))).toBeDefined()
   }, 40_000)
 
   test('without the hook the check is not run', async () => {

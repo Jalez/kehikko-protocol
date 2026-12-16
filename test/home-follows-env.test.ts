@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { launchDir, launchKeyOf, registryDir } from '../src/serve/index.js'
 
 /*
- * 2.181.2. A module's test preload points `HOME` at a scratch folder (every agent module's `test/setup.ts` does), and
+ * 2.181.3. A module's test preload points `HOME` at a scratch folder (every agent module's `test/setup.ts` does), and
  * still its launch-secret test read the person's REAL key file: Bun's `os.homedir()` reads `HOME` once, when the
  * process starts, so a preload that moves it later moves nothing, and a resolver called with an env of its own (no
  * `HOME` in it) fell back to `homedir()` — the real `~/Library/Application Support/Kehikot/launch/4170`. The home
