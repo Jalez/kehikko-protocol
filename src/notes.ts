@@ -547,7 +547,7 @@ export function startNotes(input: NotesInput, moved = false): string {
   if (input.messaging) {
     lines.push(messagingLine(input.self, input.messaging.session, Boolean(input.actOnMessages), input.messaging.listed !== false))
     /* 2.75.0: what the markers messages are typed in under mean, said once here instead of after every delivery. */
-    lines.push(markersNote(Boolean(input.actOnMessages)))
+    lines.push(markersNote(Boolean(input.actOnMessages), input.messaging.listed !== false))
   }
   if (!place.kehikko) return lines.join('\n')
   const modules = others(input.modules, input.self)

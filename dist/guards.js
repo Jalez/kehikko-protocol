@@ -616,7 +616,20 @@ export function guardSays(decision) {
     if (decision.action === 'deny') {
         return `Refused by ${who}, guard ${decision.guard.id}: ${why}. Use that module instead. Only if the person asks for this command to run directly, put ${GUARD_ESCAPE_ENV}=1 in front of it.`;
     }
-    return `${who} ran this command through its own instead (guard ${decision.guard.id}): ${why}. The command run was: ${flat(decision.command, 600)}`;
+    /* 2.181.4: the agent wrote the command, so it is not said back to it; only what was put around it. */
+    const around = decision.guard.rewrite === undefined ? null : wrapped(decision.guard.rewrite, decision.command);
+    return `${who} ran this command through its own instead (guard ${decision.guard.id}): ${why}. The command run was: ${around ?? flat(decision.command, 600)}`;
+}
+/** A rewrite as its template, with "your command" where the original went; null when the command run is not that template filled. */
+function wrapped(template, command) {
+    const at = template.indexOf(GUARD_PLACEHOLDER);
+    if (at < 0)
+        return null;
+    const before = template.slice(0, at);
+    const after = template.slice(at + GUARD_PLACEHOLDER.length);
+    if (!command.startsWith(before) || !command.endsWith(after) || command.length < before.length + after.length)
+        return null;
+    return flat(`${before}(your command, as you wrote it, quoted)${after}`, 600);
 }
 /* ------------------------------------------------------------------------ *
  * Edits (2.78.0)

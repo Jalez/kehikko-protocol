@@ -240,10 +240,19 @@ describe('guardDecision', () => {
     expect(guardDecision([], 'tsc').action).toBe('pass')
     expect(guardDecision(guards, 'x'.repeat(70_000) + ' tsc').action).toBe('pass')
   })
-  test('a rewrite note names the command run', () => {
-    const d = guardDecision(guards, 'tsc')
+  test('a rewrite note names what was put around the command, never the command said back (2.181.4)', () => {
+    const long = `tsc -p ${'packages/some-long-name/'.repeat(20)}tsconfig.json`
+    const d = guardDecision(guards, long)
     if (d.action === 'pass') throw new Error('expected a rewrite')
-    expect(guardSays(d)).toContain(`sh -c 'tsc'`)
+    const said = guardSays(d)
+    expect(said).toContain('The command run was: kehikot-queue run --kind verify -- sh -c (your command, as you wrote it, quoted)')
+    expect(said).not.toContain('some-long-name')
+    expect(said).toContain('"Heavy runs go through the queue so sessions do not overload the machine."')
+  })
+  test('a command run that is not the template filled is still said as run', () => {
+    const d = guardDecision(guards, 'tsc')
+    if (d.action !== 'rewrite') throw new Error('expected a rewrite')
+    expect(guardSays({ ...d, command: 'something else entirely' })).toContain('The command run was: something else entirely')
   })
 })
 
