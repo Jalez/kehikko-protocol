@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { NOTES_VERSION, familyOf, parentLine, rootFamily, spaceUnder, startNotes, type SpaceNode } from '../src/index.js'
+import { NOTES_VERSION, familyOf, parentLine, rootFamily, treeLine, spaceUnder, startNotes, type SpaceNode } from '../src/index.js'
 
 /** 2.129.0: the project is the root space, the parent of the top-level spaces. Additive. */
 
@@ -39,7 +39,7 @@ describe('2.129.0 the root space', () => {
 
   test('every start says the root, and no space is parentless', () => {
     const text = startNotes({ self: { module: 'kehikot.claude', name: 'Claude', door: 'kehikko-claude' }, place: { project: '/p', epic: 'auth', parts: [], kehikko: null }, modules: [], absent: [], hostDoor: 'kehikko' })
-    expect(text).toContain(parentLine('kehikko'))
+    expect(text).toContain(treeLine('kehikko'))
     expect(parentLine('kehikko')).toContain('The project itself is the root space')
     expect(parentLine('kehikko')).not.toContain('have no parent')
   })

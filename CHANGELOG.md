@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.184.0 — 2026-12-16
+
+Kind: feature
+
+- **The tree of spaces in one start-note paragraph.** `treeLine(host)` says what `parentLine` and `spacesWorkLine`
+  said, and says it once: report up, Root, a parent with no live conversation, my_place and the start tool were said twice.
+  It also carries the general rule an agent module's sub-spaces line repeated (an ordered chain, a small fix stays, the
+  kehikko-spaces skill), so that line need only name the sub-spaces. `startNotes` says `treeLine` in place of the two;
+  both stay exported. Not a new `NOTES_VERSION`: no fact changed, so a running session is not told it again.
+  2490 characters become 2085 at every start (~100 tokens; 32 starts a day on one machine: ~3.2k tokens a day).
+  `test/v2-184.test.ts` checks each fact of the two old paragraphs, in the words that carry it.
+
 ## 2.183.0 — 2026-12-16
 
 Kind: feature

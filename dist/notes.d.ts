@@ -395,6 +395,14 @@ export declare function parentLine(host: string): string;
  *   none live) works with the person directly.
  */
 export declare function spacesWorkLine(host: string): string;
+/**
+ * 2.184.0. The tree of spaces in ONE paragraph, what a session's start notes say (`startNotes`) in place of `parentLine`
+ * and `spacesWorkLine`, which said much of it twice (report up, Root, a parent with no live conversation, my_place,
+ * the start tool). Every fact of both is here, and the general rule an agent module's sub-spaces line repeated (an
+ * ordered chain, a small fix stays, the kehikko-spaces skill), so that line need only name the sub-spaces. Not a new
+ * `NOTES_VERSION`: no fact changed, so a running session is not told it again.
+ */
+export declare function treeLine(host: string): string;
 /** Everything a session is told at its start: its place, the modules on its kehikko, and the installed ones not on it. */
 export declare function startNotes(input: NotesInput, moved?: boolean): string;
 /** What a session is told at a prompt when the modules on its kehikko changed; null when nothing it was told did. */

@@ -210,7 +210,7 @@ describe('conformance fakes', () => {
 
 describe('work through the tree: delegate down, report up (notes 20)', () => {
   test('the notes version moved, and every start says both halves, at Root and at any depth', async () => {
-    const { NOTES_VERSION, spacesWorkLine, startNotes } = await import('../src/index.js')
+    const { NOTES_VERSION, spacesWorkLine, startNotes, treeLine } = await import('../src/index.js')
     expect(NOTES_VERSION).toBeGreaterThanOrEqual(20)
     const line = spacesWorkLine('kehikko')
     for (const words of ['Down — delegate', 'sub-space’s conversation', 'start_in_space', 'tell its live conversation', 'rather than being done here or by your own subagents', 'edit_space', 'small glue',
@@ -221,7 +221,7 @@ describe('work through the tree: delegate down, report up (notes 20)', () => {
     expect(line).not.toContain('⟦')
     for (const epic of [null, 'auth']) {
       const text = startNotes({ self: { module: 'kehikot.claude', name: 'Claude', door: 'kehikko-claude' }, place: { project: '/p', epic, parts: [], kehikko: null }, modules: [], absent: [], hostDoor: 'kehikko' })
-      expect(text).toContain(line)
+      expect(text).toContain(treeLine('kehikko'))
     }
   })
 })
