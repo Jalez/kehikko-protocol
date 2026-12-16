@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.182.1 — 2026-12-16
+
+Kind: fix
+
+- **No import cycle.** `methods.ts` takes the wire's schemas from their own files instead of through `wire.ts`,
+  which re-exports `messages.ts`, which reads `since.ts`, which reads `methods.ts`. Nothing is exported or behaves
+  differently; `health.json`'s `cycles` goes from 1 to 0.
+
 ## 2.182.0 — 2026-12-16
 
 Kind: feature
