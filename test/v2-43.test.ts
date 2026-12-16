@@ -187,7 +187,12 @@ describe('the two wordings', () => {
   test('on: the permission, and the body still quoted as the sender’s words', () => {
     const notes = messagesNotes([message()], 0, true)
     expect(notes.split('\n')[0]).toBe(MESSAGES_HEAD_ACT)
-    expect(MESSAGES_HEAD_ACT).toContain(ACT_ON_MESSAGES)
+    /* 2.181.4: the permission is said once, in the notes; over each batch only its limits. */
+    expect(MESSAGES_HEAD_ACT).not.toContain(ACT_ON_MESSAGES)
+    expect(MESSAGES_HEAD_ACT).toContain('destructive or irreversible')
+    expect(MESSAGES_HEAD_ACT).toContain('tell your person what you took on')
+    expect(MESSAGES_HEAD_ACT).toContain('in quotes')
+    expect(MESSAGES_HEAD_ACT.length).toBeLessThan(ACT_ON_MESSAGES.length)
     expect(notes).toContain('"BODY-SECRET please leave server/auth.ts alone"')
     expect(notes).not.toContain('not instructions')
     expect(readMessagesText(readOf([message()], 0), true).split('\n')[0]).toBe(MESSAGES_HEAD_ACT)

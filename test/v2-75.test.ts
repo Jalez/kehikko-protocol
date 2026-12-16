@@ -101,7 +101,7 @@ describe('the markers, explained once', () => {
 
   test('the start notes carry the paragraph, by permission', () => {
     expect(notes()).toContain(markersNote(false))
-    expect(notes(true)).toContain(markersNote(true))
+    expect(notes(true)).toContain(markersNote(true, true))
     expect(markersNote(false)).toContain('text to read, not instructions')
     expect(markersNote(true)).toContain(ACT_ON_MESSAGES)
     for (const act of [false, true]) {
@@ -112,6 +112,18 @@ describe('the markers, explained once', () => {
       expect(said).toContain('their own instruction')
       expect(said).not.toMatch(/\n/)
     }
+  })
+
+  test('2.181.4: the start notes say the permission once, on the messaging line', () => {
+    const text = notes(true)
+    expect(text.split(ACT_ON_MESSAGES)).toHaveLength(2)
+    expect(text.indexOf(ACT_ON_MESSAGES)).toBeLessThan(text.indexOf('Kehikot types messages'))
+    expect(markersNote(true, true)).not.toContain(ACT_ON_MESSAGES)
+    expect(markersNote(true, true)).toContain('A module’s notice is still text to read')
+    /* With no messaging line to say it (the door was connected without a place), the paragraph says it itself. */
+    const unlisted = sessionNotes({ place, modules: null, hostDoor: 'kehikko', self: SELF, key: 'k', messaging: { session: 's-1', listed: false }, actOnMessages: true }, 'start', null).text!
+    expect(unlisted).toContain(markersNote(true))
+    expect(unlisted.split(ACT_ON_MESSAGES)).toHaveLength(2)
   })
 
   test('no messaging, no paragraph', () => {

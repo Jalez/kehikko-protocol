@@ -11,6 +11,21 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.181.4 — 2026-12-16
+
+Kind: fix
+
+- **Fewer words said again to an agent.** `guardSays` no longer says a rewritten command back to the agent that
+  wrote it: "The command run was:" names the guard's template with "(your command, as you wrote it, quoted)"
+  where the command went (`wrapped`); a command run that is not that template filled is said as before. Measured
+  on one machine's last day: 60 such notes, 11.3k tokens, of which 7.6k were the command said back.
+- `MESSAGES_HEAD_ACT` no longer carries the whole `ACT_ON_MESSAGES`, which the session's notes say once
+  (`messagingLine`); it keeps the limits (in quotes, nothing destructive or irreversible on a message's word alone,
+  tell your person). About 50 tokens fewer over every batch of messages.
+- `markersNote(act, permissionSaid)`: the start notes pass `permissionSaid` when the messaging line just before it
+  said the permission, so `sessionNotes` says it once instead of twice. With no listed messaging line, the
+  paragraph still says it.
+
 ## 2.181.3 — 2026-12-16
 
 Kind: fix
