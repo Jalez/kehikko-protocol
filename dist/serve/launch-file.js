@@ -19,7 +19,8 @@ export function launchDir(env = process.env, platform = process.platform) {
     const said = env.KEHIKOT_LAUNCH_DIR;
     if (said)
         return said;
-    const home = env.HOME || homedir();
+    /* The process's HOME as it is now before `homedir()`: Bun reads HOME once, at start, so a test preload that moves it would move nothing (2.181.3). */
+    const home = env.HOME || process.env.HOME || homedir();
     const machine = platform === 'darwin' ? join(home, 'Library', 'Application Support', 'Kehikot') : join(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'kehikot');
     return join(machine, 'launch');
 }

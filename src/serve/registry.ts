@@ -12,7 +12,8 @@ import { MODULE_ID } from '../ids.js'
 export function registryDir(env: Record<string, string | undefined> = process.env): string {
   const said = env.KEHIKOT_MODULES_DIR
   if (said) return said
-  const home = env.HOME || homedir()
+  /* The process's HOME as it is now before `homedir()`: Bun reads HOME once, at start, so a test preload that moves it would move nothing (2.181.3). */
+  const home = env.HOME || process.env.HOME || homedir()
   if (process.platform === 'darwin') return join(home, 'Library', 'Application Support', 'Kehikot', 'modules')
   return join(env.XDG_DATA_HOME || join(home, '.local', 'share'), 'kehikot', 'modules')
 }
