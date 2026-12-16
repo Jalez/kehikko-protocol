@@ -2337,12 +2337,15 @@ export declare const helloSchema: z.ZodObject<{
         tracker: z.ZodDefault<z.ZodObject<{
             at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             refreshing: z.ZodDefault<z.ZodBoolean>;
+            changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
         }, "strip", z.ZodTypeAny, {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         }, {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         }>>;
         content: z.ZodDefault<z.ZodArray<z.ZodObject<{
             source: z.ZodString;
@@ -2482,6 +2485,7 @@ export declare const helloSchema: z.ZodObject<{
         tracker: {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         };
         theme: "light" | "dark";
         selection: string[];
@@ -2616,6 +2620,7 @@ export declare const helloSchema: z.ZodObject<{
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         } | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
@@ -2790,6 +2795,7 @@ export declare const helloSchema: z.ZodObject<{
         tracker: {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         };
         theme: "light" | "dark";
         selection: string[];
@@ -2937,6 +2943,7 @@ export declare const helloSchema: z.ZodObject<{
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         } | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
@@ -3493,12 +3500,15 @@ export declare const contextMessageSchema: z.ZodObject<{
     tracker: z.ZodDefault<z.ZodObject<{
         at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         refreshing: z.ZodDefault<z.ZodBoolean>;
+        changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
     }, "strip", z.ZodTypeAny, {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     }, {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     }>>;
     content: z.ZodDefault<z.ZodArray<z.ZodObject<{
         source: z.ZodString;
@@ -3642,6 +3652,7 @@ export declare const contextMessageSchema: z.ZodObject<{
     tracker: {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     };
     theme: "light" | "dark";
     protocol: number;
@@ -3779,6 +3790,7 @@ export declare const contextMessageSchema: z.ZodObject<{
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     } | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;
@@ -5159,12 +5171,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         tracker: z.ZodDefault<z.ZodObject<{
             at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             refreshing: z.ZodDefault<z.ZodBoolean>;
+            changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
         }, "strip", z.ZodTypeAny, {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         }, {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         }>>;
         content: z.ZodDefault<z.ZodArray<z.ZodObject<{
             source: z.ZodString;
@@ -5304,6 +5319,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         tracker: {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         };
         theme: "light" | "dark";
         selection: string[];
@@ -5438,6 +5454,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         } | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
@@ -5612,6 +5629,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         tracker: {
             at: string | null;
             refreshing: boolean;
+            changedAt?: string | null | undefined;
         };
         theme: "light" | "dark";
         selection: string[];
@@ -5759,6 +5777,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         tracker?: {
             at?: string | null | undefined;
             refreshing?: boolean | undefined;
+            changedAt?: unknown;
         } | undefined;
         theme?: "light" | "dark" | undefined;
         appearance?: unknown;
@@ -6309,12 +6328,15 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     tracker: z.ZodDefault<z.ZodObject<{
         at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         refreshing: z.ZodDefault<z.ZodBoolean>;
+        changedAt: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
     }, "strip", z.ZodTypeAny, {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     }, {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     }>>;
     content: z.ZodDefault<z.ZodArray<z.ZodObject<{
         source: z.ZodString;
@@ -6458,6 +6480,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     tracker: {
         at: string | null;
         refreshing: boolean;
+        changedAt?: string | null | undefined;
     };
     theme: "light" | "dark";
     protocol: number;
@@ -6595,6 +6618,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     tracker?: {
         at?: string | null | undefined;
         refreshing?: boolean | undefined;
+        changedAt?: unknown;
     } | undefined;
     theme?: "light" | "dark" | undefined;
     appearance?: unknown;

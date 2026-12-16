@@ -1,5 +1,6 @@
 import { CONTENT_HOST, CONTENT_MESSAGES, CONTENT_STEPS, CONTENT_STEP_RECORD, CONTENT_STEP_STATUS, contentStamp, } from './content.js';
 import { CONTENT_SPACES } from './space-map.js';
+import { trackerChangedAt } from './tracker.js';
 import { z } from './zod.js';
 /**
  * 2.146.0. News: re-read on a push, never on a timer (Jalez/kehikko#548). Design notes: docs/content.md#news.
@@ -136,14 +137,15 @@ export function newsTopicsOf(said) {
 export const NEWS_COALESCE_MS = 50;
 /**
  * A string that moves when, and only when, one of `topics` moved: `contentStamp` over the content sources, and the
- * tracker reading's `at` when `NEWS_TRACKER` is among them. `epic` as `contentStamp` takes it.
+ * tracker reading's last change (`trackerChangedAt`, 2.185.0: `changedAt`, else `at`) when `NEWS_TRACKER` is among
+ * them. `epic` as `contentStamp` takes it.
  */
 export function newsStamp(context, about) {
     const sources = about.topics.filter((topic) => topic !== NEWS_TRACKER);
     const content = contentStamp(context?.content, { sources, epic: about.epic });
     if (!about.topics.includes(NEWS_TRACKER))
         return content;
-    return `${content}\n${NEWS_TRACKER} ${context?.tracker?.at ?? '-'}`;
+    return `${content}\n${NEWS_TRACKER} ${trackerChangedAt(context?.tracker) ?? '-'}`;
 }
 /**
  * 2.179.0. How often a reader of news reads again anyway, news or not: push is never the only way something is learned.
