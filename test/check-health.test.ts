@@ -71,6 +71,16 @@ describe('what is measured', () => {
     expect(measureHealth(dir).counts.cycles).toBe(1)
   })
 
+  test("a nested project's alias is read from its own tsconfig.json", () => {
+    const dir = repo({
+      'tsconfig.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+      'template/tsconfig.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+      'template/src/app.ts': "import { part } from '@/parts/menu'\nconsole.log(part)\n",
+      'template/src/parts/menu.ts': 'export const part = 1\n',
+    })
+    expect(measureHealth(dir).findings.filter((one) => one.measure === 'unused')).toEqual([])
+  })
+
   test('an exported value nothing uses is dead; a test, its own file, an entry point or a whole import keeps it', () => {
     const dir = repo({
       'package.json': JSON.stringify({ main: './dist/index.js' }),
