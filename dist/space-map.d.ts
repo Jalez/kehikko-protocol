@@ -358,6 +358,8 @@ export type ParentMark = (typeof PARENT_MARKS)[number];
  * parent (or the host does not say); `finished`: the person finished it.
  * 2.138.0: `turn` and `turnWhy`, whose turn the space is (`STEP_TURNS`, `spaceTurnOf`): said for each child of the space
  * `spaces.states` was asked about, null for every other space and from an older host.
+ * 2.188.0: `left`, how the conversations here left it when nobody works on it (`spaceLeftOf`): `paused` (a turn ended,
+ * the work still open) or `stalled`; null otherwise and from an older host. Never `done`.
  */
 export declare const spaceStateRowSchema: z.ZodObject<{
     space: z.ZodArray<z.ZodString, "many">;
@@ -368,11 +370,13 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     finished: z.ZodDefault<z.ZodBoolean>;
     turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
     turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
+    left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["stalled" | "paused", ...("stalled" | "paused")[]]>>>>;
 }, "strip", z.ZodTypeAny, {
     space: string[];
     why: string;
     turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     state: string;
+    left: "stalled" | "paused" | null;
     parent: "off" | "stopped" | "on" | null;
     finished: boolean;
     watched: number;
@@ -382,6 +386,7 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     state: string;
     why?: string | undefined;
     turn?: unknown;
+    left?: unknown;
     parent?: "off" | "stopped" | "on" | null | undefined;
     finished?: boolean | undefined;
     watched?: number | undefined;
@@ -448,11 +453,13 @@ export declare const spacesStatesResult: z.ZodObject<{
         finished: z.ZodDefault<z.ZodBoolean>;
         turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
         turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
+        left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["stalled" | "paused", ...("stalled" | "paused")[]]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: string[];
         why: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
+        left: "stalled" | "paused" | null;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         watched: number;
@@ -462,6 +469,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         state: string;
         why?: string | undefined;
         turn?: unknown;
+        left?: unknown;
         parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
         watched?: number | undefined;
@@ -531,6 +539,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         why: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
+        left: "stalled" | "paused" | null;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         watched: number;
@@ -542,6 +551,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         state: string;
         why?: string | undefined;
         turn?: unknown;
+        left?: unknown;
         parent?: "off" | "stopped" | "on" | null | undefined;
         finished?: boolean | undefined;
         watched?: number | undefined;
