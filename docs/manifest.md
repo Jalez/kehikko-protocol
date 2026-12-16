@@ -863,7 +863,9 @@ The fifth: the shared tracker reading changed. Paired with
 `trackers:refresh` the way `selection` is with `selection:set` — and, like
 `containers`, also moved by the host's own act: a person pressing "Refresh
 all", or the project's schedule. A module ticking this re-asks
-`tracker.get` when `context.tracker.at` moves.
+`tracker.get` when `trackerChangedAt(context.tracker)` moves (2.185.0:
+`changedAt`, which a read that changed nothing leaves where it was; `at` from
+an older host).
 
 #### `REACTS_TO.content`
 
