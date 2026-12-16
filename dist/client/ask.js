@@ -107,6 +107,9 @@ function unanswered(using) {
         }, left);
 }
 function goDown() {
+    /* Already down: the heal that is knocking keeps its own backoff; a failed knock must not start it over. */
+    if (standing === 'down')
+        return;
     stand('down');
     heal(rules.healMs);
 }

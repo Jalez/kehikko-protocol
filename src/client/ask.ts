@@ -153,6 +153,8 @@ function unanswered(using: typeof fetch | undefined): void {
 }
 
 function goDown(): void {
+  /* Already down: the heal that is knocking keeps its own backoff; a failed knock must not start it over. */
+  if (standing === 'down') return
   stand('down')
   heal(rules.healMs)
 }

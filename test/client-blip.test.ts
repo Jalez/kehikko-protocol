@@ -81,16 +81,21 @@ describe('a blip is not an outage', () => {
     expect(serverStanding()).toBe('up')
   })
 
-  test('the heal backs off: fewer knocks as the outage goes on', async () => {
-    const server = flaky(Infinity)
-    await ask('/api/state', { fetch: server.fetch })
-    await wait(70)
-    const first = server.asked.length
-    await wait(100)
-    const early = server.asked.length - first
-    await wait(100)
-    const late = server.asked.length - first - early
-    expect(early).toBeGreaterThan(late)
-    expect(late).toBeGreaterThan(0)
+  test('the heal backs off: each knock waits longer than the one before, up to the most', async () => {
+    const knocks: number[] = []
+    const fetch = (async (url: string) => {
+      if (url === '/healthz') knocks.push(Date.now())
+      throw new TypeError('Load failed')
+    }) as unknown as typeof globalThis.fetch
+    standingRules({ retries: [], downAfterMs: 0, healMs: 20, healMostMs: 80 })
+    await ask('/api/state', { fetch })
+    expect(serverStanding()).toBe('down')
+    await wait(400)
+    const gaps = knocks.slice(1).map((at, i) => at - knocks[i]!)
+    expect(gaps.length).toBeGreaterThanOrEqual(3)
+    /* 20, 40, 80, 80…: the later gaps are at least the first doubled, whatever the runner's jitter adds. */
+    expect(Math.min(...gaps.slice(1))).toBeGreaterThanOrEqual(38)
+    expect(gaps.at(-1)!).toBeGreaterThanOrEqual(75)
   })
+
 })
