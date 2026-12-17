@@ -188,6 +188,8 @@ export { AGENT_SETUP_KEYS, AGENT_SETUP_CARRIED_PATH, agentSetupSettings, agentSe
 export { FILE_DRAG_TYPE, FILE_DRAG_PROJECT_KEY, FILE_DRAG_KINDS, fileDrag, fileDragSchema, fileDragUrl, fileDragFromUrl, fileDragAbsolute, projectPathSchema, } from './file-drag.js';
 /* 2.108.0: a module's own clean-up when a person uninstalls it. See `uninstall.ts`. */
 export { UNINSTALL_SCRIPT, UNINSTALL_MARK, uninstallItemSchema, uninstallLeftSchema, uninstallReportSchema, uninstallLine, readUninstallReport, } from './uninstall.js';
+/* 2.195.0: what a restart of a module would end now. See `held.ts`. */
+export { HELD_PATH, heldSchema, heldIn, heldOf } from './held.js';
 /* 2.110.0: conversations a restart cut off, and the one sentence they are woken with. See `restart.ts`. */
 export { RESTART_REASON_ENV, RESTART_VERSION_ENV, RESTART_REASONS, RESUME_WINDOW_MS, cutOffByRestart, isResumeLine, keepsCutOffMark, restartOf, resumeLine, } from './restart.js';
 /* 2.114.0: a project's notice board. See docs/notices.md. */

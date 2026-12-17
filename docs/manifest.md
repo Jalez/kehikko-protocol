@@ -410,9 +410,13 @@ holds: ['live-sessions']   // a terminal, an agent module
   says `file` — one on the kehikko, or one it places there for that press — and otherwise shows the
   file itself. `opensOf(manifest)`, `canOpen(manifest, 'file')`.
 - **`holds`** (`HOLDS`): what a restart of the module ends. `live-sessions` is shells or agent
-  conversations running in the module's own process. A host never restarts such a module on its own
-  account (an automatic update waits for its sessions to end), and a press that restarts it says it
-  ends them. `holdsOf(manifest)`, `holdsLiveSessions(manifest)`.
+  conversations running in the module's own process. It says what the module CAN hold. What a restart
+  would end NOW it answers at `GET /api/kehikot/held` (2.195.0, `HELD_PATH`): `{ sessions, busy }`,
+  counted by `heldOf` — a session that outlives the module is not counted; busy is a turn, a question
+  to the person, text typed and not sent, background work, or not known. A host restarts such a
+  module on its own account only when `busy` is 0, never while it cannot tell (an older module has no
+  such route), and a press that restarts it says what it ends. `holdsOf(manifest)`,
+  `holdsLiveSessions(manifest)`.
 
 Free words like `shows` (at most `LIMITS.OPENS` and `LIMITS.HOLDS`, 8 each, each once): a host acts
 on the words it knows. A list that does not parse is dropped, not fatal. A host before 2.33.0

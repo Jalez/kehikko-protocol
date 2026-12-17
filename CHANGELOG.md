@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.195.0 — 2026-12-17
+
+Kind: feature
+
+- **What a restart would end now.** A module that says `holds: ['live-sessions']` also answers `GET /api/kehikot/held`
+  (`HELD_PATH`) with `{ sessions, busy }` (`heldSchema`, `heldIn`): the sessions a restart of it ends, and those not to be
+  ended now. `heldOf` is the one rule: a session that outlives the module is not counted; busy is a turn, a question to
+  the person, text typed and not sent, background work, or not known. A host can then put an update in when none is
+  busy, instead of waiting until the module stops. **Additive**; a module without the route is never taken for holding
+  nothing. `PROTOCOL` is still 2.
+
 ## 2.194.1 — 2026-12-17
 
 Kind: fix

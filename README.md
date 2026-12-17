@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.195.0 | 2026-12-17 | Additive, no method. A module that holds live sessions answers `GET /api/kehikot/held` (`HELD_PATH`, `heldSchema`, `heldIn`): how many a restart would end now and how many are busy, by one rule (`heldOf`), so a host updates it when none is. |
 | 2.194.1 | 2026-12-17 | Fix. `personEnv` (`/serve`) drops `BUN_GC_TIMER_DISABLE=1`, which a host sets for the module's own process and which reached the person's sessions and shells. |
 | 2.194.0 | 2026-12-17 | Additive. `messages.withdraw` (`agents:message`, server): a module takes back its own notices the session was not handed yet, because it read the result itself. `messages.notify` takes a `key`, so a retry never says it twice. See [agent messages](docs/agent-messages.md#taking-a-notice-back-21940). |
 | 2.193.0 | 2026-12-17 | Additive, no method. `messages.mine` answers `ended` too (`messageEndedSchema`): the sessions that wrote to the asking module and whose work has ended, with when, so a page stops showing what they last reported. `[]` from an older host. See [agent messages](docs/agent-messages.md). |

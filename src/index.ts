@@ -2411,6 +2411,9 @@ export {
   type UninstallReportInput,
 } from './uninstall.js'
 
+/* 2.195.0: what a restart of a module would end now. See `held.ts`. */
+export { HELD_PATH, heldSchema, heldIn, heldOf, type Held, type HeldSession } from './held.js'
+
 /* 2.110.0: conversations a restart cut off, and the one sentence they are woken with. See `restart.ts`. */
 export {
   RESTART_REASON_ENV,
