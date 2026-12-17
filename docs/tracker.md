@@ -308,8 +308,7 @@ only agree if they read the same fields with the same meanings. See
 `stateReason`, `closedByMerge` — and a row here carries exactly those fields
 under exactly those names. A module hands a row straight to `facetsOf(row)`
 and `dispositionOf(row.ref, row, context.dispositions)`; there is no mapping
-to write and so no mapping to get wrong. The test that holds this is a type
-assignment, in `test/tracker.test.ts`.
+to write and so no mapping to get wrong.
 
 ##### Absent, never guessed
 

@@ -166,13 +166,13 @@ export interface CreateOptions {
   register?: boolean
   /**
    * What the new module's `kehikot-module-protocol` dependency says, instead of the GitHub source,
-   * e.g. `file:/path/to/this/checkout`. Used by the protocol's own test to run offline.
+   * e.g. `file:/path/to/this/checkout`, to make one offline.
    */
   protocolSource?: string
-  /** Each step can be skipped, for tests. All default to true. */
+  /** Each step can be skipped. All default to true. */
   git?: boolean
   install?: boolean
-  test?: boolean
+  typecheck?: boolean
   /** Where progress goes. Silent by default. */
   log?: (line: string) => void
 }
@@ -214,7 +214,7 @@ export function create(options: CreateOptions): Created {
 
   if (options.git ?? true) run('git', ['init', '-q'], dir, log)
   if (options.install ?? true) run('bun', ['install'], dir, log)
-  if (options.test ?? true) run('bun', ['test'], dir, log)
+  if (options.typecheck ?? true) run('bun', ['run', 'typecheck'], dir, log)
 
   let registered: string | null = null
   if (options.register) {

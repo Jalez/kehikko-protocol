@@ -7,8 +7,7 @@ import { FILE, readValue, writeValue } from './store.ts'
 /**
  * Every door but the page, as one pure function: `answer` takes a request and
  * returns a status and a body, or `null` for "not ours, let Vite have it".
- * `doors()` in vite.config.ts is the only thing that touches a socket, which is what lets
- * the tests call this directly.
+ * `doors()` in vite.config.ts is the only thing that touches a socket.
  */
 
 /**

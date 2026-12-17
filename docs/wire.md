@@ -385,9 +385,8 @@ draws. So:
 - **A host before 2.118.0** sends no `answersMore`. A host that takes a newer package without
   `splitAnswers` and cuts its list at 64 leaves out the last of `METHODS`, so a new method goes at the end.
 
-Adding a method: the end of `METHODS`, `ANSWERS_MORE_METHODS`, `METHOD_SINCE`. `test/v2-118.test.ts` fails
-when one of the first two is missed, when `ANSWERS_METHODS` is touched, and when a released version (2.104.0,
-2.115.0, 2.117.0, from their tags) refuses what a host says.
+Adding a method: the end of `METHODS`, `ANSWERS_MORE_METHODS`, `METHOD_SINCE`. Never touch `ANSWERS_METHODS`:
+a released version (2.104.0, 2.115.0, 2.117.0) refuses what a host says when it changes.
 
 #### `helloSchema.state`
 

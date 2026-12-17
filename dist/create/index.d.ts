@@ -53,13 +53,13 @@ export interface CreateOptions {
     register?: boolean;
     /**
      * What the new module's `kehikot-module-protocol` dependency says, instead of the GitHub source,
-     * e.g. `file:/path/to/this/checkout`. Used by the protocol's own test to run offline.
+     * e.g. `file:/path/to/this/checkout`, to make one offline.
      */
     protocolSource?: string;
-    /** Each step can be skipped, for tests. All default to true. */
+    /** Each step can be skipped. All default to true. */
     git?: boolean;
     install?: boolean;
-    test?: boolean;
+    typecheck?: boolean;
     /** Where progress goes. Silent by default. */
     log?: (line: string) => void;
 }

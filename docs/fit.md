@@ -41,8 +41,8 @@ beside a call the host declined.
 | `agentSessions.installsSkills` | 2.23.0 |
 | `declares.navigates` | 2.28.0 |
 
-A piece that was there at the first tag says `SINCE_FLOOR` (`0.25.0`). `test/v2-22.test.ts` holds
-the tables to `CHANGELOG.md`: the section for each version names the piece. It also holds them to
+A piece that was there at the first tag says `SINCE_FLOOR` (`0.25.0`). The tables follow
+`CHANGELOG.md`: the section for each version names the piece. They also cover every one of
 `METHODS`.
 
 The `reacts` words, `tags` and `icon` are not in the tables. They are what a module says about

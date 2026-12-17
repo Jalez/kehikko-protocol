@@ -114,8 +114,7 @@ longer says, which is the one failure a citation exists to make visible.
 
 Reading the file. Every function takes the file's TEXT (or `null` for a file
 that could not be read), so nothing in this package opens anything: a module
-reads the cited file behind its own fence and hands the text in. Which is
-also why every rule here is a unit test.
+reads the cited file behind its own fence and hands the text in.
 
 #### `CITE_STATUSES`
 

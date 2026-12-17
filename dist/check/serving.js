@@ -112,7 +112,7 @@ function devServerOf(words) {
     return null;
 }
 /** The checks on a module's package.json scripts. Pure. */
-export function checkStartScript(scripts) {
+function checkStartScript(scripts) {
     const why = startRunsDevServer(scripts);
     return why
         ? [`package.json: ${why}. Start the built page instead: "start": "bun run serve.ts" (kehikot-module-protocol/run), with "build": "bun run build.ts" (kehikot-module-protocol/build). See docs/ready-built.md.`]

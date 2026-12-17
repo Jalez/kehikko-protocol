@@ -67,7 +67,7 @@ A host before 1.5.0 does not know the method and refuses it as `unknown-method`;
 dots and nothing else changes. To avoid asking at all: `answers?.includes('activity.set')` from
 `useHost()` (`null` is "did not say": send, and be refused if refused). Declaring `activity:report` in
 `declares.uses` is safe on a 1.4.0 host: `uses` is free strings that are documentation for a person,
-and a 1.4.0 reader accepts the manifest (tested against the tag, `test/v1-5.test.ts`).
+and a 1.4.0 reader accepts the manifest.
 
 There is nothing new from host to module: the host aggregates, and the module need not know who
 displays.
@@ -216,7 +216,7 @@ inbox; there is no separate notifications module to feed.
   with the same group may show as one row with a count. Grouping is a host display choice; an item
   is still an item with its own id and timeline.
 
-A 1.6.0 host strips all three and still takes the list (`test/v1-7.test.ts`, against the 1.6.0 tag).
+A 1.6.0 host strips all three and still takes the list.
 
 ## Named events (2.31.0)
 

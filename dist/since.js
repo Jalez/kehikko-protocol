@@ -4,7 +4,7 @@ import { METHODS } from './methods.js';
  * Which version of this package each piece of the protocol arrived in (2.22.0): every method, every
  * capability, every method a module's SERVER may ask, and every manifest declaration a host has to
  * know to do what the module asks of it. What `needsOf` and `fitOf` (`fit.ts`) read to say whether a
- * module and a host fit. Taken from CHANGELOG.md and held to it by `test/v2-22.test.ts`. A piece
+ * module and a host fit. Taken from CHANGELOG.md. A piece
  * that was there at the first tag (0.25.0) says `SINCE_FLOOR`. Design notes: docs/fit.md.
  */
 /** The oldest version the protocol has a tag for. A piece that says it was there from the start. */
