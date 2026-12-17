@@ -93,11 +93,11 @@ const meterItem = z.object({
 const actsOn = { actsOn: headerIdSchema.optional() }
 
 /* The header's own kinds, with the same fields and rules. A run in a footer is always a button, so
-   `pinned` means nothing here, and `surface` (full screen) is the header's alone: both are stripped. */
+   `pinned` means nothing here, and `surface` (full screen) and `signal` (2.197.0) are the header's alone: all three are stripped. */
 const switchItem = HEADER_ITEM_SHAPES.switch.extend(placed).extend(actsOn)
 const toggleItem = HEADER_ITEM_SHAPES.toggle.extend(placed).extend(actsOn)
 const goItem = HEADER_ITEM_SHAPES.go.extend(placed).extend(actsOn)
-const runItem = HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true }).extend(placed).extend(actsOn)
+const runItem = HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true, signal: true }).extend(placed).extend(actsOn)
 
 /**
  * A field the person types one line into (2.46.0): an address, a search, a filter. The module owns

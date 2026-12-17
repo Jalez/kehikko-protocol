@@ -77,6 +77,7 @@ Every item has `id`, `label`, and optionally `icon` (a name such as `file-text`;
 | `PINNED_MAX` | 4 pinned runs drawn in the header (1.6.0) |
 | `HEADER_SHORTCUT` | 16 |
 | `HEADER_RESULT` | 32 |
+| `HEADER_SIGNAL` | 24, a run's signal (2.197.0) |
 
 Item ids are unique in a header; option ids are unique in an item; a switch's `value` is one of its options. A list that breaks any of these does not parse, and the host reports it as it reports any message it cannot read.
 
@@ -263,6 +264,35 @@ The contract, for a host:
 
 A host before 1.6.0 strips `pinned` when it parses and draws the item in the Run menu only; `icon`
 was already accepted. A module needs no check: it declares the same header either way.
+
+## A signal (2.197.0)
+
+A pinned run is gone from the row when the container is narrow. For the one thing a person should
+see now whatever the width — another conversation in this space is working, say — a run carries a
+`signal`: its words in the row.
+
+```ts
+{ kind: 'run', id: 'working-elsewhere', label: 'Show “Fix login”, working', icon: 'activity', signal: '1 working' }
+```
+
+The contract, for a host:
+
+1. **Where.** In the container header's row at EVERY width and when folded, as the icon and the
+   signal's words, ahead of the name: the name gives way (cut with an ellipsis) before the signal does.
+   `signalRun(items)` returns it.
+2. **Words, never colour alone.** The signal is drawn as text beside the icon. Cut with an ellipsis
+   when there is no room, never dropped; whole in the tooltip.
+3. **Name.** `label` is the tooltip and the accessible name, as for a pinned run.
+4. **Press.** A press is a press of the run (`kehikot.press`, by id), so an agent presses it as any run
+   (`agents`, `tool` unchanged). It is drawn once: a signal run is not also a pinned button nor a row
+   of the Run menu.
+5. **One.** At most one run of a header has a signal (`headerItemsSchema` refuses two), and not one
+   that has to be confirmed: a signal is one press. `HEADER_SIGNAL` is 24 characters.
+6. **Gone.** The module takes it away by declaring the header without it, and the row closes up.
+
+A host before 2.197.0 strips `signal` when it parses and draws the run as it is: pinned if it is
+pinned, in the Run menu otherwise. A module that wants it seen on such a host pins it too. The
+footer has no signal: a footer run drops the field.
 
 ## Acts the host carries out (2.40.0)
 

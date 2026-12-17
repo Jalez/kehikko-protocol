@@ -199,7 +199,7 @@ export type Refresh = z.infer<typeof refreshSchema>;
  */
 export declare const headerSchema: z.ZodObject<{
     type: z.ZodLiteral<"kehikot.header">;
-    items: z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
+    items: z.ZodEffects<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
         options: z.ZodArray<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
@@ -349,6 +349,7 @@ export declare const headerSchema: z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
+        signal: z.ZodOptional<z.ZodString>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -388,6 +389,7 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }, {
         id: string;
         kind: "run";
@@ -408,6 +410,7 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }>]>, {
         value: string;
         options: {
@@ -469,6 +472,7 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }, {
         value: string;
         options: {
@@ -530,6 +534,7 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -591,6 +596,7 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[], ({
         value: string;
         options: {
@@ -652,6 +658,131 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
+    })[]>, ({
+        value: string;
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "switch";
+        label: string;
+        agents: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        id: string;
+        kind: "toggle";
+        label: string;
+        agents: boolean;
+        checked: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "go";
+        label: string;
+        agents: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        id: string;
+        kind: "run";
+        state: "idle" | "busy" | "failed";
+        label: string;
+        result: string | null;
+        agents: boolean;
+        disabled: string | null;
+        confirm: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        copy?: {
+            plain: string;
+            html?: string | undefined;
+        } | undefined;
+        shortcut?: string | undefined;
+        surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
+    })[], ({
+        value: string;
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "switch";
+        label: string;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        id: string;
+        kind: "toggle";
+        label: string;
+        checked: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "go";
+        label: string;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        id: string;
+        kind: "run";
+        label: string;
+        state?: "idle" | "busy" | "failed" | undefined;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
+        copy?: {
+            plain: string;
+            html?: string | undefined;
+        } | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+        disabled?: string | null | undefined;
+        confirm?: boolean | undefined;
+        surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -716,6 +847,7 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -780,6 +912,7 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[];
 }>;
 export type Header = z.infer<typeof headerSchema>;
@@ -1036,6 +1169,7 @@ export declare const footerSchema: z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
+        signal: z.ZodOptional<z.ZodString>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -1055,7 +1189,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: z.ZodDefault<z.ZodBoolean>;
         tool: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<"run">;
-    }, "pinned" | "surface"> & {
+    }, "pinned" | "surface" | "signal"> & {
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
         tooltip: z.ZodOptional<z.ZodString>;
@@ -7340,7 +7474,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
     can?: boolean | undefined;
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.header">;
-    items: z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
+    items: z.ZodEffects<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
         options: z.ZodArray<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
@@ -7490,6 +7624,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
+        signal: z.ZodOptional<z.ZodString>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -7529,6 +7664,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }, {
         id: string;
         kind: "run";
@@ -7549,6 +7685,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }>]>, {
         value: string;
         options: {
@@ -7610,6 +7747,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }, {
         value: string;
         options: {
@@ -7671,6 +7809,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -7732,6 +7871,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[], ({
         value: string;
         options: {
@@ -7793,6 +7933,131 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
+    })[]>, ({
+        value: string;
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "switch";
+        label: string;
+        agents: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        id: string;
+        kind: "toggle";
+        label: string;
+        agents: boolean;
+        checked: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "go";
+        label: string;
+        agents: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+    } | {
+        id: string;
+        kind: "run";
+        state: "idle" | "busy" | "failed";
+        label: string;
+        result: string | null;
+        agents: boolean;
+        disabled: string | null;
+        confirm: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        copy?: {
+            plain: string;
+            html?: string | undefined;
+        } | undefined;
+        shortcut?: string | undefined;
+        surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
+    })[], ({
+        value: string;
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "switch";
+        label: string;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        id: string;
+        kind: "toggle";
+        label: string;
+        checked: boolean;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        options: {
+            id: string;
+            label: string;
+            detail?: string | undefined;
+            group?: string | undefined;
+        }[];
+        id: string;
+        kind: "go";
+        label: string;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+    } | {
+        id: string;
+        kind: "run";
+        label: string;
+        state?: "idle" | "busy" | "failed" | undefined;
+        group?: string | undefined;
+        tool?: string | undefined;
+        icon?: string | undefined;
+        open?: string | undefined;
+        pinned?: boolean | undefined;
+        result?: string | null | undefined;
+        copy?: {
+            plain: string;
+            html?: string | undefined;
+        } | undefined;
+        shortcut?: string | undefined;
+        agents?: boolean | undefined;
+        disabled?: string | null | undefined;
+        confirm?: boolean | undefined;
+        surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -7857,6 +8122,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -7921,6 +8187,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     })[];
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.pressed">;
@@ -8185,6 +8452,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
+        signal: z.ZodOptional<z.ZodString>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -8204,7 +8472,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: z.ZodDefault<z.ZodBoolean>;
         tool: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<"run">;
-    }, "pinned" | "surface"> & {
+    }, "pinned" | "surface" | "signal"> & {
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
         tooltip: z.ZodOptional<z.ZodString>;

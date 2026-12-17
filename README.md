@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.197.0 | 2026-12-18 | Additive, no method. A header `run` may carry a `signal` (`HEADER_SIGNAL`, `signalRun`): words a host draws in the header row at every width and folded, one per header; icon `activity`. |
 | 2.196.0 | 2026-12-17 | Additive, no method. Before a host loads a page again by itself it asks whether that loses anything: `kehikot.unsaved` / `kehikot.unsaved.result` (`unsavedSchema`, `unsavedResultSchema`), answered with `onUnsaved` (`connect`, `hostStore`, `useHost`); no answer is never "nothing" |
 | 2.195.0 | 2026-12-17 | Additive, no method. A module that holds live sessions answers `GET /api/kehikot/held` (`HELD_PATH`, `heldSchema`, `heldIn`): how many a restart would end now and how many are busy, by one rule (`heldOf`), so a host updates it when none is. |
 | 2.194.1 | 2026-12-17 | Fix. `personEnv` (`/serve`) drops `BUN_GC_TIMER_DISABLE=1`, which a host sets for the module's own process and which reached the person's sessions and shells. |

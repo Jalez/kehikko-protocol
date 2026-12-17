@@ -43,7 +43,7 @@ export type RunSurface = (typeof RUN_SURFACES)[number];
  * host maps each to its icon set), not a refusal: `icon` stays any short string, a host may know
  * more, and a name it does not know draws the label's first letters. See docs/header.md.
  */
-export declare const HEADER_ICONS: readonly ["check", "x", "chevron-left", "chevron-right", "pencil", "play", "stop", "refresh", "undo", "external"];
+export declare const HEADER_ICONS: readonly ["check", "x", "chevron-left", "chevron-right", "pencil", "play", "stop", "refresh", "undo", "external", "activity"];
 export type HeaderIcon = (typeof HEADER_ICONS)[number];
 /**
  * 2.40.0. What a host can carry out ITSELF, inside the person's click on a run, because a press
@@ -279,6 +279,14 @@ export declare const HEADER_ITEM_SHAPES: {
          */
         pinned: z.ZodOptional<z.ZodBoolean>;
         /**
+         * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
+         * (`2 working`). A host draws it in the container's header row at every width and folded, as the
+         * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
+         * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
+         * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+         */
+        signal: z.ZodOptional<z.ZodString>;
+        /**
          * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
          * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
          */
@@ -334,6 +342,7 @@ export declare const HEADER_ITEM_SHAPES: {
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }, {
         id: string;
         kind: "run";
@@ -354,6 +363,7 @@ export declare const HEADER_ITEM_SHAPES: {
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
+        signal?: string | undefined;
     }>;
 };
 /**
@@ -373,6 +383,7 @@ export declare function checkPressable(item: {
     copy?: unknown;
     open?: unknown;
     surface?: unknown;
+    signal?: unknown;
 }, ctx: z.RefinementCtx): void;
 /**
  * One item of a module's header. `switch`: one of several views, with the one it is on. `toggle`:
@@ -581,6 +592,14 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
      */
     pinned: z.ZodOptional<z.ZodBoolean>;
     /**
+     * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
+     * (`2 working`). A host draws it in the container's header row at every width and folded, as the
+     * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
+     * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
+     * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+     */
+    signal: z.ZodOptional<z.ZodString>;
+    /**
      * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
      * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
      */
@@ -636,6 +655,7 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }, {
     id: string;
     kind: "run";
@@ -656,6 +676,7 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }>]>, {
     value: string;
     options: {
@@ -717,6 +738,7 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }, {
     value: string;
     options: {
@@ -778,12 +800,13 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }>;
 export type HeaderItem = z.infer<typeof headerItemSchema>;
 /** An item as a module writes it, before defaults are filled in. */
 export type HeaderItemInput = z.input<typeof headerItemSchema>;
 /** A module's whole header: every item, in the order the module wants them within each menu. Ids are unique. */
-export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
+export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
     options: z.ZodArray<z.ZodObject<{
         id: z.ZodEffects<z.ZodString, string, string>;
         label: z.ZodString;
@@ -985,6 +1008,14 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
      */
     pinned: z.ZodOptional<z.ZodBoolean>;
     /**
+     * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
+     * (`2 working`). A host draws it in the container's header row at every width and folded, as the
+     * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
+     * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
+     * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+     */
+    signal: z.ZodOptional<z.ZodString>;
+    /**
      * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
      * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
      */
@@ -1040,6 +1071,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }, {
     id: string;
     kind: "run";
@@ -1060,6 +1092,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }>]>, {
     value: string;
     options: {
@@ -1121,6 +1154,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }, {
     value: string;
     options: {
@@ -1182,6 +1216,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 }>, "many">, ({
     value: string;
     options: {
@@ -1243,6 +1278,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 })[], ({
     value: string;
     options: {
@@ -1304,7 +1340,139 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
+})[]>, ({
+    value: string;
+    options: {
+        id: string;
+        label: string;
+        detail?: string | undefined;
+        group?: string | undefined;
+    }[];
+    id: string;
+    kind: "switch";
+    label: string;
+    agents: boolean;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+} | {
+    id: string;
+    kind: "toggle";
+    label: string;
+    agents: boolean;
+    checked: boolean;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+} | {
+    options: {
+        id: string;
+        label: string;
+        detail?: string | undefined;
+        group?: string | undefined;
+    }[];
+    id: string;
+    kind: "go";
+    label: string;
+    agents: boolean;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+} | {
+    id: string;
+    kind: "run";
+    state: "idle" | "busy" | "failed";
+    label: string;
+    result: string | null;
+    agents: boolean;
+    disabled: string | null;
+    confirm: boolean;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    copy?: {
+        plain: string;
+        html?: string | undefined;
+    } | undefined;
+    shortcut?: string | undefined;
+    surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
+})[], ({
+    value: string;
+    options: {
+        id: string;
+        label: string;
+        detail?: string | undefined;
+        group?: string | undefined;
+    }[];
+    id: string;
+    kind: "switch";
+    label: string;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+    agents?: boolean | undefined;
+} | {
+    id: string;
+    kind: "toggle";
+    label: string;
+    checked: boolean;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+    agents?: boolean | undefined;
+} | {
+    options: {
+        id: string;
+        label: string;
+        detail?: string | undefined;
+        group?: string | undefined;
+    }[];
+    id: string;
+    kind: "go";
+    label: string;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    shortcut?: string | undefined;
+    agents?: boolean | undefined;
+} | {
+    id: string;
+    kind: "run";
+    label: string;
+    state?: "idle" | "busy" | "failed" | undefined;
+    group?: string | undefined;
+    tool?: string | undefined;
+    icon?: string | undefined;
+    open?: string | undefined;
+    pinned?: boolean | undefined;
+    result?: string | null | undefined;
+    copy?: {
+        plain: string;
+        html?: string | undefined;
+    } | undefined;
+    shortcut?: string | undefined;
+    agents?: boolean | undefined;
+    disabled?: string | null | undefined;
+    confirm?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
+    signal?: string | undefined;
 })[]>;
+/**
+ * 2.197.0. The run a host draws as the header's signal: the run with a `signal`, or null. One at
+ * most (`headerItemsSchema` refuses two); read leniently, the first.
+ */
+export declare function signalRun(items: readonly HeaderItem[]): Extract<HeaderItem, {
+    kind: 'run';
+}> | null;
 /**
  * The runs a host draws as header buttons (1.6.0): those with `pinned: true`, in declaration order,
  * the first `LIMITS.PINNED_MAX` of them. The others stay in the Run menu only.
