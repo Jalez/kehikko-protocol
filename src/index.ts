@@ -330,6 +330,7 @@ export {
   HEADER_ICONS,
   type HeaderIcon,
   pinnedRuns,
+  signalRun,
   optionSections,
   headerItemSchema,
   headerItemsSchema,

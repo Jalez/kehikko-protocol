@@ -93,6 +93,8 @@ export const HEADER_ICONS = [
   'refresh',
   'undo',
   'external',
+  /** 2.197.0. Something is going on elsewhere: a run with a `signal`. */
+  'activity',
 ] as const
 export type HeaderIcon = (typeof HEADER_ICONS)[number]
 
@@ -180,6 +182,20 @@ const runItem = z.object({
    */
   pinned: z.boolean().optional(),
   /**
+   * 2.197.0. A run that is also a SIGNAL: something the person should see now. A host draws it in the
+   * container's header row at every width and folded, as the run's icon and `words` (`2 others
+   * working`) where the row has room and `short` (`2`) where it is narrow, ahead of the name; its
+   * tooltip and accessible name are `label`; a press is a press of the run. At most one run of a
+   * header has one (`signalRun`). A host before 2.197.0 strips it and draws the run as it is
+   * (pinned, or in the Run menu). See docs/header.md.
+   */
+  signal: z
+    .object({
+      words: z.string().min(1).max(LIMITS.HEADER_SIGNAL),
+      short: z.string().min(1).max(LIMITS.HEADER_SIGNAL_SHORT),
+    })
+    .optional(),
+  /**
    * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
    * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
    */
@@ -197,7 +213,7 @@ export const HEADER_ITEM_SHAPES = { switch: switchItem, toggle: toggleItem, go: 
  * not on a run that is confirmed.
  */
 export function checkPressable(
-  item: { kind: string; agents?: boolean; tool?: string; confirm?: boolean; options?: readonly { id: string }[]; value?: string; copy?: unknown; open?: unknown; surface?: unknown },
+  item: { kind: string; agents?: boolean; tool?: string; confirm?: boolean; options?: readonly { id: string }[]; value?: string; copy?: unknown; open?: unknown; surface?: unknown; signal?: unknown },
   ctx: z.RefinementCtx,
 ): void {
   if ((item.kind === 'switch' || item.kind === 'go') && item.options) {
@@ -216,6 +232,9 @@ export function checkPressable(
   }
   if (item.kind === 'run' && item.agents && item.confirm) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a run that has to be confirmed is not pressed by agents' })
+  }
+  if (item.kind === 'run' && item.signal !== undefined && item.confirm) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a signal is pressed once: a run that has to be confirmed has no signal' })
   }
   if (item.kind === 'run' && item.copy !== undefined && item.open !== undefined) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a run asks the host to copy or to open, not both' })
@@ -247,6 +266,18 @@ export const headerItemsSchema = z
   .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {
     message: 'two header items cannot share an id',
   })
+  .refine((items) => items.filter((item) => item.kind === 'run' && item.signal !== undefined).length <= 1, {
+    message: 'at most one run of a header has a signal',
+  })
+
+/**
+ * 2.197.0. The run a host draws as the header's signal: the run with a `signal`, or null. One at
+ * most (`headerItemsSchema` refuses two); read leniently, the first.
+ */
+export function signalRun(items: readonly HeaderItem[]): Extract<HeaderItem, { kind: 'run' }> | null {
+  for (const item of items) if (item.kind === 'run' && item.signal !== undefined) return item
+  return null
+}
 
 /**
  * The runs a host draws as header buttons (1.6.0): those with `pinned: true`, in declaration order,

@@ -310,6 +310,10 @@ export const LIMITS = {
   FIND_QUERY: 256,
   /** What a run last came to, in a word or three: `1.2 s`, `failed`, `p. 3/12`. */
   HEADER_RESULT: 32,
+  /** 2.197.0. A run's signal: what the row says where it has room, in a word or three (`2 others working`). */
+  HEADER_SIGNAL: 24,
+  /** 2.197.0. A run's signal where the row is narrow: a count or a word of four characters at most (`2`). */
+  HEADER_SIGNAL_SHORT: 4,
   /** 2.40.0. The plain text a run asks the host to put on the clipboard (`copy.plain`): a few hundred references with their links. */
   RUN_COPY_PLAIN: 65_536,
   /** 2.40.0. The HTML beside it (`copy.html`), written to the clipboard as text/html and never drawn by the host. */
