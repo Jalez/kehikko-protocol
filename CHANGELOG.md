@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.189.0 — 2026-12-17
+
+Kind: feature
+
+- **Views a change concerns.** `tryViewSchema` gains `paths`: globs over the repository's files (`*`, `**`, `?`), at
+  most `TRY_LIMITS.VIEW_PATHS`, the files that view shows the work of; `tryPathMatches(glob, file)` says whether a
+  changed file matches one. Absent or empty: the view concerns every change. A starter that opens only the views a
+  change concerns opens all of them when no glob matches. **Additive**; `PROTOCOL` is still 2. See docs/try.md.
+
 ## 2.188.0 — 2026-12-16
 
 Kind: feature

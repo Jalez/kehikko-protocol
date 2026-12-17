@@ -80,6 +80,8 @@ export declare const TRY_LIMITS: {
     readonly NAME: 30;
     readonly VIEW_NAME: 40;
     readonly PATH: 200;
+    /** 2.189.0. Globs on one view (`tryViewSchema.paths`). */
+    readonly VIEW_PATHS: 16;
 };
 /** An environment variable's name, as a shell spells one. */
 export declare const ENV_NAME: RegExp;
@@ -129,19 +131,28 @@ export declare const tryProcessSchema: z.ZodObject<{
     port?: string | undefined;
 }>;
 export type TryProcess = z.infer<typeof tryProcessSchema>;
-/** A page that shows the app: what to call it, which process serves it, and where on that process. */
+/**
+ * A page that shows the app: what to call it, which process serves it, and where on that process.
+ *
+ * - `paths` (2.189.0): the files this view shows the work of (`repoGlob`, `tryPathMatches`). A starter that knows a
+ *   change's files may open only the views one of them concerns. Absent or empty: the view concerns every change.
+ *   A starter opens every view when no view's globs match any file, so a change never opens nothing.
+ */
 export declare const tryViewSchema: z.ZodObject<{
     name: z.ZodString;
     process: z.ZodString;
     path: z.ZodDefault<z.ZodString>;
+    paths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>, "many">>;
 }, "strip", z.ZodTypeAny, {
     path: string;
     name: string;
     process: string;
+    paths?: string[] | undefined;
 }, {
     name: string;
     process: string;
     path?: string | undefined;
+    paths?: string[] | undefined;
 }>;
 export type TryView = z.infer<typeof tryViewSchema>;
 /**
@@ -210,14 +221,17 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         name: z.ZodString;
         process: z.ZodString;
         path: z.ZodDefault<z.ZodString>;
+        paths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodString, string, string>, string, string>, string, string>, "many">>;
     }, "strip", z.ZodTypeAny, {
         path: string;
         name: string;
         process: string;
+        paths?: string[] | undefined;
     }, {
         name: string;
         process: string;
         path?: string | undefined;
+        paths?: string[] | undefined;
     }>, "many">>;
     data: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     /**
@@ -270,6 +284,7 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         path: string;
         name: string;
         process: string;
+        paths?: string[] | undefined;
     }[];
     within?: {
         ref: string;
@@ -295,6 +310,7 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         name: string;
         process: string;
         path?: string | undefined;
+        paths?: string[] | undefined;
     }[] | undefined;
     within?: {
         repo: string;
@@ -320,6 +336,7 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         path: string;
         name: string;
         process: string;
+        paths?: string[] | undefined;
     }[];
     within?: {
         ref: string;
@@ -345,6 +362,7 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
         name: string;
         process: string;
         path?: string | undefined;
+        paths?: string[] | undefined;
     }[] | undefined;
     within?: {
         repo: string;
@@ -354,6 +372,8 @@ export declare const tryRecipeSchema: z.ZodEffects<z.ZodObject<{
 export type TryRecipe = z.infer<typeof tryRecipeSchema>;
 /** The views of a recipe as a starter opens them: those it lists, or the first process at `/` when it lists none. */
 export declare function viewsOf(recipe: Pick<TryRecipe, 'views' | 'processes'>): TryView[];
+/** 2.189.0. Whether a file of a change (`src/a.ts`, from the repository's root) matches one glob of a view's `paths`. */
+export declare function tryPathMatches(glob: string, file: string): boolean;
 /**
  * Fill a value's placeholders. `ports` maps a process name (`within.web` too) to its port; a name not in
  * it is left as written, which a reader of the recipe has already refused (`tryRecipeSchema`).

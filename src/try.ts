@@ -159,6 +159,8 @@ export const TRY_LIMITS = {
   NAME: 30,
   VIEW_NAME: 40,
   PATH: 200,
+  /** 2.189.0. Globs on one view (`tryViewSchema.paths`). */
+  VIEW_PATHS: 16,
 } as const
 
 /** A shell line: one line, no control characters. Run by `sh -c` from the app's root. */
@@ -227,11 +229,32 @@ export const tryProcessSchema = z.object({
 })
 export type TryProcess = z.infer<typeof tryProcessSchema>
 
-/** A page that shows the app: what to call it, which process serves it, and where on that process. */
+/**
+ * 2.189.0. A glob over the repository's files, from its root as a change's file list spells them (`src/a.ts`):
+ * `*` is any run of characters within one part of a path, `**` any number of whole parts (none too), `?` one
+ * character that is not `/`. Everything else is itself. No leading `/`, no `..` part, one line.
+ */
+const repoGlob = z
+  .string()
+  .trim()
+  .min(1)
+  .max(TRY_LIMITS.PATH)
+  .refine((glob) => !/[\u0000-\u001f\u007f]/.test(glob), { message: 'one line of text' })
+  .refine((glob) => !glob.startsWith('/'), { message: 'a path from the repository’s root, without a leading /' })
+  .refine((glob) => !glob.split('/').includes('..'), { message: 'no .. in a path' })
+
+/**
+ * A page that shows the app: what to call it, which process serves it, and where on that process.
+ *
+ * - `paths` (2.189.0): the files this view shows the work of (`repoGlob`, `tryPathMatches`). A starter that knows a
+ *   change's files may open only the views one of them concerns. Absent or empty: the view concerns every change.
+ *   A starter opens every view when no view's globs match any file, so a change never opens nothing.
+ */
 export const tryViewSchema = z.object({
   name: z.string().trim().min(1).max(TRY_LIMITS.VIEW_NAME),
   process: z.string().min(1).max(TRY_LIMITS.NAME + TRY_WITHIN_PREFIX.length),
   path: originPath.default('/'),
+  paths: z.array(repoGlob).max(TRY_LIMITS.VIEW_PATHS).optional(),
 })
 export type TryView = z.infer<typeof tryViewSchema>
 
@@ -326,6 +349,27 @@ export function viewsOf(recipe: Pick<TryRecipe, 'views' | 'processes'>): TryView
   if (recipe.views.length > 0) return recipe.views
   const first = recipe.processes[0]
   return first ? [{ name: 'App', process: first.name, path: '/' }] : []
+}
+
+/** 2.189.0. Whether a file of a change (`src/a.ts`, from the repository's root) matches one glob of a view's `paths`. */
+export function tryPathMatches(glob: string, file: string): boolean {
+  let pattern = ''
+  for (let at = 0; at < glob.length; at++) {
+    const char = glob[at]!
+    if (char === '*' && glob[at + 1] === '*') {
+      const whole = (at === 0 || glob[at - 1] === '/') && (at + 2 === glob.length || glob[at + 2] === '/')
+      if (whole && glob[at + 2] === '/') {
+        pattern += '(?:[^/]*/)*'
+        at += 2
+      } else {
+        pattern += '.*'
+        at += 1
+      }
+    } else if (char === '*') pattern += '[^/]*'
+    else if (char === '?') pattern += '[^/]'
+    else pattern += char.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  }
+  return new RegExp(`^${pattern}$`).test(file)
 }
 
 /**

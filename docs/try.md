@@ -48,6 +48,17 @@ with the branch; or, for a repository that ignores `.kehikot/` as a whole, `kehi
   `{origin:api}`), the run's scratch folder (`{scratch}`) and the checkout (`{root}`). `ready` is a path
   that answers once the process is up. Every process runs on scratch (`scratchEnv`).
 - `views`: the pages that show the app, by process and path. None: the first process at `/`.
+- `paths` on a view (2.189.0): the files that view shows the work of, as globs from the repository's root (`*` within
+  one part of a path, `**` across parts, `?` one character; at most `TRY_LIMITS.VIEW_PATHS`). A starter that knows a
+  change's files may open only the views one of them concerns (`tryPathMatches`). A view without `paths` concerns
+  every change, and when no view's globs match any changed file the starter opens every view, never none:
+
+```json
+"views": [
+  { "name": "App", "process": "web" },
+  { "name": "Inbox", "process": "web", "path": "/?inbox", "paths": ["src/canvas/Inbox*.tsx", "server/inbox/**"] }
+]
+```
 - `data`: variables naming the app's own data folders, each pointed at a folder of that name under the scratch.
 - `cache` (2.169.0): variables naming a build cache (`TURBO_CACHE_DIR`), each pointed at a folder shared by every try
   of the repository, like the package manager's cache: a second try does not rebuild the first's work.
