@@ -272,6 +272,18 @@ export const checklistHolderSchema = /*#__PURE__*/ z.object({
      * (`checklistListsJson`, `checklistJson`; read with `checklistJsonIn`). Absent: the print only.
      */
     formats: /*#__PURE__*/ z.array(/*#__PURE__*/ z.enum(['json'])).max(1).optional(),
+    /**
+     * 2.190.0. The two routes another module's PAGE works the person's standing checklist through, for one
+     * ref (`fetchService`). Absent: the holder has none, and a consumer shows nothing.
+     *
+     * - `read`: `GET <read>?project=<abs>&ref=<ref>&type=<issue|mr|pr>` answers `checklistForRef`. Read-only.
+     * - `answer`: `POST` `checklistAnswerParams` answers `checklistForRef` as it is afterwards. The answer is
+     *   recorded as the PERSON's, so a holder takes it only from another module's server (`vouchCaller`),
+     *   never at its MCP door, and records which module it was pressed in from that proof: no field of the
+     *   body says who answers. `vouchCaller` proves the module and not the person, so a consumer posts it
+     *   only for a press on its own page (its ticket), and offers no tool that does.
+     */
+    forRef: /*#__PURE__*/ z.object({ read: servicePath, answer: servicePath }).optional(),
 });
 /** What `format: 'json'` asks a `checklist.holder`'s `list` tool for (2.85.0). */
 export const CHECKLIST_JSON = 'json';
@@ -294,6 +306,36 @@ export const checklistJson = /*#__PURE__*/ z.object({
 /** Every list, with no `checklist`. */
 export const checklistListsJson = /*#__PURE__*/ z.object({
     lists: /*#__PURE__*/ z.array(/*#__PURE__*/ z.object({ id: /*#__PURE__*/ z.string().min(1).max(80), name: /*#__PURE__*/ z.string().max(LIMITS.TITLE), held: /*#__PURE__*/ z.array(/*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE)).default([]) })),
+});
+/** What a checklist line may be answered with (2.190.0). `working` and `blocked` are no answer yet, and said as what they are. */
+export const CHECKLIST_STATES = ['working', 'passed', 'failed', 'na', 'blocked'];
+/** The kinds of item a ref may be, as `checklist.holder`'s `forRef` routes are told (2.190.0). */
+export const CHECKLIST_REF_TYPES = ['issue', 'mr', 'pr'];
+/**
+ * What `forRef.read` answers (2.190.0): the ONE standing checklist the person chose for this ref's type,
+ * each line as it stands for the ref. `standing` null: there is none, and `why` says so and how the person
+ * makes or chooses one, in the holder's words. A consumer never offers a list of its own.
+ */
+export const checklistForRef = /*#__PURE__*/ z.object({
+    ref: /*#__PURE__*/ z.string().min(1).max(LIMITS.GOTO_REF),
+    standing: /*#__PURE__*/ z
+        .object({
+        id: /*#__PURE__*/ z.string().min(1).max(80),
+        name: /*#__PURE__*/ z.string().max(LIMITS.TITLE),
+        items: /*#__PURE__*/ z.array(/*#__PURE__*/ checklistItemJson.extend({ state: /*#__PURE__*/ z.enum(CHECKLIST_STATES).nullable() })).default([]),
+    })
+        .nullable(),
+    why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
+});
+/** What `forRef.answer` is posted (2.190.0): one line of one list for one ref. `state` null takes the answer back. */
+export const checklistAnswerParams = /*#__PURE__*/ z.object({
+    project: /*#__PURE__*/ z.string().min(1).max(LIMITS.PATH),
+    ref: /*#__PURE__*/ z.string().min(1).max(LIMITS.GOTO_REF),
+    type: /*#__PURE__*/ z.enum(CHECKLIST_REF_TYPES).optional(),
+    checklist: /*#__PURE__*/ z.string().min(1).max(80),
+    item: /*#__PURE__*/ z.string().min(1).max(80),
+    state: /*#__PURE__*/ z.enum(CHECKLIST_STATES).nullable(),
+    note: /*#__PURE__*/ z.string().max(LIMITS.SERVICE_LINE * 5).optional(),
 });
 /** Whether a holder's `list` answers JSON when asked (`formats` has `json`). */
 export const holderTakesJson = (holder) => holder.formats?.includes('json') === true;

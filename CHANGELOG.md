@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.190.0 — 2026-12-17
+
+Kind: feature
+
+- **The person's standing checklist, worked from another module's page.** `checklist.holder` gains `forRef`, two
+  optional routes: `read` says the one standing checklist the person chose for a ref's type with each line as it stands
+  (`checklistForRef`), and `answer` takes one answer (`checklistAnswerParams`), recorded as the person's. Both keep
+  `working` and `blocked` (`CHECKLIST_STATES`). A holder takes an answer only from another module's server
+  (`vouchCaller`), never at its MCP door, and no field of the body says who answers; a consumer posts one only for a
+  press on its own page. The existing tools and JSON shapes answer as before. **Additive**; `PROTOCOL` is still 2.
+  See docs/services.md.
+
 ## 2.189.0 — 2026-12-17
 
 Kind: feature
