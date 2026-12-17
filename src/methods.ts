@@ -38,7 +38,7 @@ import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, 
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js'
 import { servicesCallParams, servicesCallResult } from './service-calls.js'
 import { sessionsToolsParams, sessionsToolsResult } from './tool-reports.js'
-import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messagePeekParams, messagePeekResult, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js'
+import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messagePeekParams, messagePeekResult, messageReadParams, messageWithdrawParams, messageWithdrawResult, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js'
 
 /**
  * The questions a module can ask, by name and by shape: capabilities, methods, each method's
@@ -437,6 +437,7 @@ export const METHODS = {
   'tracker.shot': 'trackers:read',
   /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
   'sessions.tools': 'activity:report',
+  'messages.withdraw': 'agents:message',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -871,6 +872,8 @@ export const methodParams = {
   'tasks.report': tasksReportParams,
   /** 2.192.0. From an agent module's server: when each session `token` names last made a tool call; answered with `sessionsToolsResult`. Send it with `toolReporter`. */
   'sessions.tools': sessionsToolsParams,
+  /** 2.194.0. From a server: take back the module's own notices the session `token` names was not handed yet; answered with `messageWithdrawResult`. */
+  'messages.withdraw': messageWithdrawParams,
   /** 2.110.0. From a work queue's server: the restart held under a token may go, or was cancelled; answered with `restartReleaseResult`. See `services.ts`. */
   'restart.release': restartReleaseParams,
   /** 2.79.0. From a page only: the person's Inbox; answered with `inboxReadResult`. See `inbox.ts`. */
@@ -1232,6 +1235,7 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'sessions.placeOf': sessionsPlaceOfResult,
   'tasks.report': tasksReportResult,
   'sessions.tools': sessionsToolsResult,
+  'messages.withdraw': messageWithdrawResult,
   'restart.release': restartReleaseResult,
   'inbox.read': inboxReadResult,
   'inbox.log': inboxLogResult,

@@ -510,6 +510,26 @@ if (run.asker.token) {
 
 Keep a path short: `shortPath(cwd)` says `/Users/me/…/agent-a51b78b3` as `agent-a51b78b3`.
 
+### Taking a notice back (2.194.0)
+
+A notice waits while its session works, and by the time the session would be woken for it, it may have read the
+result itself. The notice is then no news, and a wake for it costs a whole turn. So the module takes it back:
+
+```ts
+const sent = await askHost('messages.notify', { token, body, kind: 'report', key }, { module: ID })
+// later, the session read the result through this module:
+const said = await askHost('messages.withdraw', { token, ids: [id] }, { module: ID })
+```
+
+- The host deletes a notice only while the session was not handed it, checked and done in one step. An id in
+  `withdrawn` will never be delivered; any other was handed already, or is not this module's notice to that session.
+- It takes back one session's notice. Another session told of the same thing has a notice of its own, and keeps it.
+- **One notice, not a pile.** A module with more to say to a session that has not been handed its last notice
+  withdraws that one and sends a new one that says it all.
+- `key` makes `messages.notify` safe to repeat: a module that restarted before it heard the answer asks again with the
+  same key, and is told the message it became.
+- A host before 2.194.0 answers `host-too-old`: the notice stands, as before.
+
 ## Compact markers, explained once (2.75.0)
 
 A typed message used to carry a frame with the sender's place in words and a paragraph after it saying

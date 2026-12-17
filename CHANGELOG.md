@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.194.0 — 2026-12-17
+
+Kind: feature
+
+- **Take back a notice.** `messages.withdraw` (`SERVER_METHODS`), asked by a module's server under `agents:message`, takes
+  back its own notices (`messages.notify`) to the session a `token` names, by their ids, when the session was not handed
+  them yet: `messageWithdrawParams`, `messageWithdrawResult` (`withdrawn`), at most `WITHDRAW_MOST` at a time. A session
+  that read a result itself is then not woken for it later (Jalez/kehikko#1066). One it was handed stays in the history;
+  another module's message or another session's is never touched. **Additive**; `PROTOCOL` is still 2.
+- **A notice with a key.** `messages.notify` takes `key` (as `messages.send` does since 2.174.0): the same key again is not
+  sent twice, so a call whose answer a restart lost is safe to repeat. An older host ignores it.
+
 ## 2.193.0 — 2026-12-17
 
 Kind: feature
