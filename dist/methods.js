@@ -37,6 +37,7 @@ import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, i
 import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js';
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js';
 import { servicesCallParams, servicesCallResult } from './service-calls.js';
+import { sessionsToolsParams, sessionsToolsResult } from './tool-reports.js';
 import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messagePeekParams, messagePeekResult, messageReadParams, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js';
 /**
  * The questions a module can ask, by name and by shape: capabilities, methods, each method's
@@ -423,6 +424,8 @@ export const METHODS = {
     'tracker.shots': 'trackers:read',
     'tracker.shotsOpen': 'trackers:read',
     'tracker.shot': 'trackers:read',
+    /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
+    'sessions.tools': 'activity:report',
 };
 export const METHOD_NAMES = /*#__PURE__*/ Object.keys(METHODS);
 /**
@@ -838,6 +841,8 @@ export const methodParams = {
     'sessions.placeOf': sessionsPlaceOfParams,
     /** 2.99.0. From an agent module's server: what became of a task its `agent.tasks` start accepted; answered with `tasksReportResult`. */
     'tasks.report': tasksReportParams,
+    /** 2.192.0. From an agent module's server: when each session `token` names last made a tool call; answered with `sessionsToolsResult`. Send it with `toolReporter`. */
+    'sessions.tools': sessionsToolsParams,
     /** 2.110.0. From a work queue's server: the restart held under a token may go, or was cancelled; answered with `restartReleaseResult`. See `services.ts`. */
     'restart.release': restartReleaseParams,
     /** 2.79.0. From a page only: the person's Inbox; answered with `inboxReadResult`. See `inbox.ts`. */
@@ -1145,6 +1150,7 @@ export const methodResults = {
     'services.call': servicesCallResult,
     'sessions.placeOf': sessionsPlaceOfResult,
     'tasks.report': tasksReportResult,
+    'sessions.tools': sessionsToolsResult,
     'restart.release': restartReleaseResult,
     'inbox.read': inboxReadResult,
     'inbox.log': inboxLogResult,

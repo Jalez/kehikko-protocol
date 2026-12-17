@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.192.0 — 2026-12-17
+
+Kind: feature
+
+- **When a session last made a tool call.** `sessions.tools` (`SERVER_METHODS`), asked by an agent module's server under
+  `activity:report`, tells the host when each of its sessions last made a tool call and whether one was running then
+  (`TOOL_PHASES`: `pre`, `post`): `sessionsToolsParams`, `sessionsToolsResult`. Never which tool, its input or its
+  answer. `toolReporter` (`/serve`) sends it from the program's hooks: at once, then for all sessions together at most
+  once in `TOOL_REPORT_EVERY_MS`, and it stops asking a host that is older. `laterToolReport` is what a host keeps. With
+  it a host can tell a quiet turn from a stalled one (#276). **Additive**; `PROTOCOL` is still 2. See docs/activity.md.
+
 ## 2.191.0 — 2026-12-17
 
 Kind: feature

@@ -62,6 +62,8 @@ export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpa
 export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf } from '../caller-step.js';
 /* 2.96.0. One key for a conversation however it started, and the delivery knock. See `adopt.ts`. */
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
+/* 2.192.0. When each session last made a tool call, told to the host from the program's hooks. See `tool-reports.ts`. */
+export { toolReporter } from './tool-reports.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, } from '../agent-messages.js';
 /* Another module's service through the host, and the host's relaying of one (2.116.0). See `service-call.ts`. */
 export { callService, relayServiceCall } from './service-call.js';

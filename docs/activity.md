@@ -320,6 +320,32 @@ the first. `turns.ts` is the one rule every agent module applies:
 The events are declared like any other (`events: TURN_EVENTS`); a host before 2.31.0 ignores `event`
 and shows an ordinary item of its state.
 
+### Tool calls (2.192.0)
+
+An item says `working` from the prompt to the turn's end, so a host cannot tell a session inside one long tool call
+from one that stopped and said nothing. An agent module hears its program's tool hooks, so it tells the host when each
+session last made a call: `sessions.tools`, from its server, under `activity:report`. It says when and never what: a
+place token, a time and a phase, no tool's name, input or answer.
+
+**A module** calls `toolReporter({ module })` (`/serve`) from those hooks: `note(token, 'pre' | 'post', callId?)` and
+`ended(token)` when the turn ends, is interrupted or the session goes. It returns at once, so a hook never waits. The
+first call is sent at once; after that all sessions go in one question at most once in `TOOL_REPORT_EVERY_MS` (a
+minute), each with its latest. Pass the program's id for the call where it has one: two calls can overlap, and the
+session stays `pre` until the last of them is over. A program that only says a call ended gives `post` alone. Do not
+add a hook that starts a process before every tool for this: `post` is enough for the time.
+
+**A host** keeps the later of what it has and what it is told (`laterToolReport`, which also holds a clock that runs
+ahead to the host's own), and only for a token that module issued. Then:
+
+- `at` is when the session was last heard, beside whatever else the host counts as hearing from it;
+- `pre` says a call was running then. It can run long, so this is not yet stalled, but a call nothing ever ended
+  (the program died) is `pre` too: give it a longer limit, not none;
+- `post` does not prove that nothing is running, since a program may not say when a call starts;
+- a session never reported is one whose module does not report: keep the rule the host had, and do not say it made
+  no tool call.
+
+A host before 2.192.0 refuses the question; `toolReporter` then stops asking.
+
 ### The reminder after a stall (2.56.0)
 
 A turn that stalls stays `attention`, "Stopped without finishing". So that the agent says how it

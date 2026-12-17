@@ -106,6 +106,8 @@ export const ANSWERS_MORE_METHODS = [
     'tracker.shots',
     'tracker.shotsOpen',
     'tracker.shot',
+    /* 2.192.0 */
+    'sessions.tools',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

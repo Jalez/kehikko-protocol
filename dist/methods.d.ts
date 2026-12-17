@@ -383,6 +383,8 @@ export declare const METHODS: {
     readonly 'tracker.shots': "trackers:read";
     readonly 'tracker.shotsOpen': "trackers:read";
     readonly 'tracker.shot': "trackers:read";
+    /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
+    readonly 'sessions.tools': "activity:report";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -2756,6 +2758,42 @@ export declare const methodParams: {
         why?: string | undefined;
         step?: unknown;
         conversation?: string | null | undefined;
+    }>;
+    /** 2.192.0. From an agent module's server: when each session `token` names last made a tool call; answered with `sessionsToolsResult`. Send it with `toolReporter`. */
+    readonly 'sessions.tools': z.ZodObject<{
+        reports: z.ZodEffects<z.ZodArray<z.ZodObject<{
+            token: z.ZodString;
+            at: z.ZodNumber;
+            phase: z.ZodEnum<["pre", "post"]>;
+        }, "strip", z.ZodTypeAny, {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }, {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }>, "many">, {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }[], {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }[]>;
+    }, "strip", z.ZodTypeAny, {
+        reports: {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }[];
+    }, {
+        reports: {
+            at: number;
+            phase: "pre" | "post";
+            token: string;
+        }[];
     }>;
     /** 2.110.0. From a work queue's server: the restart held under a token may go, or was cancelled; answered with `restartReleaseResult`. See `services.ts`. */
     readonly 'restart.release': z.ZodObject<{

@@ -110,6 +110,8 @@ export const ANSWERS_MORE_METHODS = [
   'tracker.shots',
   'tracker.shotsOpen',
   'tracker.shot',
+  /* 2.192.0 */
+  'sessions.tools',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)
