@@ -390,6 +390,8 @@ export const WIRE_SINCE = {
     'ready.label': '2.84.0',
     'opened.go': '2.120.0',
     'kehikot.landed': '2.120.0',
+    'kehikot.unsaved': '2.196.0',
+    'kehikot.unsaved.result': '2.196.0',
 };
 /** Every table, in one place. Plain objects: read them with `sinceOf`, never by indexing with a stranger's string. */
 export const SINCE = {

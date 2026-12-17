@@ -216,6 +216,8 @@ here.keep(`reply:${note.id}`, null)                      // saved, emptied, or c
 
 **Is anything typed and not sent?** `drafts.any()` — under any scope — or `here.any()`. That is the plumbing's whole answer to "unsent input": it does not watch a page's boxes, and a page that holds what is typed does not need it to. The modules that turned `reloadWhenStale` off to protect a half-typed box, and scan the document for non-empty inputs to decide whether to draw a cover, can hold the words instead, leave the reload on, and find the words in the box afterwards.
 
+**Say it to the host too** (*2.196.0*). Before a host loads a page again by itself, for an update of the module, it asks whether that loses anything (`kehikot.unsaved`). Answer with `onUnsaved`, in the events of `connect`, `hostStore` or `useHost`: `() => false` for a page that takes no input or holds all of it as above, otherwise whether a box it does not hold has words in it. An open dialog is answered for you. Without `onUnsaved` the page answers nothing, and an update of a page the person has used waits until they leave its kehikko.
+
 ## The host hook (`client/host.ts`)
 
 `useHost<Kept>(id, events?, options?)`. Built on `connect` with three orderings that are easy to get wrong (connection stored before it listens; handlers read through a ref; the discarded mount's answer ignored) and nothing else in common, so `useKehikot` can be retired without touching it.

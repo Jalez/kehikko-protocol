@@ -225,6 +225,15 @@ export interface HostEvents {
         file: FileDrag;
         at: PagePoint;
     }) => void;
+    /**
+     * 2.196.0. The host would load this page again by itself (an update of the module) and asks whether
+     * that loses anything: `true` for text typed and not saved or anything half done that is not kept
+     * across a reload, `false` for nothing. `() => false` is right for a page that takes no input, or
+     * keeps all of it (`held`). Give it only when the page can tell: without it nothing is answered, and
+     * the host does not reload a page the person has used. An open dialog is answered `true` by the
+     * client itself, without asking; a listener that throws or rejects counts as `true`.
+     */
+    onUnsaved?: () => boolean | Promise<boolean>;
 }
 /**
  * What a single question may say about itself, beyond its params. A ceiling on waiting, never a

@@ -655,6 +655,26 @@ export const dropSchema = /*#__PURE__*/ z.object({
     at: pagePointSchema,
 });
 /**
+ * Host → module (2.196.0). Whether a reload of the page would lose anything. Asked at the moment it
+ * matters and never kept: what a page said a minute ago is not what it holds now.
+ */
+export const unsavedSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.UNSAVED),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    id: correlation,
+});
+/**
+ * Module → host (2.196.0). `unsaved: true` when a reload would lose something the person typed, chose
+ * or has half done (an open dialog counts); `false` when it would not, because there is nothing or
+ * because the page keeps it across a reload (`held`). A page that cannot tell sends nothing: no answer
+ * is never read as `false`.
+ */
+export const unsavedResultSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.UNSAVED_RESULT),
+    id: correlation,
+    unsaved: /*#__PURE__*/ z.boolean(),
+});
+/**
  * Every message a host sends. A plain union, not a `discriminatedUnion`, because `responseSchema`
  * is itself a union on a different key and cannot be an option of one.
  */
@@ -673,6 +693,7 @@ export const hostMessageSchema = /*#__PURE__*/ z.union([
     findSchema,
     inboxMessageSchema,
     dropSchema,
+    unsavedSchema,
 ]);
 export const moduleMessageSchema = /*#__PURE__*/ z.union([
     readySchema,
@@ -694,6 +715,7 @@ export const moduleMessageSchema = /*#__PURE__*/ z.union([
     loadingSchema,
     dragSchema,
     landedSchema,
+    unsavedResultSchema,
 ]);
 /**
  * Is this worth parsing at all? The cheap first filter: true when the value is an object whose

@@ -399,6 +399,8 @@ export declare const WIRE_SINCE: {
     readonly 'ready.label': "2.84.0";
     readonly 'opened.go': "2.120.0";
     readonly 'kehikot.landed': "2.120.0";
+    readonly 'kehikot.unsaved': "2.196.0";
+    readonly 'kehikot.unsaved.result': "2.196.0";
 };
 export type WirePiece = keyof typeof WIRE_SINCE;
 /** Every table, in one place. Plain objects: read them with `sinceOf`, never by indexing with a stranger's string. */
@@ -660,6 +662,8 @@ export declare const SINCE: {
         readonly 'ready.label': "2.84.0";
         readonly 'opened.go': "2.120.0";
         readonly 'kehikot.landed': "2.120.0";
+        readonly 'kehikot.unsaved': "2.196.0";
+        readonly 'kehikot.unsaved.result': "2.196.0";
     };
 };
 /** The kinds of piece the tables know. */

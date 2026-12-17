@@ -207,6 +207,15 @@ export const MESSAGE = {
    * No answer. See `inbox.ts` and docs/inbox.md.
    */
   INBOX: 'kehikot.inbox',
+  /**
+   * Host → module (2.196.0). "Would a reload of your page lose anything the person has not saved?":
+   * `{ id }`, asked right before the host would load the page again by itself (an automatic update of
+   * the module). Answered by `kehikot.unsaved.result` with the same `id`, or not at all by a page that
+   * does not know; the host then leaves a page the person has used alone. See `unsavedSchema`.
+   */
+  UNSAVED: 'kehikot.unsaved',
+  /** Module → host (2.196.0). The answer to one `kehikot.unsaved`: `{ id, unsaved }`. */
+  UNSAVED_RESULT: 'kehikot.unsaved.result',
 } as const
 
 /**
@@ -249,6 +258,7 @@ export const HOST_MESSAGES = [
   MESSAGE.FIND,
   MESSAGE.INBOX,
   MESSAGE.DROP,
+  MESSAGE.UNSAVED,
 ] as const
 
 /** And what the module says. */
@@ -272,6 +282,7 @@ export const MODULE_MESSAGES = [
   MESSAGE.LOADING,
   MESSAGE.DRAG,
   MESSAGE.LANDED,
+  MESSAGE.UNSAVED_RESULT,
 ] as const
 
 /**

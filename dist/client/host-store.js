@@ -403,6 +403,8 @@ export function hostStore(id, events = {}, options = {}) {
                     }
                     : {}),
                 /* 2.69.0. Only when the page searches itself: without a listener the client searches the page. */
+                /* 2.196.0. Only when the page can tell: without a listener the connection answers nothing. */
+                ...(events.onUnsaved ? { onUnsaved: () => stopped || events.onUnsaved() } : {}),
                 ...(events.onFind ? { onFind: (query, ask) => (stopped ? undefined : events.onFind(query, ask)) } : {}),
             }, { ...connectOptions, appearance: connectOptions.appearance ?? themed });
             /* Stored BEFORE it listens: the mailbox replays synchronously inside `listen`. */
