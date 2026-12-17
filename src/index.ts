@@ -2531,3 +2531,16 @@ export {
   fillPlaceholders,
 } from './try.js'
 export { PRESS_PASS, PRESS_PASS_PATH, PRESS_PASS_MS, pressPassSchema, pressPassResult, type PressPassResult } from './press-pass.js'
+/* 2.192.0. When an agent module's sessions last made a tool call. See `tool-reports.ts`. */
+export {
+  TOOL_PHASES,
+  TOOL_REPORT_EVERY_MS,
+  toolReportSchema,
+  sessionsToolsParams,
+  sessionsToolsResult,
+  laterToolReport,
+  type ToolPhase,
+  type ToolReport,
+  type SessionsToolsParams,
+  type SessionsToolsResult,
+} from './tool-reports.js'

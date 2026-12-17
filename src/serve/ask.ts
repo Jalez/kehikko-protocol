@@ -27,6 +27,7 @@ import type { SpacesRunsResult } from '../space-runs.js'
 import type { MessagePeekResult, MessageReadResult, MessageSendResult } from '../agent-messages.js'
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js'
 import type { ServicesCallResult } from '../service-calls.js'
+import type { SessionsToolsResult } from '../tool-reports.js'
 import type { Reply } from './doors.js'
 import { askedHosts } from './host-door.js'
 import type { NoticeBoard, NoticeEndResult, NoticePostResult } from '../notices.js'
@@ -144,6 +145,8 @@ export interface ServerAnswers {
   'sessions.placeOf': SessionsPlaceOfResult
   /** 2.99.0. Whether the host took what became of an accepted task. */
   'tasks.report': TasksReportResult
+  /** 2.192.0. The sessions of a tool-call report the host does not hold. */
+  'sessions.tools': SessionsToolsResult
   /** 2.110.0. What the host did with a held restart released. */
   'restart.release': RestartReleaseResult
   /** 2.179.0. That the host took what a module's server said moved. */

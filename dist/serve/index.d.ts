@@ -41,6 +41,7 @@ export { answerMessageTool, forwarderRefuses, forgetMessageHosts, hostKeepsMessa
 export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpace, recordSpaceChange, resolveCallerSpace } from './caller-step.js';
 export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf, type CallerSpace } from '../caller-step.js';
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js';
+export { toolReporter, type ToolReporter, type ToolReporterOptions } from './tool-reports.js';
 export { messageTools, isMessageTool, MESSAGE_TOOL_NAMES, ACT_ON_MESSAGES_SETTING, WAKE_ON_MESSAGES_SETTING, actsOnMessages, wakesOnMessages, typedMessages, markersNote, shortPath, type TypedOptions, pasted, deliveryFor, DELIVERY_STATES, RESUME_EVERY_MS, RESUME_MOST, type DeliveryState, type MessageToolDefinition, } from '../agent-messages.js';
 export { callService, relayServiceCall, type CallThroughHostOptions, type Relayed, type RelayOptions } from './service-call.js';
 export { watchKnownProjects, KNOWN_PROJECTS_EVERY_MS, KNOWN_PROJECTS_RETRY_MS, type KnownProjects, type KnownProjectsOptions, type KnownProjectsTick, } from './known-projects.js';

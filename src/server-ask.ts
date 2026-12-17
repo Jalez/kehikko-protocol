@@ -60,6 +60,8 @@ export const SERVER_METHODS = [
   'sessions.placeOf',
   /* 2.99.0: what became of a task an agent module's `agent.tasks` start accepted. Names no project: the host knows the task. */
   'tasks.report',
+  /* 2.192.0: when an agent module's sessions last made a tool call. Names no project: each token has its own. */
+  'sessions.tools',
   /* 2.110.0: a restart the host asked a work queue to hold may go, or was cancelled. Names no project. */
   'restart.release',
   /* 2.114.0: a module's own notice on a project's board, and ended: about one project, so each names it. */

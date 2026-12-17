@@ -316,6 +316,8 @@ export { callerTools, recordChange, recordOnStep, resolveCallerStep, recordOnSpa
 export { CALLER_STEP, CALLER_STEP_SAYS, callerStepOf, changeEntry, toolsForCaller, type CallerStep, type StepChange, CALLER_SPACE, CALLER_SPACE_SAYS, callerSpaceOf, type CallerSpace } from '../caller-step.js'
 /* 2.96.0. One key for a conversation however it started, and the delivery knock. See `adopt.ts`. */
 export { freshPlaceToken, issuePlaceToken, deliveryReply } from './adopt.js'
+/* 2.192.0. When each session last made a tool call, told to the host from the program's hooks. See `tool-reports.ts`. */
+export { toolReporter, type ToolReporter, type ToolReporterOptions } from './tool-reports.js'
 export {
   messageTools,
   isMessageTool,
