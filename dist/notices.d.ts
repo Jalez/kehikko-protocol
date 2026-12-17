@@ -1689,6 +1689,11 @@ export declare const noticeBoardSchema: z.ZodObject<{
     }[], unknown>;
 }, "strip", z.ZodTypeAny, {
     more: number;
+    ended: {
+        at: string;
+        id: number;
+        why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
+    }[];
     rev: number;
     notices: {
         at: string;
@@ -1742,11 +1747,6 @@ export declare const noticeBoardSchema: z.ZodObject<{
         };
         kind: "branch" | "space" | "ref" | "folder";
     }[];
-    ended: {
-        at: string;
-        id: number;
-        why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
-    }[];
     met: {
         at: string;
         id: number;
@@ -1754,10 +1754,10 @@ export declare const noticeBoardSchema: z.ZodObject<{
     }[];
 }, {
     more?: unknown;
+    ended?: unknown;
     rev?: unknown;
     notices?: unknown;
     overlaps?: unknown;
-    ended?: unknown;
     met?: unknown;
 }>;
 export type NoticeBoard = z.infer<typeof noticeBoardSchema>;
@@ -1982,9 +1982,9 @@ export declare const noticeEndResult: z.ZodObject<{
     why: z.ZodDefault<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     why: string;
-    outcome: "declined" | "ended" | "no-such-notice";
+    outcome: "ended" | "declined" | "no-such-notice";
 }, {
-    outcome: "declined" | "ended" | "no-such-notice";
+    outcome: "ended" | "declined" | "no-such-notice";
     why?: string | undefined;
 }>;
 export type NoticeEndResult = z.infer<typeof noticeEndResult>;

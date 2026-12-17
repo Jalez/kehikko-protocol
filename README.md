@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.193.0 | 2026-12-17 | Additive, no method. `messages.mine` answers `ended` too (`messageEndedSchema`): the sessions that wrote to the asking module and whose work has ended, with when, so a page stops showing what they last reported. `[]` from an older host. See [agent messages](docs/agent-messages.md). |
 | 2.192.0 | 2026-12-17 | Additive. `sessions.tools` (`activity:report`, server): when each of an agent module's sessions last made a tool call, and whether one was running, never which; `toolReporter` (`/serve`) sends it from the program's hooks, rate-limited; `laterToolReport`. See [activity](docs/activity.md#tool-calls-21920). |
 | 2.191.0 | 2026-12-17 | Additive. `tracker.shots`, `tracker.shotsOpen` and `tracker.shot`: the pictures a change's CI took, listed by archive with their sizes, downloaded and shown only on a press (`TRACKER_SHOT_TYPES`, `TRACKER_SHOTS_REFUSALS`, `LIMITS.TRACKER_SHOTS_BYTES`). |
 | 2.190.0 | 2026-12-17 | Additive. `checklist.holder` gains `forRef` (`read`, `answer`): the person's standing checklist for a ref and their own answer to a line, from another module's page (`checklistForRef`, `checklistAnswerParams`, `CHECKLIST_STATES`). See [services](docs/services.md). |

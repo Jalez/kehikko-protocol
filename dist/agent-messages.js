@@ -283,10 +283,19 @@ export const messageMineParams = /*#__PURE__*/ z.object({
     since: /*#__PURE__*/ z.number().int().min(0).optional(),
     limit: /*#__PURE__*/ z.number().int().min(1).max(LIMITS.MESSAGES_READ).default(LIMITS.MESSAGES_READ),
 });
-/** 2.50.0. `messages.mine`'s answer: the messages, oldest first, and how many more the project keeps for the module after them. */
+/** 2.193.0. A session whose work ended, and when (ISO 8601), as the host knows it: it said it was done, or it is gone. */
+export const messageEndedSchema = /*#__PURE__*/ agentSessionRefSchema.extend({ at: /*#__PURE__*/ z.string().min(1).max(40) });
+/**
+ * 2.50.0. `messages.mine`'s answer: the messages, oldest first, and how many more the project keeps for the module after them.
+ *
+ * 2.193.0: `ended`, the sessions that ever wrote to the module (whatever `since` asked for) and whose work has ended, with
+ * when: what such a session last reported before then is over. A session at work, waiting for the person, or one the
+ * host knows nothing of is not in it. `[]` from an older host, which is no word that any is still at work.
+ */
 export const messageMineResult = /*#__PURE__*/ z.object({
     messages: /*#__PURE__*/ z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
     more: /*#__PURE__*/ z.number().int().min(0).default(0),
+    ended: /*#__PURE__*/ z.array(messageEndedSchema).max(LIMITS.MESSAGES_KEPT).default([]).catch([]),
 });
 /**
  * `messages.read`'s params. Only messages the session may read: those addressed to it, its place, its

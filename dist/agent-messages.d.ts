@@ -1341,7 +1341,29 @@ export declare const messageMineParams: z.ZodObject<{
     since?: number | undefined;
     limit?: number | undefined;
 }>;
-/** 2.50.0. `messages.mine`'s answer: the messages, oldest first, and how many more the project keeps for the module after them. */
+/** 2.193.0. A session whose work ended, and when (ISO 8601), as the host knows it: it said it was done, or it is gone. */
+export declare const messageEndedSchema: z.ZodObject<{
+    module: z.ZodString;
+    session: z.ZodString;
+} & {
+    at: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    at: string;
+    module: string;
+    session: string;
+}, {
+    at: string;
+    module: string;
+    session: string;
+}>;
+export type MessageEnded = z.infer<typeof messageEndedSchema>;
+/**
+ * 2.50.0. `messages.mine`'s answer: the messages, oldest first, and how many more the project keeps for the module after them.
+ *
+ * 2.193.0: `ended`, the sessions that ever wrote to the module (whatever `since` asked for) and whose work has ended, with
+ * when: what such a session last reported before then is over. A session at work, waiting for the person, or one the
+ * host knows nothing of is not in it. `[]` from an older host, which is no word that any is still at work.
+ */
 export declare const messageMineResult: z.ZodObject<{
     messages: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
@@ -1606,6 +1628,20 @@ export declare const messageMineResult: z.ZodObject<{
         answers?: unknown;
     }>, "many">;
     more: z.ZodDefault<z.ZodNumber>;
+    ended: z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    } & {
+        at: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        at: string;
+        module: string;
+        session: string;
+    }, {
+        at: string;
+        module: string;
+        session: string;
+    }>, "many">>>;
 }, "strip", z.ZodTypeAny, {
     messages: {
         at: string;
@@ -1645,6 +1681,11 @@ export declare const messageMineResult: z.ZodObject<{
         answers: string | null;
     }[];
     more: number;
+    ended: {
+        at: string;
+        module: string;
+        session: string;
+    }[];
 }, {
     messages: {
         at: string;
@@ -1684,6 +1725,7 @@ export declare const messageMineResult: z.ZodObject<{
         answers?: unknown;
     }[];
     more?: number | undefined;
+    ended?: unknown;
 }>;
 export type MessageMineResult = z.infer<typeof messageMineResult>;
 /**

@@ -897,6 +897,8 @@ export {
   messageNotifyParams,
   messageNotifySessionParams,
   messageMineParams,
+  messageEndedSchema,
+  type MessageEnded,
   messageMineResult,
   isPersonMessage,
   isModuleMessage,
