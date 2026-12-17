@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.194.0 | 2026-12-17 | Additive. `messages.withdraw` (`agents:message`, server): a module takes back its own notices the session was not handed yet, because it read the result itself. `messages.notify` takes a `key`, so a retry never says it twice. See [agent messages](docs/agent-messages.md#taking-a-notice-back-21940). |
 | 2.193.0 | 2026-12-17 | Additive, no method. `messages.mine` answers `ended` too (`messageEndedSchema`): the sessions that wrote to the asking module and whose work has ended, with when, so a page stops showing what they last reported. `[]` from an older host. See [agent messages](docs/agent-messages.md). |
 | 2.192.0 | 2026-12-17 | Additive. `sessions.tools` (`activity:report`, server): when each of an agent module's sessions last made a tool call, and whether one was running, never which; `toolReporter` (`/serve`) sends it from the program's hooks, rate-limited; `laterToolReport`. See [activity](docs/activity.md#tool-calls-21920). |
 | 2.191.0 | 2026-12-17 | Additive. `tracker.shots`, `tracker.shotsOpen` and `tracker.shot`: the pictures a change's CI took, listed by archive with their sizes, downloaded and shown only on a press (`TRACKER_SHOT_TYPES`, `TRACKER_SHOTS_REFUSALS`, `LIMITS.TRACKER_SHOTS_BYTES`). |

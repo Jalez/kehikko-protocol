@@ -266,7 +266,40 @@ export const messageNotifyParams = z.object({
   body: z.string().trim().min(1, 'a notice says something').max(LIMITS.MESSAGE_BODY),
   kind: z.enum(['note', 'report']).optional(),
   thread: z.string().regex(MESSAGE_THREAD).optional(),
+  /**
+   * 2.194.0. A key of the module's own for this notice, new for each: the same key again from the same module is not
+   * sent twice, so a call whose answer was lost (a restart, a reset) is safe to make again. The answer then names the
+   * message it became (`repeated`). A host before 2.194.0 ignores it.
+   */
+  key: z.string().regex(MESSAGE_KEY, 'a key is 8 to 64 letters, digits, - or _').optional(),
 })
+
+/** 2.194.0. How many notices one `messages.withdraw` may name. */
+export const WITHDRAW_MOST = 20
+
+/**
+ * 2.194.0. `messages.withdraw`'s params: the module's OWN notices (`messages.notify`, by the ids their answers
+ * gave) to the session `token` names, taken back because what they say is no longer news to it: it read the
+ * result itself, or a newer notice says it all. From the module's SERVER, under `agents:message`. Only a notice the
+ * session was NOT handed yet can be withdrawn: the host checks and deletes in one step, so it is either never
+ * delivered, to a prompt or in the notes, or it was handed already and stays in the history. Never another module's
+ * message, and never one to another session: withdrawing one session's notice says nothing to any other.
+ */
+export const messageWithdrawParams = z.object({
+  token,
+  ids: z.array(z.number().int().min(1)).min(1).max(WITHDRAW_MOST),
+})
+export type MessageWithdrawParams = z.infer<typeof messageWithdrawParams>
+
+/**
+ * 2.194.0. `messages.withdraw`'s answer. `withdrawn`: the session was not handed them and will not be — also one
+ * withdrawn before, so a call whose answer was lost is safe to make again. Every other id asked for stands: the session
+ * was handed it already, or it is not a notice of this module's to this session.
+ */
+export const messageWithdrawResult = z.object({
+  withdrawn: z.array(z.number().int().min(1)).max(WITHDRAW_MOST),
+})
+export type MessageWithdrawResult = z.infer<typeof messageWithdrawResult>
 
 /**
  * 2.81.0. `messages.notifySession`'s params: a module's OWN notice to ONE agent session it did not hear

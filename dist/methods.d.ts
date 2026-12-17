@@ -385,6 +385,7 @@ export declare const METHODS: {
     readonly 'tracker.shot': "trackers:read";
     /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
     readonly 'sessions.tools': "activity:report";
+    readonly 'messages.withdraw': "agents:message";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -2358,14 +2359,17 @@ export declare const methodParams: {
         body: z.ZodString;
         kind: z.ZodOptional<z.ZodEnum<["note", "report"]>>;
         thread: z.ZodOptional<z.ZodString>;
+        key: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "note" | undefined;
         thread?: string | undefined;
     }, {
         body: string;
         token: string;
+        key?: string | undefined;
         kind?: "report" | "note" | undefined;
         thread?: string | undefined;
     }>;
@@ -2794,6 +2798,17 @@ export declare const methodParams: {
             phase: "pre" | "post";
             token: string;
         }[];
+    }>;
+    /** 2.194.0. From a server: take back the module's own notices the session `token` names was not handed yet; answered with `messageWithdrawResult`. */
+    readonly 'messages.withdraw': z.ZodObject<{
+        token: z.ZodString;
+        ids: z.ZodArray<z.ZodNumber, "many">;
+    }, "strip", z.ZodTypeAny, {
+        ids: number[];
+        token: string;
+    }, {
+        ids: number[];
+        token: string;
     }>;
     /** 2.110.0. From a work queue's server: the restart held under a token may go, or was cancelled; answered with `restartReleaseResult`. See `services.ts`. */
     readonly 'restart.release': z.ZodObject<{

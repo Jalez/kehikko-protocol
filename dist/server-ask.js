@@ -57,6 +57,7 @@ export const SERVER_METHODS = [
     'tasks.report',
     /* 2.192.0: when an agent module's sessions last made a tool call. Names no project: each token has its own. */
     'sessions.tools',
+    'messages.withdraw',
     /* 2.110.0: a restart the host asked a work queue to hold may go, or was cancelled. Names no project. */
     'restart.release',
     /* 2.114.0: a module's own notice on a project's board, and ended: about one project, so each names it. */

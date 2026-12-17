@@ -56,6 +56,7 @@ export declare const METHOD_SINCE: {
     readonly 'sessions.placeOf': "2.85.0";
     readonly 'tasks.report': "2.99.0";
     readonly 'sessions.tools': "2.192.0";
+    readonly 'messages.withdraw': "2.194.0";
     readonly 'restart.release': "2.110.0";
     readonly 'inbox.read': "2.79.0";
     readonly 'inbox.log': "2.79.0";
@@ -159,6 +160,7 @@ export declare const SERVER_METHOD_SINCE: {
     readonly 'sessions.placeOf': "2.85.0";
     readonly 'tasks.report': "2.99.0";
     readonly 'sessions.tools': "2.192.0";
+    readonly 'messages.withdraw': "2.194.0";
     readonly 'restart.release': "2.110.0";
     readonly 'notices.post': "2.114.0";
     readonly 'notices.end': "2.114.0";
@@ -449,6 +451,7 @@ export declare const SINCE: {
         readonly 'sessions.placeOf': "2.85.0";
         readonly 'tasks.report': "2.99.0";
         readonly 'sessions.tools': "2.192.0";
+        readonly 'messages.withdraw': "2.194.0";
         readonly 'restart.release': "2.110.0";
         readonly 'inbox.read': "2.79.0";
         readonly 'inbox.log': "2.79.0";
@@ -550,6 +553,7 @@ export declare const SINCE: {
         readonly 'sessions.placeOf': "2.85.0";
         readonly 'tasks.report': "2.99.0";
         readonly 'sessions.tools': "2.192.0";
+        readonly 'messages.withdraw': "2.194.0";
         readonly 'restart.release': "2.110.0";
         readonly 'notices.post': "2.114.0";
         readonly 'notices.end': "2.114.0";

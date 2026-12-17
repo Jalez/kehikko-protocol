@@ -49,6 +49,7 @@ const marks = await askHost('dispositions.get', {}, asking)             // { dis
 | `messages.send` | `agents:message` | `messageSendResult` (2.41.0; names no project — the session token's is used, see [agent messages](agent-messages.md)) |
 | `messages.read` | `agents:message` | `messageReadResult` (2.41.0) |
 | `messages.peek` | `agents:message` | `messagePeekResult` (2.163.0) |
+| `messages.withdraw` | `agents:message` | `messageWithdrawResult` (2.194.0; names no project — the token's; only the module's own notices to that session, not handed yet) |
 | `sessions.tools` | `activity:report` | `sessionsToolsResult` (2.192.0; names no project — each token has its own; send it with `toolReporter`, see [activity](activity.md#tool-calls-21920)) |
 | `messages.notify` | `agents:message` | `messageSendResult` (2.54.0; names no project — the token's, any issuer's; sent to that session only) |
 | `messages.tell` | `agents:message` | `messageSendResult` (2.75.0; names its project; to every session at a place, one a minute per session) |

@@ -10,7 +10,7 @@ import type { SpacesLinkResult, SpacesLinksResult, SpacesStatesResult, SpacesTre
 import type { SpacesSectionsResult } from '../space-sections.js';
 import type { SpacesDescribeResult } from '../space-summary.js';
 import type { SpacesRunsResult } from '../space-runs.js';
-import type { MessagePeekResult, MessageReadResult, MessageSendResult } from '../agent-messages.js';
+import type { MessagePeekResult, MessageWithdrawResult, MessageReadResult, MessageSendResult } from '../agent-messages.js';
 import type { RestartReleaseResult, ServicesFindResult, SessionsPlaceOfResult, TasksReportResult } from '../services.js';
 import type { ServicesCallResult } from '../service-calls.js';
 import type { SessionsToolsResult } from '../tool-reports.js';
@@ -95,6 +95,8 @@ export interface ServerAnswers {
     'tasks.report': TasksReportResult;
     /** 2.192.0. The sessions of a tool-call report the host does not hold. */
     'sessions.tools': SessionsToolsResult;
+    /** 2.194.0. Which of the module's own notices were taken back before the session was handed them. */
+    'messages.withdraw': MessageWithdrawResult;
     /** 2.110.0. What the host did with a held restart released. */
     'restart.release': RestartReleaseResult;
     /** 2.179.0. That the host took what a module's server said moved. */
