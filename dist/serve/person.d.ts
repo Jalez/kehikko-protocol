@@ -29,7 +29,9 @@ export declare const utf8Locale: (platform?: NodeJS.Platform) => string;
  *   runtime is a compiled host rather than Bun or Node, and so does a `bun-node-*` or
  *   `kehikot-bun-*` folder whose `bun` or `node` is this runtime, whatever it is;
  * - `BUN_BE_BUN` and `KEHIKOT_HOST_PATH` are dropped, and so is `KEHIKOT_START_TOKEN` (2.60.0): it
- *   names the module's process, and a module the person starts from a shell here is another one.
+ *   names the module's process, and a module the person starts from a shell here is another one;
+ * - (2.194.1) `BUN_GC_TIMER_DISABLE=1` is dropped: the host sets it for the module's own process. Any
+ *   other value is the person's and stays.
  *
  * - (2.75.0) when none of `LC_ALL`, `LC_CTYPE` and `LANG` names a locale, `LC_CTYPE` is set to UTF-8
  *   (`utf8Locale`), so what the program copies, pastes and prints is UTF-8, as in the person's terminal.

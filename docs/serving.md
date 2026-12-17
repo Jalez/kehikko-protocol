@@ -138,6 +138,8 @@ script it was given.
   a `bun-node-*` or `kehikot-bun-*` folder whose `bun` or `node` is this
   runtime, whatever it is;
 - `BUN_BE_BUN` and `KEHIKOT_HOST_PATH` are dropped;
+- `BUN_GC_TIMER_DISABLE=1`, which the host sets so an idle module sleeps, is
+  dropped (2.194.1); any other value stays;
 - everything else is kept, so whatever the module adds on top (a
   `TERM`, its own variables) it adds to what `personEnv` returns.
 

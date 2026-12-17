@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.194.1 — 2026-12-17
+
+Kind: fix
+
+- **`personEnv` drops `BUN_GC_TIMER_DISABLE=1`.** A host sets it for a module's own process, so an idle module sleeps. It
+  reached what the module starts for the person too: an agent's session, a shell, and every Bun program run in them
+  kept their garbage-collection timer off. Any other value is the person's and stays. `PROTOCOL` is still 2.
+
 ## 2.194.0 — 2026-12-17
 
 Kind: feature
