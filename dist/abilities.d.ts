@@ -24,8 +24,8 @@ export type Opens = keyof typeof OPENS;
  * What a module holds that a restart of it ends (`holds` in a manifest).
  *
  * `live-sessions`: shells or agent conversations running in the module's own process. A host does
- * not restart such a module on its own account — an automatic update waits for its sessions to end
- * — and a press that restarts it says that it ends them.
+ * not restart such a module on its own account while one is busy — it asks what is held now
+ * (`HELD_PATH`, `held.ts`) — and a press that restarts it says that it ends them.
  */
 export declare const HOLDS: {
     readonly 'live-sessions': "Shells or agent sessions running in its own process, which a restart of the module ends.";
