@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.189.0 | 2026-12-17 | Additive. A try view's `paths`: globs over the repository's files that view shows the work of (`TRY_LIMITS.VIEW_PATHS`); `tryPathMatches(glob, file)`. Absent or empty: every change; no match anywhere: every view. |
 | 2.188.0 | 2026-12-16 | Additive. `left` on a space's state row: `paused` (a conversation ended its turn, the work still open) or `stalled`, by `spaceLeftOf`; `SpaceSessionState` gains `stalled`. A turn that ended is never `done`. |
 | 2.187.0 | 2026-12-16 | Additive. A change's detail carries its `commits` (`trackerCommitSchema`: `sha`, `title`, `author?`, `at?`), the newest `LIMITS.TRACKER_COMMITS`, oldest first, `commitsClipped` and `commitCount`; `TRACKER_DETAIL_FIELD_SINCE`. |
 | 2.186.0 | 2026-12-16 | Additive. The host's watch of a door's tools: a listening `GET` with `x-kehikot-tools-watch: 1` and the launch secret is told every `toolsChanged()` call (`TOOLS_WATCH_HEADER`, `TOOLS_WATCH_EVENT`, `MAX_TOOLS_WATCHES`, `toolsWatch`). |
