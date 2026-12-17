@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.196.0 — 2026-12-17
+
+Kind: feature
+
+- **A page says whether a reload would lose anything.** A host that would load a module's page again by itself, for an
+  update, asks first: `kehikot.unsaved` `{ id }` (`unsavedSchema`), answered by `kehikot.unsaved.result`
+  `{ id, unsaved }` (`unsavedResultSchema`). A page answers with `onUnsaved` (`connect`, `hostStore`, `useHost`): `false`
+  when nothing is lost, also because it is kept across a reload (`held`). The client answers `true` itself while a dialog
+  is open. Without `onUnsaved` nothing is answered, and no answer is never read as "nothing": the host then leaves a page
+  the person has used alone. **Additive**; an older page drops the question unread. `PROTOCOL` is still 2.
+
 ## 2.195.0 — 2026-12-17
 
 Kind: feature

@@ -203,6 +203,15 @@ export const MESSAGE = {
      * No answer. See `inbox.ts` and docs/inbox.md.
      */
     INBOX: 'kehikot.inbox',
+    /**
+     * Host → module (2.196.0). "Would a reload of your page lose anything the person has not saved?":
+     * `{ id }`, asked right before the host would load the page again by itself (an automatic update of
+     * the module). Answered by `kehikot.unsaved.result` with the same `id`, or not at all by a page that
+     * does not know; the host then leaves a page the person has used alone. See `unsavedSchema`.
+     */
+    UNSAVED: 'kehikot.unsaved',
+    /** Module → host (2.196.0). The answer to one `kehikot.unsaved`: `{ id, unsaved }`. */
+    UNSAVED_RESULT: 'kehikot.unsaved.result',
 };
 /**
  * 2.70.0. The longest a page asks a host to keep its cover up after `kehikot.ready` with `hold: true`,
@@ -239,6 +248,7 @@ export const HOST_MESSAGES = [
     MESSAGE.FIND,
     MESSAGE.INBOX,
     MESSAGE.DROP,
+    MESSAGE.UNSAVED,
 ];
 /** And what the module says. */
 export const MODULE_MESSAGES = [
@@ -261,6 +271,7 @@ export const MODULE_MESSAGES = [
     MESSAGE.LOADING,
     MESSAGE.DRAG,
     MESSAGE.LANDED,
+    MESSAGE.UNSAVED_RESULT,
 ];
 /**
  * How tall a frame may be asked to be, in pixels, bounded on both sides. `clampHeight` restates

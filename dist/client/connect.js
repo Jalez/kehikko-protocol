@@ -54,6 +54,12 @@ export const GOTO_BACKSTOP_MS = 500;
 export const PRESS_BACKSTOP_MS = 2_000;
 /** What a question asked before any greeting is refused with. The React hook says the same between mounts. */
 export const NOBODY_TO_ASK = 'Nothing has greeted this page, so there is nobody to ask.';
+/** 2.196.0. Whether a dialog is open on the page: something the person is in the middle of, whatever the page says. */
+function dialogOpen() {
+    if (typeof document === 'undefined')
+        return false;
+    return document.querySelector('dialog[open], [role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])') !== null;
+}
 /** 2.70.0. How long after the last header or footer declaration the client says a missing footer, in ms. */
 export const ROWS_ADVICE_AFTER_MS = 1500;
 /**
@@ -575,6 +581,22 @@ export function connect(id, events = {}, options = {}) {
         }
         if (message.type === MESSAGE.INBOX) {
             events.onInbox?.({ kind: message.kind, rev: message.rev, next: message.next ?? null });
+            return;
+        }
+        if (message.type === MESSAGE.UNSAVED) {
+            if (!events.onUnsaved)
+                return;
+            const say = (unsaved) => send({ type: MESSAGE.UNSAVED_RESULT, id: message.id, unsaved });
+            try {
+                const said = dialogOpen() || events.onUnsaved();
+                if (said instanceof Promise)
+                    said.then((unsaved) => say(unsaved !== false || dialogOpen()), () => say(true));
+                else
+                    say(said !== false);
+            }
+            catch {
+                say(true);
+            }
             return;
         }
         if (message.type === MESSAGE.FIND) {

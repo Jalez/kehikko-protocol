@@ -4690,6 +4690,44 @@ export declare const dropSchema: z.ZodObject<{
 }>;
 export type DropMessage = z.infer<typeof dropSchema>;
 /**
+ * Host → module (2.196.0). Whether a reload of the page would lose anything. Asked at the moment it
+ * matters and never kept: what a page said a minute ago is not what it holds now.
+ */
+export declare const unsavedSchema: z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.unsaved">;
+    protocol: z.ZodNumber;
+    id: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.unsaved";
+    id: string;
+    protocol: number;
+}, {
+    type: "kehikot.unsaved";
+    id: string;
+    protocol: number;
+}>;
+export type UnsavedMessage = z.infer<typeof unsavedSchema>;
+/**
+ * Module → host (2.196.0). `unsaved: true` when a reload would lose something the person typed, chose
+ * or has half done (an open dialog counts); `false` when it would not, because there is nothing or
+ * because the page keeps it across a reload (`held`). A page that cannot tell sends nothing: no answer
+ * is never read as `false`.
+ */
+export declare const unsavedResultSchema: z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.unsaved.result">;
+    id: z.ZodString;
+    unsaved: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.unsaved.result";
+    id: string;
+    unsaved: boolean;
+}, {
+    type: "kehikot.unsaved.result";
+    id: string;
+    unsaved: boolean;
+}>;
+export type UnsavedResultMessage = z.infer<typeof unsavedResultSchema>;
+/**
  * Every message a host sends. A plain union, not a `discriminatedUnion`, because `responseSchema`
  * is itself a union on a different key and cannot be an option of one.
  */
@@ -7046,6 +7084,18 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         kind?: "file" | "folder" | undefined;
     };
     protocol: number;
+}>, z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.unsaved">;
+    protocol: z.ZodNumber;
+    id: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.unsaved";
+    id: string;
+    protocol: number;
+}, {
+    type: "kehikot.unsaved";
+    id: string;
+    protocol: number;
 }>]>;
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
@@ -9038,6 +9088,18 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
     protocol: number;
     landed: "question" | "conversation" | "none";
     why?: string | undefined;
+}>, z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.unsaved.result">;
+    id: z.ZodString;
+    unsaved: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.unsaved.result";
+    id: string;
+    unsaved: boolean;
+}, {
+    type: "kehikot.unsaved.result";
+    id: string;
+    unsaved: boolean;
 }>]>;
 export type ModuleMessage = z.infer<typeof moduleMessageSchema>;
 export type WireMessage = HostMessage | ModuleMessage;

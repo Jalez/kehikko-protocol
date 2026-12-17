@@ -419,6 +419,8 @@ export const WIRE_SINCE = {
   'ready.label': '2.84.0',
   'opened.go': '2.120.0',
   'kehikot.landed': '2.120.0',
+  'kehikot.unsaved': '2.196.0',
+  'kehikot.unsaved.result': '2.196.0',
 } as const
 export type WirePiece = keyof typeof WIRE_SINCE
 

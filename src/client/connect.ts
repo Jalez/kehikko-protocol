@@ -278,6 +278,21 @@ export interface HostEvents {
    * page heard itself (`fileDrag.read` in its own `drop` handler) never arrives here as well.
    */
   onDrop?: (drop: { file: FileDrag; at: PagePoint }) => void
+  /**
+   * 2.196.0. The host would load this page again by itself (an update of the module) and asks whether
+   * that loses anything: `true` for text typed and not saved or anything half done that is not kept
+   * across a reload, `false` for nothing. `() => false` is right for a page that takes no input, or
+   * keeps all of it (`held`). Give it only when the page can tell: without it nothing is answered, and
+   * the host does not reload a page the person has used. An open dialog is answered `true` by the
+   * client itself, without asking; a listener that throws or rejects counts as `true`.
+   */
+  onUnsaved?: () => boolean | Promise<boolean>
+}
+
+/** 2.196.0. Whether a dialog is open on the page: something the person is in the middle of, whatever the page says. */
+function dialogOpen(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.querySelector('dialog[open], [role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden])') !== null
 }
 
 /**
@@ -959,6 +974,19 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
 
     if (message.type === MESSAGE.INBOX) {
       events.onInbox?.({ kind: message.kind, rev: message.rev, next: message.next ?? null })
+      return
+    }
+
+    if (message.type === MESSAGE.UNSAVED) {
+      if (!events.onUnsaved) return
+      const say = (unsaved: boolean) => send({ type: MESSAGE.UNSAVED_RESULT, id: message.id, unsaved })
+      try {
+        const said = dialogOpen() || events.onUnsaved()
+        if (said instanceof Promise) said.then((unsaved) => say(unsaved !== false || dialogOpen()), () => say(true))
+        else say(said !== false)
+      } catch {
+        say(true)
+      }
       return
     }
 

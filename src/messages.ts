@@ -747,6 +747,30 @@ export const dropSchema = z.object({
 export type DropMessage = z.infer<typeof dropSchema>
 
 /**
+ * Host → module (2.196.0). Whether a reload of the page would lose anything. Asked at the moment it
+ * matters and never kept: what a page said a minute ago is not what it holds now.
+ */
+export const unsavedSchema = z.object({
+  type: messageType(MESSAGE.UNSAVED),
+  protocol: z.number().int().min(1),
+  id: correlation,
+})
+export type UnsavedMessage = z.infer<typeof unsavedSchema>
+
+/**
+ * Module → host (2.196.0). `unsaved: true` when a reload would lose something the person typed, chose
+ * or has half done (an open dialog counts); `false` when it would not, because there is nothing or
+ * because the page keeps it across a reload (`held`). A page that cannot tell sends nothing: no answer
+ * is never read as `false`.
+ */
+export const unsavedResultSchema = z.object({
+  type: messageType(MESSAGE.UNSAVED_RESULT),
+  id: correlation,
+  unsaved: z.boolean(),
+})
+export type UnsavedResultMessage = z.infer<typeof unsavedResultSchema>
+
+/**
  * Every message a host sends. A plain union, not a `discriminatedUnion`, because `responseSchema`
  * is itself a union on a different key and cannot be an option of one.
  */
@@ -765,6 +789,7 @@ export const hostMessageSchema = z.union([
   findSchema,
   inboxMessageSchema,
   dropSchema,
+  unsavedSchema,
 ])
 export type HostMessage = z.infer<typeof hostMessageSchema>
 
@@ -788,6 +813,7 @@ export const moduleMessageSchema = z.union([
   loadingSchema,
   dragSchema,
   landedSchema,
+  unsavedResultSchema,
 ])
 export type ModuleMessage = z.infer<typeof moduleMessageSchema>
 
