@@ -233,13 +233,13 @@ export declare const checkoutRemoveResult: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     why: string;
     outcome: "gone" | "kept" | "removed";
-    branchDeleted: boolean;
     bytes: number | null;
+    branchDeleted: boolean;
 }, {
     outcome: "gone" | "kept" | "removed";
     why?: string | undefined;
-    branchDeleted?: boolean | undefined;
     bytes?: number | null | undefined;
+    branchDeleted?: boolean | undefined;
 }>;
 export type CheckoutRemoveResult = z.infer<typeof checkoutRemoveResult>;
 /** What another module's server posts to a keeper's `sizes` (`vouchCaller`): one project's folder. */
@@ -264,8 +264,8 @@ export declare const checkoutSizeSchema: z.ZodObject<{
     branch: string | null;
     space: string[] | null;
     folder: string;
-    spaceName: string;
     bytes: number | null;
+    spaceName: string;
     measuredAt: number | null;
 }, {
     branch: string | null;
@@ -289,8 +289,8 @@ export declare const checkoutSizesResult: z.ZodObject<{
         branch: string | null;
         space: string[] | null;
         folder: string;
-        spaceName: string;
         bytes: number | null;
+        spaceName: string;
         measuredAt: number | null;
     }, {
         branch: string | null;
@@ -305,8 +305,8 @@ export declare const checkoutSizesResult: z.ZodObject<{
         branch: string | null;
         space: string[] | null;
         folder: string;
-        spaceName: string;
         bytes: number | null;
+        spaceName: string;
         measuredAt: number | null;
     }[];
 }, {

@@ -18,7 +18,7 @@ import { DISPOSITIONS } from './context.js'
 import { filterChoiceSchema } from './filters.js'
 import { LOCATION_INTENTS, codeLocationSchema } from './location.js'
 import { passageSchema } from './passage.js'
-import { TRACKER_DETAILS, trackerColumnsResult, trackerImageResult, trackerReadingResult, trackerRefreshResult } from './tracker.js'
+import { TRACKER_DETAILS, trackerArchiveId, trackerColumnsResult, trackerImageResult, trackerReadingResult, trackerRefreshResult, trackerShotsOpenResult, trackerShotsResult } from './tracker.js'
 import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
@@ -430,6 +430,10 @@ export const METHODS = {
   'inbox.adoptMany': 'inbox:person',
   /** Several refs no longer tracked, as one act with one Undo (2.172.0). */
   'inbox.untrackMany': 'inbox:person',
+  /* 2.191.0: after the others, as `ANSWERS_MORE_METHODS` says. */
+  'tracker.shots': 'trackers:read',
+  'tracker.shotsOpen': 'trackers:read',
+  'tracker.shot': 'trackers:read',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -449,6 +453,9 @@ const epic = z.string().regex(EPIC_SLUG, 'an epic slug is lowercase letters, dig
 export const REPORTED_STAGES = ['working', 'in-review', 'blocked'] as const
 export type ReportedStage = (typeof REPORTED_STAGES)[number]
 
+
+/** One CI run of one change, as the `tracker.shots` methods are asked about it: a check's own `url`. */
+const trackerRun = { ref, run: z.string().url().max(LIMITS.URL) }
 
 /**
  * Which refs a tracker call is about: exactly one of these. `refs`: these, by spelling, up to `TRACKER_ASK`;
@@ -726,6 +733,23 @@ export const methodParams = {
    * `declined` with a reason (`trackerImageResult`). A page never loads an image address itself.
    */
   'tracker.image': z.object({ ref, url: z.string().url().max(LIMITS.URL) }),
+  /**
+   * The archives one CI run of a change kept, each with its size (2.191.0; `trackerShotsResult`). `run` is the `url` of
+   * one of that change's own `checks`; any other is `declined` as `host`. One read of the tracker, on the person's
+   * press: nothing lists them before.
+   */
+  'tracker.shots': z.object(trackerRun),
+  /**
+   * Download one archive and say which pictures are in it (2.191.0; `trackerShotsOpenResult`), on a press of its own.
+   * `most` is the size the person was shown: the host counts the bytes as they arrive and stops past it. One the host
+   * already holds is not downloaded again. It may take a while: pass `within: TRACKER_SHOTS_WITHIN_MS`.
+   */
+  'tracker.shotsOpen': z.object({ ...trackerRun, archive: trackerArchiveId, most: z.number().int().min(1).max(LIMITS.TRACKER_SHOTS_BYTES) }),
+  /**
+   * One picture of an archive that was opened, by its number (2.191.0), answered as `tracker.image` is. It downloads
+   * nothing: an archive the host no longer holds is `declined` as `unreadable`, and the module opens it again.
+   */
+  'tracker.shot': z.object({ ...trackerRun, archive: trackerArchiveId, n: z.number().int().min(0).max(LIMITS.TRACKER_SHOTS - 1) }),
   /**
    * This module's own material changed, for this epic or, with no epic, for no one epic in particular. The host
    * tells every container in the project through `context.content`, the caller's included. Whose material and
@@ -1175,6 +1199,9 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'tracker.refresh': trackerRefreshResult,
   'tracker.columns': trackerColumnsResult,
   'tracker.image': trackerImageResult,
+  'tracker.shots': trackerShotsResult,
+  'tracker.shotsOpen': trackerShotsOpenResult,
+  'tracker.shot': trackerImageResult,
   'parts.set': partsSetResult,
   'activity.set': activitySetResult,
   'location.set': locationSetResult,

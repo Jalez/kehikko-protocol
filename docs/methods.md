@@ -338,6 +338,9 @@ and a module that declares none gets none of the methods below.
 | `tracker.refresh` | `trackers:refresh` |
 | `tracker.columns` | `trackers:read` |
 | `tracker.image` | `trackers:read` |
+| `tracker.shots` | `trackers:read` |
+| `tracker.shotsOpen` | `trackers:read` |
+| `tracker.shot` | `trackers:read` |
 | `content.changed` | `content:report` |
 | `parts.set` | `parts:set` |
 | `activity.set` | `activity:report` |
@@ -1253,6 +1256,37 @@ image's address as written there). The host fetches only an address on that
 item's tracker or its known upload hosts, only `TRACKER_IMAGE_TYPES` (never SVG),
 at most `LIMITS.TRACKER_IMAGE_BYTES`. A page never loads an image address itself
 and never holds a credential. Filed under `trackers:read`. (2.101.0)
+
+#### `methodParams.tracker.shots`, `tracker.shotsOpen` and `tracker.shot`
+
+The pictures a change's CI took (2.191.0). A run keeps them in archives a reading
+does not list, so each step is asked on the person's press, and a host does nothing
+for them before it: no listing with a detail, no read ahead, no timer.
+
+1. `tracker.shots` `{ ref, run }` lists the run's archives (`trackerShotsResult`), each
+   with its size. `run` is the `url` of one of that change's own `checks`. The tracker
+   does not say which archives hold pictures, so all are listed.
+2. `tracker.shotsOpen` `{ ref, run, archive, most }` downloads one and lists its pictures
+   (`trackerShotsOpenResult`). The size is said to the person BEFORE this, and the press
+   that agrees to it is this call: `most` is what they were shown. One marked `held` is
+   already on this computer and can be opened at once. Pass
+   `within: TRACKER_SHOTS_WITHIN_MS`.
+3. `tracker.shot` `{ ref, run, archive, n }` hands over one picture, answered as
+   `tracker.image` is. It never downloads: `unreadable` after an archive was opened may
+   mean the host dropped it, and opening it again is the way back.
+
+What a host holds to, since an archive is a file a stranger's branch made:
+
+- `ref` and `run` are judged against its own reading, never taken from the page: a run
+  that is not one of that change's checks is `host`, and nothing is asked of the tracker.
+- The bytes are counted as they arrive, against `most` and `LIMITS.TRACKER_SHOTS_BYTES`;
+  the size the tracker listed is not relied on. Unpacking stops at
+  `LIMITS.TRACKER_SHOTS_UNPACKED` and `LIMITS.TRACKER_SHOTS_ENTRIES`, whatever the archive
+  says of itself.
+- A picture is one by its first bytes (`TRACKER_SHOT_TYPES`; never SVG), not by its name.
+- A name in the archive is never a path. Its last part is the picture's `label`, text a
+  page draws as text; a picture is found by its number.
+- What is kept is kept per commit in the host's machine directory, bounded in size.
 
 #### `methodParams.content.changed`
 

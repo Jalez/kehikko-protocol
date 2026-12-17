@@ -230,6 +230,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.191.0 | 2026-12-17 | Additive. `tracker.shots`, `tracker.shotsOpen` and `tracker.shot`: the pictures a change's CI took, listed by archive with their sizes, downloaded and shown only on a press (`TRACKER_SHOT_TYPES`, `TRACKER_SHOTS_REFUSALS`, `LIMITS.TRACKER_SHOTS_BYTES`). |
 | 2.190.0 | 2026-12-17 | Additive. `checklist.holder` gains `forRef` (`read`, `answer`): the person's standing checklist for a ref and their own answer to a line, from another module's page (`checklistForRef`, `checklistAnswerParams`, `CHECKLIST_STATES`). See [services](docs/services.md). |
 | 2.189.0 | 2026-12-17 | Additive. A try view's `paths`: globs over the repository's files that view shows the work of (`TRY_LIMITS.VIEW_PATHS`); `tryPathMatches(glob, file)`. Absent or empty: every change; no match anywhere: every view. |
 | 2.188.0 | 2026-12-16 | Additive. `left` on a space's state row: `paused` (a conversation ended its turn, the work still open) or `stalled`, by `spaceLeftOf`; `SpaceSessionState` gains `stalled`. A turn that ended is never `done`. |

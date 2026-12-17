@@ -2962,6 +2962,178 @@ export declare const trackerImageResult: z.ZodDiscriminatedUnion<"outcome", [z.Z
     outcome: "declined";
 }>]>;
 export type TrackerImage = z.infer<typeof trackerImageResult>;
+/**
+ * 2.191.0. The pictures a change's CI took, which a run keeps in archives (a GitHub Actions artifact): listed with
+ * `tracker.shots`, one archive downloaded with `tracker.shotsOpen`, one picture handed over with `tracker.shot`. Each is
+ * asked on the person's press and the host does nothing for them before it: no listing with a detail, no timer.
+ * Design notes: docs/methods.md.
+ */
+/** The image types a host takes out of an archive, judged by their first bytes and never by a name. Never SVG. */
+export declare const TRACKER_SHOT_TYPES: readonly ["image/png", "image/jpeg", "image/gif", "image/webp"];
+export type TrackerShotType = (typeof TRACKER_SHOT_TYPES)[number];
+/**
+ * Why there are no pictures. `host`: the run is not one of that change's own checks, so nothing was asked of the
+ * tracker. `size`: the archive is over what was agreed (`most`) or a limit. `unreadable`: the tracker would not give
+ * it (no sign-in, gone, offline), or it is no archive. `expired`: the tracker no longer keeps it. `none`: it holds no
+ * picture. `unsupported`: the host does not read this tracker's archives. A word from a newer host reads `unreadable`.
+ */
+export declare const TRACKER_SHOTS_REFUSALS: readonly ["host", "size", "unreadable", "expired", "none", "unsupported"];
+export type TrackerShotsRefusal = (typeof TRACKER_SHOTS_REFUSALS)[number];
+/** An archive as the tracker names it: the host's to spell, opaque to a module, and safe in an address. */
+export declare const trackerArchiveId: z.ZodString;
+/** One archive of a run: its name is text; `bytes` is its size as it would be sent, to say before anything is downloaded. */
+export declare const trackerShotArchiveSchema: z.ZodObject<{
+    id: z.ZodString;
+    name: z.ZodString;
+    bytes: z.ZodNumber;
+    /** The host has it already: opening it downloads nothing. */
+    held: z.ZodDefault<z.ZodBoolean>;
+    /** When the tracker drops it, when it said. */
+    expiresAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    id: string;
+    held: boolean;
+    bytes: number;
+    expiresAt?: string | undefined;
+}, {
+    name: string;
+    id: string;
+    bytes: number;
+    held?: boolean | undefined;
+    expiresAt?: unknown;
+}>;
+export type TrackerShotArchive = z.infer<typeof trackerShotArchiveSchema>;
+/** What `tracker.shots` answers (2.191.0): a run's archives, pictures or not, for the tracker does not say which hold any. */
+export declare const trackerShotsResult: z.ZodDiscriminatedUnion<"outcome", [z.ZodObject<{
+    outcome: z.ZodLiteral<"listed">;
+    archives: z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+        bytes: z.ZodNumber;
+        /** The host has it already: opening it downloads nothing. */
+        held: z.ZodDefault<z.ZodBoolean>;
+        /** When the tracker drops it, when it said. */
+        expiresAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        id: string;
+        held: boolean;
+        bytes: number;
+        expiresAt?: string | undefined;
+    }, {
+        name: string;
+        id: string;
+        bytes: number;
+        held?: boolean | undefined;
+        expiresAt?: unknown;
+    }>, "many">;
+    /** The run has more archives than these. */
+    clipped: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    outcome: "listed";
+    archives: {
+        name: string;
+        id: string;
+        held: boolean;
+        bytes: number;
+        expiresAt?: string | undefined;
+    }[];
+    clipped: boolean;
+}, {
+    outcome: "listed";
+    archives: {
+        name: string;
+        id: string;
+        bytes: number;
+        held?: boolean | undefined;
+        expiresAt?: unknown;
+    }[];
+    clipped?: boolean | undefined;
+}>, z.ZodObject<{
+    outcome: z.ZodLiteral<"declined">;
+    why: z.ZodCatch<z.ZodEnum<["host", "size", "unreadable", "expired", "none", "unsupported"]>>;
+}, "strip", z.ZodTypeAny, {
+    why: "host" | "none" | "expired" | "size" | "unreadable" | "unsupported";
+    outcome: "declined";
+}, {
+    outcome: "declined";
+    why?: unknown;
+}>]>;
+export type TrackerShots = z.infer<typeof trackerShotsResult>;
+/**
+ * One picture of an opened archive: `n` is what `tracker.shot` is asked with. `label` is the last part of the name it
+ * had in the archive, as text for a person (`idle-dark-280.png`): never a path, and nothing is found by it.
+ */
+export declare const trackerShotSchema: z.ZodObject<{
+    n: z.ZodNumber;
+    label: z.ZodString;
+    mime: z.ZodEnum<["image/png", "image/jpeg", "image/gif", "image/webp"]>;
+    bytes: z.ZodNumber;
+}, "strip", z.ZodTypeAny, {
+    label: string;
+    mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+    bytes: number;
+    n: number;
+}, {
+    label: string;
+    mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+    bytes: number;
+    n: number;
+}>;
+export type TrackerShot = z.infer<typeof trackerShotSchema>;
+/** What `tracker.shotsOpen` answers (2.191.0): the archive's pictures, in the archive's order, without their bytes. */
+export declare const trackerShotsOpenResult: z.ZodDiscriminatedUnion<"outcome", [z.ZodObject<{
+    outcome: z.ZodLiteral<"opened">;
+    pictures: z.ZodArray<z.ZodObject<{
+        n: z.ZodNumber;
+        label: z.ZodString;
+        mime: z.ZodEnum<["image/png", "image/jpeg", "image/gif", "image/webp"]>;
+        bytes: z.ZodNumber;
+    }, "strip", z.ZodTypeAny, {
+        label: string;
+        mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+        bytes: number;
+        n: number;
+    }, {
+        label: string;
+        mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+        bytes: number;
+        n: number;
+    }>, "many">;
+    /** The archive holds more than was taken out of it: past a limit, or a picture too large to show. */
+    clipped: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    outcome: "opened";
+    clipped: boolean;
+    pictures: {
+        label: string;
+        mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+        bytes: number;
+        n: number;
+    }[];
+}, {
+    outcome: "opened";
+    pictures: {
+        label: string;
+        mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+        bytes: number;
+        n: number;
+    }[];
+    clipped?: boolean | undefined;
+}>, z.ZodObject<{
+    outcome: z.ZodLiteral<"declined">;
+    why: z.ZodCatch<z.ZodEnum<["host", "size", "unreadable", "expired", "none", "unsupported"]>>;
+}, "strip", z.ZodTypeAny, {
+    why: "host" | "none" | "expired" | "size" | "unreadable" | "unsupported";
+    outcome: "declined";
+}, {
+    outcome: "declined";
+    why?: unknown;
+}>]>;
+export type TrackerShotsOpen = z.infer<typeof trackerShotsOpenResult>;
+/** How long to wait for a `tracker.shotsOpen` to answer: it downloads an archive. Pass it as `within`. (2.191.0) */
+export declare const TRACKER_SHOTS_WITHIN_MS = 120000;
 /** How long to wait for a `tracker.refresh` to answer. A read of a few hundred refs over two trackers. */
 export declare const TRACKER_REFRESH_WITHIN_MS = 90000;
 /**

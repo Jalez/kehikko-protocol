@@ -11,6 +11,18 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.191.0 — 2026-12-17
+
+Kind: feature
+
+- **The pictures a change's CI took.** Three methods under `trackers:read`, each for a press: `tracker.shots`
+  `{ ref, run }` lists the archives of one of the change's own CI runs with their sizes (`trackerShotsResult`);
+  `tracker.shotsOpen` `{ ref, run, archive, most }` downloads one, at most the bytes the person agreed to, and lists its
+  pictures (`trackerShotsOpenResult`; `TRACKER_SHOTS_WITHIN_MS`); `tracker.shot` `{ ref, run, archive, n }` hands over
+  one, answered as `tracker.image` is. Raster images only (`TRACKER_SHOT_TYPES`), bounded by `LIMITS.TRACKER_SHOTS_BYTES`,
+  `TRACKER_SHOTS_UNPACKED`, `TRACKER_SHOTS_ENTRIES`, `TRACKER_SHOTS` and `TRACKER_SHOT_ARCHIVES`; `TRACKER_SHOTS_REFUSALS`
+  says why not. **Additive**; `PROTOCOL` is still 2. See docs/methods.md.
+
 ## 2.190.0 — 2026-12-17
 
 Kind: feature
