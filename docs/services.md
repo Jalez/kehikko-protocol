@@ -170,6 +170,24 @@ needs to know which module that is. `review.drafts`'s `send` is such a route.
   answers `checklistListsJson` (no `checklist`) or `checklistJson` (with one); read either with
   `checklistJsonIn(shape, text)`. A consumer asks for JSON only when `holderTakesJson(descriptor)`.
 
+### The person's standing checklist, from another module's page (2.190.0)
+
+`checklist.holder` gains `forRef: { read, answer }`, two routes on the provider's own origin, for a module
+whose page shows one change and lets the person go through their checklist beside it.
+
+- `GET <read>?project=<abs>&ref=<ref>&type=<issue|mr|pr>` answers `checklistForRef`: the ONE standing
+  checklist the person chose for that type, each line as it stands for the ref, `working` and `blocked`
+  included. `standing` is null when none is chosen; `why` says so and how to make one, in the provider's words.
+- `POST <answer>` with `checklistAnswerParams` answers `checklistForRef` as it is afterwards.
+
+**Who answered is judged by where the call came in, never by a field.** The holder records the answer as the
+person's, pressed in the module `vouchCaller` proved, and takes it nowhere else: not at its MCP door, not from
+a page. `vouchCaller` proves the module, not the person, so the consumer does its half: its server posts an
+answer only from a route held to its own page's ticket, and it has no tool that reaches that route.
+
+Re-read when the ref shown changes and when `context.content` says the provider moved (`contentStamp` with the
+id `services.find` answered as the source); never on a timer.
+
 ### A skill that needs a service (2.85.0)
 
 A skill's `needs` takes `{ service: '<name>' }`: met by a module on the kehikko whose manifest provides

@@ -522,6 +522,27 @@ export declare const checklistHolderSchema: z.ZodObject<{
      * (`checklistListsJson`, `checklistJson`; read with `checklistJsonIn`). Absent: the print only.
      */
     formats: z.ZodOptional<z.ZodArray<z.ZodEnum<["json"]>, "many">>;
+    /**
+     * 2.190.0. The two routes another module's PAGE works the person's standing checklist through, for one
+     * ref (`fetchService`). Absent: the holder has none, and a consumer shows nothing.
+     *
+     * - `read`: `GET <read>?project=<abs>&ref=<ref>&type=<issue|mr|pr>` answers `checklistForRef`. Read-only.
+     * - `answer`: `POST` `checklistAnswerParams` answers `checklistForRef` as it is afterwards. The answer is
+     *   recorded as the PERSON's, so a holder takes it only from another module's server (`vouchCaller`),
+     *   never at its MCP door, and records which module it was pressed in from that proof: no field of the
+     *   body says who answers. `vouchCaller` proves the module and not the person, so a consumer posts it
+     *   only for a press on its own page (its ticket), and offers no tool that does.
+     */
+    forRef: z.ZodOptional<z.ZodObject<{
+        read: z.ZodEffects<z.ZodString, string, string>;
+        answer: z.ZodEffects<z.ZodString, string, string>;
+    }, "strip", z.ZodTypeAny, {
+        answer: string;
+        read: string;
+    }, {
+        answer: string;
+        read: string;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     tools: {
@@ -532,6 +553,10 @@ export declare const checklistHolderSchema: z.ZodObject<{
         check: string;
     };
     formats?: "json"[] | undefined;
+    forRef?: {
+        answer: string;
+        read: string;
+    } | undefined;
 }, {
     name: string;
     tools: {
@@ -542,6 +567,10 @@ export declare const checklistHolderSchema: z.ZodObject<{
         check: string;
     };
     formats?: "json"[] | undefined;
+    forRef?: {
+        answer: string;
+        read: string;
+    } | undefined;
 }>;
 export type ChecklistHolder = z.infer<typeof checklistHolderSchema>;
 /** What `format: 'json'` asks a `checklist.holder`'s `list` tool for (2.85.0). */
@@ -652,6 +681,127 @@ export declare const checklistListsJson: z.ZodObject<{
     }[];
 }>;
 export type ChecklistListsJson = z.infer<typeof checklistListsJson>;
+/** What a checklist line may be answered with (2.190.0). `working` and `blocked` are no answer yet, and said as what they are. */
+export declare const CHECKLIST_STATES: readonly ["working", "passed", "failed", "na", "blocked"];
+export type ChecklistState = (typeof CHECKLIST_STATES)[number];
+/** The kinds of item a ref may be, as `checklist.holder`'s `forRef` routes are told (2.190.0). */
+export declare const CHECKLIST_REF_TYPES: readonly ["issue", "mr", "pr"];
+/**
+ * What `forRef.read` answers (2.190.0): the ONE standing checklist the person chose for this ref's type,
+ * each line as it stands for the ref. `standing` null: there is none, and `why` says so and how the person
+ * makes or chooses one, in the holder's words. A consumer never offers a list of its own.
+ */
+export declare const checklistForRef: z.ZodObject<{
+    ref: z.ZodString;
+    standing: z.ZodNullable<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+        items: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            text: z.ZodString;
+            byPerson: z.ZodDefault<z.ZodBoolean>;
+            by: z.ZodOptional<z.ZodString>;
+            note: z.ZodOptional<z.ZodString>;
+        } & {
+            state: z.ZodNullable<z.ZodEnum<["working", "passed", "failed", "na", "blocked"]>>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            byPerson: boolean;
+            by?: string | undefined;
+            note?: string | undefined;
+        }, {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            by?: string | undefined;
+            note?: string | undefined;
+            byPerson?: boolean | undefined;
+        }>, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        id: string;
+        items: {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            byPerson: boolean;
+            by?: string | undefined;
+            note?: string | undefined;
+        }[];
+    }, {
+        name: string;
+        id: string;
+        items?: {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            by?: string | undefined;
+            note?: string | undefined;
+            byPerson?: boolean | undefined;
+        }[] | undefined;
+    }>>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    ref: string;
+    standing: {
+        name: string;
+        id: string;
+        items: {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            byPerson: boolean;
+            by?: string | undefined;
+            note?: string | undefined;
+        }[];
+    } | null;
+}, {
+    ref: string;
+    standing: {
+        name: string;
+        id: string;
+        items?: {
+            id: string;
+            text: string;
+            state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+            by?: string | undefined;
+            note?: string | undefined;
+            byPerson?: boolean | undefined;
+        }[] | undefined;
+    } | null;
+    why?: string | undefined;
+}>;
+export type ChecklistForRef = z.infer<typeof checklistForRef>;
+/** What `forRef.answer` is posted (2.190.0): one line of one list for one ref. `state` null takes the answer back. */
+export declare const checklistAnswerParams: z.ZodObject<{
+    project: z.ZodString;
+    ref: z.ZodString;
+    type: z.ZodOptional<z.ZodEnum<["issue", "mr", "pr"]>>;
+    checklist: z.ZodString;
+    item: z.ZodString;
+    state: z.ZodNullable<z.ZodEnum<["working", "passed", "failed", "na", "blocked"]>>;
+    note: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    ref: string;
+    item: string;
+    project: string;
+    state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+    checklist: string;
+    type?: "issue" | "mr" | "pr" | undefined;
+    note?: string | undefined;
+}, {
+    ref: string;
+    item: string;
+    project: string;
+    state: "working" | "failed" | "passed" | "na" | "blocked" | null;
+    checklist: string;
+    type?: "issue" | "mr" | "pr" | undefined;
+    note?: string | undefined;
+}>;
+export type ChecklistAnswerParams = z.infer<typeof checklistAnswerParams>;
 /** Whether a holder's `list` answers JSON when asked (`formats` has `json`). */
 export declare const holderTakesJson: (holder: Pick<ChecklistHolder, "formats">) => boolean;
 /** A `format: 'json'` answer read with one of the two shapes; null when it is not JSON or does not parse. */
@@ -2250,6 +2400,27 @@ export declare const SERVICES: {
              * (`checklistListsJson`, `checklistJson`; read with `checklistJsonIn`). Absent: the print only.
              */
             formats: z.ZodOptional<z.ZodArray<z.ZodEnum<["json"]>, "many">>;
+            /**
+             * 2.190.0. The two routes another module's PAGE works the person's standing checklist through, for one
+             * ref (`fetchService`). Absent: the holder has none, and a consumer shows nothing.
+             *
+             * - `read`: `GET <read>?project=<abs>&ref=<ref>&type=<issue|mr|pr>` answers `checklistForRef`. Read-only.
+             * - `answer`: `POST` `checklistAnswerParams` answers `checklistForRef` as it is afterwards. The answer is
+             *   recorded as the PERSON's, so a holder takes it only from another module's server (`vouchCaller`),
+             *   never at its MCP door, and records which module it was pressed in from that proof: no field of the
+             *   body says who answers. `vouchCaller` proves the module and not the person, so a consumer posts it
+             *   only for a press on its own page (its ticket), and offers no tool that does.
+             */
+            forRef: z.ZodOptional<z.ZodObject<{
+                read: z.ZodEffects<z.ZodString, string, string>;
+                answer: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                answer: string;
+                read: string;
+            }, {
+                answer: string;
+                read: string;
+            }>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
             tools: {
@@ -2260,6 +2431,10 @@ export declare const SERVICES: {
                 check: string;
             };
             formats?: "json"[] | undefined;
+            forRef?: {
+                answer: string;
+                read: string;
+            } | undefined;
         }, {
             name: string;
             tools: {
@@ -2270,6 +2445,10 @@ export declare const SERVICES: {
                 check: string;
             };
             formats?: "json"[] | undefined;
+            forRef?: {
+                answer: string;
+                read: string;
+            } | undefined;
         }>;
     };
     readonly 'work.status': {

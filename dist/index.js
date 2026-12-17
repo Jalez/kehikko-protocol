@@ -93,7 +93,7 @@ AGENT_SETUP, AGENT_CLI, agentSetupSchema,
 /* 2.88.0 */
 HOST_CALLER, HOST_PASS_PATH, CONVERSATIONS_FINDER, AGENT_TASKS, conversationsFinderSchema, conversationsFindParams, conversationCandidateSchema, conversationsFindResult, candidatesIn, conversationsBringParams, conversationsBringResult, sameConversationPlace, SERVICE_SESSION, agentTasksSchema, AGENT_TASK_BRIEF_MAX, agentTaskStartParams, agentTaskStartResult, agentTaskView, AGENT_TASK_ANSWER_MS, agentTaskStopParams, agentTaskStopResult, AGENT_TASK_STOP_OUTCOMES, tasksStop, tasksReportParams, tasksReportResult, restartToken, workHoldParams, workHoldResult, restartReleaseParams, restartReleaseResult, 
 /* 2.85.0 */
-PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueTargetSchema, cueTargetsSchema, ownedFolderSchema, moduleFoldersSchema, foldersOwned, CHECKLIST_JSON, checklistItemJson, checklistJson, checklistListsJson, holderTakesJson, checklistJsonIn, sessionsPlaceOfParams, sessionsPlaceOfResult, 
+PAGE_VIEWER, CUE_TARGETS, MODULE_FOLDERS, KEHIKOT_FOLDER, pageViewerSchema, cueTargetSchema, cueTargetsSchema, ownedFolderSchema, moduleFoldersSchema, foldersOwned, CHECKLIST_JSON, checklistItemJson, checklistJson, checklistListsJson, holderTakesJson, checklistJsonIn, CHECKLIST_STATES, CHECKLIST_REF_TYPES, checklistForRef, checklistAnswerParams, sessionsPlaceOfParams, sessionsPlaceOfResult, 
 /* 2.144.0: the space a session is filed under, at any depth. */
 placeOfSpace, 
 /* 2.86.0 */
