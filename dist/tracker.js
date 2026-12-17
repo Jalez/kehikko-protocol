@@ -620,6 +620,66 @@ export const trackerImageResult = /*#__PURE__*/ z.discriminatedUnion('outcome', 
     }),
     /*#__PURE__*/ z.object({ outcome: /*#__PURE__*/ z.literal('declined'), why: /*#__PURE__*/ z.enum(TRACKER_IMAGE_REFUSALS) }),
 ]);
+/**
+ * 2.191.0. The pictures a change's CI took, which a run keeps in archives (a GitHub Actions artifact): listed with
+ * `tracker.shots`, one archive downloaded with `tracker.shotsOpen`, one picture handed over with `tracker.shot`. Each is
+ * asked on the person's press and the host does nothing for them before it: no listing with a detail, no timer.
+ * Design notes: docs/methods.md.
+ */
+/** The image types a host takes out of an archive, judged by their first bytes and never by a name. Never SVG. */
+export const TRACKER_SHOT_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+/**
+ * Why there are no pictures. `host`: the run is not one of that change's own checks, so nothing was asked of the
+ * tracker. `size`: the archive is over what was agreed (`most`) or a limit. `unreadable`: the tracker would not give
+ * it (no sign-in, gone, offline), or it is no archive. `expired`: the tracker no longer keeps it. `none`: it holds no
+ * picture. `unsupported`: the host does not read this tracker's archives. A word from a newer host reads `unreadable`.
+ */
+export const TRACKER_SHOTS_REFUSALS = ['host', 'size', 'unreadable', 'expired', 'none', 'unsupported'];
+const shotsDeclined = /*#__PURE__*/ z.object({ outcome: /*#__PURE__*/ z.literal('declined'), why: /*#__PURE__*/ z.enum(TRACKER_SHOTS_REFUSALS).catch('unreadable') });
+/** An archive as the tracker names it: the host's to spell, opaque to a module, and safe in an address. */
+export const trackerArchiveId = /*#__PURE__*/ z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+/** One archive of a run: its name is text; `bytes` is its size as it would be sent, to say before anything is downloaded. */
+export const trackerShotArchiveSchema = /*#__PURE__*/ z.object({
+    id: trackerArchiveId,
+    name: /*#__PURE__*/ z.string().min(1).max(LIMITS.TRACKER_LABEL),
+    bytes: /*#__PURE__*/ z.number().int().min(0),
+    /** The host has it already: opening it downloads nothing. */
+    held: /*#__PURE__*/ z.boolean().default(false),
+    /** When the tracker drops it, when it said. */
+    expiresAt: /*#__PURE__*/ instant.optional().catch(undefined),
+});
+/** What `tracker.shots` answers (2.191.0): a run's archives, pictures or not, for the tracker does not say which hold any. */
+export const trackerShotsResult = /*#__PURE__*/ z.discriminatedUnion('outcome', [
+    /*#__PURE__*/ z.object({
+        outcome: /*#__PURE__*/ z.literal('listed'),
+        archives: /*#__PURE__*/ z.array(trackerShotArchiveSchema).max(LIMITS.TRACKER_SHOT_ARCHIVES),
+        /** The run has more archives than these. */
+        clipped: /*#__PURE__*/ z.boolean().default(false),
+    }),
+    shotsDeclined,
+]);
+/**
+ * One picture of an opened archive: `n` is what `tracker.shot` is asked with. `label` is the last part of the name it
+ * had in the archive, as text for a person (`idle-dark-280.png`): never a path, and nothing is found by it.
+ */
+export const trackerShotSchema = /*#__PURE__*/ z.object({
+    n: /*#__PURE__*/ z.number().int().min(0).max(LIMITS.TRACKER_SHOTS - 1),
+    label: /*#__PURE__*/ z.string().max(LIMITS.TRACKER_LABEL),
+    mime: /*#__PURE__*/ z.enum(TRACKER_SHOT_TYPES),
+    bytes: /*#__PURE__*/ z.number().int().min(0).max(LIMITS.TRACKER_IMAGE_BYTES),
+});
+/** What `tracker.shotsOpen` answers (2.191.0): the archive's pictures, in the archive's order, without their bytes. */
+export const trackerShotsOpenResult = /*#__PURE__*/ z.discriminatedUnion('outcome', [
+    /*#__PURE__*/ z.object({
+        outcome: /*#__PURE__*/ z.literal('opened'),
+        pictures: /*#__PURE__*/ z.array(trackerShotSchema).min(1).max(LIMITS.TRACKER_SHOTS),
+        /** The archive holds more than was taken out of it: past a limit, or a picture too large to show. */
+        clipped: /*#__PURE__*/ z.boolean().default(false),
+    }),
+    shotsDeclined,
+]);
+/** How long to wait for a `tracker.shotsOpen` to answer: it downloads an archive. Pass it as `within`. (2.191.0) */
+export const TRACKER_SHOTS_WITHIN_MS = 120_000;
 /** How long to wait for a `tracker.refresh` to answer. A read of a few hundred refs over two trackers. */
 export const TRACKER_REFRESH_WITHIN_MS = 90_000;
 /**

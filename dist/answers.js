@@ -102,6 +102,10 @@ export const ANSWERS_MORE_METHODS = [
     /* 2.172.0 */
     'inbox.adoptMany',
     'inbox.untrackMany',
+    /* 2.191.0 */
+    'tracker.shots',
+    'tracker.shotsOpen',
+    'tracker.shot',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

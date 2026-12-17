@@ -246,6 +246,16 @@ export declare const LIMITS: {
     readonly TRACKER_IMAGE_BYTES: number;
     /** The longest `base64` a `tracker.image` answer carries: `TRACKER_IMAGE_BYTES` spelled in base64. */
     readonly TRACKER_IMAGE_BASE64: number;
+    /** The largest archive of CI pictures `tracker.shotsOpen` downloads, in bytes as it is sent (2.191.0). */
+    readonly TRACKER_SHOTS_BYTES: number;
+    /** The most bytes one archive may unpack to (2.191.0): past it the host stops, whatever the archive says of itself. */
+    readonly TRACKER_SHOTS_UNPACKED: number;
+    /** The most entries of one archive a host looks at (2.191.0). */
+    readonly TRACKER_SHOTS_ENTRIES: 500;
+    /** How many pictures of one archive `tracker.shotsOpen` lists (2.191.0). */
+    readonly TRACKER_SHOTS: 200;
+    /** How many archives of one CI run `tracker.shots` lists (2.191.0). */
+    readonly TRACKER_SHOT_ARCHIVES: 50;
     /** How many boards one project's sources have, and one row may sit on. (2.6.0) */
     readonly TRACKER_BOARDS: 16;
     /** How many columns one board has. (2.6.0) */

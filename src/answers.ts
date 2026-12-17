@@ -106,6 +106,10 @@ export const ANSWERS_MORE_METHODS = [
   /* 2.172.0 */
   'inbox.adoptMany',
   'inbox.untrackMany',
+  /* 2.191.0 */
+  'tracker.shots',
+  'tracker.shotsOpen',
+  'tracker.shot',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

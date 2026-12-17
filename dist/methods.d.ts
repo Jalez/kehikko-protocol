@@ -380,6 +380,9 @@ export declare const METHODS: {
     readonly 'inbox.adoptMany': "inbox:person";
     /** Several refs no longer tracked, as one act with one Undo (2.172.0). */
     readonly 'inbox.untrackMany': "inbox:person";
+    readonly 'tracker.shots': "trackers:read";
+    readonly 'tracker.shotsOpen': "trackers:read";
+    readonly 'tracker.shot': "trackers:read";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -1246,6 +1249,62 @@ export declare const methodParams: {
     }, {
         ref: string;
         url: string;
+    }>;
+    /**
+     * The archives one CI run of a change kept, each with its size (2.191.0; `trackerShotsResult`). `run` is the `url` of
+     * one of that change's own `checks`; any other is `declined` as `host`. One read of the tracker, on the person's
+     * press: nothing lists them before.
+     */
+    readonly 'tracker.shots': z.ZodObject<{
+        ref: z.ZodString;
+        run: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        ref: string;
+        run: string;
+    }, {
+        ref: string;
+        run: string;
+    }>;
+    /**
+     * Download one archive and say which pictures are in it (2.191.0; `trackerShotsOpenResult`), on a press of its own.
+     * `most` is the size the person was shown: the host counts the bytes as they arrive and stops past it. One the host
+     * already holds is not downloaded again. It may take a while: pass `within: TRACKER_SHOTS_WITHIN_MS`.
+     */
+    readonly 'tracker.shotsOpen': z.ZodObject<{
+        archive: z.ZodString;
+        most: z.ZodNumber;
+        ref: z.ZodString;
+        run: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        ref: string;
+        most: number;
+        run: string;
+        archive: string;
+    }, {
+        ref: string;
+        most: number;
+        run: string;
+        archive: string;
+    }>;
+    /**
+     * One picture of an archive that was opened, by its number (2.191.0), answered as `tracker.image` is. It downloads
+     * nothing: an archive the host no longer holds is `declined` as `unreadable`, and the module opens it again.
+     */
+    readonly 'tracker.shot': z.ZodObject<{
+        archive: z.ZodString;
+        n: z.ZodNumber;
+        ref: z.ZodString;
+        run: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        ref: string;
+        run: string;
+        n: number;
+        archive: string;
+    }, {
+        ref: string;
+        run: string;
+        n: number;
+        archive: string;
     }>;
     /**
      * This module's own material changed, for this epic or, with no epic, for no one epic in particular. The host
