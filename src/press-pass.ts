@@ -28,6 +28,12 @@ export const PRESS_PASS_MS = 30 * 60_000
 
 export const pressPassSchema = z.string().regex(PRESS_PASS, 'a press pass')
 
+/**
+ * 2.198.0. The item a pass is minted for when the host shows a module's page (`kehikot.visible` with `visible: true`):
+ * the person showed it. Not an item a module may declare in its header.
+ */
+export const SHOWN_ITEM = 'kehikot.shown'
+
 /** What the host says of a pass: whether it is one it minted for the person's press, and for what. */
 export const pressPassResult = z.object({
   person: z.boolean(),

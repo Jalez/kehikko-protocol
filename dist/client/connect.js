@@ -576,7 +576,7 @@ export function connect(id, events = {}, options = {}) {
             return;
         }
         if (message.type === MESSAGE.VISIBLE) {
-            events.onVisible?.(message.visible);
+            events.onVisible?.(message.visible, message.visible ? message.pass : undefined);
             return;
         }
         if (message.type === MESSAGE.INBOX) {

@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.198.0 — 2026-12-18
+
+Kind: feature
+
+- **Showing a page is the person's act, proven.** `kehikot.visible` with `visible: true` may carry a one-time `pass`
+  (`PRESS_PASS`), minted by the host for the item `SHOWN_ITEM` (`kehikot.shown`) once per showing, and checked at
+  `PRESS_PASS_PATH` like a press's: what a module starts because the person showed it can be counted as theirs (a work
+  queue's lease). `onVisible(visible, pass?)` hands it on (`connect`, `hostStore`, `useHost`). Never on `visible: false`,
+  never for an agent. **Additive**; a host before 2.198.0 sends none, and a module before it ignores it. `PROTOCOL` is
+  still 2.
+
 ## 2.197.0 — 2026-12-18
 
 Kind: feature
