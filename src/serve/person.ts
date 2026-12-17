@@ -13,6 +13,12 @@ export const HOST_PATH_ENV = 'KEHIKOT_HOST_PATH'
 /** What makes a compiled host answer as Bun. Meant for the module's process, never the person's. */
 const BE_BUN = 'BUN_BE_BUN'
 
+/**
+ * Bun's garbage-collection timer, which a host turns off (`1`) in a module so an idle one sleeps.
+ * Meant for the module's process: every Bun program started with it would keep its timer off too.
+ */
+const GC_TIMER = 'BUN_GC_TIMER_DISABLE'
+
 /** Folders a runtime makes to hold a `bun` or `node` that is itself: Bun's own and a host's. */
 const SHIM_FOLDER = /^(bun-node-|kehikot-bun-)/
 
@@ -59,7 +65,9 @@ export const utf8Locale = (platform: NodeJS.Platform = process.platform): string
  *   runtime is a compiled host rather than Bun or Node, and so does a `bun-node-*` or
  *   `kehikot-bun-*` folder whose `bun` or `node` is this runtime, whatever it is;
  * - `BUN_BE_BUN` and `KEHIKOT_HOST_PATH` are dropped, and so is `KEHIKOT_START_TOKEN` (2.60.0): it
- *   names the module's process, and a module the person starts from a shell here is another one.
+ *   names the module's process, and a module the person starts from a shell here is another one;
+ * - (2.194.1) `BUN_GC_TIMER_DISABLE=1` is dropped: the host sets it for the module's own process. Any
+ *   other value is the person's and stays.
  *
  * - (2.75.0) when none of `LC_ALL`, `LC_CTYPE` and `LANG` names a locale, `LC_CTYPE` is set to UTF-8
  *   (`utf8Locale`), so what the program copies, pastes and prints is UTF-8, as in the person's terminal.
@@ -90,6 +98,7 @@ export function personEnv(
   const out: Record<string, string> = {}
   for (const [name, value] of Object.entries(env)) {
     if (value === undefined || name === BE_BUN || name === HOST_PATH_ENV || name === START_TOKEN_ENV) continue
+    if (name === GC_TIMER && value === '1') continue
     out[name] = name === key ? kept.join(delimiter) : value
   }
   if (!out.LC_ALL && !out.LC_CTYPE && !out.LANG) out.LC_CTYPE = utf8Locale(options.platform)

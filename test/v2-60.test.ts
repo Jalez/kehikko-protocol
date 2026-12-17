@@ -78,6 +78,12 @@ describe('personEnv', () => {
     expect(env.KEHIKOT_START_TOKEN).toBeUndefined()
     expect(env.HOME).toBe('/home/x')
   })
+
+  test('2.194.1: drops the garbage-collection setting the host gives a module, and keeps the person’s own', () => {
+    const given = (value: string) => personEnv({ BUN_GC_TIMER_DISABLE: value, PATH: '/usr/bin' }, { execPath: '/usr/bin/bun' })
+    expect('BUN_GC_TIMER_DISABLE' in given('1')).toBe(false)
+    expect(given('0').BUN_GC_TIMER_DISABLE).toBe('0')
+  })
 })
 
 describe('establishBuild', () => {
