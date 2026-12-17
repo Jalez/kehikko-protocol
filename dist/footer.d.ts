@@ -320,7 +320,16 @@ export declare const footerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     confirm: z.ZodDefault<z.ZodBoolean>;
     surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
     pinned: z.ZodOptional<z.ZodBoolean>;
-    signal: z.ZodOptional<z.ZodString>;
+    signal: z.ZodOptional<z.ZodObject<{
+        words: z.ZodString;
+        short: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        words: string;
+        short: string;
+    }, {
+        words: string;
+        short: string;
+    }>>;
     copy: z.ZodOptional<z.ZodObject<{
         plain: z.ZodString;
         html: z.ZodOptional<z.ZodString>;
@@ -941,7 +950,16 @@ export declare const footerItemsSchema: z.ZodEffects<z.ZodArray<z.ZodEffects<z.Z
     confirm: z.ZodDefault<z.ZodBoolean>;
     surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
     pinned: z.ZodOptional<z.ZodBoolean>;
-    signal: z.ZodOptional<z.ZodString>;
+    signal: z.ZodOptional<z.ZodObject<{
+        words: z.ZodString;
+        short: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        words: string;
+        short: string;
+    }, {
+        words: string;
+        short: string;
+    }>>;
     copy: z.ZodOptional<z.ZodObject<{
         plain: z.ZodString;
         html: z.ZodOptional<z.ZodString>;

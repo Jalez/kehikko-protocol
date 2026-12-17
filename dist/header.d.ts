@@ -279,13 +279,23 @@ export declare const HEADER_ITEM_SHAPES: {
          */
         pinned: z.ZodOptional<z.ZodBoolean>;
         /**
-         * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
-         * (`2 working`). A host draws it in the container's header row at every width and folded, as the
-         * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
-         * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
-         * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+         * 2.197.0. A run that is also a SIGNAL: something the person should see now. A host draws it in the
+         * container's header row at every width and folded, as the run's icon and `words` (`2 others
+         * working`) where the row has room and `short` (`2`) where it is narrow, ahead of the name; its
+         * tooltip and accessible name are `label`; a press is a press of the run. At most one run of a
+         * header has one (`signalRun`). A host before 2.197.0 strips it and draws the run as it is
+         * (pinned, or in the Run menu). See docs/header.md.
          */
-        signal: z.ZodOptional<z.ZodString>;
+        signal: z.ZodOptional<z.ZodObject<{
+            words: z.ZodString;
+            short: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            words: string;
+            short: string;
+        }, {
+            words: string;
+            short: string;
+        }>>;
         /**
          * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
          * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
@@ -342,7 +352,10 @@ export declare const HEADER_ITEM_SHAPES: {
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }, {
         id: string;
         kind: "run";
@@ -363,7 +376,10 @@ export declare const HEADER_ITEM_SHAPES: {
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }>;
 };
 /**
@@ -592,13 +608,23 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
      */
     pinned: z.ZodOptional<z.ZodBoolean>;
     /**
-     * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
-     * (`2 working`). A host draws it in the container's header row at every width and folded, as the
-     * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
-     * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
-     * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+     * 2.197.0. A run that is also a SIGNAL: something the person should see now. A host draws it in the
+     * container's header row at every width and folded, as the run's icon and `words` (`2 others
+     * working`) where the row has room and `short` (`2`) where it is narrow, ahead of the name; its
+     * tooltip and accessible name are `label`; a press is a press of the run. At most one run of a
+     * header has one (`signalRun`). A host before 2.197.0 strips it and draws the run as it is
+     * (pinned, or in the Run menu). See docs/header.md.
      */
-    signal: z.ZodOptional<z.ZodString>;
+    signal: z.ZodOptional<z.ZodObject<{
+        words: z.ZodString;
+        short: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        words: string;
+        short: string;
+    }, {
+        words: string;
+        short: string;
+    }>>;
     /**
      * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
      * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
@@ -655,7 +681,10 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }, {
     id: string;
     kind: "run";
@@ -676,7 +705,10 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }>]>, {
     value: string;
     options: {
@@ -738,7 +770,10 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }, {
     value: string;
     options: {
@@ -800,7 +835,10 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }>;
 export type HeaderItem = z.infer<typeof headerItemSchema>;
 /** An item as a module writes it, before defaults are filled in. */
@@ -1008,13 +1046,23 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
      */
     pinned: z.ZodOptional<z.ZodBoolean>;
     /**
-     * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
-     * (`2 working`). A host draws it in the container's header row at every width and folded, as the
-     * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
-     * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
-     * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+     * 2.197.0. A run that is also a SIGNAL: something the person should see now. A host draws it in the
+     * container's header row at every width and folded, as the run's icon and `words` (`2 others
+     * working`) where the row has room and `short` (`2`) where it is narrow, ahead of the name; its
+     * tooltip and accessible name are `label`; a press is a press of the run. At most one run of a
+     * header has one (`signalRun`). A host before 2.197.0 strips it and draws the run as it is
+     * (pinned, or in the Run menu). See docs/header.md.
      */
-    signal: z.ZodOptional<z.ZodString>;
+    signal: z.ZodOptional<z.ZodObject<{
+        words: z.ZodString;
+        short: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        words: string;
+        short: string;
+    }, {
+        words: string;
+        short: string;
+    }>>;
     /**
      * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
      * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
@@ -1071,7 +1119,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }, {
     id: string;
     kind: "run";
@@ -1092,7 +1143,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }>]>, {
     value: string;
     options: {
@@ -1154,7 +1208,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }, {
     value: string;
     options: {
@@ -1216,7 +1273,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 }>, "many">, ({
     value: string;
     options: {
@@ -1278,7 +1338,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 })[], ({
     value: string;
     options: {
@@ -1340,7 +1403,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 })[]>, ({
     value: string;
     options: {
@@ -1402,7 +1468,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     } | undefined;
     shortcut?: string | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 })[], ({
     value: string;
     options: {
@@ -1464,7 +1533,10 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
     surface?: "fullscreen" | undefined;
-    signal?: string | undefined;
+    signal?: {
+        words: string;
+        short: string;
+    } | undefined;
 })[]>;
 /**
  * 2.197.0. The run a host draws as the header's signal: the run with a `signal`, or null. One at

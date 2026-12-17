@@ -349,7 +349,16 @@ export declare const headerSchema: z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
-        signal: z.ZodOptional<z.ZodString>;
+        signal: z.ZodOptional<z.ZodObject<{
+            words: z.ZodString;
+            short: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            words: string;
+            short: string;
+        }, {
+            words: string;
+            short: string;
+        }>>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -389,7 +398,10 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }, {
         id: string;
         kind: "run";
@@ -410,7 +422,10 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }>]>, {
         value: string;
         options: {
@@ -472,7 +487,10 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }, {
         value: string;
         options: {
@@ -534,7 +552,10 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -596,7 +617,10 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[], ({
         value: string;
         options: {
@@ -658,7 +682,10 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[]>, ({
         value: string;
         options: {
@@ -720,7 +747,10 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[], ({
         value: string;
         options: {
@@ -782,7 +812,10 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -847,7 +880,10 @@ export declare const headerSchema: z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -912,7 +948,10 @@ export declare const headerSchema: z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[];
 }>;
 export type Header = z.infer<typeof headerSchema>;
@@ -1169,7 +1208,16 @@ export declare const footerSchema: z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
-        signal: z.ZodOptional<z.ZodString>;
+        signal: z.ZodOptional<z.ZodObject<{
+            words: z.ZodString;
+            short: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            words: string;
+            short: string;
+        }, {
+            words: string;
+            short: string;
+        }>>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -7624,7 +7672,16 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
-        signal: z.ZodOptional<z.ZodString>;
+        signal: z.ZodOptional<z.ZodObject<{
+            words: z.ZodString;
+            short: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            words: string;
+            short: string;
+        }, {
+            words: string;
+            short: string;
+        }>>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
@@ -7664,7 +7721,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }, {
         id: string;
         kind: "run";
@@ -7685,7 +7745,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }>]>, {
         value: string;
         options: {
@@ -7747,7 +7810,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }, {
         value: string;
         options: {
@@ -7809,7 +7875,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     }>, "many">, ({
         value: string;
         options: {
@@ -7871,7 +7940,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[], ({
         value: string;
         options: {
@@ -7933,7 +8005,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[]>, ({
         value: string;
         options: {
@@ -7995,7 +8070,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[], ({
         value: string;
         options: {
@@ -8057,7 +8135,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[]>;
 }, "strip", z.ZodTypeAny, {
     type: "kehikot.header";
@@ -8122,7 +8203,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         shortcut?: string | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[];
 }, {
     type: "kehikot.header";
@@ -8187,7 +8271,10 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
         surface?: "fullscreen" | undefined;
-        signal?: string | undefined;
+        signal?: {
+            words: string;
+            short: string;
+        } | undefined;
     })[];
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.pressed">;
@@ -8452,7 +8539,16 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         confirm: z.ZodDefault<z.ZodBoolean>;
         surface: z.ZodOptional<z.ZodEnum<["fullscreen"]>>;
         pinned: z.ZodOptional<z.ZodBoolean>;
-        signal: z.ZodOptional<z.ZodString>;
+        signal: z.ZodOptional<z.ZodObject<{
+            words: z.ZodString;
+            short: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            words: string;
+            short: string;
+        }, {
+            words: string;
+            short: string;
+        }>>;
         copy: z.ZodOptional<z.ZodObject<{
             plain: z.ZodString;
             html: z.ZodOptional<z.ZodString>;
