@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.193.0 — 2026-12-17
+
+Kind: feature
+
+- **A module learns when a session that wrote to it has ended.** `messages.mine`'s answer carries `ended`
+  (`messageEndedSchema`: `{ module, session, at }`): the sessions that wrote to the asking module and whose work has
+  ended, with when. A page that shows what each session last reported can let it go then, instead of showing it until
+  the message is forgotten. `[]` from an older host. **Additive**; `PROTOCOL` is still 2. See docs/agent-messages.md.
+
 ## 2.192.0 — 2026-12-17
 
 Kind: feature

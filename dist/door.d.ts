@@ -1205,6 +1205,11 @@ export declare const placeDoorsSchema: z.ZodObject<{
         }[], unknown>;
     }, "strip", z.ZodTypeAny, {
         more: number;
+        ended: {
+            at: string;
+            id: number;
+            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
+        }[];
         rev: number;
         notices: {
             at: string;
@@ -1258,11 +1263,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
             };
             kind: "branch" | "space" | "ref" | "folder";
         }[];
-        ended: {
-            at: string;
-            id: number;
-            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
-        }[];
         met: {
             at: string;
             id: number;
@@ -1270,10 +1270,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
         }[];
     }, {
         more?: unknown;
+        ended?: unknown;
         rev?: unknown;
         notices?: unknown;
         overlaps?: unknown;
-        ended?: unknown;
         met?: unknown;
     }>>>;
 }, "strip", z.ZodTypeAny, {
@@ -1350,6 +1350,11 @@ export declare const placeDoorsSchema: z.ZodObject<{
     }[] | undefined;
     notices?: {
         more: number;
+        ended: {
+            at: string;
+            id: number;
+            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
+        }[];
         rev: number;
         notices: {
             at: string;
@@ -1402,11 +1407,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
                 } | null;
             };
             kind: "branch" | "space" | "ref" | "folder";
-        }[];
-        ended: {
-            at: string;
-            id: number;
-            why: "branch" | "ref" | "module" | "person" | "other" | "session" | "author" | "off" | "expired";
         }[];
         met: {
             at: string;

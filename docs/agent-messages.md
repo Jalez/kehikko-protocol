@@ -427,6 +427,12 @@ A module that relays the person reads the messages addressed to it (`to: { modul
 the ones sent through it with `messages.mine { since?, limit? }` from its page, under `agents:message`
 (`messageMineResult`: `{ messages, more }`, oldest first). It reads no other session's mail.
 
+2.193.0. The answer also carries `ended`: `{ module, session, at }` for each session that ever wrote to the module and
+whose work has ended, with when (it said it was done, or it is gone). Show what a session last reported only while no
+`ended` row for it is at or after the report. A session the host knows nothing of is not listed, and an older host
+answers `[]`, so keep a limit of your own on how old a report may be. A session ending is not news
+of messages: it is read with the next read.
+
 ### `messages.post`: a module's own message, and introductions
 
 A module's page may also send in its OWN name — not a session's, not the person's —

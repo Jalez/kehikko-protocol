@@ -3314,6 +3314,7 @@ export declare const inboxNoticesResult: z.ZodObject<{
     }>, "many">>;
     ended: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
+    ended: number;
     rev: number;
     notices: {
         at: string;
@@ -3386,9 +3387,9 @@ export declare const inboxNoticesResult: z.ZodObject<{
         name: string;
         id: string;
     }[];
-    ended: number;
 }, {
     rev: number;
+    ended?: number | undefined;
     notices?: {
         at: string;
         id: number;
@@ -3444,7 +3445,6 @@ export declare const inboxNoticesResult: z.ZodObject<{
         name: string;
         id: string;
     }[] | undefined;
-    ended?: number | undefined;
 }>;
 export type InboxNoticesResult = z.infer<typeof inboxNoticesResult>;
 /**
