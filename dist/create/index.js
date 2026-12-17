@@ -160,8 +160,8 @@ export function create(options) {
         run('git', ['init', '-q'], dir, log);
     if (options.install ?? true)
         run('bun', ['install'], dir, log);
-    if (options.test ?? true)
-        run('bun', ['test'], dir, log);
+    if (options.typecheck ?? true)
+        run('bun', ['run', 'typecheck'], dir, log);
     let registered = null;
     if (options.register) {
         registered = registerAt({ id: names.id, origin: originFor(port), dir }).file;

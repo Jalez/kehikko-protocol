@@ -93,7 +93,6 @@ useEffect(() => subscribe(`./api/events?project=${encodeURIComponent(project)}`,
 
 ## Testing that nothing polls
 
-A module's tests hold the page to one request for as long as it is open: render it with a fake
-`EventSource` and a counting `fetch`, advance a fake clock an hour, and count. `test/v2-32.test.ts`
-here does the same for `subscribe`, and runs `events` through `doorsFetch` (what `run` serves) and
-`doorsHandler` (what Vite mounts) on real sockets.
+`bun run check:polling` (the bin `kehikot-check-polling`) fails a module whose sources ask the host on a
+repeating timer for something it already pushes news of. An end-to-end scenario holds the page to one
+request for as long as it is open.

@@ -134,7 +134,7 @@ export function copiedLines(bodies, run = COPIED_RUN) {
     return { copied, perBody };
 }
 /** The copies among bodies: exact ones, then near ones, less what is allowed. Pure. */
-export function findCopies(bodies, allow = []) {
+function findCopies(bodies, allow = []) {
     const isAllowed = allowedBy(allow);
     const groups = [];
     let allowed = 0;

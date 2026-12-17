@@ -121,8 +121,6 @@ export declare function copiedLines(bodies: readonly Pick<Body, 'module' | 'path
     copied: number;
     perBody: number[];
 };
-/** The copies among bodies: exact ones, then near ones, less what is allowed. Pure. */
-export declare function findCopies(bodies: readonly Body[], allow?: readonly CopyAllowance[]): CopiesFound;
 /** The kit's record, checked: every module an `owner/repo`, a whole count, every allowance with a reason. Throws on a bad one. */
 export declare function readCopiesRecord(raw: unknown): CopiesRecord;
 /** A module's sources, its tests included: every script file but its dependencies and its build. */

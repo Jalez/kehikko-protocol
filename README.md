@@ -165,7 +165,7 @@ From a checkout of this repository. `bun run create slides` makes
 every module registered on this machine (the highest registered port, or the
 preferred port in that checkout's `manifest.ts`, rounded up to the next free
 multiple of ten, never below 7960). It then runs `git init`, `bun install` and
-the new module's own `bun test`. `--register` also writes its registration;
+the new module's typecheck. `--register` also writes its registration;
 otherwise `bun run register` in the new module does that. No GitHub repository
 is created.
 
@@ -173,9 +173,8 @@ What you get is a working module with nothing in it: the manifest, the doors
 (`/app`, the manifest route, `/healthz`, `/mcp` with one example tool, `/api`
 with a write ticket), a JSON store inside the project, the host connection, a
 placeholder screen with a header switcher in the host's menu grammar
-(`src/components/menu.tsx`), shadcn components, and tests. `test/create.test.ts`
-here generates one against this checkout and runs its tests and typecheck, so
-the template cannot drift from the protocol silently.
+(`src/components/menu.tsx`) and shadcn components. It starts with no unit
+tests: what a module does is tested end to end, against the real module.
 
 ## Module consistency checklist
 
@@ -460,14 +459,9 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 ## Development
 
 ```
-bun test        # what a bound refuses, what a bad id refuses, that a version is part of a name,
-                # that a caller can tell a decline from a dead reference from a broken call,
-                # for the client — that a greeting already in the backlog reaches a page
-                # that has stored its connection, which a one-step connect fails by construction,
-                # and for /serve — the table over who is on a port, the walk that steps over a
-                # neighbour's claim, and the same decisions again against a listener the suite
-                # starts and stops, because injected probes cannot show that the real ones agree
-bun run build   # tsc to dist/
+bun run build      # tsc to dist/
+bun run typecheck
+bun run check:health
 ```
 
 `dist/` is committed (see [PACKAGING.md](PACKAGING.md)), so a change to `src/` is committed together

@@ -138,7 +138,7 @@ function devServerOf(words: readonly string[]): string | null {
 }
 
 /** The checks on a module's package.json scripts. Pure. */
-export function checkStartScript(scripts: Readonly<Record<string, unknown>> | undefined): string[] {
+function checkStartScript(scripts: Readonly<Record<string, unknown>> | undefined): string[] {
   const why = startRunsDevServer(scripts)
   return why
     ? [`package.json: ${why}. Start the built page instead: "start": "bun run serve.ts" (kehikot-module-protocol/run), with "build": "bun run build.ts" (kehikot-module-protocol/build). See docs/ready-built.md.`]

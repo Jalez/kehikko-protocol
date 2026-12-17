@@ -4,6 +4,14 @@ The shapes a Kehikot host and its modules agree on. README.md says what is in
 it, PACKAGING.md why `dist/` is committed (CI fails when it differs from what
 the source builds), CHANGELOG.md what each version added.
 
+## Behaviour is tested end to end
+
+- What the protocol does is tested by end-to-end scenarios against real modules and the host (and, in an
+  agent module, the shared conformance this package ships in `src/testing/`). There are no unit or
+  integration tests: new behaviour comes with its scenario.
+- There is no `test/` here. `src/testing/` is shipped library code that modules' tests import, and
+  `bin/check-*.ts` with `src/check/` are the check scripts; `template/` makes a module with no unit tests.
+
 ## Releasing
 
 A version is an annotated `vX.Y.Z` tag on `main`; consumers install the tag

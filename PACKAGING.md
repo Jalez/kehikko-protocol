@@ -62,11 +62,9 @@ checked-in build goes stale silently. A stale `dist` in the host, a stale `dist`
 in a module, a route resolving to compiled JavaScript instead of a page — every
 one answered confidently with the wrong bytes and none of them errored.
 
-So staleness is made loud rather than trusted away. `bun test` is `tsc && bun
-test`: it rebuilds `dist/` before running a single test. Edit `src/`, run the
-tests as you would anyway, and a `dist/` that no longer matches shows up
-immediately as a dirty working tree. Committing a stale build now requires
-never having run the suite.
+So staleness is made loud rather than trusted away. Edit `src/`, run
+`bun run build`, and a `dist/` that no longer matches shows up immediately as a
+dirty working tree.
 
 And CI does not trust that either: `.github/workflows/ci.yml` builds from a
 clean checkout and fails when `git diff --exit-code dist` is not empty, or when

@@ -222,7 +222,7 @@ export function copiedLines(bodies: readonly Pick<Body, 'module' | 'path' | 'lin
 }
 
 /** The copies among bodies: exact ones, then near ones, less what is allowed. Pure. */
-export function findCopies(bodies: readonly Body[], allow: readonly CopyAllowance[] = []): CopiesFound {
+function findCopies(bodies: readonly Body[], allow: readonly CopyAllowance[] = []): CopiesFound {
   const isAllowed = allowedBy(allow)
   const groups: Omit<CopyGroup, 'copied'>[] = []
   let allowed = 0

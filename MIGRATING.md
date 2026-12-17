@@ -101,9 +101,9 @@ longer does: `registerAt` then writes into the real registry, which a running ho
 - Search for the registry and origin variables before moving, and set the `KEHIKOT_` names.
 - A test that restores the variable must restore what it was, never `delete` it: after a delete
   the rest of that process resolves the real directory.
-- This package's own suite sets it once, in its preload, and fails any test that leaves the
-  registry resolving outside a scratch directory (`test/setup.ts`). A module whose tests call
-  `registerAt`, `serves()` or `claim` can copy that.
+- A module whose tests call `registerAt`, `serves()` or `claim` sets it once, in its preload
+  (`kehikot-module-protocol/testing/setup`), and fails any test that leaves the registry
+  resolving outside a scratch directory.
 
 # Moving from 1.1.0 (or 1.0.0) to 1.2.0
 

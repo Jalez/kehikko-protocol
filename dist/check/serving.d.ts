@@ -35,8 +35,6 @@ export declare function checkServingSources(module: string, sources: readonly {
  * `bun run <script>` (and `npm run`, `pnpm`, `yarn`) is followed into `scripts`, each script once.
  */
 export declare function startRunsDevServer(scripts: Readonly<Record<string, unknown>> | undefined, name?: string): string | null;
-/** The checks on a module's package.json scripts. Pure. */
-export declare function checkStartScript(scripts: Readonly<Record<string, unknown>> | undefined): string[];
 /** One module directory, read and checked. */
 export declare function checkModuleServing(dir: string): ServingCheck;
 /** What a person is told. */

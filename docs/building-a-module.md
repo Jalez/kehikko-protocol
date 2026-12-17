@@ -48,15 +48,15 @@ Write the answers down as a one-page design and agree on it before the first fil
 [`Jalez/kehikko-module-template`](https://github.com/Jalez/kehikko-module-template)
 is a minimal module that already does everything below right: a manifest,
 storage through the protocol's helpers, a header switch, the parts focus, an
-Inbox report, a read-only MCP tool, a skill, a stub host, tests for each, and
-the release workflow.
+Inbox report, a read-only MCP tool, a skill, a stub host, and the release
+workflow.
 
 ```
 gh repo create <owner>/kehikko-<name> --template Jalez/kehikko-module-template --private --clone
 cd kehikko-<name>
 bun install
 bun run rename <name>        # the id kehikot.<name>, its name, data folder, skill and a free port
-bun install && bun test
+bun install && bun run typecheck
 ```
 
 `<name>` is lowercase words joined by dashes (`reading-list`). The id it makes,
@@ -91,8 +91,7 @@ folder of its own, nothing under the home folder, nothing beside the code. With
 no project named, read nothing and refuse every write: a guessed folder is where
 work goes missing. Realpath both sides before writing, so a symlinked
 `.kehikot` out of the project is refused. Kehikot's `check:storage` scans every
-registered module for this, and so does the template's
-`test/storage-boundary.test.ts`. Machine-level state needs a reason on the line:
+registered module for this. Machine-level state needs a reason on the line:
 `// kehikot-storage: allow <reason>`.
 
 Since 2.136.0 `.kehikot/` mirrors the tree of spaces ([the tree](project-data.md#the-tree-2136)).
@@ -242,14 +241,14 @@ kehikko door has `send_message` and `read_messages` for every conversation; the 
 
 See [agent-messages.md](agent-messages.md#messaging-comes-from-the-host-your-module-delivers-2960).
 
-## 4. Build it test-first
+## 4. Build it, tested end to end
 
-Write the test, watch it fail, make it pass. The template has one test file per
-part — the manifest, the doors, the store, the storage boundary, the header, the
-Inbox, the page — so a new behaviour has an obvious home.
+What the module does is tested by end-to-end scenarios against the real module
+(and, in an agent module, the shared conformance in `test/agent-conformance.test.ts`).
+There are no unit or integration tests: new behaviour comes with its scenario.
 
 ```
-bun test && bun run typecheck
+bun run typecheck
 bun run check:door     # what the MCP door says about its tools
 bun run check:parts    # how it follows the parts of an epic
 bun run check:serving  # that it takes its port from the protocol, and start serves the built page, not Vite

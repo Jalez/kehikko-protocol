@@ -4,7 +4,7 @@
  *
  *   bun run create <name> [--dir <path>] [--register]
  *
- * The work is in `src/create/`, where it is tested; this only reads the
+ * The work is in `src/create/`; this only reads the
  * command line and prints.
  */
 import { create, nextSteps, parseArgs } from '../src/create/index.ts'

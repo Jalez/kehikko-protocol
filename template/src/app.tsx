@@ -46,7 +46,7 @@ export function App() {
 /**
  * The placeholder screen: a header strip, and a body saying what the host told
  * this module and keeping one value in the project. Rendered from a plain
- * `Host`, so a test can draw it with a fake context (see test/render.test.tsx).
+ * `Host`, so it can be drawn with a fake context.
  */
 export function Screen({
   host,
