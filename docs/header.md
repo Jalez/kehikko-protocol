@@ -77,7 +77,8 @@ Every item has `id`, `label`, and optionally `icon` (a name such as `file-text`;
 | `PINNED_MAX` | 4 pinned runs drawn in the header (1.6.0) |
 | `HEADER_SHORTCUT` | 16 |
 | `HEADER_RESULT` | 32 |
-| `HEADER_SIGNAL` | 24, a run's signal (2.197.0) |
+| `HEADER_SIGNAL` | 24, a run's signal's words (2.197.0) |
+| `HEADER_SIGNAL_SHORT` | 4, its short form (2.197.0) |
 
 Item ids are unique in a header; option ids are unique in an item; a switch's `value` is one of its options. A list that breaks any of these does not parse, and the host reports it as it reports any message it cannot read.
 
@@ -269,25 +270,27 @@ was already accepted. A module needs no check: it declares the same header eithe
 
 A pinned run is gone from the row when the container is narrow. For the one thing a person should
 see now whatever the width — another conversation in this space is working, say — a run carries a
-`signal`: its words in the row.
+`signal`: its words in the row, and a short form for where the row is narrow.
 
 ```ts
-{ kind: 'run', id: 'working-elsewhere', label: 'Show “Fix login”, working', icon: 'activity', signal: '1 working' }
+{ kind: 'run', id: 'working-elsewhere', label: 'Switch to “Fix login”, working', icon: 'activity', signal: { words: '1 other working', short: '1' } }
 ```
 
 The contract, for a host:
 
 1. **Where.** In the container header's row at EVERY width and when folded, as the icon and the
-   signal's words, ahead of the name: the name gives way (cut with an ellipsis) before the signal does.
+   signal's text, ahead of the name: the name gives way (cut with an ellipsis) before the signal does,
+   and a host makes room for it by drawing the rest of the header as it would at a narrower width.
    `signalRun(items)` returns it.
-2. **Words, never colour alone.** The signal is drawn as text beside the icon. Cut with an ellipsis
-   when there is no room, never dropped; whole in the tooltip.
+2. **Text, never colour alone.** `words` (24 at most) where the row has room, `short` (4 at most: a
+   count, `2`) where it is narrow, always beside the icon and never dropped. The tooltip has `label`
+   and the words.
 3. **Name.** `label` is the tooltip and the accessible name, as for a pinned run.
 4. **Press.** A press is a press of the run (`kehikot.press`, by id), so an agent presses it as any run
    (`agents`, `tool` unchanged). It is drawn once: a signal run is not also a pinned button nor a row
    of the Run menu.
 5. **One.** At most one run of a header has a signal (`headerItemsSchema` refuses two), and not one
-   that has to be confirmed: a signal is one press. `HEADER_SIGNAL` is 24 characters.
+   that has to be confirmed: a signal is one press.
 6. **Gone.** The module takes it away by declaring the header without it, and the row closes up.
 
 A host before 2.197.0 strips `signal` when it parses and draws the run as it is: pinned if it is

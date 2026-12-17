@@ -15,8 +15,9 @@ next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, do
 
 Kind: feature
 
-- **A run can be the header's signal.** `signal` on a header `run` (`HEADER_SIGNAL`, 24): a word or three the host
-  draws in the container's header row at every width and folded, with the run's icon, ahead of the name; a press is a
+- **A run can be the header's signal.** `signal` `{ words, short }` on a header `run` (`HEADER_SIGNAL`, 24;
+  `HEADER_SIGNAL_SHORT`, 4): text the host draws in the container's header row at every width and folded, with the run's
+  icon, ahead of the name — the words where there is room, the short form (a count) where it is narrow; a press is a
   press of the run. At most one per header (`headerItemsSchema` refuses two), never on a `confirm` run; `signalRun(items)`
   finds it. The icon `activity` joins `HEADER_ICONS`. A footer run drops it. **Additive**; a host before 2.197.0 strips
   it and draws the run as before. `PROTOCOL` is still 2.

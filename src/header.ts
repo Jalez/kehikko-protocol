@@ -182,13 +182,19 @@ const runItem = z.object({
    */
   pinned: z.boolean().optional(),
   /**
-   * 2.197.0. A run that is also a SIGNAL: something the person should see now, in a word or three
-   * (`2 working`). A host draws it in the container's header row at every width and folded, as the
-   * run's icon and these words, ahead of the name; its tooltip and accessible name are `label`; a
-   * press is a press of the run. At most one run of a header has one (`signalRun`). A host before
-   * 2.197.0 strips it and draws the run as it is (pinned, or in the Run menu). See docs/header.md.
+   * 2.197.0. A run that is also a SIGNAL: something the person should see now. A host draws it in the
+   * container's header row at every width and folded, as the run's icon and `words` (`2 others
+   * working`) where the row has room and `short` (`2`) where it is narrow, ahead of the name; its
+   * tooltip and accessible name are `label`; a press is a press of the run. At most one run of a
+   * header has one (`signalRun`). A host before 2.197.0 strips it and draws the run as it is
+   * (pinned, or in the Run menu). See docs/header.md.
    */
-  signal: z.string().min(1).max(LIMITS.HEADER_SIGNAL).optional(),
+  signal: z
+    .object({
+      words: z.string().min(1).max(LIMITS.HEADER_SIGNAL),
+      short: z.string().min(1).max(LIMITS.HEADER_SIGNAL_SHORT),
+    })
+    .optional(),
   /**
    * 2.40.0. Text the HOST writes to the clipboard from the person's click, before it sends the
    * press. A host before 2.40.0 strips it and only relays the press: look at `hello.carries`.
