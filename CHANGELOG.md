@@ -11,6 +11,23 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.200.0 — 2026-12-18
+
+Kind: feature
+
+- **The agent-module conformance is a Gherkin feature** (Root, 2026-12-18: behaviour is tested only by hand-written
+  Gherkin scenarios, end to end). `testing/agent-conformance.feature` ships in the package (and as
+  `kehikot-module-protocol/testing/agent-conformance.feature`): what every agent module promises, one scenario per
+  promise. `agentConformanceSteps(options)` (`/testing`) binds its sentences to the existing checks, which stay the
+  implementation, with the options a module passed `expectAgentConformance` (or a function that makes them);
+  `agentConformanceFeature()`, `AGENT_CONFORMANCE_FEATURE` and `agentConformanceWorld` hand it to `runFeatures`. The
+  checks run once per module; a check the run made that no scenario says fails the feature. These steps are the
+  protocol's because the conformance is: the one exception to "no steps in the protocol". `AgentConformance.checks`
+  (`ConformanceCheck`) records every check by name. `kehikot-check-agent` accepts a module whose behaviour runs the
+  feature (`agentConformanceSteps` or `agent-conformance.feature`, in a `*.test.*` file or under `behaviour/`), and
+  still the old `test/agent-conformance.test.ts` until all five agent modules have moved. **Additive**; `PROTOCOL` is
+  still 2.
+
 ## 2.199.0 — 2026-12-18
 
 Kind: feature
