@@ -1048,6 +1048,8 @@ export declare const footerSchema: z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         value: string;
@@ -1062,6 +1064,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1088,6 +1091,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         checked: z.ZodBoolean;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -1104,6 +1108,8 @@ export declare const footerSchema: z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         id: string;
@@ -1112,6 +1118,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1132,6 +1139,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         options: z.ZodArray<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
@@ -1163,6 +1171,8 @@ export declare const footerSchema: z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         options: {
@@ -1176,6 +1186,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1201,6 +1212,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<Omit<{
         state: z.ZodDefault<z.ZodEnum<["idle", "busy", "failed"]>>;
         result: z.ZodDefault<z.ZodNullable<z.ZodString>>;
@@ -1243,6 +1255,8 @@ export declare const footerSchema: z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         id: string;
@@ -1254,6 +1268,7 @@ export declare const footerSchema: z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1287,6 +1302,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
@@ -1352,6 +1368,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1366,6 +1383,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1385,6 +1403,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1402,6 +1421,7 @@ export declare const footerSchema: z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1462,6 +1482,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -1476,6 +1497,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -1495,6 +1517,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -1517,6 +1540,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";
@@ -1560,6 +1584,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1574,6 +1599,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1593,6 +1619,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1610,6 +1637,7 @@ export declare const footerSchema: z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1670,6 +1698,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -1684,6 +1713,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -1703,6 +1733,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -1725,6 +1756,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";
@@ -1771,6 +1803,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1785,6 +1818,7 @@ export declare const footerSchema: z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1804,6 +1838,7 @@ export declare const footerSchema: z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1821,6 +1856,7 @@ export declare const footerSchema: z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -1884,6 +1920,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -1898,6 +1935,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -1917,6 +1955,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -1939,6 +1978,7 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";
@@ -8391,6 +8431,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         value: string;
@@ -8405,6 +8447,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8431,6 +8474,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         checked: z.ZodBoolean;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -8447,6 +8491,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         id: string;
@@ -8455,6 +8501,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8475,6 +8522,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         options: z.ZodArray<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
@@ -8506,6 +8554,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         options: {
@@ -8519,6 +8569,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8544,6 +8595,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<Omit<{
         state: z.ZodDefault<z.ZodEnum<["idle", "busy", "failed"]>>;
         result: z.ZodDefault<z.ZodNullable<z.ZodString>>;
@@ -8586,6 +8638,8 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         tooltip: z.ZodOptional<z.ZodString>;
     } & {
         actsOn: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+    } & {
+        menu: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
         optional: boolean;
         id: string;
@@ -8597,6 +8651,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8630,6 +8685,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     }>, z.ZodObject<{
         align: z.ZodDefault<z.ZodEnum<["start", "center", "end"]>>;
         optional: z.ZodDefault<z.ZodBoolean>;
@@ -8695,6 +8751,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8709,6 +8766,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8728,6 +8786,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8745,6 +8804,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8805,6 +8865,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -8819,6 +8880,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -8838,6 +8900,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -8860,6 +8923,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";
@@ -8903,6 +8967,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8917,6 +8982,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8936,6 +9002,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8953,6 +9020,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -9013,6 +9081,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -9027,6 +9096,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -9046,6 +9116,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -9068,6 +9139,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";
@@ -9114,6 +9186,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -9128,6 +9201,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         agents: boolean;
         checked: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -9147,6 +9221,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         label: string;
         agents: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -9164,6 +9239,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         disabled: string | null;
         confirm: boolean;
         align: "start" | "end" | "center";
+        menu: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -9227,6 +9303,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "toggle";
@@ -9241,6 +9318,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         options: {
             id: string;
@@ -9260,6 +9338,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "run";
@@ -9282,6 +9361,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
+        menu?: boolean | undefined;
     } | {
         id: string;
         kind: "input";

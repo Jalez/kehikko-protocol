@@ -76,12 +76,19 @@ const meterItem = /*#__PURE__*/ z.object({
  * See docs/footer.md, "What goes in the header, and what in the footer".
  */
 const actsOn = { actsOn: /*#__PURE__*/ headerIdSchema.optional() };
+/**
+ * 2.207.0. Draw this pressable item in the row's "⋯" menu at every width, never in the row itself: a checklist
+ * and the one button it sets up (what a copy takes, then Copy) that belong together in a menu rather than spread
+ * along the row. Items marked so stand in "⋯" in declaration order, with whatever else a narrow row puts there.
+ * A host before 2.207.0 strips the field and draws the item as any other: in the row, in "⋯" when narrow.
+ */
+const inMenu = { menu: /*#__PURE__*/ z.boolean().default(false) };
 /* The header's own kinds, with the same fields and rules. A run in a footer is always a button, so
    `pinned` means nothing here, and `surface` (full screen) and `signal` (2.197.0) are the header's alone: all three are stripped. */
-const switchItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.switch.extend(placed).extend(actsOn);
-const toggleItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.toggle.extend(placed).extend(actsOn);
-const goItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.go.extend(placed).extend(actsOn);
-const runItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true, signal: true }).extend(placed).extend(actsOn);
+const switchItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.switch.extend(placed).extend(actsOn).extend(inMenu);
+const toggleItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.toggle.extend(placed).extend(actsOn).extend(inMenu);
+const goItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.go.extend(placed).extend(actsOn).extend(inMenu);
+const runItem = /*#__PURE__*/ HEADER_ITEM_SHAPES.run.omit({ surface: true, pinned: true, signal: true }).extend(placed).extend(actsOn).extend(inMenu);
 /**
  * A field the person types one line into (2.46.0): an address, a search, a filter. The module owns
  * the text: `value` is what it holds now, and the host draws it in the field until the person types.
@@ -181,6 +188,8 @@ export function footerModeFor(width) {
  * A field (2.46.0) stays in the row at every width, shrinking, unless it is `optional`: it goes with
  * the optional texts and meters under `FOOTER_ICONS_BELOW`. It is never in "⋯".
  *
+ * A pressable item marked `menu` (2.207.0) is in "⋯" at every width, in declaration order with the rest.
+ *
  * Nothing pressable is ever lost: an item not drawn in the row is in "⋯". Pure, the same rule for
  * every host; a host may be stricter (drop a group it cannot fit) but never wraps to a second row.
  */
@@ -190,6 +199,10 @@ export function footerLayout(items, width) {
     const kept = [];
     let texts = 0;
     for (const item of items) {
+        if (pressableFooterItem(item) && item.menu) {
+            overflow.push(item);
+            continue;
+        }
         if (mode === 'words') {
             kept.push(item);
             continue;
