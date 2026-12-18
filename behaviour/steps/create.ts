@@ -50,7 +50,7 @@ function dependency(dir: string): string {
   return pkg
 }
 
-export const createSteps = defineSteps<World>((define) => {
+const templateSteps = defineSteps<World>((define) => {
   define('this package, packed as a consumer installs it', (world) => {
     const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'kehikot-create-')))
     world.scratch.push(scratch)
@@ -104,6 +104,13 @@ export const createSteps = defineSteps<World>((define) => {
     const check = checkModule(made(world).dir)
     if (!check.failed || !check.failures.some((one) => one.includes(String(said)))) throw new Error(`kehikot-check-module said:\n${check.said}`)
   })
+  define('it takes its port the shared way', (world) => {
+    const check = checkModuleServing(made(world).dir)
+    if (check.failures.length) throw new Error(`kehikot-check-serving: ${check.failures.join('; ')}`)
+  })
+})
+
+const moduleCheckSteps = defineSteps<World>((define) => {
   define('its door lists a registry and the service names {string}', (world, tool) => {
     const { dir } = made(world)
     const manifest = join(dir, 'manifest.ts')
@@ -142,8 +149,6 @@ export const createSteps = defineSteps<World>((define) => {
   define('the same dependency requires the same file outside the factory', (world) => {
     appendFileSync(join(made(world).dir, 'node_modules/widget/index.js'), '\nrequire("./backend.js")')
   })
-  define('it takes its port the shared way', (world) => {
-    const check = checkModuleServing(made(world).dir)
-    if (check.failures.length) throw new Error(`kehikot-check-serving: ${check.failures.join('; ')}`)
-  })
 })
+
+export const createSteps = [...templateSteps, ...moduleCheckSteps]

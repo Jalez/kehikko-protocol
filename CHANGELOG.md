@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.207.1 — 2026-12-18
+
+Kind: fix
+
+- `kehikot-check-module` reads tool names from registries mapped into door descriptors, follows
+  browser defaults in package imports and distinguishes a locally created Node loader from a
+  CommonJS dependency. Missing tools and browser paths to built-ins still fail.
+
 ## 2.207.0 — 2026-12-18
 
 Kind: feature
