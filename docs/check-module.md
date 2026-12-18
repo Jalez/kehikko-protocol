@@ -35,6 +35,12 @@ module that pins a newer protocol gets the newer rules.
 | storage | a line of its own files keeps data outside `<project>/.kehikot/<module>/`: a `data/` folder beside the program, a path under the home folder, a write anchored where the program is | `module-storage.ts` |
 | rows | `kehikot.rows.json` is not what `dev/rows.ts` makes (its `rows`, `rowsStates()` or `rowsText()`, or its `--check`) | `module-rows.ts` |
 
+The checker uses TypeScript from the module development install to read local bindings.
+For `Object.keys(TOOLS).map(name => ({ name, inputSchema: … }))` it counts the literal keys
+of that registry. For exact `#` package imports it follows browser conditions in declaration order.
+Calls bound to a local `const require = process.getBuiltinModule("module").createRequire(import.meta.url)`
+belong to the Node loader. An ordinary require elsewhere in that file still adds a page dependency.
+
 ## The other modules
 
 Coupling is judged against the modules the host vouches for: its published list

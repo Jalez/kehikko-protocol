@@ -3,7 +3,7 @@
  * consumer installs it (the package and no dependencies of its own), so the module's React is its own.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
@@ -42,7 +42,15 @@ function checkModule(dir: string): { failed: boolean; failures: string[]; warnin
   return { failed: done.status !== 0, failures: lines('! '), warnings: lines('~ '), said }
 }
 
-export const createSteps = defineSteps<World>((define) => {
+function dependency(dir: string): string {
+  const pkg = join(dir, 'node_modules/widget')
+  mkdirSync(pkg)
+  writeFileSync(join(pkg, 'package.json'), '{}')
+  appendFileSync(join(dir, 'src/main.tsx'), "\nimport 'widget'\n")
+  return pkg
+}
+
+const templateSteps = defineSteps<World>((define) => {
   define('this package, packed as a consumer installs it', (world) => {
     const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'kehikot-create-')))
     world.scratch.push(scratch)
@@ -101,3 +109,46 @@ export const createSteps = defineSteps<World>((define) => {
     if (check.failures.length) throw new Error(`kehikot-check-serving: ${check.failures.join('; ')}`)
   })
 })
+
+const moduleCheckSteps = defineSteps<World>((define) => {
+  define('its door lists a registry and the service names {string}', (world, tool) => {
+    const { dir } = made(world)
+    const manifest = join(dir, 'manifest.ts')
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('kind: MANIFEST_KIND,',
+      `kind: MANIFEST_KIND, services: { 'diagram.writer': { name: 'Writer', kinds: ['graph'], tool: '${tool}' } },`))
+    const door = join(dir, 'doors.ts')
+    writeFileSync(door, readFileSync(door, 'utf8').replace('function tools() {', `
+      const TOOLS: Record<string, { schema: object }> = { write_diagram: { schema: { absent: {} } } }
+      function tools() {
+        return Object.keys(TOOLS).map((name) => ({ name, inputSchema: TOOLS[name]!.schema }))
+      }
+      function originalTools() {`))
+  })
+  define('its service instead names a nested key', (world) => {
+    const file = join(made(world).dir, 'manifest.ts')
+    writeFileSync(file, readFileSync(file, 'utf8').replace('write_diagram', 'absent'))
+  })
+  define('its page imports a package with a Node branch and a browser default', (world) => {
+    const dir = dependency(made(world).dir)
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ imports: { '#platform': { node: './server.js', default: './browser.js' } } }))
+    writeFileSync(join(dir, 'index.js'), "import '#platform'")
+    writeFileSync(join(dir, 'server.js'), "import 'node:path'")
+    writeFileSync(join(dir, 'browser.js'), 'export const platform = "web"')
+  })
+  define('the browser default imports a builtin', (world) => {
+    writeFileSync(join(made(world).dir, 'node_modules/widget/browser.js'), "import 'node:os'")
+  })
+  define('its page includes a dependency with a Node factory', (world) => {
+    const dir = dependency(made(world).dir)
+    writeFileSync(join(dir, 'index.js'), `if (isNodeJS) {
+      const require = process.getBuiltinModule("module").createRequire(import.meta.url)
+      try { require("./backend.js") } catch {}
+    }`)
+    writeFileSync(join(dir, 'backend.js'), "import 'node:fs'")
+  })
+  define('the same dependency requires the same file outside the factory', (world) => {
+    appendFileSync(join(made(world).dir, 'node_modules/widget/index.js'), '\nrequire("./backend.js")')
+  })
+})
+
+export const createSteps = [...templateSteps, ...moduleCheckSteps]

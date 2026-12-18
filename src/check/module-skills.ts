@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { mappedTools } from './module-bindings.js'
 import { SERVICES } from '../services.js'
 import { isSkillName, skillTextIssue } from '../skills.js'
 
@@ -87,11 +88,14 @@ function toolsNamed(value: unknown): string[] {
   })
 }
 
-/** The tools a door's files list, where they can be read: a `name: '…'` in a file that defines `inputSchema`. */
+/** The tools a door's files list, where they can be read: literal names or mapped registry keys in a file that defines `inputSchema`. */
 function doorTools(sources: readonly { path: string; text: string }[]): Set<string> | null {
   const doors = sources.filter((source) => source.text.includes('inputSchema'))
   if (!doors.length) return null
-  return new Set(doors.flatMap((source) => [...source.text.matchAll(/\bname:\s*['"]([A-Za-z0-9_.-]{1,64})['"]/g)].map((one) => one[1]!)))
+  return new Set(doors.flatMap((source) => [
+    ...mappedTools(source.path, source.text),
+    ...[...source.text.matchAll(/\bname:\s*['"]([A-Za-z0-9_.-]{1,64})['"]/g)].map((one) => one[1]!),
+  ]))
 }
 
 /** Each declared service descriptor parses, and every tool it names is on the door. */

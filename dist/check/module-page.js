@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { dirname, join, relative } from 'node:path';
+import { pageSource } from './module-bindings.js';
 /**
  * 2.206.0. A module's page as a browser gets it (`kehikot-check-module`): its import graph, from the script
  * `index.html` loads, through the module's files and the packages it imports, reaches no `node:` or `bun:` module
@@ -18,6 +19,34 @@ function pageEntry(dir) {
     const entry = join(dir, src ? src.replace(/^\//, '') : 'src/main.tsx');
     return existsSync(entry) ? entry : null;
 }
+/** Bun resolves package imports with the Node condition. For exact local aliases use the
+ * first matching browser condition in the declaring package, keeping its key order. */
+function browserImport(path, file, kind) {
+    if (!path.startsWith('#'))
+        return path;
+    for (let dir = dirname(file); dir !== dirname(dir); dir = dirname(dir)) {
+        const pkg = join(dir, 'package.json');
+        if (!existsSync(pkg))
+            continue;
+        const mode = kind.startsWith('require') ? 'require' : 'import';
+        const target = browserTarget(JSON.parse(readFileSync(pkg, 'utf8')).imports?.[path], mode);
+        return target?.startsWith('./') ? join(dir, target) : target ?? path;
+    }
+    return path;
+}
+function browserTarget(value, mode) {
+    if (typeof value === 'string')
+        return value;
+    if (!value || typeof value !== 'object')
+        return;
+    for (const [condition, branch] of Object.entries(value)) {
+        if (['browser', mode, 'module', 'default'].includes(condition)) {
+            const match = browserTarget(branch, mode);
+            if (match)
+                return match;
+        }
+    }
+}
 /** The page's import graph: every file it reaches, how it got there, and what it could not follow. */
 function graphOf(entry) {
     const reached = new Map([[entry, [entry]]]);
@@ -28,14 +57,16 @@ function graphOf(entry) {
         const file = queue.shift();
         const chain = reached.get(file);
         const loader = /x$/.test(file) ? 'tsx' : /\.[cm]?js$/.test(file) ? 'js' : 'ts';
+        const source = pageSource(file, readFileSync(file, 'utf8'));
         let imports = [];
         try {
-            imports = new Bun.Transpiler({ loader }).scanImports(readFileSync(file, 'utf8'));
+            imports = new Bun.Transpiler({ loader }).scanImports(source);
         }
         catch {
             continue;
         }
-        for (const { path } of imports) {
+        for (const item of imports) {
+            const path = browserImport(item.path, file, item.kind);
             if (path.startsWith('bun:') || BUILTIN.has(path)) {
                 forbidden.push([...chain, path].join(' → '));
                 continue;
