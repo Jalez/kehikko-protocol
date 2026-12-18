@@ -1,4 +1,4 @@
-# `kehikot-check-module` (2.205.0)
+# `kehikot-check-module` (2.206.0)
 
 The checks every module owes, in one command its CI runs:
 
@@ -6,8 +6,8 @@ The checks every module owes, in one command its CI runs:
 bunx kehikot-check-module [--official <file or url>] [<module dir> …]
 ```
 
-With no directory, the one it is run in. It prints `ok` or `FAIL` for each module, a line for each failure (`!`) and
-for each note, and exits 1 on a failure. It runs with Bun, from the module's own `node_modules`, and imports the
+With no directory, the one it is run in. It prints `ok` or `FAIL` for each module, a line for each failure (`!`), each
+warning (`~`) and each note, and exits 1 on a failure; a warning never fails it. It runs with Bun, from the module's own `node_modules`, and imports the
 module's manifest files (`manifest.ts`, then `doors.ts`) as `kehikot-check-parts` does. Shared module CI
 (Jalez/kehikko-desktop `module-ci.yml`) runs it on every module pull request.
 
@@ -30,7 +30,7 @@ module that pins a newer protocol gets the newer rules.
 | version | the manifest's version is not `package.json`'s | `module-manifest.ts` |
 | skills | a declared skill's name is not a skill name, or its `plugin/skills/<name>/SKILL.md`, filled at `{{origin}}`, `{{version}}` and each `*_SLOT` its `skills.ts` exports, leaves a `{{…}}` (curl's own `--variable`s aside) or has a `skillTextIssue` | `module-skills.ts` |
 | services | a declared descriptor does not parse, or names a tool its door does not list (a door is listed from the files that define `inputSchema`) | `module-skills.ts` |
-| coupling | its code, the manifest it serves, its skills, docs or README name another official module: its id (`kehikot.<x>`, `roadmap.<x>`), its folder (`.kehikot/<x>`), its door (`mcp__<x>__`) or "the <Name> module" | `module-coupling.ts` |
+| coupling | its code (outside comments), the manifest it serves, its skills or intro name another official module: its id (`kehikot.<x>`, `roadmap.<x>`), its folder (`.kehikot/<x>`), its door (`mcp__<x>__`) or "the <Name> module". The same in a comment (`//`, `/* */`, `#`), the README or docs is a warning (`~`) | `module-coupling.ts` |
 | page | the page's import graph, from `index.html`'s module script or `src/main.tsx`, reaches a `node:` or `bun:` module or a Node built-in, or holds two copies of the protocol's mailbox | `module-page.ts` |
 | storage | a line of its own files keeps data outside `<project>/.kehikot/<module>/`: a `data/` folder beside the program, a path under the home folder, a write anchored where the program is | `module-storage.ts` |
 | rows | `kehikot.rows.json` is not what `dev/rows.ts` makes (its `rows`, `rowsStates()` or `rowsText()`, or its `--check`) | `module-rows.ts` |
@@ -42,6 +42,10 @@ Coupling is judged against the modules the host vouches for: its published list
 kept six hours in a temp folder, the last good copy used when it cannot be read. `--official` reads a file or another
 URL instead. A module's own id is its own. An extension's format (`kehikot.notifications@1`) is the protocol's, not a
 module. Scenarios, visual fixtures and tests are not read: they stand a host up with other modules in it.
+
+Code is held strictly: a module that spells another's id, folder or door in what it runs is coupled to it. Words
+for people are not: a comment that says where a rule came from, or a README that compares the module with another,
+is a warning to change, and does not fail the module.
 
 A line that has to name another module says why, on it or the line above:
 

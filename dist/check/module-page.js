@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 /**
- * 2.205.0. A module's page as a browser gets it (`kehikot-check-module`): its import graph, from the script
+ * 2.206.0. A module's page as a browser gets it (`kehikot-check-module`): its import graph, from the script
  * `index.html` loads, through the module's files and the packages it imports, reaches no `node:` or `bun:` module
  * and no Node built-in (a bundler stubs one and the page breaks where it is called), and holds one copy of the
  * protocol's mailbox (`client/mailbox`): with two, half the page's listeners hear the host and half do not.

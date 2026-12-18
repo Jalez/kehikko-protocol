@@ -323,6 +323,9 @@ and a module that declares none gets none of the methods below.
 | `events.emit` | `events:emit` |
 | `view.goto` | `view:navigate` |
 | `view.fold` | `view:fold` |
+| `view.native.open` | `view:native` |
+| `view.native.place` | `view:native` |
+| `view.native.close` | `view:native` |
 | `view.expand` | `view:expand` |
 | `page.window` | `view:expand` |
 | `selection.set` | `selection:set` |

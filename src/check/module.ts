@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { couplingFailures, officialModules } from './module-coupling.js'
+import { couplingSaid, officialModules } from './module-coupling.js'
 import {
   helpFailures,
   iconSaid,
@@ -19,7 +19,7 @@ import { storageFailures } from './module-storage.js'
 import { sourcesOf } from './parts.js'
 
 /**
- * 2.205.0. `kehikot-check-module [--official <file or url>] [<module dir> …]`: the checks every module owes, in one
+ * 2.206.0. `kehikot-check-module [--official <file or url>] [<module dir> …]`: the checks every module owes, in one
  * command its CI runs. The manifest it serves read strictly (nothing it declares dropped), its capabilities, icon,
  * port, help, intro, skills, services and version; that it names no other official module; that its page reaches
  * nothing a browser lacks and holds one mailbox; that it stores nothing outside `<project>/.kehikot/<module>/`; and
@@ -31,18 +31,21 @@ import { sourcesOf } from './parts.js'
 export interface ModuleCheck {
   module: string
   failures: { part: string; said: string }[]
+  /** What does not fail it, but a person should change (a comment or the README naming another module). */
+  warnings: { part: string; said: string }[]
   notes: { part: string; said: string }[]
 }
 
-type Said = { failures: string[]; notes: string[] }
+type Said = { failures: string[]; notes: string[]; warnings?: string[] }
 const failing = (failures: string[]): Said => ({ failures, notes: [] })
 
 /** Every part of the check over one module directory. */
 export async function checkWholeModule(dir: string, options: { official?: string } = {}): Promise<ModuleCheck> {
   const at = realpathSync(resolve(dir))
-  const check: ModuleCheck = { module: at, failures: [], notes: [] }
+  const check: ModuleCheck = { module: at, failures: [], warnings: [], notes: [] }
   const add = (part: string, said: Said) => {
     for (const one of new Set(said.failures)) check.failures.push({ part, said: one })
+    for (const one of new Set(said.warnings ?? [])) check.warnings.push({ part, said: one })
     for (const one of new Set(said.notes)) check.notes.push({ part, said: one })
   }
   const built = await manifestsBuilt(at)
@@ -65,7 +68,7 @@ export async function checkWholeModule(dir: string, options: { official?: string
   const code = sourcesOf(at)
   add('services', servicesSaid(raw, code))
   const official = await officialModules(options.official)
-  if (official) add('coupling', failing(couplingFailures(at, check.module, raw, code, official)))
+  if (official) add('coupling', { ...couplingSaid(at, check.module, raw, code, official), notes: [] })
   else add('coupling', { failures: [], notes: ['The official module list could not be read: whether it names another module is not checked.'] })
   add('page', pageSaid(at))
   add('storage', failing(storageFailures(at)))
@@ -78,6 +81,7 @@ export function saidModule(check: ModuleCheck): string {
   return [
     `${check.failures.length ? 'FAIL' : 'ok  '}  ${check.module}`,
     ...check.failures.map((one) => `      ! ${one.part}: ${one.said}`),
+    ...check.warnings.map((one) => `      ~ ${one.part} (warning): ${one.said}`),
     ...check.notes.map((one) => `        ${one.part}: ${one.said}`),
   ].join('\n')
 }

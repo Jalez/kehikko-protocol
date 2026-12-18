@@ -1,0 +1,6 @@
+{
+  "modules": [
+    { "id": "kehikot.notes", "name": "Notes" },
+    { "id": "kehikot.queue", "name": "Queue" }
+  ]
+}

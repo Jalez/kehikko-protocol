@@ -113,6 +113,10 @@ export const ANSWERS_MORE_METHODS = [
   /* 2.192.0 */
   'sessions.tools',
   'messages.withdraw',
+  /* 2.205.0 */
+  'view.native.open',
+  'view.native.place',
+  'view.native.close',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * The checks every module owes, in one command its CI runs (2.205.0).
+ * The checks every module owes, in one command its CI runs (2.206.0).
  *
  *   bunx kehikot-check-module [--official <file or url>] [<module dir> …]
  *

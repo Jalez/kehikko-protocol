@@ -9,7 +9,7 @@ import { INTRO_FILE_BYTES, introFromFile } from '../intro.js'
 import { CAPABILITY_NAMES } from '../methods.js'
 
 /**
- * 2.205.0. The manifest half of `kehikot-check-module`: the manifest a module serves, read strictly, and what it
+ * 2.206.0. The manifest half of `kehikot-check-module`: the manifest a module serves, read strictly, and what it
  * says held to the protocol's names and limits. A manifest schema drops a field that does not parse
  * (`.catch(undefined)`: help, intro, agentSays and absentSays, events, holds, services, guards, agentSessions) rather
  * than refuse the module, and strips a field it does not know; a host then runs the module without it, silently.

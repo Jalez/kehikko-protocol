@@ -1,5 +1,5 @@
 /**
- * 2.205.0. `kehikot-check-module [--official <file or url>] [<module dir> …]`: the checks every module owes, in one
+ * 2.206.0. `kehikot-check-module [--official <file or url>] [<module dir> …]`: the checks every module owes, in one
  * command its CI runs. The manifest it serves read strictly (nothing it declares dropped), its capabilities, icon,
  * port, help, intro, skills, services and version; that it names no other official module; that its page reaches
  * nothing a browser lacks and holds one mailbox; that it stores nothing outside `<project>/.kehikot/<module>/`; and
@@ -10,6 +10,11 @@
 export interface ModuleCheck {
     module: string;
     failures: {
+        part: string;
+        said: string;
+    }[];
+    /** What does not fail it, but a person should change (a comment or the README naming another module). */
+    warnings: {
         part: string;
         said: string;
     }[];

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { SERVICES } from '../services.js';
 import { isSkillName, skillTextIssue } from '../skills.js';
 /**
- * 2.205.0. What a module's manifest names besides itself, held to what the module has (`kehikot-check-module`): the
+ * 2.206.0. What a module's manifest names besides itself, held to what the module has (`kehikot-check-module`): the
  * skills it declares have valid names and a text a host can install, every service descriptor parses, and every tool
  * a descriptor names is on its door. Node-only. Design notes: docs/check-module.md.
  */

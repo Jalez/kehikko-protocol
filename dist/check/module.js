@@ -1,6 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { couplingFailures, officialModules } from './module-coupling.js';
+import { couplingSaid, officialModules } from './module-coupling.js';
 import { helpFailures, iconSaid, introFailures, manifestsBuilt, portFailures, strictFailures, usesFailures, versionFailures, } from './module-manifest.js';
 import { pageSaid } from './module-page.js';
 import { rowsDrift } from './module-rows.js';
@@ -11,10 +11,12 @@ const failing = (failures) => ({ failures, notes: [] });
 /** Every part of the check over one module directory. */
 export async function checkWholeModule(dir, options = {}) {
     const at = realpathSync(resolve(dir));
-    const check = { module: at, failures: [], notes: [] };
+    const check = { module: at, failures: [], warnings: [], notes: [] };
     const add = (part, said) => {
         for (const one of new Set(said.failures))
             check.failures.push({ part, said: one });
+        for (const one of new Set(said.warnings ?? []))
+            check.warnings.push({ part, said: one });
         for (const one of new Set(said.notes))
             check.notes.push({ part, said: one });
     };
@@ -39,7 +41,7 @@ export async function checkWholeModule(dir, options = {}) {
     add('services', servicesSaid(raw, code));
     const official = await officialModules(options.official);
     if (official)
-        add('coupling', failing(couplingFailures(at, check.module, raw, code, official)));
+        add('coupling', { ...couplingSaid(at, check.module, raw, code, official), notes: [] });
     else
         add('coupling', { failures: [], notes: ['The official module list could not be read: whether it names another module is not checked.'] });
     add('page', pageSaid(at));
@@ -52,6 +54,7 @@ export function saidModule(check) {
     return [
         `${check.failures.length ? 'FAIL' : 'ok  '}  ${check.module}`,
         ...check.failures.map((one) => `      ! ${one.part}: ${one.said}`),
+        ...check.warnings.map((one) => `      ~ ${one.part} (warning): ${one.said}`),
         ...check.notes.map((one) => `        ${one.part}: ${one.said}`),
     ].join('\n');
 }

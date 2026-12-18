@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 /**
- * 2.205.0. The storage boundary for one module (`kehikot-check-module`), the rule of the host's `check:storage`
+ * 2.206.0. The storage boundary for one module (`kehikot-check-module`), the rule of the host's `check:storage`
  * (Jalez/kehikko `dev/storage-boundary.ts`) for a module's own files, so it holds in the module's CI and not only on a
  * machine that has the host. A project's data goes only under `<project>/.kehikot/<module>/`, built with the
  * protocol's helpers (`KEHIKOT_DIR`, `kehikotDir`, `moduleDir`, `moduleFile`): never a `data/` folder beside the

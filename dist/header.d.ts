@@ -346,12 +346,12 @@ export declare const HEADER_ITEM_SHAPES: {
         icon?: string | undefined;
         open?: string | undefined;
         pinned?: boolean | undefined;
+        surface?: "fullscreen" | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
         } | undefined;
         shortcut?: string | undefined;
-        surface?: "fullscreen" | undefined;
         signal?: {
             words: string;
             short: string;
@@ -367,6 +367,7 @@ export declare const HEADER_ITEM_SHAPES: {
         open?: string | undefined;
         pinned?: boolean | undefined;
         result?: string | null | undefined;
+        surface?: "fullscreen" | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -375,7 +376,6 @@ export declare const HEADER_ITEM_SHAPES: {
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
         confirm?: boolean | undefined;
-        surface?: "fullscreen" | undefined;
         signal?: {
             words: string;
             short: string;
@@ -675,12 +675,12 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -696,6 +696,7 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -704,7 +705,6 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -764,12 +764,12 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -826,6 +826,7 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -834,7 +835,6 @@ export declare const headerItemSchema: z.ZodEffects<z.ZodDiscriminatedUnion<"kin
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1113,12 +1113,12 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1134,6 +1134,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -1142,7 +1143,6 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1202,12 +1202,12 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1264,6 +1264,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -1272,7 +1273,6 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1332,12 +1332,12 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1394,6 +1394,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -1402,7 +1403,6 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1462,12 +1462,12 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     icon?: string | undefined;
     open?: string | undefined;
     pinned?: boolean | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
     } | undefined;
     shortcut?: string | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;
@@ -1524,6 +1524,7 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     open?: string | undefined;
     pinned?: boolean | undefined;
     result?: string | null | undefined;
+    surface?: "fullscreen" | undefined;
     copy?: {
         plain: string;
         html?: string | undefined;
@@ -1532,7 +1533,6 @@ export declare const headerItemsSchema: z.ZodEffects<z.ZodEffects<z.ZodArray<z.Z
     agents?: boolean | undefined;
     disabled?: string | null | undefined;
     confirm?: boolean | undefined;
-    surface?: "fullscreen" | undefined;
     signal?: {
         words: string;
         short: string;

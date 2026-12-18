@@ -5,9 +5,10 @@ import { join, relative } from 'node:path'
 import { MODULE_ID } from '../ids.js'
 
 /**
- * 2.205.0. A module names no other module (`kehikot-check-module`): not its id, its name as a module, its folder
- * under `.kehikot/`, or its door's tools (`mcp__<door>__…`), in its code, manifest, skills, docs or README. A module
- * reaches another through what the protocol offers (services, needs, provides), so any of them can be swapped out.
+ * 2.206.0. A module names no other module (`kehikot-check-module`): not its id, its name as a module, its folder
+ * under `.kehikot/`, or its door's tools (`mcp__<door>__…`). A module reaches another through what the protocol
+ * offers (services, needs, provides), so any of them can be swapped out. Its code (outside comments), the manifest it
+ * serves, its skills and intro fail on a naming; a comment (line, block or `#`), the README and docs only warn.
  * The others are the modules the host vouches for: its published `modules.json`, retired ones included. A line
  * that has to name one says why: `kehikot-check-module: allow <reason>` on it or the line above. Node-only.
  */
@@ -69,43 +70,145 @@ function namings(other: OfficialModule): { said: string; match: RegExp }[] {
   ]
 }
 
-/** The files a module says things in: its code, served manifest, skills, docs and README. Not its tests, scenarios, dependencies or release notes. */
-function filesToRead(dir: string, code: readonly { path: string; text: string }[]): { path: string; text: string }[] {
+/** A code file with its comments blanked (line and block comments, and `#` in a shell, Python or YAML file), lines kept in place. */
+function withoutComments(path: string, text: string): string {
+  const hash = /\.(?:sh|bash|py|ya?ml|toml)$|(?:^|\/)(?:Dockerfile|Makefile)$/.test(path)
+  const out = [...text]
+  const blank = (from: number, to: number) => {
+    for (let k = from; k < to; k += 1) if (out[k] !== '\n') out[k] = ' '
+  }
+  /* Each open template literal's `${` depth, innermost last: code inside `${…}` is code again. */
+  const templates: number[] = []
+  let depth = 0
+  let last = ''
+  let i = 0
+  const skipQuote = (quote: string) => {
+    for (i += 1; i < text.length && text[i] !== quote && text[i] !== '\n'; i += 1) if (text[i] === '\\') i += 1
+  }
+  /* Inside a template: to its end (back to code) or to a `${` (code, one deeper). */
+  const inTemplate = () => {
+    for (i += 1; i < text.length; i += 1) {
+      if (text[i] === '\\') i += 1
+      else if (text[i] === '`') return
+      else if (text[i] === '$' && text[i + 1] === '{') {
+        i += 1
+        depth += 1
+        templates.push(depth)
+        return
+      }
+    }
+  }
+  for (; i < text.length; i += 1) {
+    const c = text[i]!
+    const next = text[i + 1]
+    if (hash && c === '#') {
+      const end = text.indexOf('\n', i)
+      blank(i, end < 0 ? text.length : end)
+      i = end < 0 ? text.length : end
+    } else if (!hash && c === '/' && next === '/') {
+      const end = text.indexOf('\n', i)
+      blank(i, end < 0 ? text.length : end)
+      i = end < 0 ? text.length : end
+    } else if (!hash && c === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2)
+      blank(i, end < 0 ? text.length : end + 2)
+      i = end < 0 ? text.length : end + 1
+    } else if (!hash && c === '/' && (last === '' || /[(,=:[!&|?{};+\-*%<>~^]/.test(last))) {
+      /* A regular expression: to its closing slash, past a class and escapes. */
+      let inClass = false
+      for (i += 1; i < text.length && text[i] !== '\n'; i += 1) {
+        if (text[i] === '\\') i += 1
+        else if (text[i] === '[') inClass = true
+        else if (text[i] === ']') inClass = false
+        else if (text[i] === '/' && !inClass) break
+      }
+      last = 'x'
+    } else if (c === '"' || c === "'") {
+      skipQuote(c)
+      last = 'x'
+    } else if (!hash && c === '`') {
+      inTemplate()
+      last = 'x'
+    } else if (c === '{') {
+      depth += 1
+      last = c
+    } else if (c === '}') {
+      if (templates.at(-1) === depth) {
+        templates.pop()
+        depth -= 1
+        inTemplate()
+        last = 'x'
+      } else {
+        depth -= 1
+        last = c
+      }
+    } else if (!/\s/.test(c)) last = /[\w$)\]]/.test(c) ? 'x' : c
+  }
+  return out.join('')
+}
+
+/** A file the module says things in; `strict` when a naming there fails it, else it warns. */
+interface Said {
+  path: string
+  text: string
+  /** The same text with what only warns (its comments) blanked; absent when the whole file only warns. */
+  strict?: string
+}
+
+/** The files a module says things in: its code, served manifest, skills, intro, docs and README. Not its tests, scenarios, dependencies or release notes. */
+function filesToRead(dir: string, code: readonly { path: string; text: string }[]): Said[] {
   /* Its scenarios and visual fixtures stand a host up with other modules in it, as a test does. */
-  const out = code.filter((file) => !/^(?:behaviour|features|visual|e2e)\//.test(file.path))
-  const walk = (at: string, keep: RegExp) => {
+  const out: Said[] = code.filter((file) => !/^(?:behaviour|features|visual|e2e)\//.test(file.path)).map((file) => ({ ...file, strict: withoutComments(file.path, file.text) }))
+  const walk = (at: string, keep: RegExp, strict: boolean) => {
     if (!existsSync(at)) return
     for (const entry of readdirSync(at, { withFileTypes: true })) {
       if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue
       const path = join(at, entry.name)
-      if (entry.isDirectory()) walk(path, keep)
-      else if (keep.test(entry.name)) out.push({ path: relative(dir, path), text: readFileSync(path, 'utf8') })
+      if (entry.isDirectory()) walk(path, keep, strict)
+      else if (keep.test(entry.name)) {
+        const text = readFileSync(path, 'utf8')
+        out.push({ path: relative(dir, path), text, ...(strict ? { strict: text } : {}) })
+      }
     }
   }
-  walk(join(dir, 'plugin'), /\.(md|json)$/)
-  walk(join(dir, 'docs'), /\.md$/)
-  for (const name of ['README.md', 'intro.json']) if (existsSync(join(dir, name))) out.push({ path: name, text: readFileSync(join(dir, name), 'utf8') })
+  walk(join(dir, 'plugin'), /\.(md|json)$/, true)
+  walk(join(dir, 'docs'), /\.md$/, false)
+  if (existsSync(join(dir, 'README.md'))) out.push({ path: 'README.md', text: readFileSync(join(dir, 'README.md'), 'utf8') })
+  if (existsSync(join(dir, 'intro.json'))) {
+    const text = readFileSync(join(dir, 'intro.json'), 'utf8')
+    out.push({ path: 'intro.json', text, strict: text })
+  }
   return out
 }
 
-/** Every place the module names another official one. Its own id, name and folder are its own. */
-export function couplingFailures(
+/**
+ * Every place the module names another official one: in code, the served manifest, skills or intro a failure; in a
+ * comment, the README or docs a warning. Its own id, name and folder are its own.
+ */
+export function couplingSaid(
   dir: string,
   own: string,
   served: Record<string, unknown>,
   code: readonly { path: string; text: string }[],
   official: readonly OfficialModule[],
-): string[] {
+): { failures: string[]; warnings: string[] } {
   const others = official.filter((one) => one.id !== own && one.id.slice(one.id.indexOf('.')) !== own.slice(own.indexOf('.')))
   const checks = others.flatMap((other) => namings(other))
-  const files = [...filesToRead(dir, code), { path: '(the manifest it serves)', text: JSON.stringify(served, null, 1) }]
-  const found: string[] = []
+  const manifest = JSON.stringify(served, null, 1)
+  const files: Said[] = [...filesToRead(dir, code), { path: '(the manifest it serves)', text: manifest, strict: manifest }]
+  const said = { failures: [] as string[], warnings: [] as string[] }
   for (const file of files) {
     const lines = file.text.split('\n')
+    const strict = file.strict?.split('\n')
     lines.forEach((line, i) => {
       if (ALLOW.test(line) || ALLOW.test(lines[i - 1] ?? '')) return
-      for (const check of checks) if (check.match.test(line)) found.push(`${file.path}:${i + 1} names ${check.said}: ${line.trim().slice(0, 140)}`)
+      for (const check of checks) {
+        if (!check.match.test(line)) continue
+        const where = strict?.[i] !== undefined && check.match.test(strict[i]!) ? said.failures : said.warnings
+        const how = where === said.failures ? 'names' : strict ? 'names, in a comment,' : 'names'
+        where.push(`${file.path}:${i + 1} ${how} ${check.said}: ${line.trim().slice(0, 140)}`)
+      }
     })
   }
-  return found
+  return said
 }

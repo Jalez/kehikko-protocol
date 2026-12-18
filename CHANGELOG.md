@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
-## 2.205.0 — 2026-12-18
+## 2.206.0 — 2026-12-18
 
 Kind: feature
 
@@ -28,7 +28,8 @@ Kind: feature
   - **services:** each declared descriptor parses, and every tool it names is on the door, where the door's files
     list it;
   - **decoupling:** no other official module's id, `.kehikot/<folder>`, `mcp__<door>__` or name as a module in its
-    code, manifest, skills, docs or README, from the host's published `modules.json` (`OFFICIAL_LIST_URL`, cached six
+    code, the manifest it serves, skills or intro; the same in a comment (`//`, `/* */`, `#`), the README or docs is
+    a warning (`~`), which does not fail it, from the host's published `modules.json` (`OFFICIAL_LIST_URL`, cached six
     hours in a temp folder; `--official <file or url>` instead). A line that must name one says
     `kehikot-check-module: allow <reason>`;
   - **the page:** its import graph from `index.html`'s script (or `src/main.tsx`) reaches no `node:` or `bun:` module
@@ -38,8 +39,24 @@ Kind: feature
     module and `kehikot-storage: allow <reason>`;
   - **rows drift:** `kehikot.rows.json` is what `dev/rows.ts` makes (`rows`, `rowsStates()`, `rowsText()`, or its
     `--check`).
-- **Scenarios** (`behaviour/create.feature`): a module `kehikot-create` makes passes the check, and one whose
-  manifest declares help that does not parse fails it.
+- **Scenarios** (`behaviour/create.feature`): a module `kehikot-create` makes passes the check; one whose
+  manifest declares help that does not parse fails it; one whose code names another module fails it, and one whose
+  comment does is warned and passes.
+
+## 2.205.0 — 2026-12-18
+
+Kind: feature
+
+- **A native view: a web page drawn by the app itself, in part of a module's own frame** (`native-view.ts`, capability
+  `view:native`, page methods `view.native.open`, `view.native.place`, `view.native.close`). The module says where in
+  its frame the page goes (`nativeRect`, its frame's CSS pixels) and leaves that part transparent; the host adds where
+  the frame is, keeps the page there while the canvas scrolls, and shows a still picture of it while a container
+  moves, resizes or folds. `view.native.open` answers `opened` with the view's `surface` and a `devtools` WebSocket
+  address on this machine that drives that page only (a token in it stops working when the view closes), or
+  `declined` with `why` (no desktop app, a platform without it, the app's runtime not there yet): the module then goes
+  on as it would without one. `place` moves, resizes, hides or shows a view (`no-such-surface` once it is closed);
+  `close` closes it, and the host closes a module's views when its frame goes. Said in `answersMore`. See
+  [native views](docs/native-view.md). **Additive**; `PROTOCOL` is still 2.
 
 ## 2.204.1 — 2026-12-18
 

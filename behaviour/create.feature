@@ -18,3 +18,13 @@ Feature: A new module starts from the template
     And kehikot-create makes the module "dropping"
     When its manifest declares help that does not parse
     Then kehikot-check-module fails it, saying "help was dropped"
+
+  # Code is held strictly; a comment or the README naming another module is a warning to change, not a failure.
+  Scenario: The module check fails code that names another module, and warns of a comment that does
+    Given this package, packed as a consumer installs it
+    And kehikot-create makes the module "coupled"
+    When its code names kehikot.notes in a comment
+    Then kehikot-check-module passes it
+    And kehikot-check-module warns of it, saying "names, in a comment, kehikot.notes"
+    When its code names kehikot.notes outside a comment
+    Then kehikot-check-module fails it, saying "names kehikot.notes"

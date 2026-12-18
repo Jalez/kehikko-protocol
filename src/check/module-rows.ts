@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { ROWS_FILE } from './rows.js'
 
 /**
- * 2.205.0. A module's `kehikot.rows.json` is what its page declares (`kehikot-check-module`). The file is what
+ * 2.206.0. A module's `kehikot.rows.json` is what its page declares (`kehikot-check-module`). The file is what
  * `kehikot-check-rows` judges; written by hand, or once and left, it says what the page no longer does, and the
  * check passes over rows nobody draws. Where the module builds its rows in code — `dev/rows.ts` exporting `rows`,
  * `rowsStates()` or `rowsText()`, or answering `--check` — the file has to be what that makes. Node-only.
