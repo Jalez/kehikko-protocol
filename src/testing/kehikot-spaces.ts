@@ -93,7 +93,8 @@ export class FakeSpaces {
   now: () => number = Date.now
 
   constructor(
-    readonly project: string,
+    /** The main project's folder: `move` changes it, as a project moved on disk. */
+    public project: string,
     readonly projectId: string,
     readonly projectName: string,
   ) {}

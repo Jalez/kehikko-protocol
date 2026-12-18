@@ -4,8 +4,8 @@ import { basename } from 'node:path'
 
 import { messageNotifyParams, messageSendResult, messageWithdrawParams, messageWithdrawResult, type MessageSendResult } from '../agent-messages.js'
 import { HostRefused } from '../client/connect.js'
-import { doorPlaceSchema, PLACE_PARAM, type DoorPlace } from '../door.js'
-import { METHODS, navigationResult } from '../methods.js'
+import { PLACE_PARAM } from '../door.js'
+import { METHODS, methodParams, navigationResult } from '../methods.js'
 import { SERVER_ASK_PATH, SERVER_METHODS, SERVER_PASS_PATH, needsProject, serverAskSchema, serverPassResult, type ServerAskRefusal } from '../server-ask.js'
 import { spendServerPass } from '../serve/ask.js'
 import { IS_PROJECT_PATH, PLACE_PATH, PROJECT_NAMED_PATH } from '../serve/host.js'
@@ -23,9 +23,11 @@ import {
   workHoldResult,
 } from '../services.js'
 import { SPACE_PRESSED_METHODS } from '../space-map.js'
-import type { SpaceLinkBy } from '../space-links.js'
 import { trackerReadingResult, type TrackerRow } from '../tracker.js'
-import { FakeSpaces, serverPressRefusal, type FakeAsker } from './kehikot-spaces.js'
+import { FakeFrame } from './kehikot-frame.js'
+import { FakeHeld } from './kehikot-held.js'
+import { FakeNeighbours } from './kehikot-neighbours.js'
+import { serverPressRefusal, type FakeAsker } from './kehikot-spaces.js'
 
 /**
  * 2.202.0. A stand-in Kehikot for a module's end-to-end scenarios (`fakeKehikot`): the host's answers to what a module
@@ -40,6 +42,12 @@ import { FakeSpaces, serverPressRefusal, type FakeAsker } from './kehikot-spaces
  * capability its manifest's `declares.uses` does not list is not answered (`METHODS`, the host's `hold`). A
  * scenario sets the state (the tree, links, states, runs, places, tracker rows) and reads what was asked
  * (`asked`, `went`, `calls`, `notices`, `released`). Node-only.
+ *
+ * 2.203.0. Also, from `FakeHeld` (`kehikot-held.ts`): `checkouts.list`, `services.find`, `projects.pick`, `record.add`,
+ * `record.read`, `messages.tell`, a place carrying its step, more than one project folder and a moved one
+ * (`/host/is-project` says `movedTo`), and `writeTree`. A page's `passage.set` and `selection.set` (`pointed`,
+ * `selected`) change the context `frame` tells a page connected through the protocol's client (`kehikot-frame.ts`);
+ * `neighbours` serves other modules' servers for a `vouchCaller` (`kehikot-neighbours.ts`).
  */
 
 /** A module the stand-in knows: its id and what its manifest declares; a served manifest is one. `origin`: where it serves, when it does. */
@@ -107,7 +115,7 @@ export function fakeHold(method: string, uses: readonly string[]): string | null
   return `This module’s manifest does not ask for ${capability} (declares.uses), so this host does not answer ${method} for it.`
 }
 
-export class FakeKehikot extends FakeSpaces {
+export class FakeKehikot extends FakeHeld {
   readonly modules = new Map<string, FakeModule>()
   /** The module whose page `request` is. */
   page: string
@@ -137,7 +145,14 @@ export class FakeKehikot extends FakeSpaces {
   readonly released: { token: string; go: boolean; outcome: string }[] = []
   /** The next questions left unanswered, as a busy host leaves them: a page's is refused `silent`, a server's connection dropped. */
   silent = 0
-  private readonly placed = new Map<string, { by: SpaceLinkBy; place: DoorPlace }>()
+  /** Every passage a page pointed at (`passage.set`), in order; `null` clears it. */
+  readonly pointed: unknown[] = []
+  /** Every selection a page set (`selection.set`), in order. */
+  readonly selected: string[][] = []
+  /** The frame a page connects to through the protocol's client (`connect(id, events, { source: frame.source })`). */
+  readonly frame: FakeFrame
+  /** Other modules' servers, served and registered for a scenario (`vouchCaller`, `readNeighbour`). */
+  readonly neighbours = new FakeNeighbours()
   private readonly passes = new Set<string>()
   private server: Server | null = null
   private origin: string | null = null
@@ -148,26 +163,17 @@ export class FakeKehikot extends FakeSpaces {
     const first = options.page ?? options.modules[0]?.id
     if (!first) throw new Error('fakeKehikot needs at least one module: the one under test')
     this.page = first
+    const host = this
+    this.frame = new FakeFrame({
+      get project() { return host.project },
+      get projectId() { return host.projectId },
+      get projectName() { return host.projectName },
+      node: (path) => this.node(path),
+      ask: (method, params) => this.pageAnswer(this.page, method, params),
+    })
   }
 
   /* ---------------------------------------------------------------- what a scenario sets */
-
-  /** A conversation of an agent module, placed in `space`: the token its door calls carry. `conversation`: its own id, when the record names one. */
-  place(token: string, by: SpaceLinkBy, space: readonly string[], conversation?: string): void {
-    const path = space.map((id, n) => ({ id, name: this.node(space.slice(0, n + 1))?.name ?? id }))
-    const place = doorPlaceSchema.parse({
-      token,
-      ...(conversation ? { conversation } : {}),
-      projectId: this.projectId,
-      project: this.project,
-      projectName: this.projectName,
-      epic: space[0] ?? null,
-      parts: [],
-      kehikko: null,
-      space: path.length ? path : null,
-    })
-    this.placed.set(token, { by, place })
-  }
 
   /** The session behind `token` is handed what it was sent (it came to its prompt): its notices can no longer be taken back. */
   hand(token: string): FakeNotice[] {
@@ -235,11 +241,32 @@ export class FakeKehikot extends FakeSpaces {
     if (method === 'messages.notify') return ok(messageSendResult.parse({ outcome: 'declined', why: SAYS.noticeFromPage }))
     if (method === 'messages.withdraw') return ok(messageWithdrawResult.parse({ withdrawn: [] }))
     if (method === 'restart.release') return failed(SAYS.restartFromPage)
+    if (method === 'passage.set' || method === 'selection.set') return this.relay(method, params)
+    if (method === 'projects.pick') return ok(this.pick)
+    if (method === 'record.add') return this.said(this.recordAdd(module, params))
     if (method === 'view.goto') {
       this.went.push(Array.isArray(params.space) ? params.space.map(String) : [])
       return ok(navigationResult.parse({ outcome: 'moved', epic: typeof params.epic === 'string' ? params.epic : null, why: '' }))
     }
     return this.answer(method, params, { kind: 'page', pressed: this.pressed })
+  }
+
+  /** `passage.set` and `selection.set`, as the canvas holds them: checked by the method's params, relayed into the frame's context. */
+  private relay(method: 'passage.set' | 'selection.set', params: Record<string, unknown>): Answer {
+    const read = methodParams[method].safeParse(params)
+    if (!read.success) return failed(`${method} was called with something the canvas will not accept: ${read.error.issues[0]?.path.join('.') || 'params'} — ${read.error.issues[0]?.message ?? 'malformed'}.`)
+    if ('passage' in read.data) {
+      this.pointed.push(read.data.passage)
+      this.frame.setContext({ passage: read.data.passage })
+      return ok({ passage: read.data.passage })
+    }
+    this.selected.push(read.data.refs)
+    this.frame.setContext({ selection: read.data.refs })
+    return ok({ selection: read.data.refs })
+  }
+
+  private said(said: { ok: true; data: unknown } | { ok: false; error: string }): Answer {
+    return said.ok ? ok(said.data) : failed(said.error)
   }
 
   /* ---------------------------------------------------------------- answering, page and server alike */
@@ -266,6 +293,10 @@ export class FakeKehikot extends FakeSpaces {
         const rows = Array.isArray(params.space) ? (this.held.get(params.space.join('/')) ?? []) : [...this.held.values()].flat()
         return ok(trackerReadingResult.parse({ at: '2026-12-10T08:00:00.000Z', rows }))
       }
+      case 'services.find':
+        return this.said(this.servicesFound(params, this.modules.values()))
+      case 'record.read':
+        return this.said(this.recordRead(params))
       case 'services.call': {
         const call = { op: String(params.op), body: (params.body ?? {}) as Record<string, unknown> }
         this.calls.push(call)
@@ -309,6 +340,9 @@ export class FakeKehikot extends FakeSpaces {
     if (method === 'messages.notify') return this.notify(module, params)
     if (method === 'messages.withdraw') return this.withdraw(module, params)
     if (method === 'restart.release') return this.release(module, params)
+    if (method === 'checkouts.list') return ok(this.checkoutsRead())
+    if (method === 'record.add') return this.said(this.recordAdd(module, params))
+    if (method === 'messages.tell') return this.said(this.tell(module, params))
     const token = typeof params.token === 'string' ? params.token : null
     const placed = token ? this.placed.get(token) : undefined
     const agent = placed ? { by: placed.by, session: placed.place.conversation ?? token!, project: placed.place.project } : null
@@ -376,12 +410,8 @@ export class FakeKehikot extends FakeSpaces {
       const placed = this.placed.get(query.get(PLACE_PARAM) ?? '')
       return { ok: true, place: placed?.place ?? null }
     }
-    if (path === PROJECT_NAMED_PATH) {
-      const named = (query.get('named') ?? '').trim()
-      const is = named === this.project || named === this.projectId || named.toLowerCase() === this.projectName.toLowerCase()
-      return is ? { ok: true, project: true, path: this.project, id: this.projectId, name: this.projectName } : { ok: true, project: false, why: `This host holds no project called ${named}.` }
-    }
-    if (path === IS_PROJECT_PATH) return query.get('path') === this.project ? { ok: true, project: true, id: this.projectId } : { ok: true, project: false }
+    if (path === PROJECT_NAMED_PATH) return this.projectNamed(query.get('named') ?? '')
+    if (path === IS_PROJECT_PATH) return this.isProject(query.get('path') ?? '')
     if (path === HOST_PASS_PATH) return { ok: true, minted: this.passes.delete(query.get('pass') ?? '') }
     return null
   }
@@ -426,7 +456,7 @@ export class FakeKehikot extends FakeSpaces {
   /** The environment that makes a module's server ask this host and no other (`KEHIKOT_HOST`, `KEHIKOT_ORIGINS`, `KEHIKOT_ORIGIN`). */
   async env(): Promise<Record<string, string>> {
     const origin = await this.listen()
-    return { [HOST_ENV]: origin, KEHIKOT_ORIGINS: origin, KEHIKOT_ORIGIN: origin }
+    return { [HOST_ENV]: origin, KEHIKOT_ORIGINS: origin, KEHIKOT_ORIGIN: origin, ...(this.neighbours.registered ? { KEHIKOT_MODULES_DIR: this.neighbours.registry() } : {}) }
   }
 
   /** Put `env()` in this process's environment; answers what puts back what was there. */
@@ -446,6 +476,7 @@ export class FakeKehikot extends FakeSpaces {
     const server = this.server
     this.server = null
     this.origin = null
+    await this.neighbours.close()
     if (server) await new Promise<void>((done) => server.close(() => done()))
   }
 }

@@ -101,3 +101,7 @@ export {
   type FakeLink,
   type FakeSpaceState,
 } from './kehikot-spaces.js'
+/* 2.203.0. More of what the stand-in holds (checkouts, providers, the picker, records, news, more projects and moves), the page's frame, and other modules' servers. */
+export { FakeHeld, type FakePlaceOptions, type FakeProject, type FakeProvider, type FakeTell } from './kehikot-held.js'
+export { FAKE_FRAME_ORIGIN, FakeFrame, type FrameAnswer, type FrameHost } from './kehikot-frame.js'
+export { FakeNeighbours, type FakeNeighbour } from './kehikot-neighbours.js'

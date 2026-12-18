@@ -21,3 +21,7 @@ export { settled, trackBackground, until, waitForWrites } from './settle.js';
 /* 2.202.0. A stand-in Kehikot for a module's end-to-end scenarios: the spaces, the tracker, notices to a session, a held restart, and the routes a server reads. */
 export { FakeKehikot, fakeHold, fakeKehikot } from './kehikot.js';
 export { FAKE_LINKS_PER_PROJECT_DAY, FAKE_LINKS_PER_SESSION_HOUR, FAKE_RUN_LIMITS, FakeSpaces, fakeSpaceId, } from './kehikot-spaces.js';
+/* 2.203.0. More of what the stand-in holds (checkouts, providers, the picker, records, news, more projects and moves), the page's frame, and other modules' servers. */
+export { FakeHeld } from './kehikot-held.js';
+export { FAKE_FRAME_ORIGIN, FakeFrame } from './kehikot-frame.js';
+export { FakeNeighbours } from './kehikot-neighbours.js';

@@ -45,7 +45,9 @@ export class FakeSpaces {
     /** The agents' link changes counted for the pace, by `session:<id>` and `project`. */
     paces = new Map();
     now = Date.now;
-    constructor(project, projectId, projectName) {
+    constructor(
+    /** The main project's folder: `move` changes it, as a project moved on disk. */
+    project, projectId, projectName) {
         this.project = project;
         this.projectId = projectId;
         this.projectName = projectName;

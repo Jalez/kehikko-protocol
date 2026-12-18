@@ -45,7 +45,8 @@ export declare const FAKE_RUN_LIMITS: SpaceRunLimits;
 /** A name as an id: lower case, runs of anything else one dash. */
 export declare const fakeSpaceId: (name: string) => string;
 export declare class FakeSpaces {
-    readonly project: string;
+    /** The main project's folder: `move` changes it, as a project moved on disk. */
+    project: string;
     readonly projectId: string;
     readonly projectName: string;
     /** The project's tree of spaces, root first. */
@@ -67,7 +68,9 @@ export declare class FakeSpaces {
     /** The agents' link changes counted for the pace, by `session:<id>` and `project`. */
     private readonly paces;
     now: () => number;
-    constructor(project: string, projectId: string, projectName: string);
+    constructor(
+    /** The main project's folder: `move` changes it, as a project moved on disk. */
+    project: string, projectId: string, projectName: string);
     node(path: readonly string[]): SpaceMapNode | null;
     /** The path of the space called `name`, at any depth. Throws when there is none. */
     pathOf(name: string): string[];
