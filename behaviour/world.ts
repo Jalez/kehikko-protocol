@@ -1,5 +1,6 @@
 /** What a scenario of the protocol's own holds while it plays (`behaviour/behaviour.test.ts`). */
 import type { GherkinWorld } from '../src/testing/gherkin.ts'
+import type { FooterItem, FooterLayout } from '../src/index.ts'
 
 /** What a released copy's schema answers. */
 export interface ReleasedSchema {
@@ -40,4 +41,8 @@ export interface World extends GherkinWorld {
   restore: (() => void)[]
   /** A stand-in host holding its reads to the launch key, the environment a module server has, and what was vouched. */
   vouch?: { origin: string; secret: string; env: Record<string, string>; vouched: boolean | null }
+  /** A footer as this package reads it, how it was laid out, and what an older host made of it (`footer-menu.feature`). */
+  footer?: FooterItem[]
+  laid?: FooterLayout
+  old?: { kept: Record<string, unknown>[]; row: string[] }
 }

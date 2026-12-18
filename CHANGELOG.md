@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.207.0 — 2026-12-18
+
+Kind: feature
+
+- **A footer item can live in "⋯" at every width.** `menu: true` on a footer `switch`, `toggle`, `go` or `run`
+  draws it in the row's "⋯" menu whatever the width, never in the row (`footerLayout`): a checklist and the one
+  button it sets up stay together in a menu. Marked items keep declaration order there. A host before 2.207.0 strips
+  the field and draws the item as before. **Additive**; `PROTOCOL` is still 2.
+
 ## 2.206.0 — 2026-12-18
 
 Kind: feature
