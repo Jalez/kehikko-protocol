@@ -11,6 +11,38 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.206.0 — 2026-12-18
+
+Kind: feature
+
+- **`kehikot-check-module`: the checks every module owes, in one command its CI runs** (`bin/check-module.ts`,
+  `src/check/module.ts` and a file a part beside it; docs/check-module.md). Over a module directory:
+  - **the manifest, strictly.** It reads the manifests the module builds (`manifest.ts`, then `doors.ts`) before
+    `manifestSchema` drops anything, and fails when a declared field would be dropped or stripped (help, intro,
+    agentSays and absentSays, events, holds, services, guards, agentSessions, or any field this protocol does not
+    know), or a list would lose entries. Then `declares.uses` names only `CAPABILITY_NAMES`, each once; the icon is a
+    `MODULE_ICONS` key; `PREFERRED_PORT` is on the ten-apart grid; help is within `HELP_LIMITS` and has its sections;
+    `intro.json` parses, is within `INTRO_FILE_BYTES` and is the manifest's intro; the manifest's version is
+    `package.json`'s; every declared skill has a valid name and its SKILL.md, filled at the module's slots, leaves no
+    `{{…}}` and has no `skillTextIssue`;
+  - **services:** each declared descriptor parses, and every tool it names is on the door, where the door's files
+    list it;
+  - **decoupling:** no other official module's id, `.kehikot/<folder>`, `mcp__<door>__` or name as a module in its
+    code, the manifest it serves, skills or intro; the same in a comment (`//`, `/* */`, `#`), the README or docs is
+    a warning (`~`), which does not fail it, from the host's published `modules.json` (`OFFICIAL_LIST_URL`, cached six
+    hours in a temp folder; `--official <file or url>` instead). A line that must name one says
+    `kehikot-check-module: allow <reason>`;
+  - **the page:** its import graph from `index.html`'s script (or `src/main.tsx`) reaches no `node:` or `bun:` module
+    or Node built-in, and holds one copy of the protocol's mailbox;
+  - **the storage boundary:** the rule of the host's `check:storage` for the module's own files (no `data/` beside
+    the program, no home paths, no write anchored where the program is), with the machine places the host allows a
+    module and `kehikot-storage: allow <reason>`;
+  - **rows drift:** `kehikot.rows.json` is what `dev/rows.ts` makes (`rows`, `rowsStates()`, `rowsText()`, or its
+    `--check`).
+- **Scenarios** (`behaviour/create.feature`): a module `kehikot-create` makes passes the check; one whose
+  manifest declares help that does not parse fails it; one whose code names another module fails it, and one whose
+  comment does is warned and passes.
+
 ## 2.205.1 — 2026-12-18
 
 Kind: fix

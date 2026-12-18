@@ -194,6 +194,7 @@ knows, it has to do itself.
 | ⌘F searches what the page shows | `connect` (since 2.69.0) | `findKeys: false`, `findIn: false` |
 | Header and footer placed by the rule | `rowsAdvice` on the console; `kehikot-check-rows` in CI | `rowsAdvice: false` |
 | Agents told what changed in the door | `kehikot-check-notes` in CI | — |
+| The manifest served whole, nothing it declares dropped; no other module named; a page a browser can run; the storage boundary (2.206.0) | `kehikot-check-module` in CI ([docs/check-module.md](docs/check-module.md)) | `kehikot-check-module: allow <reason>` on a line that must name another module |
 | The container's background followed: transparent when Appearance › "Container background" is off (2.82.0) | `connect` puts `data-kehikot-background` on `<html>` and makes `html`, `body`, `#root` and the element marked `data-kehikot-page` transparent | `appearance: false` |
 
 **The module still does itself:**
@@ -230,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.206.0 | 2026-12-18 | Additive, no method. `kehikot-check-module`, the checks every module owes in one command for its CI: the manifest read strictly (no declared field dropped), its capabilities, icon, port, help, intro, skills, services and version; no other official module named; a page with no server-side import and one mailbox; the storage boundary; `kehikot.rows.json` as the page declares it. See [docs/check-module.md](docs/check-module.md) |
 | 2.205.0 | 2026-12-18 | Additive. A native view (`view:native`, page methods `view.native.open` / `.place` / `.close`, `native-view.ts`): a web page drawn by the app itself in part of a module's frame, kept in place by the host, driven over a DevTools address on this machine; `declined` where there is none. See [native views](docs/native-view.md). |
 | 2.204.0 | 2026-12-18 | Additive, no method. The stand-in Kehikot (`fakeKehikot`, `/testing`) answers a page's `spaces.create` with the id the host mints (`slugFrom` at Root, declined on a clash; `partIdFor` under a top-level space and `spaceIdFor` deeper, `-2` on a clash), held to the host's refusals; `src/testing/kehikot.ts` split into `kehikot-messages.ts`, `kehikot-answers.ts` and `kehikot-doors.ts` |
 | 2.203.0 | 2026-12-18 | Additive, no method. More of the stand-in Kehikot (`fakeKehikot`, `/testing`): `checkouts.list`, `services.find`, `projects.pick`, `record.add`, `record.read`, `messages.tell`; a page's `passage.set` and `selection.set`; a place carrying its step; more than one project folder and a moved one (`/host/is-project` says `movedTo`); the page's frame for the protocol's client with the context the host composes (`frame`, `FakeFrame`); other modules' servers for `vouchCaller` (`neighbours`, `FakeNeighbours`); `writeTree`. The Gherkin runner reads doc-strings, and `useCases.uncovered` may give each id's reason |

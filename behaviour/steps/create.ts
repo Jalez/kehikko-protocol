@@ -3,7 +3,7 @@
  * consumer installs it (the package and no dependencies of its own), so the module's React is its own.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
@@ -25,6 +25,21 @@ function filesUnder(dir: string, from = dir): string[] {
 const made = (world: World) => {
   if (!world.made) throw new Error('no module was made')
   return world.made
+}
+
+/** The official modules the check judges coupling against: a fixed list, so no scenario reads the network. */
+const OFFICIAL = join(import.meta.dir, '..', 'fixtures', 'modules.json')
+const CHECK_MODULE = join(import.meta.dir, '..', '..', 'bin', 'check-module.ts')
+
+/**
+ * `kehikot-check-module` run on the made module as CI runs it, in a process of its own (a module's manifest files
+ * are imported, and imported once per process): what it failed (`!`) and warned of (`~`).
+ */
+function checkModule(dir: string): { failed: boolean; failures: string[]; warnings: string[]; said: string } {
+  const done = spawnSync('bun', [CHECK_MODULE, '--official', OFFICIAL, dir], { encoding: 'utf8' })
+  const said = `${done.stdout}${done.stderr}`
+  const lines = (mark: string) => said.split('\n').filter((line) => line.trimStart().startsWith(mark)).map((line) => line.trim().slice(2))
+  return { failed: done.status !== 0, failures: lines('! '), warnings: lines('~ '), said }
 }
 
 export const createSteps = defineSteps<World>((define) => {
@@ -54,6 +69,32 @@ export const createSteps = defineSteps<World>((define) => {
   define('it typechecks', (world) => {
     const done = spawnSync('bun', ['run', 'typecheck'], { cwd: made(world).dir, encoding: 'utf8' })
     if (done.status !== 0) throw new Error(`its typecheck failed:\n${`${done.stdout}${done.stderr}`.slice(-3000)}`)
+  })
+  define('its manifest declares help that does not parse', (world) => {
+    const file = join(made(world).dir, 'manifest.ts')
+    const text = readFileSync(file, 'utf8')
+    if (!text.includes('  kind: MANIFEST_KIND,')) throw new Error('the made manifest.ts has no `kind: MANIFEST_KIND,` line to add help after')
+    writeFileSync(file, text.replace('  kind: MANIFEST_KIND,', "  kind: MANIFEST_KIND,\n  help: { summary: '' },"))
+  })
+  define('its code names kehikot.notes in a comment', (world) => {
+    const file = join(made(world).dir, 'store.ts')
+    writeFileSync(file, `// What kehikot.notes keeps is not read here.\n${readFileSync(file, 'utf8')}`)
+  })
+  define('its code names kehikot.notes outside a comment', (world) => {
+    const file = join(made(world).dir, 'store.ts')
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\nexport const NEIGHBOUR = 'kehikot.notes'\n`)
+  })
+  define('kehikot-check-module warns of it, saying {string}', (world, said) => {
+    const check = checkModule(made(world).dir)
+    if (!check.warnings.some((one) => one.includes(String(said)))) throw new Error(`kehikot-check-module said:\n${check.said}`)
+  })
+  define('kehikot-check-module passes it', (world) => {
+    const check = checkModule(made(world).dir)
+    if (check.failed) throw new Error(`kehikot-check-module failed it:\n${check.said}`)
+  })
+  define('kehikot-check-module fails it, saying {string}', (world, said) => {
+    const check = checkModule(made(world).dir)
+    if (!check.failed || !check.failures.some((one) => one.includes(String(said)))) throw new Error(`kehikot-check-module said:\n${check.said}`)
   })
   define('it takes its port the shared way', (world) => {
     const check = checkModuleServing(made(world).dir)
