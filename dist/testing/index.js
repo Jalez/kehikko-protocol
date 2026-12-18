@@ -18,3 +18,6 @@ export { APP_ENV_PREFIXES, clearAppEnvironment } from './env.js';
 /* 2.105.0. Following the place, and waiting for what a test does not control. */
 export { expectFollowsPlace, followsPlace } from './follows.js';
 export { settled, trackBackground, until, waitForWrites } from './settle.js';
+/* 2.202.0. A stand-in Kehikot for a module's end-to-end scenarios: the spaces, the tracker, notices to a session, a held restart, and the routes a server reads. */
+export { FakeKehikot, fakeHold, fakeKehikot } from './kehikot.js';
+export { FAKE_LINKS_PER_PROJECT_DAY, FAKE_LINKS_PER_SESSION_HOUR, FAKE_RUN_LIMITS, FakeSpaces, fakeSpaceId, } from './kehikot-spaces.js';

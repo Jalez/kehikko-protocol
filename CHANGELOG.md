@@ -11,6 +11,27 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.202.0 — 2026-12-18
+
+Kind: feature
+
+- **A stand-in Kehikot for a module's end-to-end scenarios: `fakeKehikot(options)` (`FakeKehikot`, `/testing`).** It
+  answers what modules ask of the host: the spaces (`spaces.tree`, `spaces.links`, `spaces.states`, `spaces.link`,
+  `spaces.sections`, `spaces.describe`, `spaces.runs`, `spaces.unqueue`), `tracker.get`, `view.goto`, `services.call`,
+  a module's notices to a session (`messages.notify`, `messages.withdraw`) and a held app restart (`restart.release`,
+  with `holdRestart` asking a `work.queue` provider's `hold` as the host does), and the routes a module's server reads
+  (`/host/place`, `/host/project-named`, `/host/is-project`, `/host/server-pass`). A page asks it in-process
+  (`request`, throwing `HostRefused`); a server over HTTP on 127.0.0.1 (`listen`, `env`, `install`), with `askHost`.
+- **It refuses what the host refuses.** An unknown module, a pass the module did not mint, a method whose capability
+  `declares.uses` does not list (`fakeHold`, the host's `hold` over `METHODS`), a project it does not hold, a
+  pressed-only method from a server, a page's edit without the person's press. The spaces follow this package's rules
+  (`linkRefusal`, `spaceLinkCallRefusal`, `spaceLinkOwnerRefusal`, `spacePressRefusal`, `editSections`,
+  `summaryRefusal`) and the host's pace on agents' links (`FAKE_LINKS_PER_SESSION_HOUR`, `FAKE_LINKS_PER_PROJECT_DAY`);
+  every answer is held to its method's result schema.
+- **A scenario sets the state and reads what was asked.** The tree, links, states, runs and waiting starts, limits,
+  tracker rows and places (`add`, `setState`, `place`); then `asked`, `calls`, `went`, `notices` (`hand`, `toldTo`),
+  `restart` and `released`. `fakeHost` is unchanged.
+
 ## 2.201.0 — 2026-12-18
 
 Kind: feature
