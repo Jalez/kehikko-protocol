@@ -2,6 +2,7 @@ import { LIMITS } from '../limits.js';
 import { SETTINGS_PASS, SETTINGS_PASS_PATH, SETTINGS_PATH, doorMethodParams, settingsPassResult, settingsSetRefusal, settingsValues, } from '../settings.js';
 import { sameTicket } from './ticket.js';
 import { askedHosts } from './host-door.js';
+import { launchHeaders, launchSecret } from './secret.js';
 /**
  * A module's settings door (2.15.0): `settings.get` and `settings.set` at `SETTINGS_PATH`, answered
  * from the module's own store, and the question a module's server asks the host about a person's
@@ -25,11 +26,14 @@ export async function hostVouches(pass, about, options = {}) {
     if (typeof pass !== 'string' || !SETTINGS_PASS.test(pass))
         return false;
     const asked = options.fetch ?? fetch;
-    for (const url of hostVouchUrls(pass, about, options.env ?? process.env)) {
+    const env = options.env ?? process.env;
+    /* The launch key, as every other call to the host carries it: a host that holds its reads to the key answers. */
+    const headers = launchHeaders(launchSecret(env));
+    for (const url of hostVouchUrls(pass, about, env)) {
         const control = new AbortController();
         const timer = setTimeout(() => control.abort(), options.timeoutMs ?? LIMITS.HOST_ASK_MS);
         try {
-            const response = await asked(url, { signal: control.signal });
+            const response = await asked(url, { headers, signal: control.signal });
             if (!response.ok)
                 continue;
             const read = settingsPassResult.safeParse(await response.json());
