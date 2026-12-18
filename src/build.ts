@@ -1,7 +1,7 @@
 import { z } from './zod.js'
 
 /** This package's own version: `package.json`'s, written in by `bun run build` (dev/version.ts) and checked by CI. */
-export const PACKAGE_VERSION = '2.206.0'
+export const PACKAGE_VERSION = '2.207.0'
 
 /** The response header a module's doors carry the build stamp in, on every answer. */
 export const BUILD_HEADER = 'x-module-build'

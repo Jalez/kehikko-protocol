@@ -185,6 +185,12 @@ The footer is one row, as the header is, at every container width a person drags
 2. **Under `FOOTER_ICONS_BELOW` (300 px).** An `optional` text or meter is not drawn; an `optional` pressable item moves into the row's "⋯" menu; a pressable item with an icon is drawn as the icon alone (its label is its tooltip and accessible name); a meter loses its label and keeps its bar and value.
 3. **Under `FOOTER_MERGE_BELOW` (220 px).** Every pressable item is in "⋯", the centre group joins the left, only the first text stays, and only the meters that are not optional.
 
+**Always in "⋯" (2.207.0).** A pressable item with `menu: true` is in "⋯" at every width, never in the row: a
+checklist and the one button it sets up (what a copy takes, then Copy) read as one menu rather than seven controls
+along the row. Marked items keep declaration order in "⋯" with whatever a narrow row adds there. A host before
+2.207.0 strips the field and draws the item as any other; so mark items `optional` too, and an older host still puts
+them together in "⋯" under 300 px.
+
 Nothing pressable is lost: an item not in the row is in "⋯". A field (2.46.0) stays in the row unless it is `optional`. A host may be stricter than this, but never wraps the footer to a second row.
 
 ## Does the host draw it?
