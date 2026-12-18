@@ -11,6 +11,22 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.204.0 — 2026-12-18
+
+Kind: feature
+
+- **The stand-in Kehikot (`fakeKehikot`, `/testing`) answers a page's `spaces.create` as the host does.** The new space
+  is recorded in the tree (`FakeSpaces.create`, type `FakeCreate`) with the id the host mints: at Root its name's slug
+  (`slugFrom`), declined when a top-level space has it; directly under a top-level space `partIdFor` among its siblings;
+  deeper `spaceIdFor` across the whole tree, so a spelling already taken gets `-2`, `-3`, …. It is held to `parts:set`,
+  its params are refused in the host's words, a create without a summary is declined (`summaryRefusal`), and so are one
+  too deep, under no such space, after no such sibling (below Root), or past `LIMITS.PARTS` / `LIMITS.SPACES`. `after`
+  places it (`null` first). A module's server asking it is refused as the host refuses it (not a server method, a
+  400). Once `writeTree` has put the tree on disk, a space made this way is written too.
+- **`src/testing/kehikot.ts` is split into layers, one per file,** with the same API from `/testing`: the modules,
+  passes, notices and a held restart (`kehikot-messages.ts`), the request dispatch and refusals (`kehikot-answers.ts`)
+  and the routes over HTTP (`kehikot-doors.ts`).
+
 ## 2.203.0 — 2026-12-18
 
 Kind: feature

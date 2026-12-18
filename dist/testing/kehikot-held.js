@@ -37,6 +37,8 @@ export class FakeHeld extends FakeSpaces {
     /** Every module's news to a place (`messages.tell`), in order. */
     tells = [];
     placed = new Map();
+    /** Whether a scenario put the tree on disk (`writeTree`): an edit the host makes then writes it again. */
+    written = false;
     /* ---------------------------------------------------------------- what a scenario sets */
     /**
      * A conversation of an agent module, placed in `space`: the token its door calls carry. The fourth argument is its
@@ -97,9 +99,11 @@ export class FakeHeld extends FakeSpaces {
     /**
      * Put the main project on the tree of spaces on disk, as the host does: `.kehikot/project.json` (when there is none),
      * Root's `modules/host/space.json` (the switch `projectOnTree` reads) and, for every space, its folder with its own
-     * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder.
+     * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder. Once written, a space the
+     * host makes (`spaces.create`) is written too.
      */
     writeTree() {
+        this.written = true;
         const base = join(this.project, KEHIKOT_DIR);
         const write = (space, record) => {
             const dir = join(spaceDirUnder(base, space), TREE_MODULES, HOST_FOLDER);
@@ -118,6 +122,10 @@ export class FakeHeld extends FakeSpaces {
         write([], { order: this.tree.map((one) => one.id) });
         walk(this.tree, []);
         return base;
+    }
+    treeChanged() {
+        if (this.written)
+            this.writeTree();
     }
     /* ---------------------------------------------------------------- the routes a server reads */
     /** `/host/is-project?path=`: held (with its id), a path a held project had (`movedTo`, with its id), or not a project. */

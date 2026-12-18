@@ -1,9 +1,12 @@
+import { slugFrom } from '../ids.js';
 import { LIMITS } from '../limits.js';
+import { partIdFor } from '../parts.js';
 import { linkKey, linkRefusal } from '../space-links.js';
-import { SPACE_EDIT_SAYS, spaceLinkCallRefusal, spaceLinkOwnerRefusal, spacePressRefusal, spacesLinkParams, spacesLinkResult, spacesLinksResult, spacesStatesResult, spacesTreeResult, } from '../space-map.js';
+import { SPACE_EDIT_SAYS, spaceLinkCallRefusal, spaceLinkOwnerRefusal, spacePressRefusal, spacesLinkParams, spacesLinkResult, spacesLinksResult, spacesCreateResult, spacesStatesResult, spacesTreeResult, } from '../space-map.js';
 import { spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueResult } from '../space-runs.js';
 import { editSections, spacesSectionsParams, spacesSectionsResult } from '../space-sections.js';
 import { spacesDescribeParams, spacesDescribeResult, summaryRefusal, summaryText } from '../space-summary.js';
+import { spaceIdFor } from '../spaces.js';
 /** How many links one conversation may change in an hour, and one project in a day: the host's pace on agents' links. */
 export const FAKE_LINKS_PER_SESSION_HOUR = 20;
 export const FAKE_LINKS_PER_PROJECT_DAY = 200;
@@ -12,6 +15,7 @@ const DAY = 24 * HOUR;
 /** The limits in force when a scenario sets none. */
 export const FAKE_RUN_LIMITS = { atWork: 3, startsAnHour: 8, depth: 2, queued: 0 };
 const SAYS = {
+    nothingMade: 'Nothing was made.',
     noLink: 'There is no such link; nothing changed.',
     notBlocks: 'Only a blocks link is stacked: a shares link makes nothing wait.',
     elsewhere: 'Nothing was changed: that conversation is in another project than the one the question names.',
@@ -91,6 +95,54 @@ export class FakeSpaces {
         this.stamp += 1;
         return [...parent, id];
     }
+    /**
+     * `spaces.create`, the host's way (its `spacesCreate` and `createSpace`): a summary first, then the depth, then where
+     * it goes and its id. Root's level is the epics': a name whose slug a top-level space has is declined, in the host's
+     * words. Under a top-level space it is a part, told apart from its siblings; deeper, from every id in the tree.
+     */
+    create(asked) {
+        const no = (why) => ensure(spacesCreateResult, { outcome: 'declined', space: null, why });
+        const summaryWhy = summaryRefusal(asked.summary);
+        if (summaryWhy)
+            return no(`${summaryWhy} ${SAYS.nothingMade}`);
+        const { space: parent, after } = asked;
+        const name = asked.name.trim();
+        if (parent.length >= LIMITS.SPACE_DEPTH)
+            return no(`Spaces nest at most ${LIMITS.SPACE_DEPTH} deep.`);
+        const level = parent.length ? this.node(parent)?.children : this.tree;
+        if (!level)
+            return no(`There is no space ${parent.join('/')} in this project.`);
+        let id;
+        if (parent.length === 0) {
+            /* The host's createEpic, its words with "epic" said "space" as the host says them. */
+            id = slugFrom(name);
+            if (!id)
+                return no(`Nothing in "${name}" makes a slug. Give one: lowercase letters, digits and dashes.`);
+            if (level.some((one) => one.id === id))
+                return no(`There is already an space called ${id} in this project. Pick another slug, or open that one.`);
+        }
+        else {
+            if (after != null && !level.some((one) => one.id === after))
+                return no(`There is no space ${after} beside it to put it after.`);
+            if (parent.length === 1 && level.length >= LIMITS.PARTS)
+                return no(`An epic has at most ${LIMITS.PARTS} parts, and this one has that many.`);
+            if (parent.length > 1 && countOf(this.tree) >= LIMITS.SPACES)
+                return no(`A project holds at most ${LIMITS.SPACES} spaces.`);
+            id = parent.length === 1 ? partIdFor(name, level.map((one) => one.id)) : spaceIdFor(name, this.tree);
+        }
+        const node = { id, name, kehikko: null, sections: [], section: null, summary: summaryText(asked.summary), children: [] };
+        /* After a sibling, first (`null`) or last; at Root an `after` that is no sibling puts it last, as the host does. */
+        const at = after === null ? 0 : after === undefined ? -1 : level.findIndex((one) => one.id === after);
+        if (at < 0)
+            level.push(node);
+        else
+            level.splice(after === null ? 0 : at + 1, 0, node);
+        this.stamp += 1;
+        this.treeChanged();
+        return ensure(spacesCreateResult, { outcome: 'changed', space: [...parent, id], why: '' });
+    }
+    /** The tree changed by an edit the host makes: `FakeHeld` writes it again when a scenario put it on disk. */
+    treeChanged() { }
     setState(path, row) {
         const key = path.join('/');
         this.states.set(key, { state: 'idle', why: '', left: null, ...this.states.get(key), ...row });
@@ -245,6 +297,9 @@ export class FakeSpaces {
         this.stamp += 1;
         return ensure(spacesDescribeResult, { outcome: 'changed', why: '', summary });
     }
+}
+function countOf(nodes) {
+    return nodes.reduce((sum, one) => sum + 1 + countOf(one.children), 0);
 }
 function declined(why, key = null) {
     return spacesLinkResult.parse({ outcome: 'declined', why, key });

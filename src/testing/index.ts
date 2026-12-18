@@ -98,6 +98,7 @@ export {
   FakeSpaces,
   fakeSpaceId,
   type FakeAsker,
+  type FakeCreate,
   type FakeLink,
   type FakeSpaceState,
 } from './kehikot-spaces.js'
