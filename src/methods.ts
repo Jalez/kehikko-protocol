@@ -38,6 +38,7 @@ import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, 
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js'
 import { servicesCallParams, servicesCallResult } from './service-calls.js'
 import { sessionsToolsParams, sessionsToolsResult } from './tool-reports.js'
+import { nativeCloseParams, nativeCloseResult, nativeOpenParams, nativeOpenResult, nativePlaceParams, nativePlaceResult } from './native-view.js'
 import { messageMineParams, messageMineResult, messageNotifyParams, messageNotifySessionParams, messagePostParams, messagePeekParams, messagePeekResult, messageReadParams, messageWithdrawParams, messageWithdrawResult, messageReadResult, messageSayParams, messageSendParams, messageSendResult, messageTellParams } from './agent-messages.js'
 
 /**
@@ -264,6 +265,11 @@ export const CAPABILITIES = {
    * their press only.
    */
   'spaces:links': 'Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and, when you press to, switch whether a parent space runs its sub-spaces or cancel a start waiting for a limit.',
+  /**
+   * 2.205.0. Show a web page drawn by the app itself in part of the module's own frame, and drive it over the
+   * DevTools protocol (`view.native.open`, `.place`, `.close`; `native-view.ts`). From a page only.
+   */
+  'view:native': 'Show a web page drawn by the app itself in its container, and drive that page.',
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -438,6 +444,10 @@ export const METHODS = {
   /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
   'sessions.tools': 'activity:report',
   'messages.withdraw': 'agents:message',
+  /* 2.205.0: a native view in the module's own frame (`native-view.ts`). From a page only. */
+  'view.native.open': 'view:native',
+  'view.native.place': 'view:native',
+  'view.native.close': 'view:native',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -965,6 +975,12 @@ export const methodParams = {
   'inbox.adoptMany': inboxAdoptManyParams,
   /** 2.172.0. From a page only, on the person's press: answered with `inboxUntrackManyResult`. */
   'inbox.untrackMany': inboxUntrackManyParams,
+  /** 2.205.0. From a page only: open a native view in the module's own frame; answered with `nativeOpenResult`. See `native-view.ts`. */
+  'view.native.open': nativeOpenParams,
+  /** 2.205.0. From a page only: move, resize, hide or show one; answered with `nativePlaceResult`. */
+  'view.native.place': nativePlaceParams,
+  /** 2.205.0. From a page only: close one; answered with `nativeCloseResult`. */
+  'view.native.close': nativeCloseParams,
 } as const satisfies Record<Method, z.ZodTypeAny>
 
 /** The params one method takes, as a caller must construct them. */
@@ -1282,6 +1298,10 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   /** 2.172.0: batch Inbox acts, one act with one Undo (`inbox.ts`). */
   'inbox.adoptMany': inboxAdoptManyResult,
   'inbox.untrackMany': inboxUntrackManyResult,
+  /** 2.205.0: native views (`native-view.ts`). */
+  'view.native.open': nativeOpenResult,
+  'view.native.place': nativePlaceResult,
+  'view.native.close': nativeCloseResult,
 }
 
 /** The schema for one method's answer, or nothing — which means unspecified. */

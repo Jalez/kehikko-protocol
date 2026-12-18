@@ -11,6 +11,21 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.205.0 — 2026-12-18
+
+Kind: feature
+
+- **A native view: a web page drawn by the app itself, in part of a module's own frame** (`native-view.ts`, capability
+  `view:native`, page methods `view.native.open`, `view.native.place`, `view.native.close`). The module says where in
+  its frame the page goes (`nativeRect`, its frame's CSS pixels) and leaves that part transparent; the host adds where
+  the frame is, keeps the page there while the canvas scrolls, and shows a still picture of it while a container
+  moves, resizes or folds. `view.native.open` answers `opened` with the view's `surface` and a `devtools` WebSocket
+  address on this machine that drives that page only (a token in it stops working when the view closes), or
+  `declined` with `why` (no desktop app, a platform without it, the app's runtime not there yet): the module then goes
+  on as it would without one. `place` moves, resizes, hides or shows a view (`no-such-surface` once it is closed);
+  `close` closes it, and the host closes a module's views when its frame goes. Said in `answersMore`. See
+  [native views](docs/native-view.md). **Additive**; `PROTOCOL` is still 2.
+
 ## 2.204.1 — 2026-12-18
 
 Kind: fix

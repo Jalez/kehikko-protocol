@@ -215,6 +215,11 @@ export declare const CAPABILITIES: {
      * their press only.
      */
     readonly 'spaces:links': "Add, remove, keep or stack links between your spaces when you press to, or for an agent’s conversation that asks (marked as the agent’s, for you to keep or take back); and, when you press to, switch whether a parent space runs its sub-spaces or cancel a start waiting for a limit.";
+    /**
+     * 2.205.0. Show a web page drawn by the app itself in part of the module's own frame, and drive it over the
+     * DevTools protocol (`view.native.open`, `.place`, `.close`; `native-view.ts`). From a page only.
+     */
+    readonly 'view:native': "Show a web page drawn by the app itself in its container, and drive that page.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -386,6 +391,9 @@ export declare const METHODS: {
     /** When an agent module's sessions last made a tool call (2.192.0, `tool-reports.ts`): what they are doing, as their states are. */
     readonly 'sessions.tools': "activity:report";
     readonly 'messages.withdraw': "agents:message";
+    readonly 'view.native.open': "view:native";
+    readonly 'view.native.place': "view:native";
+    readonly 'view.native.close': "view:native";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -3940,6 +3948,89 @@ export declare const methodParams: {
     }, {
         refs: string[];
         project?: number | undefined;
+    }>;
+    /** 2.205.0. From a page only: open a native view in the module's own frame; answered with `nativeOpenResult`. See `native-view.ts`. */
+    readonly 'view.native.open': z.ZodObject<{
+        url: z.ZodDefault<z.ZodEffects<z.ZodString, string, string>>;
+        rect: z.ZodObject<{
+            x: z.ZodNumber;
+            y: z.ZodNumber;
+            width: z.ZodNumber;
+            height: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        }, {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        }>;
+    }, "strip", z.ZodTypeAny, {
+        url: string;
+        rect: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+    }, {
+        rect: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        url?: string | undefined;
+    }>;
+    /** 2.205.0. From a page only: move, resize, hide or show one; answered with `nativePlaceResult`. */
+    readonly 'view.native.place': z.ZodObject<{
+        surface: z.ZodString;
+        rect: z.ZodObject<{
+            x: z.ZodNumber;
+            y: z.ZodNumber;
+            width: z.ZodNumber;
+            height: z.ZodNumber;
+        }, "strip", z.ZodTypeAny, {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        }, {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        }>;
+        shown: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        shown: boolean;
+        rect: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        surface: string;
+    }, {
+        rect: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        surface: string;
+        shown?: boolean | undefined;
+    }>;
+    /** 2.205.0. From a page only: close one; answered with `nativeCloseResult`. */
+    readonly 'view.native.close': z.ZodObject<{
+        surface: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        surface: string;
+    }, {
+        surface: string;
     }>;
 };
 /** The params one method takes, as a caller must construct them. */

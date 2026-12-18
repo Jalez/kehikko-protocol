@@ -120,6 +120,9 @@ export const METHOD_SINCE = {
   'messages.peek': '2.163.0',
   'inbox.adoptMany': '2.172.0',
   'inbox.untrackMany': '2.172.0',
+  'view.native.open': '2.205.0',
+  'view.native.place': '2.205.0',
+  'view.native.close': '2.205.0',
 } as const satisfies Record<Method, string>
 
 /** Each capability, and the version that added it: the oldest of its methods. */
@@ -163,6 +166,7 @@ export const CAPABILITY_SINCE = {
   'checkouts:read': '2.127.0',
   'spaces:read': '2.132.0',
   'spaces:links': '2.132.0',
+  'view:native': '2.205.0',
 } as const satisfies Record<Capability, string>
 
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
@@ -523,6 +527,7 @@ export const PIECE_SAID = {
     'checkouts:read': 'which worktrees Kehikot made for your spaces',
     'spaces:read': 'your spaces, their links and states',
     'spaces:links': 'editing the links between your spaces',
+    'view:native': 'web pages drawn by the app itself',
   } as const satisfies Record<Capability, string>,
   declarations: {
     'mcp.subjects': 'door subjects',

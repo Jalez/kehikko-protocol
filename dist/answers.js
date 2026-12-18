@@ -109,6 +109,10 @@ export const ANSWERS_MORE_METHODS = [
     /* 2.192.0 */
     'sessions.tools',
     'messages.withdraw',
+    /* 2.205.0 */
+    'view.native.open',
+    'view.native.place',
+    'view.native.close',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */
