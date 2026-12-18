@@ -1,5 +1,5 @@
 import type { ActivityQuestion, InboxEvent } from './activity.js'
-import { PLACE_TOKEN_ARG, PLACE_TOKEN_PROPERTY, type AgentSessionRef, type DeliveryState } from './agent-messages.js'
+import { PLACE_TOKEN_ARG, PLACE_TOKEN_PROPERTY, messageChoicesSchema, type AgentSessionRef, type DeliveryState } from './agent-messages.js'
 import { LIMITS } from './limits.js'
 import { oneLine, type NotesSelf } from './notes.js'
 
@@ -13,9 +13,7 @@ import { oneLine, type NotesSelf } from './notes.js'
  *
  * - `done`: the work it was given is finished. A `done` item.
  * - `needs-decision`, with a one-line question: only the person can answer it. An `attention` item
- *   that shows the question, with its own sound, until the person answers in the session. 2.120.0:
- *   the agent asks in its own reply, ending with that line; the Inbox notifies and takes the person
- *   to the conversation, where they answer. Nothing is answered from the Inbox.
+ *   that shows the question, with its own sound, until the person answers in the Inbox or session.
  * - `research-complete` (2.31.0's event), with a few words: research finished. A `done` item.
  *
  * A turn that ends with none of them, and with nothing set up to bring the session back (a
@@ -45,24 +43,18 @@ export const TURN_EVENTS: readonly InboxEvent[] = [
   { id: STALLED_EVENT, says: 'Stopped without finishing', state: 'attention', sound: 'twotone' },
 ]
 
-/** What an agent declared: the kind and its words (the question's last line, for `needs-decision`). */
+/** What an agent declared: the kind, its words (the question, for `needs-decision`), and the question's choices. */
 export interface TurnTold {
   kind: TurnKind
   label: string
-  /**
-   * DEPRECATED (2.120.0): never set by `readTellFinished` now. A decision is answered in its
-   * conversation, in the person's own words; choices are not shown anywhere.
-   */
+  /** A decision's choices (the limits of a message's, 2.50.0); empty for none. The person may always answer in words too. */
   choices?: string[]
-  /** 2.120.0. The agent sent `choices` (a tool list cached from before 2.120.0): accepted, ignored, and said so in `toldReply`. */
+  /** @deprecated Older agents recorded ignored choices. New decisions retain the choices. */
   choicesIgnored?: boolean
 }
 
-/**
- * The choices a refused action was asked with before 2.120.0. DEPRECATED: a refusal is answered in the
- * session, in the person's own words; kept for a module that still imports it.
- */
-export const REFUSAL_CHOICES = ['Yes, allow it', 'No, do it another way'] as const
+/** The choices a refused action is asked with: the person's answer is typed into the session as theirs. */
+export const REFUSAL_CHOICES = ['Approve', 'Deny'] as const
 
 /** The name of the tool every agent module's door offers for it. */
 export const TELL_FINISHED_TOOL = 'tell_finished'
@@ -77,11 +69,12 @@ export function tellFinishedTool(): {
   return {
     name: TELL_FINISHED_TOOL,
     description:
-      'Say how this conversation’s turn ends, so its person is notified in Kehikot’s Inbox. Call it once, as the last '
-      + 'thing before you stop: event "done" when the work you were given is finished; event "needs-decision" when only the '
-      + 'person can answer: ask in your own reply, ending with the question on its own line, then call this with label set '
-      + 'to that same line (e.g. "Force-push the rebased branch to origin?") and stop. The person is notified and answers '
-      + 'here, in this conversation. Event "research-complete" with a label of a '
+      'Say how this conversation’s turn ends, so its person sees it right in Kehikot’s Inbox. Call it once, as the last '
+      + 'thing before you stop: event "done" when the work you were given is finished; event "needs-decision" with label '
+      + 'set to the one question only the person can answer (e.g. "Force-push the rebased branch to origin?") and, when '
+      + 'there are a few clear answers, choices (at most 6, short), and then stop: the person sees the question in the Inbox, '
+      + 'answers it there with a choice or in words, and the answer is typed into this conversation as theirs. Never leave a '
+      + 'question only in your own reply. Event "research-complete" with a label of a '
       + 'few words when you or a subagent finished researching ("Protocol audit"). Never end a turn only saying you are '
       + 'waiting: set up what will wake you (a background command, a queued run) or ask with needs-decision. A turn that '
       + 'ends without this, and with nothing running that will bring it back, shows the person “Stopped without '
@@ -93,9 +86,14 @@ export function tellFinishedTool(): {
         label: {
           type: 'string',
           maxLength: LIMITS.ACTIVITY_LABEL,
-          description: 'For needs-decision, the question for the person, the same line your reply ends with (required). For research-complete, a few words saying what was researched (required). For done, optionally a few words saying what was finished.',
+          description: 'For needs-decision, the question for the person (required). For research-complete, a few words saying what was researched (required). For done, optionally a few words saying what was finished.',
         },
-        /* 2.120.0: `choices` is no longer listed. One sent from a tool list cached before is accepted and ignored (`readTellFinished`). */
+        choices: {
+          type: 'array',
+          items: { type: 'string', maxLength: LIMITS.MESSAGE_CHOICE },
+          maxItems: LIMITS.MESSAGE_CHOICES,
+          description: 'For needs-decision only: the answers the person can press, each short and different. They can always answer in their own words instead.',
+        },
         /* 2.99.0. The conversation's key, for one placed after it started (adopted), whose door carries none: as the message tools take it (`callToken`). */
         [PLACE_TOKEN_ARG]: PLACE_TOKEN_PROPERTY,
       },
@@ -119,9 +117,11 @@ export function readTellFinished(args: unknown): { ok: true; told: TurnTold } | 
   const label = kind === DECISION_EVENT ? clipQuestion(words) : oneLine(words, LIMITS.ACTIVITY_LABEL)
   if (kind === DECISION_EVENT && !label) return { ok: false, error: 'label is the one question only the person can answer, e.g. "Force-push the rebased branch to origin?".' }
   if (kind === RESEARCH_COMPLETE_EVENT && !label) return { ok: false, error: 'label is a few words saying what was researched, e.g. "Protocol audit".' }
-  /* 2.120.0: choices are no longer offered. Sent anyway (a tool list cached from before), they are never an error: ignored, and said so. */
-  const sentChoices = given.choices !== undefined && given.choices !== null && !(Array.isArray(given.choices) && given.choices.length === 0)
-  return { ok: true, told: { kind: kind as TurnKind, label, ...(sentChoices ? { choicesIgnored: true } : {}) } }
+  if (given.choices !== undefined && kind !== DECISION_EVENT) return { ok: false, error: 'choices belong to a decision (event "needs-decision").' }
+  if (given.choices === undefined || (Array.isArray(given.choices) && given.choices.length === 0)) return { ok: true, told: { kind: kind as TurnKind, label } }
+  const choices = messageChoicesSchema.safeParse(given.choices)
+  if (!choices.success) return { ok: false, error: `choices: ${choices.error.issues[0]?.message ?? 'malformed'} (at most ${LIMITS.MESSAGE_CHOICES}, each one line of at most ${LIMITS.MESSAGE_CHOICE} characters, all different).` }
+  return { ok: true, told: { kind: kind as TurnKind, label, choices: choices.data } }
 }
 
 /** A question as an item keeps it: whitespace runs made one space, at most `LIMITS.ACTIVITY_QUESTION` characters. */
@@ -132,10 +132,7 @@ function clipQuestion(text: unknown): string {
 /** What the agent is answered once it declared: when the person is told, and what. */
 export function toldReply(told: TurnTold, reports: boolean): string {
   if (!reports) return 'Noted, but this conversation does not report when its turn ends, so the person is not told.'
-  if (told.kind === DECISION_EVENT) {
-    const ignored = told.choicesIgnored ? ' Choices are no longer shown; the person answers in their own words.' : ''
-    return `Noted. When this turn ends the person is notified that “${oneLine(told.label, LIMITS.ACTIVITY_LABEL)}” needs their decision, and answers here, in this conversation. Make sure your reply asks it, then stop and wait.${ignored}`
-  }
+  if (told.kind === DECISION_EVENT) return `Noted. When this turn ends the person is shown “${oneLine(told.label, LIMITS.ACTIVITY_LABEL)}” in the Inbox as a decision they need to make, and their answer arrives here as a message. Stop now and wait for it.`
   if (told.kind === RESEARCH_COMPLETE_EVENT) return 'Noted. The person is told “Research complete” when this turn ends.'
   return 'Noted. The person is told the work is finished when this turn ends.'
 }
@@ -196,7 +193,7 @@ export function refusalWords(refusal: Refusal, folder: string | null = null): { 
   const label = oneLine(`Allow ${refusal.tool}${refusal.action ? `: ${refusal.action}` : ''}?`, LIMITS.ACTIVITY_LABEL)
   const where = folder ? oneLine(folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '', 60) : ''
   const detail = oneLine(
-    `Refused by the permission check${refusal.reason ? ` ${refusal.reason}` : ''}. Granting it lets the session run this${where ? ` in ${where}` : ''}. Answer there.`,
+    `Refused by the permission check${refusal.reason ? ` ${refusal.reason}` : ''}. Granting it lets the session run this${where ? ` in ${where}` : ''}: answer in the Inbox or session.`,
     LIMITS.ACTIVITY_DETAIL,
   )
   return { label, detail }
@@ -210,21 +207,17 @@ export interface TurnEnd {
   /** The item's label when the turn gives one (the question's first line, the research); null for the session's own. */
   label: string | null
   detail: string
-  /**
-   * The question the turn asks (a decision, a refusal), answered in the session: its whole text. Null for
-   * none. `choices` is always empty since 2.120.0 (DEPRECATED, kept for the shape).
-   */
+  /** The question the person can answer from the Inbox (a decision, a refusal): its whole text and choices. Null for none. */
   asks: { text: string; choices: string[] } | null
 }
 
 /**
  * 2.55.0. A turn's end as the item's `question` (`activityQuestionSchema`): what it asks, addressed to
- * the session the module runs (`to`). Undefined when it asks nothing. 2.120.0: never with choices; a
- * module sends `session: to.session` beside it.
+ * the session the module runs (`to`). Undefined when it asks nothing.
  */
 export function turnQuestion(end: TurnEnd, to: AgentSessionRef): ActivityQuestion | undefined {
   if (!end.asks) return undefined
-  return { text: end.asks.text, to: { ...to } }
+  return { text: end.asks.text, ...(end.asks.choices.length ? { choices: [...end.asks.choices] } : {}), to: { ...to } }
 }
 
 /**
@@ -245,7 +238,7 @@ export function turnEnd(input: { told: TurnTold | null; waking: number | null; r
   const waking = Number.isSafeInteger(input.waking) && (input.waking as number) > 0 ? (input.waking as number) : 0
   const still = waking ? `; ${waking} background task${waking === 1 ? '' : 's'} still running` : ''
   if (told?.kind === DECISION_EVENT) {
-    return { state: 'attention', event: DECISION_EVENT, label: oneLine(told.label, LIMITS.ACTIVITY_LABEL), detail: 'asks you to decide: answer in its conversation', asks: { text: told.label, choices: [] } }
+    return { state: 'attention', event: DECISION_EVENT, label: oneLine(told.label, LIMITS.ACTIVITY_LABEL), detail: 'asks you to decide: answer here or in the session', asks: { text: told.label, choices: [...(told.choices ?? [])] } }
   }
   if (told?.kind === RESEARCH_COMPLETE_EVENT) return { state: 'done', event: RESEARCH_COMPLETE_EVENT, label: told.label || null, detail: `research complete${still}`, asks: null }
   if (told?.kind === 'done') return { state: 'done', event: null, label: told.label || null, detail: `finished${still}`, asks: null }
@@ -256,12 +249,11 @@ export function turnEnd(input: { told: TurnTold | null; waking: number | null; r
 
 /**
  * 2.55.0. A refused action as the item it is, whenever it is said (at once, or at the turn's end):
- * `attention`, `action-refused`, the ask as its label and as a question. 2.120.0: answered in the
- * session, without choices.
+ * `attention`, `action-refused`, the ask as its label and as a question with `REFUSAL_CHOICES`.
  */
 export function refusalEnd(refused: Refusal, folder: string | null = null): TurnEnd {
   const words = refusalWords(refused, folder)
-  return { state: 'attention', event: REFUSED_EVENT, label: words.label, detail: words.detail, asks: { text: words.label, choices: [] } }
+  return { state: 'attention', event: REFUSED_EVENT, label: words.label, detail: words.detail, asks: { text: words.label, choices: [...REFUSAL_CHOICES] } }
 }
 
 /**
@@ -273,8 +265,7 @@ export function stopBlockReason(self: NotesSelf): string {
   return (
     'Kehikot: this turn is ending without saying how. Before you stop, do one of these: call '
     + `tell_finished({ event: "done" }) on the ${self.name} module’s MCP server (${self.door}) if the work is finished; `
-    + 'if only the person can answer, ask in your reply, ending with the question on its own line, and call it with event '
-    + '"needs-decision" and label set to that line; or set up what '
+    + 'call it with event "needs-decision" and label set to the one question only the person can answer; or set up what '
     + 'will wake you (a background command, a queued run that notifies this session). Do not end on “waiting”.'
   )
 }

@@ -13,13 +13,7 @@ import { agentSessionRefSchema, messageChoicesSchema } from './agent-messages.js
  * for a module that relays sessions' questions and declares `messages:as-person` — another's.
  * The same limits as a message's choices (2.50.0). A host before 2.55.0 strips it.
  *
- * 2.120.0: questions are answered in their conversation, not from the Inbox. A host from 2.120.0
- * shows a module's question as text only (`inboxItemSchema.asks`) beside its Go to it button, which
- * takes the person to the conversation; it answers none of them. `text` and `to` stay: the
- * conversation's own tile (`tileStateOf`) still shows the question from them. DEPRECATED, still
- * parsed so a module or a cached tool list that sends them is never refused: `choices` (ignored),
- * `replyTo` (ignored), and a `to` naming another module's session (a relay's), which a host from
- * 2.120.0 neither files under that session nor answers.
+ * 2.208.0 restores choices and message replies in the Inbox. The host checks the destination.
  */
 export const activityQuestionSchema = /*#__PURE__*/ z.object({
     text: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.ACTIVITY_QUESTION),
@@ -29,7 +23,7 @@ export const activityQuestionSchema = /*#__PURE__*/ z.object({
 });
 /**
  * 2.55.0. The name an answer from the Inbox is sent by (`from.name`): its frame says "via Inbox".
- * 2.120.0: kept so the answers a host sent before it stopped answering modules' questions read as they did.
+ * 2.208.0 restores this attribution for new Inbox answers.
  */
 export const INBOX_VIA = 'Inbox';
 /**
@@ -152,8 +146,7 @@ export const activityItemSchema = /*#__PURE__*/ z.object({
     event: /*#__PURE__*/ z.string().max(LIMITS.EVENT_ID).regex(EVENT_ID, 'an event id is lowercase letters, digits and single dashes').optional(),
     /**
      * 2.55.0. A question the item asks (`activityQuestionSchema`), on an `attention` item. One that does
-     * not parse is dropped and the item kept. 2.120.0: shown as text and answered in its conversation,
-     * never from the Inbox (see the schema).
+     * not parse is dropped and the item kept.
      */
     question: /*#__PURE__*/ activityQuestionSchema.optional().catch(undefined),
     /**

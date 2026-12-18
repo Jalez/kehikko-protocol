@@ -117,6 +117,8 @@ export const ANSWERS_MORE_METHODS = [
   'view.native.open',
   'view.native.place',
   'view.native.close',
+  /* 2.208.0 */
+  'inbox.say',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

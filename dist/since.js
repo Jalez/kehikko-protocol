@@ -63,6 +63,7 @@ export const METHOD_SINCE = {
     'inbox.read': '2.79.0',
     'inbox.log': '2.79.0',
     'inbox.act': '2.79.0',
+    'inbox.say': '2.208.0',
     'inbox.answer': '2.79.0',
     'inbox.open': '2.79.0',
     'inbox.use': '2.79.0',

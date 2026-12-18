@@ -113,6 +113,8 @@ export const ANSWERS_MORE_METHODS = [
     'view.native.open',
     'view.native.place',
     'view.native.close',
+    /* 2.208.0 */
+    'inbox.say',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

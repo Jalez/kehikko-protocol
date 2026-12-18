@@ -369,6 +369,7 @@ and a module that declares none gets none of the methods below.
 | `inbox.log` | `inbox:person` |
 | `inbox.act` | `inbox:person` |
 | `inbox.answer` | `inbox:person` |
+| `inbox.say` | `inbox:person` |
 | `inbox.open` | `inbox:person` |
 | `inbox.use` | `inbox:person` |
 | `inbox.adoption` | `inbox:person` |

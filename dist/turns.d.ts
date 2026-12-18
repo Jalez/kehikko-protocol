@@ -11,9 +11,7 @@ import { type NotesSelf } from './notes.js';
  *
  * - `done`: the work it was given is finished. A `done` item.
  * - `needs-decision`, with a one-line question: only the person can answer it. An `attention` item
- *   that shows the question, with its own sound, until the person answers in the session. 2.120.0:
- *   the agent asks in its own reply, ending with that line; the Inbox notifies and takes the person
- *   to the conversation, where they answer. Nothing is answered from the Inbox.
+ *   that shows the question, with its own sound, until the person answers in the Inbox or session.
  * - `research-complete` (2.31.0's event), with a few words: research finished. A `done` item.
  *
  * A turn that ends with none of them, and with nothing set up to bring the session back (a
@@ -34,23 +32,17 @@ export declare const STALLED_EVENT = "stalled";
  * is the event modules declared since 2.31.0, unchanged; the three `attention` ones are new.
  */
 export declare const TURN_EVENTS: readonly InboxEvent[];
-/** What an agent declared: the kind and its words (the question's last line, for `needs-decision`). */
+/** What an agent declared: the kind, its words (the question, for `needs-decision`), and the question's choices. */
 export interface TurnTold {
     kind: TurnKind;
     label: string;
-    /**
-     * DEPRECATED (2.120.0): never set by `readTellFinished` now. A decision is answered in its
-     * conversation, in the person's own words; choices are not shown anywhere.
-     */
+    /** A decision's choices (the limits of a message's, 2.50.0); empty for none. The person may always answer in words too. */
     choices?: string[];
-    /** 2.120.0. The agent sent `choices` (a tool list cached from before 2.120.0): accepted, ignored, and said so in `toldReply`. */
+    /** @deprecated Older agents recorded ignored choices. New decisions retain the choices. */
     choicesIgnored?: boolean;
 }
-/**
- * The choices a refused action was asked with before 2.120.0. DEPRECATED: a refusal is answered in the
- * session, in the person's own words; kept for a module that still imports it.
- */
-export declare const REFUSAL_CHOICES: readonly ["Yes, allow it", "No, do it another way"];
+/** The choices a refused action is asked with: the person's answer is typed into the session as theirs. */
+export declare const REFUSAL_CHOICES: readonly ["Approve", "Deny"];
 /** The name of the tool every agent module's door offers for it. */
 export declare const TELL_FINISHED_TOOL = "tell_finished";
 /** The tool as a door lists it (`tools/list`). The same words on every agent module's door. */
@@ -106,10 +98,7 @@ export interface TurnEnd {
     /** The item's label when the turn gives one (the question's first line, the research); null for the session's own. */
     label: string | null;
     detail: string;
-    /**
-     * The question the turn asks (a decision, a refusal), answered in the session: its whole text. Null for
-     * none. `choices` is always empty since 2.120.0 (DEPRECATED, kept for the shape).
-     */
+    /** The question the person can answer from the Inbox (a decision, a refusal): its whole text and choices. Null for none. */
     asks: {
         text: string;
         choices: string[];
@@ -117,8 +106,7 @@ export interface TurnEnd {
 }
 /**
  * 2.55.0. A turn's end as the item's `question` (`activityQuestionSchema`): what it asks, addressed to
- * the session the module runs (`to`). Undefined when it asks nothing. 2.120.0: never with choices; a
- * module sends `session: to.session` beside it.
+ * the session the module runs (`to`). Undefined when it asks nothing.
  */
 export declare function turnQuestion(end: TurnEnd, to: AgentSessionRef): ActivityQuestion | undefined;
 /**
@@ -142,8 +130,7 @@ export declare function turnEnd(input: {
 }): TurnEnd;
 /**
  * 2.55.0. A refused action as the item it is, whenever it is said (at once, or at the turn's end):
- * `attention`, `action-refused`, the ask as its label and as a question. 2.120.0: answered in the
- * session, without choices.
+ * `attention`, `action-refused`, the ask as its label and as a question with `REFUSAL_CHOICES`.
  */
 export declare function refusalEnd(refused: Refusal, folder?: string | null): TurnEnd;
 /**

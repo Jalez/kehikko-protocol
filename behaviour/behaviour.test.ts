@@ -7,6 +7,7 @@ import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { runFeatures } from '../src/testing/gherkin.ts'
+import { decisionSteps } from './steps/decision.ts'
 import { createSteps } from './steps/create.ts'
 import { releasedSteps } from './steps/released.ts'
 import { versionSteps } from './steps/version.ts'
@@ -22,7 +23,7 @@ const features = readdirSync(import.meta.dir)
 
 runFeatures<World>({
   features,
-  steps: [...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps],
+  steps: [...decisionSteps, ...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps],
   runner: { describe, test },
   /* Making a module installs a real dependency tree. */
   timeout: 300_000,
