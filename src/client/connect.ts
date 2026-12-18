@@ -251,7 +251,7 @@ export interface HostEvents {
    * anything as seen by the person while it is, and count what is in front of them when it is shown.
    * A host before 2.45.0 never calls it. `hostStore` and `useHost` also keep it as `visible`.
    *
-   * 2.198.0. `pass`, with `true` from a host that mints one: proof that the person showed the page, one-time, for
+   * 2.199.0. `pass`, with `true` from a host that mints one: proof that the person showed the page, one-time, for
    * whoever must believe that something started because they showed it was theirs (`PRESS_PASS_PATH`, item
    * `SHOWN_ITEM`). Hand it on; never keep it.
    */

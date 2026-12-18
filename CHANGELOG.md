@@ -11,7 +11,7 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
-## 2.198.0 — 2026-12-18
+## 2.199.0 — 2026-12-18
 
 Kind: feature
 
@@ -19,8 +19,21 @@ Kind: feature
   (`PRESS_PASS`), minted by the host for the item `SHOWN_ITEM` (`kehikot.shown`) once per showing, and checked at
   `PRESS_PASS_PATH` like a press's: what a module starts because the person showed it can be counted as theirs (a work
   queue's lease). `onVisible(visible, pass?)` hands it on (`connect`, `hostStore`, `useHost`). Never on `visible: false`,
-  never for an agent. **Additive**; a host before 2.198.0 sends none, and a module before it ignores it. `PROTOCOL` is
+  never for an agent. **Additive**; a host before 2.199.0 sends none, and a module before it ignores it. `PROTOCOL` is
   still 2.
+
+## 2.198.0 — 2026-12-18
+
+Kind: feature
+
+- **The Gherkin runner, for the host and every module** (`kehikot-module-protocol/testing/gherkin`). Hand-written
+  `.feature` files are the source and step definitions are bound to their sentences (cucumber expressions: `{string}`,
+  `{int}`, `{word}`). `runFeatures({ features, steps, world, runner })` plays every scenario in a world of its own and
+  holds the binding (a sentence with no definition or several, a definition no sentence uses), and, when asked, the
+  use cases (`useCases`), held-back scenarios on main (`main`) and other worlds (`worlds`). Moved from the agent kit
+  (0.27.0), which re-exports it, so the host and modules that are not agents run the same dialect. Node-free and
+  imports nothing. Each test is told what it plays (`ScenarioAbout`: file, world, tags), so a runner can gate or
+  time one world apart.
 
 ## 2.197.0 — 2026-12-18
 

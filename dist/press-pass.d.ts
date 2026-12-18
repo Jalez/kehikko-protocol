@@ -21,7 +21,7 @@ export declare const PRESS_PASS_PATH = "/host/press-pass";
 export declare const PRESS_PASS_MS: number;
 export declare const pressPassSchema: z.ZodString;
 /**
- * 2.198.0. The item a pass is minted for when the host shows a module's page (`kehikot.visible` with `visible: true`):
+ * 2.199.0. The item a pass is minted for when the host shows a module's page (`kehikot.visible` with `visible: true`):
  * the person showed it. Not an item a module may declare in its header.
  */
 export declare const SHOWN_ITEM = "kehikot.shown";
