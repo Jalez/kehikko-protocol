@@ -11,6 +11,37 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.203.0 — 2026-12-18
+
+Kind: feature
+
+- **The stand-in Kehikot (`fakeKehikot`, `/testing`) answers more of what modules ask, held to the same schemas and
+  refusals.** `checkouts.list` from a server naming its project (`checkouts`, `checkoutsListResult`); `services.find`
+  from the modules' manifests, or the providers a scenario sets (`providers`); `projects.pick` with the person's answer
+  (`pickProject`, `pick`); `record.add` and `record.read` per space, a token adding only on its own step or under the
+  space it was started in (`records`); `messages.tell` to the placed sessions at a place (`tells`, with whom it
+  `reached`); and from a page `passage.set` and `selection.set`, checked by the method's params and recorded (`pointed`,
+  `selected`). `place` takes `{ conversation, step, startedIn }` as its fourth argument (a string is still the
+  conversation). The new state is in `FakeHeld` (`kehikot-held.ts`).
+- **More than one project, and a moved one.** `hold` another project folder; `move(from, to)` moves a held project (the
+  main one too): `/host/is-project` then says `movedTo` and the project's id for the old folder (`isProjectResult`), so
+  `resolveDoorProject` follows it, and a question naming the old folder is refused as the host refuses it.
+- **The page's frame, without a browser (`frame`, `FakeFrame`, `FAKE_FRAME_ORIGIN`).** A page's own
+  `connect(id, events, { source: kehikot.frame.source })` is greeted with the context the host composes (the project;
+  the space stood in with `stand(space, picked)`, and `epic` and `parts` from it by `epicPartsOf`, ticked parts
+  `picked`), told `kehikot.context` on each change (`setContext`: containers and which are picked out, filters,
+  selection, theme…; and `passage.set`, `selection.set`), and answered through the stand-in. `sent`, `sentOf`, `told`,
+  `ready`.
+- **Other modules' servers (`neighbours`, `FakeNeighbours`).** `serve({ id, name })` answers its manifest and
+  `SERVER_PASS_PATH` on 127.0.0.1 and registers it in a registry of the scenario's own (`KEHIKOT_MODULES_DIR` in
+  `env()`); `callerHeaders(id)` is what its server sends. `vouchCaller` and `readNeighbour` run over HTTP as in real use.
+- **`writeTree()`** puts the test project on the tree of spaces: `project.json`, Root's `modules/host/space.json` (what
+  `projectOnTree` reads) and a folder with its `space.json` per space.
+- **The Gherkin runner (`/testing/gherkin`) reads doc-strings**: the lines between two `"""` (or ```` ``` ````) under a
+  step, stripped of the opening fence's indentation, are the step's last argument (`GherkinStep.docString`), as in
+  Cucumber; an outline fills them too. `useCases.uncovered` may be an object of id → reason (`Uncovered`), and the
+  reason is said beside the id; a list works as before.
+
 ## 2.202.0 — 2026-12-18
 
 Kind: feature

@@ -11,6 +11,8 @@
  *
  * What it understands of Gherkin: `Feature:` and the lines under it, `Background:`, `Scenario:`, `Scenario Outline:`
  * (or `Scenario Template:`) with `Examples:` tables, `@tags`, `# comments`, and `Given / When / Then / And / But / *`.
+ * Since 2.203.0 a step may carry a doc-string: the lines between two `"""` (or two ```` ``` ````) under it, each
+ * stripped of the opening fence's indentation, handed to its definition as the last argument, as Cucumber does.
  * A step's sentence is matched against the definitions' patterns, written as cucumber expressions: `{string}` (in
  * "straight" or “curly” quotes), `{int}` and `{word}`. Exactly one definition must match.
  *
@@ -20,11 +22,31 @@
  * Three options, each a test of its own when given:
  * - `useCases`: every scenario names the use cases it covers as `@UC-…` tags, each one known; every known use case
  *   has a scenario, or is on the `uncovered` list, which names only use cases that have none (the caller holds it
- *   to only shrinking).
+ *   to only shrinking). Since 2.203.0 `uncovered` may be an object of id → reason, and the reason is said with the id.
  * - `main`: a scenario tagged `@skip` or `@wip` is not run anywhere, and fails the run on main.
  * - `worlds`: a feature or scenario tagged `@world:<name>` is played in that world instead of `world`.
  */
 const KEYWORDS = ['Given', 'When', 'Then', 'And', 'But', '*'];
+/** A doc-string's fence: three double quotes or three backticks, then an optional content type. */
+const FENCE = /^("""|```)[\w/+.-]*$/;
+/** An outline's scenarios: one per example row, each `<name>` in its steps (and their doc-strings) filled from the row. */
+function outlineScenarios(file, one, header, rows, background) {
+    if (!header || !rows.length)
+        throw new Error(`${file}:${one.line}: the outline "${one.name}" has no examples`);
+    return rows.map((row) => {
+        const fill = (said) => said.replace(/<([^<>]+)>/g, (whole, name) => (header.includes(name) ? row[header.indexOf(name)] : whole));
+        const steps = one.steps.map((step) => ({ ...step, text: fill(step.text), ...(step.docString === undefined ? {} : { docString: fill(step.docString) }) }));
+        return { ...one, name: `${one.name} — ${row.join(', ')}`, steps: [...background, ...steps] };
+    });
+}
+/** Inside a doc-string: the line, stripped of up to `indent` leading spaces, or the end of it at its closing fence. */
+function docStringLine(raw, doc) {
+    if (raw.trim() === doc.fence)
+        return 'closed';
+    const lead = /^[ \t]*/.exec(raw)[0].length;
+    doc.lines.push(raw.slice(Math.min(lead, doc.indent)));
+    return 'more';
+}
 /** One `.feature` file read into its scenarios; an outline becomes one scenario per example row. */
 export function parseFeature(file, text) {
     const lines = text.split('\n');
@@ -32,27 +54,32 @@ export function parseFeature(file, text) {
     let background = [];
     let tags = [];
     let open = null;
+    let last = null;
+    let doc = null;
     const close = () => {
         if (open?.kind === 'scenario') {
             const { one, outline, header, rows } = open;
-            if (!outline)
-                feature.scenarios.push({ ...one, steps: [...background, ...one.steps] });
-            else {
-                if (!header || !rows.length)
-                    throw new Error(`${file}:${one.line}: the outline "${one.name}" has no examples`);
-                for (const row of rows) {
-                    const fill = (said) => said.replace(/<([^<>]+)>/g, (whole, name) => (header.includes(name) ? row[header.indexOf(name)] : whole));
-                    feature.scenarios.push({ ...one, name: `${one.name} — ${row.join(', ')}`, steps: [...background, ...one.steps.map((step) => ({ ...step, text: fill(step.text) }))] });
-                }
-            }
+            feature.scenarios.push(...(outline ? outlineScenarios(file, one, header, rows, background) : [{ ...one, steps: [...background, ...one.steps] }]));
         }
         open = null;
     };
     lines.forEach((raw, index) => {
         const line = raw.trim();
         const at = index + 1;
+        if (doc) {
+            if (docStringLine(raw, doc) === 'closed')
+                [doc.step.docString, doc] = [doc.lines.join('\n'), null];
+            return;
+        }
+        if (FENCE.test(line)) {
+            if (!last || last.docString !== undefined)
+                throw new Error(`${file}:${at}: a doc-string belongs right under a step`);
+            doc = { fence: line.slice(0, 3), indent: raw.length - raw.trimStart().length, lines: [], step: last, at };
+            return;
+        }
         if (!line || line.startsWith('#'))
             return;
+        last = null;
         if (line.startsWith('@')) {
             tags.push(...line.split(/\s+/).filter((one) => one.startsWith('@')));
             return;
@@ -93,6 +120,7 @@ export function parseFeature(file, text) {
         const keyword = KEYWORDS.find((word) => line === word || line.startsWith(`${word} `));
         if (keyword && open) {
             const step = { keyword, text: line.slice(keyword.length).trim(), line: at };
+            last = step;
             if (open.kind === 'background')
                 background.push(step);
             else
@@ -105,6 +133,8 @@ export function parseFeature(file, text) {
         }
         throw new Error(`${file}:${at}: not Gherkin this runner reads: ${line}`);
     });
+    if (doc)
+        throw new Error(`${file}:${doc.at}: a doc-string that is never closed`);
     close();
     if (!feature.name)
         throw new Error(`${file}: no Feature:`);
@@ -179,7 +209,7 @@ async function play(make, steps, feature, scenario) {
             if (found.length !== 1)
                 throw new Error(`${said}\n    ${found.length ? 'matches more than one definition' : 'has no definition'}`);
             try {
-                await found[0].definition.run(world, ...found[0].args);
+                await found[0].definition.run(world, ...found[0].args, ...(step.docString === undefined ? [] : [step.docString]));
             }
             catch (error) {
                 const why = error instanceof Error ? error.message : String(error);
@@ -204,8 +234,11 @@ async function play(make, steps, feature, scenario) {
 const USE_CASE = /^@(UC-[A-Za-z0-9-]+)$/;
 const HELD = ['@skip', '@wip'];
 const worldOf = (scenario) => scenario.tags.map((tag) => /^@world:(.+)$/.exec(tag)?.[1]).findLast((name) => name !== undefined) ?? null;
-/** What is wrong with the use cases the scenarios name, against the known ones and those said to be uncovered. */
-export function useCaseProblems(features, known, uncovered) {
+/** What is wrong with the use cases the scenarios name, against the known ones and those said to be uncovered (with their reasons, when given). */
+export function useCaseProblems(features, known, uncoveredSaid) {
+    const reasons = Array.isArray(uncoveredSaid) ? {} : { ...uncoveredSaid };
+    const uncovered = Array.isArray(uncoveredSaid) ? uncoveredSaid : Object.keys(uncoveredSaid);
+    const why = (id) => (reasons[id] ? ` (uncovered because: ${reasons[id]})` : '');
     const said = [];
     const knownSet = new Set(known);
     const covered = new Set();
@@ -226,9 +259,9 @@ export function useCaseProblems(features, known, uncovered) {
             said.push(`${id} has no scenario: write one, or put it on the uncovered list`);
     for (const id of uncovered) {
         if (!knownSet.has(id))
-            said.push(`${id} is on the uncovered list but is not a use case: take it off`);
+            said.push(`${id} is on the uncovered list but is not a use case: take it off${why(id)}`);
         else if (covered.has(id))
-            said.push(`${id} has a scenario now: take it off the uncovered list`);
+            said.push(`${id} has a scenario now: take it off the uncovered list${why(id)}`);
     }
     return said;
 }

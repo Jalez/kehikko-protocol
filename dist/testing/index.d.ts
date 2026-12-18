@@ -11,3 +11,6 @@ export { expectFollowsPlace, followsPlace, type FollowsPlace, type FollowsPlaceR
 export { settled, trackBackground, until, waitForWrites, type Background, type WaitOptions } from './settle.js';
 export { FakeKehikot, fakeHold, fakeKehikot, type FakeAsked, type FakeKehikotOptions, type FakeModule, type FakeNotice } from './kehikot.js';
 export { FAKE_LINKS_PER_PROJECT_DAY, FAKE_LINKS_PER_SESSION_HOUR, FAKE_RUN_LIMITS, FakeSpaces, fakeSpaceId, type FakeAsker, type FakeLink, type FakeSpaceState, } from './kehikot-spaces.js';
+export { FakeHeld, type FakePlaceOptions, type FakeProject, type FakeProvider, type FakeTell } from './kehikot-held.js';
+export { FAKE_FRAME_ORIGIN, FakeFrame, type FrameAnswer, type FrameHost } from './kehikot-frame.js';
+export { FakeNeighbours, type FakeNeighbour } from './kehikot-neighbours.js';

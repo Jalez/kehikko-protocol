@@ -1,6 +1,7 @@
 import { type ServicesCallResult } from '../service-calls.js';
-import type { SpaceLinkBy } from '../space-links.js';
-import { FakeSpaces } from './kehikot-spaces.js';
+import { FakeFrame } from './kehikot-frame.js';
+import { FakeHeld } from './kehikot-held.js';
+import { FakeNeighbours } from './kehikot-neighbours.js';
 /**
  * 2.202.0. A stand-in Kehikot for a module's end-to-end scenarios (`fakeKehikot`): the host's answers to what a module
  * asks of it — the spaces (`spaces.tree`, `links`, `states`, `link`, `sections`, `describe`, `runs`, `unqueue`,
@@ -14,6 +15,12 @@ import { FakeSpaces } from './kehikot-spaces.js';
  * capability its manifest's `declares.uses` does not list is not answered (`METHODS`, the host's `hold`). A
  * scenario sets the state (the tree, links, states, runs, places, tracker rows) and reads what was asked
  * (`asked`, `went`, `calls`, `notices`, `released`). Node-only.
+ *
+ * 2.203.0. Also, from `FakeHeld` (`kehikot-held.ts`): `checkouts.list`, `services.find`, `projects.pick`, `record.add`,
+ * `record.read`, `messages.tell`, a place carrying its step, more than one project folder and a moved one
+ * (`/host/is-project` says `movedTo`), and `writeTree`. A page's `passage.set` and `selection.set` (`pointed`,
+ * `selected`) change the context `frame` tells a page connected through the protocol's client (`kehikot-frame.ts`);
+ * `neighbours` serves other modules' servers for a `vouchCaller` (`kehikot-neighbours.ts`).
  */
 /** A module the stand-in knows: its id and what its manifest declares; a served manifest is one. `origin`: where it serves, when it does. */
 export interface FakeModule {
@@ -56,7 +63,7 @@ export interface FakeNotice {
 }
 /** The host's rule (`hold`): the capability `METHODS` files a method under, when the module's manifest does not ask for it. */
 export declare function fakeHold(method: string, uses: readonly string[]): string | null;
-export declare class FakeKehikot extends FakeSpaces {
+export declare class FakeKehikot extends FakeHeld {
     readonly modules: Map<string, FakeModule>;
     /** The module whose page `request` is. */
     page: string;
@@ -238,13 +245,18 @@ export declare class FakeKehikot extends FakeSpaces {
     }[];
     /** The next questions left unanswered, as a busy host leaves them: a page's is refused `silent`, a server's connection dropped. */
     silent: number;
-    private readonly placed;
+    /** Every passage a page pointed at (`passage.set`), in order; `null` clears it. */
+    readonly pointed: unknown[];
+    /** Every selection a page set (`selection.set`), in order. */
+    readonly selected: string[][];
+    /** The frame a page connects to through the protocol's client (`connect(id, events, { source: frame.source })`). */
+    readonly frame: FakeFrame;
+    /** Other modules' servers, served and registered for a scenario (`vouchCaller`, `readNeighbour`). */
+    readonly neighbours: FakeNeighbours;
     private readonly passes;
     private server;
     private origin;
     constructor(options: FakeKehikotOptions);
-    /** A conversation of an agent module, placed in `space`: the token its door calls carry. `conversation`: its own id, when the record names one. */
-    place(token: string, by: SpaceLinkBy, space: readonly string[], conversation?: string): void;
     /** The session behind `token` is handed what it was sent (it came to its prompt): its notices can no longer be taken back. */
     hand(token: string): FakeNotice[];
     /** The notices the session behind `token` has, or will be handed: those not taken back. */
@@ -267,6 +279,9 @@ export declare class FakeKehikot extends FakeSpaces {
     /** What the page's `request` does: the answer, or a refusal thrown as the page's client throws one. */
     readonly request: (method: string, params?: Record<string, unknown>) => Promise<unknown>;
     private pageAnswer;
+    /** `passage.set` and `selection.set`, as the canvas holds them: checked by the method's params, relayed into the frame's context. */
+    private relay;
+    private said;
     private answer;
     /** One question at `SERVER_ASK_PATH`, judged in the host's order: the method, the shape, the module, its pass, its grant, the project. Null: no answer (silent). */
     private serverAnswer;

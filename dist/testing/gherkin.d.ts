@@ -11,6 +11,8 @@
  *
  * What it understands of Gherkin: `Feature:` and the lines under it, `Background:`, `Scenario:`, `Scenario Outline:`
  * (or `Scenario Template:`) with `Examples:` tables, `@tags`, `# comments`, and `Given / When / Then / And / But / *`.
+ * Since 2.203.0 a step may carry a doc-string: the lines between two `"""` (or two ```` ``` ````) under it, each
+ * stripped of the opening fence's indentation, handed to its definition as the last argument, as Cucumber does.
  * A step's sentence is matched against the definitions' patterns, written as cucumber expressions: `{string}` (in
  * "straight" or “curly” quotes), `{int}` and `{word}`. Exactly one definition must match.
  *
@@ -20,7 +22,7 @@
  * Three options, each a test of its own when given:
  * - `useCases`: every scenario names the use cases it covers as `@UC-…` tags, each one known; every known use case
  *   has a scenario, or is on the `uncovered` list, which names only use cases that have none (the caller holds it
- *   to only shrinking).
+ *   to only shrinking). Since 2.203.0 `uncovered` may be an object of id → reason, and the reason is said with the id.
  * - `main`: a scenario tagged `@skip` or `@wip` is not run anywhere, and fails the run on main.
  * - `worlds`: a feature or scenario tagged `@world:<name>` is played in that world instead of `world`.
  */
@@ -29,6 +31,8 @@ export interface GherkinStep {
     keyword: Keyword;
     text: string;
     line: number;
+    /** 2.203.0. The doc-string under the step, if any: its lines joined with `\n`, the opening fence's indentation stripped. */
+    docString?: string;
 }
 export interface GherkinScenario {
     name: string;
@@ -45,7 +49,7 @@ export interface GherkinFeature {
 }
 /** One `.feature` file read into its scenarios; an outline becomes one scenario per example row. */
 export declare function parseFeature(file: string, text: string): GherkinFeature;
-/** One step definition: a cucumber expression and what makes it true or checks it. */
+/** One step definition: a cucumber expression and what makes it true or checks it. A step's doc-string comes last. */
 export interface StepDefinition<W> {
     pattern: string;
     run: (world: W, ...args: (string | number)[]) => unknown | Promise<unknown>;
@@ -79,8 +83,10 @@ export declare function binding<W>(features: readonly GherkinFeature[], definiti
     ambiguous: string[];
     unused: string[];
 };
-/** What is wrong with the use cases the scenarios name, against the known ones and those said to be uncovered. */
-export declare function useCaseProblems(features: readonly GherkinFeature[], known: readonly string[], uncovered: readonly string[]): string[];
+/** 2.203.0. The use cases with no scenario yet: a list of ids, or each id with the reason it has none. */
+export type Uncovered = readonly string[] | Readonly<Record<string, string>>;
+/** What is wrong with the use cases the scenarios name, against the known ones and those said to be uncovered (with their reasons, when given). */
+export declare function useCaseProblems(features: readonly GherkinFeature[], known: readonly string[], uncoveredSaid: Uncovered): string[];
 /**
  * Every scenario of every feature, one test each, in a world of its own; and the two tests that hold the binding:
  * every sentence has exactly one definition, and every definition is used. With the options, the tests that hold
@@ -95,10 +101,10 @@ export declare function runFeatures<W extends GherkinWorld>(o: {
     world: (scenario: string) => Promise<W>;
     runner: Runner;
     timeout?: number;
-    /** The use cases there are (`UC-…` ids), and those with no scenario yet. */
+    /** The use cases there are (`UC-…` ids), and those with no scenario yet: a list, or (2.203.0) each id with why it has none. */
     useCases?: {
         known: readonly string[];
-        uncovered: readonly string[];
+        uncovered: Uncovered;
     };
     /** True on the main branch: a held scenario (`@skip`, `@wip`) fails the run. */
     main?: boolean;
