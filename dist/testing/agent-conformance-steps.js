@@ -1,33 +1,33 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { AGENT_TASKS, serviceDescriptor, tasksTake } from '../services.js';
+import { PLACE_TOKEN_ARG } from '../agent-messages.js';
+import { freshPlaceToken } from '../serve/adopt.js';
+import { tasksTake } from '../services.js';
 import { TELL_FINISHED_TOOL } from '../turns.js';
-import { agentConformance } from './agent.js';
-import { defineSteps } from './gherkin.js';
+import { IDLE_WINDOW_MS, expectAgentStopConformance, expectAgentViewConformance } from './agent.js';
+import { AgentBench } from './agent-bench.js';
+import { AGENT_CHECKS, CHECK, GONE, LAYOUTS, STEP_STARTS, judgeAsking, judgeMessaging, judgeRuns, judgeTasks } from './agent-checks.js';
+import { defineSteps, matching, parseFeature, runFeatures } from './gherkin.js';
 /**
- * 2.200.0. The agent-module conformance as a Gherkin feature (Root, 2026-12-18: behaviour is tested only by
+ * 2.200.0, 2.201.0. The agent-module conformance as a Gherkin feature (Root, 2026-12-18: behaviour is tested only by
  * hand-written Gherkin scenarios, end to end, and "the agent conformance becomes agent-conformance.feature").
  *
- * `testing/agent-conformance.feature` in this package is the source of what an agent module promises: one scenario
- * per promise. `agentConformanceSteps(options)` binds its sentences to the checks in `agent.ts`, which stay the
- * implementation, with the options a module passed `expectAgentConformance`. An agent module runs the file as it is,
- * from its `behaviour/features.test.ts`:
+ * `testing/agent-conformance.feature` in this package is what an agent module promises, one scenario per promise.
+ * These steps drive it (2.201.0): every scenario stands up a stand-in host of its own (`AgentBench`), its Given and
+ * When steps set up and act on the real module through the options it gives, and each Then judges one check of
+ * `agent-checks.ts`, named there and nowhere else. The last scenario compares the checks there are (`AGENT_CHECKS`)
+ * with the names the feature's Then steps give, both ways: a check with no scenario fails, and so does a row whose
+ * check is gone. An agent module runs the file as it is, from its `behaviour/features.test.ts`:
  *
  *     runFeatures({
  *       features: [agentConformanceFeature()],
  *       steps: agentConformanceSteps(async () => ({ manifest: MANIFEST, door, project, adopt, launched, idle, tasks })),
  *       world: agentConformanceWorld,
  *       runner: { describe, test },
- *       timeout: 180_000,
+ *       timeout: 120_000,
  *     })
  *
  * The steps are the protocol's because the conformance is: the one exception to "no steps in the protocol".
- *
- * The checks run once per `agentConformanceSteps` (the first scenario that needs them waits for the whole run), and
- * each `Then` says that one named check held. A check that was never made fails its `Then` unless the scenario's
- * `Given` does not describe the module (no agent.tasks, no launched conversation in the test): then the scenario owes
- * nothing. The last scenario fails on a check the run made that no sentence here names, so a check added to
- * `agent.ts` comes with its scenario.
  */
 /** The feature, where the package keeps it. */
 export const AGENT_CONFORMANCE_FEATURE = /*#__PURE__*/ fileURLToPath(/*#__PURE__*/ new URL('../../testing/agent-conformance.feature', import.meta.url));
@@ -35,182 +35,278 @@ export const AGENT_CONFORMANCE_FEATURE = /*#__PURE__*/ fileURLToPath(/*#__PURE__
 export function agentConformanceFeature() {
     return { file: 'kehikot-module-protocol/testing/agent-conformance.feature', text: readFileSync(AGENT_CONFORMANCE_FEATURE, 'utf8') };
 }
-/** A world for one scenario of the feature. */
+/** A world for one scenario of the feature: the Background stands up its bench. */
 export async function agentConformanceWorld() {
-    return { applies: true, where: null, start: null, said: null, end: async () => { } };
+    const world = {
+        applies: true,
+        env: {},
+        bench: null,
+        end: async () => {
+            await world.bench?.close();
+        },
+    };
+    return world;
 }
-const once = (make) => {
-    let made = null;
-    return () => (made ??= make());
+const benchOf = (world) => {
+    if (!world.bench)
+        throw new Error('no stand-in host: the Background stands one up');
+    return world.bench;
 };
-/** A check's name with `{where}`, `{start}`, `{said}` from the world. */
-const named = (template, world) => template.replace(/\{(where|start|said)\}/g, (whole, key) => world[key] ?? whole);
-const pattern = (template) => new RegExp(`^${template.split(/\{(?:where|start|said)\}/).map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
+const need = (env, key) => {
+    const value = env[key];
+    if (value === undefined)
+        throw new Error(`no ${key}: a step before says it`);
+    return value;
+};
+/** A Given or When that acts on the bench, when the scenario describes the module. */
+function act(book, pattern, run, sets) {
+    book.all.push({
+        pattern,
+        sets,
+        run: async (world, ...args) => {
+            if (sets)
+                world.env = { ...world.env, ...sets(args) };
+            if (world.applies)
+                await run(benchOf(world), ...args);
+        },
+    });
+}
+/** A Given that says whether the scenario describes the module: when it does not, the scenario owes nothing. */
+function given(book, pattern, holds) {
+    book.all.push({
+        pattern,
+        run: async (world) => {
+            if (world.applies)
+                world.applies = await holds(await book.options(), benchOf(world));
+        },
+    });
+}
+/** A Then: one check, by its name, judged on what the scenario did. It throws the check's why when it does not hold. */
+function check(book, pattern, names, judge) {
+    book.all.push({
+        pattern,
+        names,
+        run: async (world) => {
+            if (!world.applies)
+                return;
+            const bench = benchOf(world);
+            const what = names(world.env);
+            const { ok, why } = await judge(bench, world.env);
+            bench.checks.push({ what, ok, why });
+            if (!ok)
+                throw new Error(`${what}: ${why}`);
+        },
+    });
+}
+function messagingSteps(book) {
+    given(book, 'the module messages other conversations', (options) => (options.manifest.declares?.uses ?? []).includes('agents:message'));
+    given(book, 'its door lists tell_finished', async (_, bench) => (await bench.list(null)).some((tool) => tool.name === TELL_FINISHED_TOOL));
+    act(book, 'a conversation the module did not launch, placed by a person', (bench) => bench.placed());
+    given(book, 'a conversation the module launched, with the token on its door', async (options, bench) => {
+        if (options.launched)
+            await bench.launch();
+        return Boolean(options.launched);
+    });
+    act(book, 'the host knocks on its delivery route with a project', (bench) => bench.knock());
+    act(book, 'a conversation with no key asks the door for its tools', (bench) => bench.list(null));
+    act(book, 'that conversation asks the door for its tools', (bench) => bench.list(bench.token));
+    act(book, 'a conversation with no key sends a message', (bench) => bench.send(null, undefined));
+    act(book, 'a person places a conversation the module did not launch', (bench) => bench.adopt());
+    act(book, 'it sends a message with its key', (bench) => bench.send(null, bench.key));
+    act(book, 'it reads its messages with its key', (bench) => bench.call(null, 'read_messages', { [PLACE_TOKEN_ARG]: bench.key }));
+    act(book, 'it tells how its turn ended with its key', (bench) => bench.call(null, TELL_FINISHED_TOOL, { event: 'done', label: 'conformance', [PLACE_TOKEN_ARG]: bench.key }));
+    act(book, 'a conversation sends a message with a key nobody issued', (bench) => bench.send(null, freshPlaceToken()));
+    act(book, 'it sends a message with its own id as its key', (bench) => bench.send(null, bench.adopted?.conversation));
+    act(book, 'it sends a message with the token on its door', (bench) => bench.send(bench.token, undefined));
+    const m = judgeMessaging;
+    check(book, 'its manifest provides agent.delivery', () => CHECK.delivery, m.delivery);
+    check(book, 'it answers the knock with a delivery result', () => CHECK.knock, m.knock);
+    check(book, 'every tool the module has is listed, and none only for a conversation it launched', () => CHECK.listsAll, m.listsAll);
+    check(book, 'send_message and read_messages each take a place key', () => CHECK.takesKey, m.takesKey);
+    check(book, 'tell_finished takes a place key', () => CHECK.tellTakesKey, m.tellTakesKey);
+    check(book, 'it is refused, saying it is not placed and what to do', () => CHECK.refusesUnknown, m.refusesUnknown);
+    check(book, 'the conversation is told its key in words', () => CHECK.keyInWords, m.keyInWords);
+    check(book, 'that key is issued to the host for this module', () => CHECK.keyIssued, m.keyIssued);
+    check(book, "the placed conversation's message is sent", () => CHECK.adoptedSends, (b) => m.answered(b, 'send_message with its key'));
+    check(book, "the placed conversation's messages are read", () => CHECK.adoptedReads, (b) => m.answered(b, 'read_messages with its key'));
+    check(book, "the placed conversation's turn is told", () => CHECK.adoptedTells, (b) => m.answered(b, 'tell_finished with its key (resolve the conversation with callToken(urlToken, args), as the message tools do)'));
+    check(book, 'the made-up key is refused', () => CHECK.madeUp, (b) => m.refused(b, 'send_message with a key nobody issued'));
+    check(book, 'the id is refused as a key', () => CHECK.byId, (b) => m.refused(b, "send_message with the conversation's id as its key"));
+    check(book, 'the message tools are listed to it', () => CHECK.launchedLists, m.launchedLists);
+    check(book, "the launched conversation's message is sent", () => CHECK.launchedSends, (b) => m.answered(b, 'send_message with the URL token'));
+}
+function tasksSteps(book) {
+    given(book, 'the module provides agent.tasks', (_, bench) => bench.tasksService !== null);
+    act(book, 'its program takes 20 seconds to boot', (bench) => bench.program({ bootMs: 20_000 }));
+    act(book, 'its program fails as it starts', (bench) => bench.program({ bootMs: 100, fails: true }));
+    act(book, 'its program boots', (bench) => bench.program({ bootMs: 100 }));
+    act(book, 'the host starts a task', (bench) => bench.start());
+    act(book, 'a caller the host did not vouch for starts a task', (bench) => bench.start({}, false));
+    act(book, 'the host starts {string}', (bench, start) => bench.start({ step: STEP_STARTS[String(start)] }), ([start]) => ({ start: String(start) }));
+    const t = judgeTasks;
+    check(book, 'the start is refused as forbidden', () => CHECK.stranger, t.stranger);
+    check(book, 'the start answers within a second', () => CHECK.answersAtOnce, t.answersAtOnce);
+    check(book, 'it accepts the task, naming a session that is still pending', () => CHECK.accepts, t.accepts);
+    check(book, 'the host is told the task failed, and why', () => CHECK.reportsFailed, (b) => t.reported(b, true));
+    check(book, 'the host is told the task started, and its conversation', () => CHECK.reportsStarted, (b) => t.reported(b, false));
+    check(book, 'it takes the start', (env) => CHECK.takesStep(need(env, 'start')), t.taken);
+    check(book, 'the host is told no other step than the start said', (env) => CHECK.noOtherStep(need(env, 'start')), (b, env) => t.noOtherStep(b, need(env, 'start')));
+}
+function folderSteps(book) {
+    given(book, 'the module runs a task in the folder it is sent', (options, bench) => bench.tasksService !== null && (tasksTake(bench.tasksService, 'folder') || Boolean(options.tasks?.folder)));
+    act(book, 'a worktree {string} the project', (bench, where) => bench.addWorktree(where), ([where]) => {
+        if (!LAYOUTS.includes(where))
+            throw new Error(`a worktree is ${LAYOUTS.join(' or ')} the project, not ${JSON.stringify(where)}`);
+        return { where: String(where) };
+    });
+    act(book, 'the host starts a task in that worktree', (bench) => bench.start({ folder: bench.worktree?.folder, branch: bench.worktree?.branch }));
+    act(book, 'the host starts a task in {string}', (bench, folder) => bench.startInBadFolder(String(folder)), ([folder]) => ({ folder: String(folder) }));
+    act(book, 'a conversation a task started in that worktree', (bench) => bench.startedConversation({ folder: bench.worktree?.folder, branch: bench.worktree?.branch }));
+    act(book, 'the worktree is removed', (bench) => bench.removeWorktree(), () => ({ gone: GONE[0] }));
+    act(book, 'its folder is made again, empty', (bench) => bench.emptyWorktree(), () => ({ gone: GONE[1] }));
+    act(book, 'the person opens it again', (bench) => bench.resume());
+    const r = judgeRuns;
+    const t = judgeTasks;
+    check(book, 'its agent.tasks says it takes a folder, and the test gives a worktree for it', () => CHECK.saysFolder, r.saysFolder);
+    check(book, 'it takes the start in that worktree', (env) => CHECK.takesFolder(need(env, 'where')), t.taken);
+    check(book, 'its program runs in that folder', (env) => CHECK.runsInFolder(need(env, 'where')), r.inFolder);
+    check(book, 'git there cannot reach the checkout above it', (env) => CHECK.keepsGit(need(env, 'where')), r.keepsGit);
+    check(book, 'the folder is never taken for a project', (env) => CHECK.notAProject(need(env, 'where')), r.notAProject);
+    check(book, 'the start in that folder is declined in words', (env) => CHECK.declinesFolder(need(env, 'where'), need(env, 'folder')), t.declined);
+    check(book, 'its program runs nowhere for that folder', (env) => CHECK.runsNothingFolder(need(env, 'where'), need(env, 'folder')), t.ranNothing);
+    check(book, 'its program runs again in that folder, with git kept there', (env) => CHECK.resumesInFolder(need(env, 'where')), r.resumesInFolder);
+    check(book, 'it refuses in words to resume there', (env) => CHECK.refusesGone(need(env, 'where'), need(env, 'gone')), r.refusesResume);
+    check(book, 'its program does not run there', (env) => CHECK.runsNothingGone(need(env, 'where'), need(env, 'gone')), t.ranNothing);
+}
+function prepareSteps(book) {
+    given(book, 'the module holds a conversation to reading', (options, bench) => {
+        bench.measure = 'reading';
+        const tasks = bench.tasksService;
+        return tasks !== null && (tasksTake(tasks, 'prepare') || Boolean(options.tasks?.prepare) || Boolean(tasks.takes?.includes('prepare')));
+    });
+    act(book, 'the host starts a task with prepare {word}', (bench, said) => bench.start(said === 'true' ? { prepare: true, draft: { module: 'kehikot.conformance', id: 'a-draft', epic: null } } : { prepare: JSON.parse(String(said)) }), ([said]) => ({ prepare: String(said) }));
+    act(book, 'a conversation a task that only reads started', (bench) => bench.startedConversation({ prepare: true, draft: { module: 'kehikot.conformance', id: 'a-draft', epic: null } }));
+    const r = judgeRuns;
+    const t = judgeTasks;
+    check(book, "its agent.tasks says it takes prepare and says how it reads, and the test reads its program's runs", () => CHECK.saysPrepare, r.savesPrepare);
+    check(book, 'the start with that prepare is declined', (env) => CHECK.declinesPrepare(need(env, 'prepare')), t.declined);
+    check(book, 'its program does not run for that prepare', (env) => CHECK.runsNothingPrepare(need(env, 'prepare')), t.ranNothing);
+    check(book, 'its program runs not held to reading, so the measure tells the two apart', () => CHECK.ordinary, (b) => r.heldToReading(b, false));
+    check(book, 'it takes the start that only reads', () => CHECK.takesReading, t.taken);
+    check(book, 'its program runs held to reading', () => CHECK.runsReading, (b) => r.heldToReading(b, true));
+    check(book, 'the host is told the conversation that only reads', () => CHECK.reportsReading, (b) => t.reported(b, false));
+    check(book, 'its program runs again held to reading', () => CHECK.resumesReading, r.resumesReading);
+}
+function hostSteps(book) {
+    act(book, 'the module in its normal running state, with one idle session and no message', (bench) => bench.idle());
+    let windowMs = IDLE_WINDOW_MS;
+    act(book, 'the host is watched once the first looks have passed', async (bench) => {
+        windowMs = (await book.options()).idleWindowMs ?? IDLE_WINDOW_MS;
+        await bench.watchIdle(windowMs);
+    });
+    check(book, 'the module asks it nothing more about a session it has already asked about', () => CHECK.idle, (b) => judgeAsking.idle(b, windowMs));
+    check(book, 'every question it asked the host is under a capability its manifest declares', () => CHECK.declared, judgeAsking.declared);
+    book.all.push({
+        pattern: 'every check of agent-checks.ts is named by exactly one step of this feature, and every name it names is a check',
+        run: () => {
+            const wrong = namingProblems(agentConformanceFeature(), book.all);
+            if (wrong.length)
+                throw new Error(wrong.join('\n'));
+        },
+    });
+}
 /**
- * That the named check was made and held. With `failsOnly`, a check made only when it fails (a report that never
- * came): it holds when it was not made.
+ * The checks the feature names, by walking each scenario's steps as they run (outline rows filled in), against the
+ * checks there are: each named exactly once, and no name that is not a check.
  */
-async function held(run, world, template, failsOnly = false) {
-    if (!world.applies)
-        return;
-    const what = named(template, world);
-    const { checks, failures } = await run.result();
-    const made = checks.filter((one) => one.what === what);
-    const failed = made.find((one) => !one.ok);
-    if (failed)
-        throw new Error(`${what}: ${failed.why}`);
-    if (!made.length && !failsOnly) {
-        const behind = failures.length ? `\nWhat failed:\n- ${failures.join('\n- ')}` : '';
-        throw new Error(`${what}: the conformance did not check this. An earlier promise failed, or the test gave it nothing to check it with.${behind}`);
+export function namingProblems(feature, steps) {
+    const named = new Map();
+    const wrong = [];
+    for (const scenario of parseFeature(feature.file, feature.text).scenarios) {
+        let env = {};
+        for (const step of scenario.steps) {
+            const found = matching(steps, step.text);
+            if (found.length !== 1)
+                continue;
+            const { definition, args } = found[0];
+            if (definition.sets)
+                env = { ...env, ...definition.sets(args) };
+            if (!definition.names)
+                continue;
+            try {
+                const what = definition.names(env);
+                named.set(what, [...(named.get(what) ?? []), `${feature.file}:${step.line}`]);
+            }
+            catch (error) {
+                wrong.push(`${feature.file}:${step.line}: ${step.text}: ${error instanceof Error ? error.message : String(error)}`);
+            }
+        }
     }
-}
-/** A `Then`: its sentence says the check `template` names. */
-function then(define, run, sentence, template, failsOnly = false) {
-    run.said.push(pattern(template));
-    define(sentence, (world) => held(run, world, template, failsOnly));
-}
-/** Sentences that set the scene. The checks do what they say; the sentence is there for the person reading. */
-function scene(define, sentences) {
-    for (const sentence of sentences)
-        define(sentence, () => { });
-}
-/** Whether a Given describes the module. */
-function given(define, run, sentence, holds) {
-    define(sentence, async (world) => {
-        if (world.applies)
-            world.applies = await holds(await run.options());
-    });
-}
-const tasksOf = (options) => serviceDescriptor(AGENT_TASKS, options.manifest.services?.[AGENT_TASKS]);
-async function listsTellFinished(options) {
-    const said = await options.door('POST', '/mcp', new URLSearchParams(), { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
-    const tools = said?.body?.result?.tools;
-    return Array.isArray(tools) && tools.some((tool) => tool.name === TELL_FINISHED_TOOL);
-}
-function messagingSteps(define, run) {
-    given(define, run, 'the module messages other conversations', (options) => (options.manifest.declares?.uses ?? []).includes('agents:message'));
-    given(define, run, 'its door lists tell_finished', async (options) => {
-        await run.result();
-        return listsTellFinished(options);
-    });
-    given(define, run, 'the test gives a conversation the module launched', (options) => Boolean(options.launched));
-    scene(define, [
-        'the host knocks on its delivery route with a project',
-        'a conversation with no key asks the door for its tools',
-        'a conversation with no key sends a message',
-        'a person places a conversation the module did not launch',
-        'a conversation sends a message with a key nobody issued',
-        'a conversation sends a message with its own id as its key',
-        'that conversation asks the door for its tools',
-    ]);
-    then(define, run, 'its manifest provides agent.delivery', 'provides agent.delivery');
-    then(define, run, 'it answers the knock with a delivery result', 'answers a delivery knock');
-    then(define, run, 'every tool the module has is listed, and none only for a conversation it launched', 'lists every tool to a caller with no place token');
-    then(define, run, 'send_message and read_messages each take a place key', 'message tools take placeToken');
-    then(define, run, 'it is refused, saying it is not placed and what to do', 'refuses an unknown conversation in words');
-    then(define, run, 'the conversation is told its key in words', 'gives an adopted conversation its key in words');
-    then(define, run, 'that key is issued to the host for this module', 'issues the adopted key to the host');
-    then(define, run, 'it can send a message with its key', 'an adopted conversation can send');
-    then(define, run, 'it can read its messages with its key', 'an adopted conversation can read');
-    then(define, run, 'tell_finished takes a place key', 'tell_finished takes placeToken');
-    then(define, run, 'the conversation can tell how its turn ended with its key', 'an adopted conversation can tell_finished');
-    then(define, run, 'the made-up key is refused', 'refuses a made-up key');
-    then(define, run, 'the id is refused as a key', 'refuses a conversation id given as a key');
-    then(define, run, 'the message tools are listed to it', 'lists the message tools to a launched conversation');
-    then(define, run, 'it can send a message with the token on its door', 'a launched conversation can send');
-}
-function tasksSteps(define, run) {
-    given(define, run, 'the module provides agent.tasks', (options) => tasksOf(options) !== null);
-    given(define, run, 'the module takes a start that names a step', (options) => tasksOf(options) !== null && options.tasks?.step === true);
-    scene(define, ['its program takes 20 seconds to boot', 'its program fails as it starts', 'its program boots', 'the host starts a task', 'a caller the host did not vouch for starts a task']);
-    define('the host starts {string}', (world, start) => {
-        world.start = String(start);
-    });
-    then(define, run, 'the test gives a way to start a task and a stand-in for its program', 'is given a way to start a task');
-    then(define, run, 'the start is refused as forbidden', 'start refuses a caller the host did not vouch for');
-    then(define, run, 'the start answers within a second', 'start answers within a second while its program boots');
-    then(define, run, 'it accepts the task, naming a session that is still pending', 'start accepts the task (started, a session, pending)');
-    then(define, run, 'the host is told the task failed, and why', 'a task whose program fails is reported failed, with why');
-    then(define, run, 'the host is told the task started, and its conversation', 'a task whose program starts is reported started, with its conversation');
-    then(define, run, 'it takes it', 'takes {start}');
-    then(define, run, 'the host is told no other step than the start said', 'reports no other step, after {start}');
-}
-function folderSteps(define, run) {
-    given(define, run, 'the module runs a task in the folder it is sent', (options) => {
-        const tasks = tasksOf(options);
-        return tasks !== null && Boolean(options.tasks) && (tasksTake(tasks, 'folder') || Boolean(options.tasks?.folder));
-    });
-    define('a worktree {string} the project', (world, where) => {
-        if (where !== 'inside' && where !== 'beside')
-            throw new Error(`a worktree is "inside" or "beside" the project, not ${JSON.stringify(where)}`);
-        world.where = where;
-    });
-    define('the host starts a task in {string}', (world, folder) => {
-        world.said = String(folder);
-    });
-    scene(define, [
-        'the host starts a task in that worktree',
-        'a conversation a task started in that worktree, asleep',
-        'the person opens it',
-        'the worktree is removed and the person opens it again',
-        'the folder is made again, empty, and the person opens it again',
-    ]);
-    then(define, run, 'its agent.tasks says it takes a folder, and the test gives a worktree for it', 'says it takes a folder, and is held to it');
-    then(define, run, 'it takes the start', 'takes a start in a worktree {where} the project');
-    then(define, run, 'its program runs in that folder', 'runs the program in the folder it is sent, {where} the project');
-    then(define, run, 'git there cannot reach the checkout above it', 'keeps git in that folder, {where} the project');
-    then(define, run, 'the folder is never taken for a project', 'never takes the folder for a project, {where}');
-    then(define, run, 'the start is declined in words', 'declines in words a start in a folder that is no good, {where}: {said}');
-    then(define, run, 'its program runs nowhere', 'runs nothing for a folder that is no good, {where}');
-    then(define, run, 'its program runs again in that folder, with git kept there', 'resumes the conversation in its folder, {where}');
-    define('it refuses in words to resume in {string}', (world, folder) => held(run, world, `refuses in words to resume in ${String(folder)}, {where}`));
-    define('its program runs nowhere for {string}', (world, folder) => held(run, world, `runs nothing in ${String(folder)}, {where}`));
-    run.said.push(pattern('refuses in words to resume in {said}, {where}'), pattern('runs nothing in {said}, {where}'));
-}
-function prepareSteps(define, run) {
-    given(define, run, 'the module holds a conversation to reading', (options) => {
-        const tasks = tasksOf(options);
-        return tasks !== null && Boolean(options.tasks) && (tasksTake(tasks, 'prepare') || Boolean(options.tasks?.prepare) || Boolean(tasks.takes?.includes('prepare')));
-    });
-    define('the host starts a task with prepare {word}', (world, said) => {
-        world.said = String(said);
-    });
-    scene(define, ['the host starts an ordinary task', 'the person opens that conversation again']);
-    then(define, run, 'its agent.tasks says it takes prepare and says how it reads, and the test reads its program\'s runs', 'says it holds a conversation to reading, says how, and is held to it');
-    then(define, run, 'the start is declined, and its program does not run', 'declines prepare: {said}, and runs nothing');
-    then(define, run, 'its program runs not held to reading, so the measure tells the two apart', 'runs an ordinary task NOT held to reading (so the measure is real)');
-    then(define, run, 'it takes the start that only reads', 'takes a start that only reads');
-    then(define, run, 'its program runs held to reading', 'runs a conversation that only reads held to reading');
-    then(define, run, 'the host is told its conversation', 'reports the conversation that only reads', true);
-    then(define, run, 'its program runs again held to reading', 'resumes a conversation that only reads still held to reading');
-}
-function hostSteps(define, run) {
-    given(define, run, 'the test brings the module to its normal running state, with one idle session and no message', (options) => Boolean(options.idle));
-    scene(define, ['the host is watched once the first looks have passed', 'the module has done all of the above']);
-    then(define, run, 'the module asks it nothing more about a session it has already asked about', 'an idle module asks the host nothing on a clock');
-    then(define, run, 'every question it asked the host is under a capability its manifest declares', 'asks the host only what its manifest declares');
-    define('every check the conformance made was said by a scenario here', async () => {
-        const { checks } = await run.result();
-        const unsaid = [...new Set(checks.map((one) => one.what).filter((what) => !run.said.some((said) => said.test(what))))];
-        if (unsaid.length)
-            throw new Error(`the conformance checked what no scenario of agent-conformance.feature says:\n- ${unsaid.join('\n- ')}\nWrite its scenario, and bind its sentence in agent-conformance-steps.ts.`);
-    });
+    const checks = new Set(AGENT_CHECKS);
+    for (const what of AGENT_CHECKS)
+        if (!named.has(what))
+            wrong.push(`no scenario names the check "${what}": write its scenario`);
+    for (const [what, at] of named) {
+        if (!checks.has(what))
+            wrong.push(`${at.join(', ')}: "${what}" is no check of agent-checks.ts (any more): take the row or the step out`);
+        else if (at.length > 1)
+            wrong.push(`"${what}" is named ${at.length} times (${at.join(', ')}): name each check once`);
+    }
+    return wrong;
 }
 /**
- * The step definitions of `agent-conformance.feature`, bound to the shared checks with the options a module passes
- * `expectAgentConformance` (or what makes them). The checks run once, when the first scenario needs them.
+ * The step definitions of `agent-conformance.feature`, driving the module through the options a module passes (or
+ * what makes them, once).
  */
 export function agentConformanceSteps(given) {
-    const options = once(async () => (typeof given === 'function' ? given() : given));
-    const run = { options, result: once(async () => agentConformance(await options())), said: [] };
-    return defineSteps((define) => {
-        define('the module, a stand-in host and a stand-in for its program', async () => {
-            await run.options();
-        });
-        messagingSteps(define, run);
-        tasksSteps(define, run);
-        folderSteps(define, run);
-        prepareSteps(define, run);
-        hostSteps(define, run);
+    let made = null;
+    const book = { all: [], options: () => (made ??= Promise.resolve(typeof given === 'function' ? given() : given)) };
+    book.all.push({
+        pattern: 'a stand-in host that is the only host the module can reach',
+        run: async (world) => {
+            world.bench = await AgentBench.open(await book.options());
+        },
     });
+    messagingSteps(book);
+    tasksSteps(book);
+    folderSteps(book);
+    prepareSteps(book);
+    hostSteps(book);
+    return defineSteps((define) => book.all.forEach((one) => define(one.pattern, one.run))).map((one, index) => ({ ...book.all[index], ...one }));
 }
+/**
+ * The feature played outside a test runner, scenario after scenario: what failed and what passed, by scenario, and
+ * every check made. For a module that has not moved its conformance into its behaviour yet.
+ */
+export async function agentConformance(options) {
+    const tests = [];
+    const worlds = [];
+    const world = async () => {
+        const one = await agentConformanceWorld();
+        worlds.push(one);
+        return one;
+    };
+    runFeatures({ features: [agentConformanceFeature()], steps: agentConformanceSteps(options), world, runner: { describe: (_, body) => body(), test: (name, run) => tests.push({ name, run }) } });
+    const result = { failures: [], passed: [], checks: [] };
+    for (const test of tests) {
+        try {
+            await test.run();
+            result.passed.push(test.name);
+        }
+        catch (error) {
+            result.failures.push(`${test.name}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+    result.checks = worlds.flatMap((one) => one.bench?.checks ?? []);
+    return result;
+}
+/** `agentConformance`, throwing one error that lists every failure. */
+export async function expectAgentConformance(options) {
+    const said = await agentConformance(options);
+    if (said.failures.length)
+        throw new Error(`${options.manifest.id} fails the agent-module conformance:\n- ${said.failures.join('\n- ')}`);
+    return said;
+}
+/** 2.121.0, 2.122.0. The view and stop contracts, beside the shared feature and apart from it. */
+expectAgentConformance.view = expectAgentViewConformance;
+expectAgentConformance.stop = expectAgentStopConformance;

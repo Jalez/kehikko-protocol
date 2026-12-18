@@ -391,10 +391,10 @@ words, naming the module and the task. `tasks.report` is filed under `activity:r
 
 Why: until 2.99.0 every module started its program and only then answered. The host waits a few
 seconds; a program slow to boot ran past that, the person was told the agent did not answer — and the
-conversation started anyway, unseen. The conformance harness (`expectAgentConformance` with `tasks: {
+conversation started anyway, unseen. The shared conformance (`agent-conformance.feature`, its steps given `tasks: {
 start, program }`) starts a task against a stand-in program that takes 20 s to boot and fails a module
 that does not answer within the second, or whose failures and starts do not reach the host;
-`kehikot-check-agent` fails a module providing `agent.tasks` whose conformance test gives no `tasks`.
+`kehikot-check-agent` fails a module providing `agent.tasks` whose conformance gives no `tasks`.
 
 #### A step, and the folder a task runs in (2.117.0)
 
@@ -432,7 +432,7 @@ doors are of.
 - **Resume in the same folder, or not at all.** Gone, it is refused in words, and not resumed in the project: "That
   folder is gone: its worktree was removed." A module knows the branch from the start and may say it.
 
-`expectAgentConformance`: `tasks.step: true` holds a module to the first; `tasks.folder { worktree, ran, resume }`, which a
+The shared conformance holds every module that provides `agent.tasks` to the first (2.201.0; `tasks.step` is no longer needed); `tasks.folder { worktree, ran, resume }`, which a
 module that says it takes `folder` must give and no other may, holds it to the rest in both layouts (the working folder and
 the ceiling of every run, eleven folders that are no good, a resume, a folder that is gone and one with nothing of
 its worktree left in it). A module that says neither is held to nothing new.
@@ -517,7 +517,7 @@ anything — while it fills the draft's fields through the module's own door. No
 - **Showing it.** A host shows the conversation of a draft beneath the module that asked for it, framed as its `view`
   (the contract above), for as long as the draft is open.
 
-`expectAgentConformance`: `tasks.prepare { held, resume }`, which a module that says it takes `prepare` (and says
+The shared conformance: `tasks.prepare { held, resume }`, which a module that says it takes `prepare` (and says
 `reads`) must give and no other may. `held()` says, per run of the stand-in program, whether the module held it to
 reading by its own program's measure. It holds the module to: `prepare` that is not exactly `true` declines and runs
 nothing; an ordinary start runs NOT held (so the measure is real); a start with `prepare: true` runs held; so does its

@@ -279,6 +279,6 @@ is said of notices and nothing is said to have ended.
 - Whether a change or an end should reach a working session before its next prompt in every program. The base
   is the next prompt; only the meeting message comes sooner.
 - Which of a conversation's other folders a module should name in `work`.
-- When the agent conformance test (`expectAgentConformance`) should require `board` and `facts`: once the five have them.
+- When the agent conformance (`agent-conformance.feature`) should require `board` and `facts`: once the five have them.
 - Whether two projects over one repository should share a board.
 - Refs compare as the host spells them; which spelling a post is kept in is the host's to fix.

@@ -63,8 +63,9 @@ token on its URL, so a conversation placed afterwards never saw them and nothing
 caller cannot use yet is listed and answers why and what to do.
 
 **The conformance check.** Every agent module runs the shared feature, `testing/agent-conformance.feature` in this
-package, from its `behaviour/features.test.ts` (2.200.0): one scenario per promise, bound by the protocol's own steps
-to the checks in `src/testing/agent.ts`, with the options the module used to pass `expectAgentConformance`:
+package, from its `behaviour/features.test.ts` (2.200.0): one scenario per promise. The protocol's own steps drive each
+scenario on its own against a fresh stand-in host and program (2.201.0), and each Then is one check of
+`src/testing/agent-checks.ts`:
 
 ```ts
 import { agentConformanceFeature, agentConformanceSteps, agentConformanceWorld } from 'kehikot-module-protocol/testing'
@@ -73,7 +74,7 @@ runFeatures({
   steps: agentConformanceSteps(async () => ({ manifest: MANIFEST, door: answer, project, adopt, launched, idle, tasks })),
   world: agentConformanceWorld,
   runner: { describe, test },
-  timeout: 180_000,
+  timeout: 120_000,
 })
 ```
 

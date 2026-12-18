@@ -1,55 +1,13 @@
 import type { Landed, Opened } from '../messages.js';
 /**
- * 2.96.0. The conformance check every agent module runs in its own test suite, with one file:
+ * 2.96.0. What the agent-module conformance needs of a module (`AgentConformanceOptions`), the stand-in host every
+ * scenario of it stands up (`fakeHost`), and the agent-tasks view and stop contracts.
  *
- *     import { expectAgentConformance } from 'kehikot-module-protocol/testing'
- *     test('meets the agent-module conformance', async () => {
- *       await expectAgentConformance({ manifest: MANIFEST, door: answer, project, adopt, launched })
- *     })
- *
- * It stands up a host of its own on a loopback port (`fakeHost`) and points `KEHIKOT_ORIGINS` at it
- * for the run, then holds the module to what every agent module owes, whatever program it runs:
- *
- * 1. A module that messages (`agents:message` in `declares.uses`) provides `agent.delivery`, and its
- *    descriptor parses; the `deliver` route answers a knock with `agentDeliverResult`.
- * 2. Its door lists `send_message` and `read_messages` to a caller with NO place token, and every tool
- *    its manifest names: never a tool listed only for a launched conversation.
- * 3. A message tool called with no key answers in words why and what to do (`NOT_PLACED_HEAD`).
- * 4. A conversation it did not launch, placed the way a person places one (`adopt`), is given its key
- *    in words (`placeTokenLine`), the key is issued to the host for this module, and messaging works
- *    with it as `placeToken`.
- * 5. A made-up key, and the conversation's own id given as a key, are refused.
- * 6. With `launched`: a conversation it launched messages with the token on its door's URL, as before.
- * 7. (2.99.0) Its `tell_finished` takes `placeToken`, and an adopted conversation can tell with its key.
- * 8. (2.99.0) A module providing `agent.tasks` is given `tasks` (a check:agent failure otherwise):
- *    - `start` refuses a caller the host did not vouch for;
- *    - with a program that takes 20 s to boot, `start` ANSWERS within `AGENT_TASK_ANSWER_MS`, accepting
- *      (`started`, a session, `pending: true`);
- *    - with a program that fails, the failure reaches the host as `tasks.report` `failed`, with why;
- *    - with a program that boots, `tasks.report` `started` names the conversation.
- *    - (2.117.0) with `tasks.step`: a start that names a step is taken, one whose step cannot be read is taken
- *      as one that names none, and a report says no other step than the start did;
- *    - (2.117.0) with `tasks.folder`, which a module whose `takes` says `folder` is given and no other: the
- *      program runs in the folder, with git kept in it, and again when the conversation is resumed, for a
- *      worktree inside the project and for one beside it; a folder that is none
- *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
- *      neither does the program run anywhere at all.
- *    - (2.126.0) with `tasks.prepare`, which a module whose `takes` says `prepare` (and says `reads`) is given and no
- *      other: `prepare` that is not exactly `true` declines and runs nothing; an ordinary start's run is not held to
- *      reading and a start with `prepare: true` is, and so is its resume.
- * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
- *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
- * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
- *    to its normal running state with one own, idle session and no message, and the stand-in host is
- *    watched for `IDLE_WINDOW_MS` (longer than two of its looks), once the first looks have passed (an ask
- *    for each session when it is first listed is steady state, 2.103.1): the host is asked nothing more. The host knocks when a message arrives
- *    (`agent.delivery`), so nothing else needs asking. It was 12 asks a minute per session.
- *    (2.181.2) Only an ask about a session it had already asked about counts (`clockAsks`): a first look that
- *    lands in the window, as on a loaded machine, is steady state.
- *
- * The stand-in host is the only host the module can reach for the run: `KEHIKOT_HOST`,
- * `KEHIKOT_ORIGINS` and `KEHIKOT_ORIGIN` all name it, and are put back after. Node-only. It writes
- * nothing but what the module's own `adopt` and `start` write.
+ * What an agent module promises is `testing/agent-conformance.feature` (2.200.0), driven scenario by scenario by
+ * `agentConformanceSteps` (2.201.0, `agent-conformance-steps.ts`) on a bench of its own (`agent-bench.ts`), each Then
+ * one check of `agent-checks.ts`. A module runs the feature from its `behaviour/features.test.ts`. The stand-in host
+ * is the only host the module can reach while a scenario lasts: `KEHIKOT_HOST`, `KEHIKOT_ORIGINS` and
+ * `KEHIKOT_ORIGIN` all name it, and are put back after. Node-only.
  */
 /** One call on the module's doors, as the modules' `answer(method, path, query, body, ticket)` takes it. */
 export type AgentDoor = (method: string, path: string, query: URLSearchParams, body: Record<string, unknown> | null) => Promise<{
@@ -99,7 +57,7 @@ export interface AgentTasksConformance {
      * returned function puts things back and ends whatever the stand-in left running.
      */
     program(behaviour: StandInProgram): Promise<() => Promise<void> | void>;
-    /** 2.117.0. Hold it to a start that names a step (`agentTaskStartParams.step`). */
+    /** 2.117.0. Held a module to a start that names a step. 2.201.0: every module providing `agent.tasks` is; ignored. */
     step?: true;
     /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
     folder?: AgentFolderConformance;
@@ -219,8 +177,6 @@ export interface ConformanceCheck {
  * while the module's record (`RECORDED_PLACE_PATH`, asked through `door`) still places it.
  */
 export declare function fakeHost(door: AgentDoor): Promise<FakeHost>;
-/** Run the conformance check; what failed and what passed, in words. */
-export declare function agentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
 /**
  * 2.181.2. The `messages.read` asks from `from` on that are a clock: each one about a session (its `token`) the
  * module had already asked about, before the window or in it. A module's first look at a session is steady state
@@ -228,16 +184,10 @@ export declare function agentConformance(options: AgentConformanceOptions): Prom
  * what it asks about and not by when. An ask that names no token cannot be told apart and counts.
  */
 export declare function clockAsks(asked: FakeHost['asked'], from: number, module: string): number;
-/** `agentConformance`, throwing one error that lists every failure. For a test. */
-export declare function expectAgentConformance(options: AgentConformanceOptions): Promise<AgentConformance>;
-export declare namespace expectAgentConformance {
-    var view: typeof expectAgentViewConformance;
-    var stop: typeof expectAgentStopConformance;
-}
 /**
  * 2.121.0. What the view check needs: the module's manifest, a conversation it keeps that no task started, and
- * a way to show its `agent.tasks` view as a host frames it. Separate from `expectAgentConformance` (it is
- * `expectAgentConformance.view`), so a module that runs the shared check does not start failing before it
+ * a way to show its `agent.tasks` view as a host frames it. Separate from the shared feature (it is
+ * `expectAgentConformance.view`), so a module that runs the shared feature does not start failing before it
  * takes this one on.
  */
 export interface AgentViewConformanceOptions {
@@ -273,10 +223,11 @@ export interface ShownAgentView {
 export declare function agentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;
 /** 2.121.0. `agentViewConformance`, throwing one error that lists every failure. */
 export declare function expectAgentViewConformance(options: AgentViewConformanceOptions): Promise<AgentConformance>;
+/** 2.121.0. The view contract, beside the shared check and apart from it. */
 /**
  * 2.122.0. What the stop check needs: the module's manifest, its `start` and `stop` routes as a request from the
  * host reaches them, its program's stand-in, and whether the stand-in still runs a task's turn. Separate from
- * `expectAgentConformance` (it is `expectAgentConformance.stop`), so a module that runs the shared check does not
+ * the shared feature (it is `expectAgentConformance.stop`), so a module that runs the shared feature does not
  * start failing before it takes `stop` on.
  */
 export interface AgentStopConformanceOptions {
@@ -309,3 +260,4 @@ export interface AgentStopConformanceOptions {
 export declare function agentStopConformance(options: AgentStopConformanceOptions): Promise<AgentConformance>;
 /** 2.122.0. `agentStopConformance`, throwing one error that lists every failure. */
 export declare function expectAgentStopConformance(options: AgentStopConformanceOptions): Promise<AgentConformance>;
+/** 2.122.0. The stop contract, beside the shared check and apart from it. */

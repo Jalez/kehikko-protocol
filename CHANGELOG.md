@@ -11,6 +11,27 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.201.0 — 2026-12-18
+
+Kind: feature
+
+- **Each scenario of `agent-conformance.feature` drives the real module by itself.** Every scenario stands up a stand-in
+  host of its own (`AgentBench`, `/testing`) and needs only what its own Given steps set up: a placed conversation, a
+  launched one, the stand-in program booting, slow or failing, a worktree inside or beside the project, a conversation
+  a task started. Given and When steps act; each Then judges one check of `agent-checks.ts` (`CHECK`, `judge*`). The
+  ordered sequence in `agent.ts` is gone: a later promise that needs a key adopts its own.
+- **Every check is named exactly once.** `AGENT_CHECKS` lists every check the conformance can make (outline values from
+  `BAD_FOLDERS`, `LAYOUTS`, `GONE`, `NOT_PREPARE`, `STEP_STARTS`). The feature's last scenario (`namingProblems`)
+  compares it with the names the feature's Then steps give, both ways: a check with no scenario fails, a row whose
+  check is gone fails, and a check named twice fails. Some checks were split so that each is one promise: a folder
+  that is no good runs nothing is now judged per folder, and `prepare` that is not `true` is declined and runs nothing
+  as two checks.
+- **A start that names a step** is held for every module that provides `agent.tasks`; `tasks.step` is ignored.
+- **`kehikot-check-agent` no longer accepts `test/agent-conformance.test.ts`**: an agent module runs the feature from
+  its behaviour (Claude, Codex, Vibe, OpenCode and Antigravity do since 2.200.0). `expectAgentConformance` and
+  `agentConformance` stay, now playing the feature outside a test runner, for a module that has not moved yet; they are
+  no longer the documented way. **Additive** for a module that runs the feature; `PROTOCOL` is still 2.
+
 ## 2.200.0 — 2026-12-18
 
 Kind: feature

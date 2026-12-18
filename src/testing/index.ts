@@ -1,9 +1,7 @@
 /* 2.96.0. Test harnesses a module runs in its own suite. Node-only. */
 export {
-  agentConformance,
   agentViewConformance,
   agentStopConformance,
-  expectAgentConformance,
   expectAgentViewConformance,
   expectAgentStopConformance,
   fakeHost,
@@ -24,12 +22,19 @@ export {
 /* 2.200.0. The agent-module conformance as a Gherkin feature: the shipped `testing/agent-conformance.feature` and its steps. */
 export {
   AGENT_CONFORMANCE_FEATURE,
+  agentConformance,
+  expectAgentConformance,
+  namingProblems,
   agentConformanceFeature,
   agentConformanceSteps,
   agentConformanceWorld,
   type AgentConformanceGiven,
   type AgentConformanceWorld,
+  type ConformanceEnv,
 } from './agent-conformance-steps.js'
+/* 2.201.0. Every check of the conformance by name, how each judges, and one scenario's bench. */
+export { AGENT_CHECKS, BAD_FOLDERS, CHECK, GONE, LAYOUTS, NOT_PREPARE, STEP_STARTS, type Verdict } from './agent-checks.js'
+export { AgentBench, type ToolDef } from './agent-bench.js'
 /* 2.116.0. A service called through the host: a stand-in host, a stand-in provider, and what a provider's route is held to. */
 export {
   expectServiceConformance,

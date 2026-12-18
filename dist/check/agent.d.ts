@@ -15,8 +15,8 @@
  *   with no token, an adopted conversation messaging with its key, guesses refused — is checked there,
  *   by `bun test`, against the module's own door. (2.200.0) That is its behaviour running
  *   `agent-conformance.feature` with `agentConformanceSteps` (`kehikot-module-protocol/testing`, in a
- *   `*.test.*` file or under `behaviour/`); or, until every agent module has moved, the old test calling
- *   `expectAgentConformance` or `agentConformance`;
+ *   `*.test.*` file or under `behaviour/`). (2.201.0) A test that only calls `expectAgentConformance` no
+ *   longer counts: the five agent modules run the feature;
  * - lists the message tools only behind a token (`token ? … messageToolsFor` / `messageToolsFor(…) : []`);
  * - (2.99.0) provides `agent.tasks` and its conformance gives no `tasks` (`{ start, program }`): the
  *   check that `start` answers within a second while its program takes 20 s to boot, and that what became
