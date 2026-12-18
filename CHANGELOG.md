@@ -11,6 +11,19 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.205.1 — 2026-12-18
+
+Kind: fix
+
+- **`hostVouches` and `vouchPressPass` send the launch key.** They asked the host about a person's settings pass
+  (`GET /host/settings-pass`) and press pass (`GET /host/press-pass`) with no key, the only calls a module's server
+  makes to the host without it. A host that holds every read under `/host/` to the launch key refused them, so a
+  person's change of a module's setting and every vouched press were refused; the host had to exempt the two reads
+  (Jalez/kehikko#1125). Both now send `KEHIKOT_LAUNCH_SECRET` as `askHost` does (`launchHeaders`), from
+  `options.env` when given, so the host can drop the exemption once modules have this version.
+- Scenarios (`behaviour/vouch.feature`): against a stand-in host that answers only the key, a module started with
+  the key is vouched for, for both kinds of pass, and one started by hand without it is not.
+
 ## 2.205.0 — 2026-12-18
 
 Kind: feature

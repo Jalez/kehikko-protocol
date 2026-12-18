@@ -10,6 +10,7 @@ import { runFeatures } from '../src/testing/gherkin.ts'
 import { createSteps } from './steps/create.ts'
 import { releasedSteps } from './steps/released.ts'
 import { versionSteps } from './steps/version.ts'
+import { vouchSteps } from './steps/vouch.ts'
 import type { World } from './world.ts'
 
 const ROOT = join(import.meta.dir, '..')
@@ -20,7 +21,7 @@ const features = readdirSync(import.meta.dir)
 
 runFeatures<World>({
   features,
-  steps: [...versionSteps, ...releasedSteps, ...createSteps],
+  steps: [...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps],
   runner: { describe, test },
   /* Making a module installs a real dependency tree. */
   timeout: 300_000,
