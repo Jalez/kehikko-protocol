@@ -11,6 +11,7 @@ export {
   type AgentViewConformanceOptions,
   type ShownAgentView,
   type AgentConformance,
+  type ConformanceCheck,
   type AgentConformanceOptions,
   type AgentDoor,
   type AgentFolderConformance,
@@ -20,6 +21,15 @@ export {
   type FakeHost,
   type StandInProgram,
 } from './agent.js'
+/* 2.200.0. The agent-module conformance as a Gherkin feature: the shipped `testing/agent-conformance.feature` and its steps. */
+export {
+  AGENT_CONFORMANCE_FEATURE,
+  agentConformanceFeature,
+  agentConformanceSteps,
+  agentConformanceWorld,
+  type AgentConformanceGiven,
+  type AgentConformanceWorld,
+} from './agent-conformance-steps.js'
 /* 2.116.0. A service called through the host: a stand-in host, a stand-in provider, and what a provider's route is held to. */
 export {
   expectServiceConformance,

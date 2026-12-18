@@ -62,12 +62,18 @@ keeps the messages; an agent module does only what only it can:
 token on its URL, so a conversation placed afterwards never saw them and nothing said why. A tool a
 caller cannot use yet is listed and answers why and what to do.
 
-**The conformance check.** Every agent module runs it in its own suite with one test file:
+**The conformance check.** Every agent module runs the shared feature, `testing/agent-conformance.feature` in this
+package, from its `behaviour/features.test.ts` (2.200.0): one scenario per promise, bound by the protocol's own steps
+to the checks in `src/testing/agent.ts`, with the options the module used to pass `expectAgentConformance`:
 
 ```ts
-import { expectAgentConformance } from 'kehikot-module-protocol/testing'
-test('meets the agent-module conformance', async () => {
-  await expectAgentConformance({ manifest: MANIFEST, door: answer, project, adopt, launched })
+import { agentConformanceFeature, agentConformanceSteps, agentConformanceWorld } from 'kehikot-module-protocol/testing'
+runFeatures({
+  features: [agentConformanceFeature()],
+  steps: agentConformanceSteps(async () => ({ manifest: MANIFEST, door: answer, project, adopt, launched, idle, tasks })),
+  world: agentConformanceWorld,
+  runner: { describe, test },
+  timeout: 180_000,
 })
 ```
 
@@ -75,7 +81,7 @@ It stands up a stand-in host (`fakeHost`), and fails a module that messages with
 lists a declared tool only for a launched conversation, refuses an unknown conversation without
 saying why, does not give an adopted conversation a key that works, or takes a made-up key or a
 conversation id as one. The shared module CI runs `kehikot-check-agent` (`bun run check:agent` here),
-which fails an agent module with no `agent.delivery`, no test that runs the conformance, or message
+which fails an agent module with no `agent.delivery`, no behaviour that runs the conformance, or message
 tools listed behind a token; `check:door --running` fails a messaging module whose door lists no
 message tools to a caller with no token.
 

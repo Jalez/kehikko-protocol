@@ -229,6 +229,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.200.0 | 2026-12-18 | Additive, no method. The agent-module conformance as a Gherkin feature: `testing/agent-conformance.feature` ships in the package, one scenario per promise, bound to the existing checks by `agentConformanceSteps(options)` (`/testing`; `agentConformanceFeature`, `agentConformanceWorld`, `AgentConformance.checks`); `kehikot-check-agent` accepts a module whose behaviour runs it |
 | 2.199.0 | 2026-12-18 | Additive, no method. `kehikot.visible` with `visible: true` may carry a one-time `pass` minted for `SHOWN_ITEM`: proof the person showed the page, checked at `PRESS_PASS_PATH`; `onVisible(visible, pass?)` |
 | 2.197.0 | 2026-12-18 | Additive, no method. A header `run` may carry a `signal` `{ words, short }` (`HEADER_SIGNAL`, `HEADER_SIGNAL_SHORT`, `signalRun`): text a host draws in the header row at every width and folded, one per header; icon `activity`. |
 | 2.196.0 | 2026-12-17 | Additive, no method. Before a host loads a page again by itself it asks whether that loses anything: `kehikot.unsaved` / `kehikot.unsaved.result` (`unsavedSchema`, `unsavedResultSchema`), answered with `onUnsaved` (`connect`, `hostStore`, `useHost`); no answer is never "nothing" |

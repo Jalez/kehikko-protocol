@@ -204,6 +204,14 @@ export declare const IDLE_QUIET_MS = 6000;
 export interface AgentConformance {
     failures: string[];
     passed: string[];
+    /** 2.200.0. Every check made, in order, by its name (`what`): what `agentConformanceSteps` holds a scenario to. */
+    checks: ConformanceCheck[];
+}
+/** 2.200.0. One check a conformance made: its name, whether it held, and why not. */
+export interface ConformanceCheck {
+    what: string;
+    ok: boolean;
+    why: string;
 }
 /**
  * A host of the test's own on 127.0.0.1: takes token issues (`POST /host/place`) and answers

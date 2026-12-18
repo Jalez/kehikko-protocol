@@ -24,6 +24,18 @@ export const IDLE_SETTLE_MS = 16_000;
  * that was) always falls inside the wait and never inside the watch. A module needs no wait of its own.
  */
 export const IDLE_QUIET_MS = 6_000;
+/** A conformance's record, and the `check` that writes it. */
+function recorder() {
+    const result = { failures: [], passed: [], checks: [] };
+    const check = (ok, what, why) => {
+        if (ok)
+            result.passed.push(what);
+        else
+            result.failures.push(`${what}: ${why}`);
+        result.checks.push({ what, ok, why: ok ? '' : why });
+    };
+    return { check, result };
+}
 async function bodyOf(request) {
     const chunks = [];
     for await (const chunk of request)
@@ -139,9 +151,7 @@ function declaredTools(mcp) {
 }
 /** Run the conformance check; what failed and what passed, in words. */
 export async function agentConformance(options) {
-    const failures = [];
-    const passed = [];
-    const check = (ok, what, why) => (ok ? passed : failures).push(ok ? what : `${what}: ${why}`);
+    const { check, result } = recorder();
     const { manifest, door } = options;
     const messages = (manifest.declares?.uses ?? []).includes('agents:message');
     const host = await fakeHost(door);
@@ -170,7 +180,7 @@ export async function agentConformance(options) {
         if (!messages) {
             await tasksChecks(options, host, check);
             declaredChecks(manifest, host, check);
-            return { failures, passed };
+            return result;
         }
         const takesKey = bare.filter((tool) => MESSAGE_TOOL_NAMES.includes(tool.name)).every((tool) => tool.inputSchema?.properties?.[PLACE_TOKEN_ARG]);
         check(takesKey, 'message tools take placeToken', `send_message and read_messages must take ${PLACE_TOKEN_ARG} (messageTools / messageToolsFor in the protocol list it).`);
@@ -212,7 +222,7 @@ export async function agentConformance(options) {
         await tasksChecks(options, host, check);
         await idleChecks(options, host, check);
         declaredChecks(manifest, host, check);
-        return { failures, passed };
+        return result;
     }
     finally {
         if (had.origins === undefined)
@@ -556,13 +566,11 @@ export async function expectAgentConformance(options) {
  * 4. typing in the view reaches the conversation.
  */
 export async function agentViewConformance(options) {
-    const failures = [];
-    const passed = [];
-    const check = (ok, what, why) => (ok ? passed : failures).push(ok ? what : `${what}: ${why}`);
+    const { check, result } = recorder();
     const tasks = serviceDescriptor(AGENT_TASKS, options.manifest.services?.[AGENT_TASKS]);
     check(Boolean(tasks), 'provides agent.tasks with a view', `${options.manifest.id} has no agent.tasks service whose descriptor parses (services['agent.tasks']: { name, program, start, view }).`);
     if (!tasks)
-        return { failures, passed };
+        return result;
     const conversation = await options.conversation();
     const path = agentTaskView(tasks, conversation);
     check(path.includes(encodeURIComponent(conversation)), 'puts the conversation in its view encoded', `the view ${tasks.view} does not carry the conversation where {session} is.`);
@@ -584,7 +592,7 @@ export async function agentViewConformance(options) {
     finally {
         await shown.close();
     }
-    return { failures, passed };
+    return result;
 }
 /** 2.121.0. `agentViewConformance`, throwing one error that lists every failure. */
 export async function expectAgentViewConformance(options) {
@@ -605,15 +613,13 @@ expectAgentConformance.view = expectAgentViewConformance;
  * 5. stopping it again is `stopped` or `gone`, never an error.
  */
 export async function agentStopConformance(options) {
-    const failures = [];
-    const passed = [];
-    const check = (ok, what, why) => (ok ? passed : failures).push(ok ? what : `${what}: ${why}`);
+    const { check, result } = recorder();
     const { manifest } = options;
     const tasks = serviceDescriptor(AGENT_TASKS, manifest.services?.[AGENT_TASKS]);
     const route = tasksStop(tasks);
     check(Boolean(route), 'says how a task’s run is stopped', `${manifest.id} has no agent.tasks service whose descriptor parses with a stop route (services['agent.tasks'].stop: '/api/…').`);
     if (!route)
-        return { failures, passed };
+        return result;
     const host = await fakeHost(options.door ?? (async () => null));
     const had = { origins: process.env.KEHIKOT_ORIGINS, origin: process.env.KEHIKOT_ORIGIN, host: process.env[HOST_ENV] };
     process.env.KEHIKOT_ORIGINS = host.origin;
@@ -636,7 +642,7 @@ export async function agentStopConformance(options) {
         const session = started.success && started.data.outcome === 'started' ? started.data.session : null;
         check(Boolean(session), 'starts a task to stop', `start answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}.`);
         if (!session)
-            return { failures, passed };
+            return result;
         await reported({ manifest, reportWithinMs: within }, host, session);
         const first = await options.stop(asked(session), vouched()).catch(() => null);
         const read = agentTaskStopResult.safeParse(first?.body);
@@ -657,7 +663,7 @@ export async function agentStopConformance(options) {
             const second = agentTaskStopResult.safeParse(again?.body);
             check(again?.status === 200 && second.success && (second.data.outcome === 'stopped' || second.data.outcome === 'gone'), 'takes a second stop of the same run', `it answered ${again ? `HTTP ${again.status} ${JSON.stringify(again.body).slice(0, 160)}` : 'nothing'}; stopping a stopped run is stopped or gone.`);
         }
-        return { failures, passed };
+        return result;
     }
     finally {
         await undo();

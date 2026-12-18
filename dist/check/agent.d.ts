@@ -11,12 +11,14 @@
  *
  * From the files, it fails a module that:
  * - messages and provides no `agent.delivery` whose descriptor parses;
- * - has no test that runs the shared conformance (`kehikot-module-protocol/testing`,
- *   `expectAgentConformance` or `agentConformance`): the behaviour itself — tools listed to a caller
+ * - has no test that runs the shared conformance: the behaviour itself — tools listed to a caller
  *   with no token, an adopted conversation messaging with its key, guesses refused — is checked there,
- *   by `bun test`, against the module's own door;
+ *   by `bun test`, against the module's own door. (2.200.0) That is its behaviour running
+ *   `agent-conformance.feature` with `agentConformanceSteps` (`kehikot-module-protocol/testing`, in a
+ *   `*.test.*` file or under `behaviour/`); or, until every agent module has moved, the old test calling
+ *   `expectAgentConformance` or `agentConformance`;
  * - lists the message tools only behind a token (`token ? … messageToolsFor` / `messageToolsFor(…) : []`);
- * - (2.99.0) provides `agent.tasks` and its conformance test gives no `tasks` (`{ start, program }`): the
+ * - (2.99.0) provides `agent.tasks` and its conformance gives no `tasks` (`{ start, program }`): the
  *   check that `start` answers within a second while its program takes 20 s to boot, and that what became
  *   of a task reaches the host, then never runs — and a fake provider is the only proof;
  * - (2.110.0) provides `agent.delivery` and does not wake the conversations a restart cut off

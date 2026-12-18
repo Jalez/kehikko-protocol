@@ -236,15 +236,16 @@ kehikko door has `send_message` and `read_messages` for every conversation; the 
 - provides `agent.delivery` (`deliver` answered with `deliveryReply`, waking its idle conversations
   that have messages waiting; `adopt`, the sentence that says how a conversation is placed);
 - lists every tool it declares to every caller, and answers in words when one cannot be used yet;
-- adds ONE test file that runs `expectAgentConformance` from `kehikot-module-protocol/testing` with its
-  door. The shared module CI fails an agent module without it (`kehikot-check-agent`).
+- runs the shared feature `agent-conformance.feature` from its `behaviour/features.test.ts`, with
+  `agentConformanceSteps` from `kehikot-module-protocol/testing` given its door. The shared module CI fails an agent
+  module without it (`kehikot-check-agent`).
 
 See [agent-messages.md](agent-messages.md#messaging-comes-from-the-host-your-module-delivers-2960).
 
 ## 4. Build it, tested end to end
 
 What the module does is tested by end-to-end scenarios against the real module
-(and, in an agent module, the shared conformance in `test/agent-conformance.test.ts`).
+(and, in an agent module, the shared `agent-conformance.feature`, run from `behaviour/features.test.ts`).
 There are no unit or integration tests: new behaviour comes with its scenario.
 
 ```

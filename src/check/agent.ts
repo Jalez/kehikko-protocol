@@ -18,12 +18,14 @@ import { manifestOf, sourcesOf } from './parts.js'
  *
  * From the files, it fails a module that:
  * - messages and provides no `agent.delivery` whose descriptor parses;
- * - has no test that runs the shared conformance (`kehikot-module-protocol/testing`,
- *   `expectAgentConformance` or `agentConformance`): the behaviour itself — tools listed to a caller
+ * - has no test that runs the shared conformance: the behaviour itself — tools listed to a caller
  *   with no token, an adopted conversation messaging with its key, guesses refused — is checked there,
- *   by `bun test`, against the module's own door;
+ *   by `bun test`, against the module's own door. (2.200.0) That is its behaviour running
+ *   `agent-conformance.feature` with `agentConformanceSteps` (`kehikot-module-protocol/testing`, in a
+ *   `*.test.*` file or under `behaviour/`); or, until every agent module has moved, the old test calling
+ *   `expectAgentConformance` or `agentConformance`;
  * - lists the message tools only behind a token (`token ? … messageToolsFor` / `messageToolsFor(…) : []`);
- * - (2.99.0) provides `agent.tasks` and its conformance test gives no `tasks` (`{ start, program }`): the
+ * - (2.99.0) provides `agent.tasks` and its conformance gives no `tasks` (`{ start, program }`): the
  *   check that `start` answers within a second while its program takes 20 s to boot, and that what became
  *   of a task reaches the host, then never runs — and a fake provider is the only proof;
  * - (2.110.0) provides `agent.delivery` and does not wake the conversations a restart cut off
@@ -38,11 +40,22 @@ export interface AgentCheck {
   failures: string[]
 }
 
-const CONFORMANCE = /kehikot-module-protocol\/testing['"][\s\S]*\b(?:expectAgentConformance|agentConformance)\s*\(/
+/** 2.200.0. The conformance as a feature: the module's behaviour runs `agent-conformance.feature` with its steps. */
+const CONFORMANCE_FEATURE = /kehikot-module-protocol\/testing['"][\s\S]*\b(?:agentConformanceSteps|agentConformanceFeature|AGENT_CONFORMANCE_FEATURE)\b|agent-conformance\.feature/
+/**
+ * The conformance as one test (2.96.0).
+ * TODO(remove-agent-conformance-test): drop this, and `OLD_WITH_TASKS`, once all five agent modules (Claude, Codex,
+ * Vibe, OpenCode, Antigravity) run agent-conformance.feature and have deleted test/agent-conformance.test.ts.
+ */
+const CONFORMANCE_TEST = /kehikot-module-protocol\/testing['"][\s\S]*\b(?:expectAgentConformance|agentConformance)\s*\(/
+const runsConformance = (text: string) => CONFORMANCE_FEATURE.test(text) || CONFORMANCE_TEST.test(text)
 /** 2.99.0. The conformance given `tasks` (`tasks:` or the shorthand `tasks,` / `tasks }`). */
-const WITH_TASKS = /\b(?:expectAgentConformance|agentConformance)\s*\(\s*\{[\s\S]*?\btasks\s*[:,}]/
+const OLD_WITH_TASKS = /\b(?:expectAgentConformance|agentConformance)\s*\(\s*\{[\s\S]*?\btasks\s*[:,}]/
+/** 2.200.0. The steps given `tasks`: in the options, or in what makes them. */
+const WITH_TASKS = /\bagentConformanceSteps\s*\([\s\S]*?\btasks\s*[:,}]/
+const givesTasks = (text: string) => WITH_TASKS.test(text) || OLD_WITH_TASKS.test(text)
 
-/** Test files under a module directory (test/, tests/, or `*.test.*` anywhere outside node_modules). */
+/** Test files under a module directory (test/, tests/, behaviour/, or `*.test.*` anywhere outside node_modules). */
 function testsOf(dir: string): { path: string; text: string }[] {
   const out: { path: string; text: string }[] = []
   const walk = (at: string, inTests: boolean) => {
@@ -50,7 +63,7 @@ function testsOf(dir: string): { path: string; text: string }[] {
     for (const entry of readdirSync(at, { withFileTypes: true })) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist') continue
       const full = join(at, entry.name)
-      if (entry.isDirectory()) walk(full, inTests || entry.name === 'test' || entry.name === 'tests')
+      if (entry.isDirectory()) walk(full, inTests || entry.name === 'test' || entry.name === 'tests' || entry.name === 'behaviour')
       else if (/\.(?:[cm]?[jt]sx?)$/.test(entry.name) && (inTests || /\.(?:test|spec)\./.test(entry.name))) out.push({ path: relative(dir, full), text: readFileSync(full, 'utf8') })
     }
   }
@@ -81,16 +94,16 @@ export function checkAgentFiles(
   tests: readonly { path: string; text: string }[],
 ): AgentCheck {
   const module = manifest.id ?? 'This module'
-  if (!isAgentModule(manifest, sources) && !tests.some((one) => CONFORMANCE.test(one.text))) return { module, agent: false, failures: [] }
+  if (!isAgentModule(manifest, sources) && !tests.some((one) => runsConformance(one.text))) return { module, agent: false, failures: [] }
   const failures: string[] = []
   if (!serviceDescriptor(AGENT_DELIVERY, manifest.services?.[AGENT_DELIVERY])) {
     failures.push(`${module} messages (agents:message) and provides no agent.delivery whose descriptor parses: services['agent.delivery'] = { name, program, deliver, adopt }.`)
   }
-  if (!tests.some((one) => CONFORMANCE.test(one.text))) {
-    failures.push(`${module} has no test that runs the shared conformance: add one file that calls expectAgentConformance from kehikot-module-protocol/testing with its door.`)
+  if (!tests.some((one) => runsConformance(one.text))) {
+    failures.push(`${module} has no test that runs the shared conformance: run agent-conformance.feature from its behaviour/features.test.ts with agentConformanceSteps (kehikot-module-protocol/testing), given its door.`)
   }
-  if (serviceDescriptor(AGENT_TASKS, manifest.services?.[AGENT_TASKS]) && !tests.some((one) => CONFORMANCE.test(one.text) && WITH_TASKS.test(one.text))) {
-    failures.push(`${module} provides agent.tasks and its conformance test gives no tasks ({ start, program }): pass them, so that start is held to answering within a second against a program that is slow to boot.`)
+  if (serviceDescriptor(AGENT_TASKS, manifest.services?.[AGENT_TASKS]) && !tests.some((one) => givesTasks(one.text))) {
+    failures.push(`${module} provides agent.tasks and its conformance gives no tasks ({ start, program }): pass them, so that start is held to answering within a second against a program that is slow to boot.`)
   }
   const cleanUp = sources.find((one) => one.path === UNINSTALL_SCRIPT)
   if (!cleanUp || !/\brunUninstall\s*\(/.test(cleanUp.text)) {
