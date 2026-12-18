@@ -1,5 +1,5 @@
 import { type SpaceLinkBy } from '../space-links.js';
-import { type SpaceMapNode, type SpacesLinkResult } from '../space-map.js';
+import { type SpaceMapNode, type SpacesCreateResult, type SpacesLinkResult } from '../space-map.js';
 import { type SpaceRun, type SpaceRunLimits, type SpaceWaiting } from '../space-runs.js';
 import { type SpaceSection } from '../space-sections.js';
 /**
@@ -8,6 +8,11 @@ import { type SpaceSection } from '../space-sections.js';
  * the host has a rule in this package it is that rule — `linkRefusal`, `spaceLinkCallRefusal`, `spaceLinkOwnerRefusal`,
  * `spacePressRefusal`, `editSections`, `summaryRefusal` — and every answer is held to the method's result schema, so a
  * module meets here what it meets in Kehikot. Node-only, like the rest of `/testing`.
+ *
+ * 2.204.0. `spaces.create` (`create`), as the host makes a space: its id is the host's, not the scenario's — a top-level
+ * space's is its name's slug (`slugFrom`, declined when a top-level space has it), a space directly under one is told
+ * apart from its siblings (`partIdFor`), and any deeper one from every id in the tree (`spaceIdFor`); both of those add
+ * `-2`, `-3`, … to a spelling that is taken.
  */
 /** One link between two spaces, as the host keeps it: `by` is the agent's module when an agent made it, else null (the person's). */
 export interface FakeLink {
@@ -42,6 +47,13 @@ export declare const FAKE_LINKS_PER_SESSION_HOUR = 20;
 export declare const FAKE_LINKS_PER_PROJECT_DAY = 200;
 /** The limits in force when a scenario sets none. */
 export declare const FAKE_RUN_LIMITS: SpaceRunLimits;
+/** Arguments of `spaces.create` once its params schema has read them. */
+export interface FakeCreate {
+    space: string[];
+    name: string;
+    after?: string | null;
+    summary?: string;
+}
 /** A name as an id: lower case, runs of anything else one dash. */
 export declare const fakeSpaceId: (name: string) => string;
 export declare class FakeSpaces {
@@ -76,6 +88,14 @@ export declare class FakeSpaces {
     pathOf(name: string): string[];
     /** A new space called `name` in `parent` (`[]`: Root), its id made from the name. Answers its path. */
     add(parent: readonly string[], name: string): string[];
+    /**
+     * `spaces.create`, the host's way (its `spacesCreate` and `createSpace`): a summary first, then the depth, then where
+     * it goes and its id. Root's level is the epics': a name whose slug a top-level space has is declined, in the host's
+     * words. Under a top-level space it is a part, told apart from its siblings; deeper, from every id in the tree.
+     */
+    create(asked: FakeCreate): SpacesCreateResult;
+    /** The tree changed by an edit the host makes: `FakeHeld` writes it again when a scenario put it on disk. */
+    protected treeChanged(): void;
     setState(path: readonly string[], row: Partial<FakeSpaceState>): void;
     treeRead(): {
         holds: {

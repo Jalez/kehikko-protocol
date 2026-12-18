@@ -85,6 +85,8 @@ export class FakeHeld extends FakeSpaces {
   /** Every module's news to a place (`messages.tell`), in order. */
   readonly tells: FakeTell[] = []
   protected readonly placed = new Map<string, { by: SpaceLinkBy; place: DoorPlace }>()
+  /** Whether a scenario put the tree on disk (`writeTree`): an edit the host makes then writes it again. */
+  private written = false
 
   /* ---------------------------------------------------------------- what a scenario sets */
 
@@ -144,9 +146,11 @@ export class FakeHeld extends FakeSpaces {
   /**
    * Put the main project on the tree of spaces on disk, as the host does: `.kehikot/project.json` (when there is none),
    * Root's `modules/host/space.json` (the switch `projectOnTree` reads) and, for every space, its folder with its own
-   * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder.
+   * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder. Once written, a space the
+   * host makes (`spaces.create`) is written too.
    */
   writeTree(): string {
+    this.written = true
     const base = join(this.project, KEHIKOT_DIR)
     const write = (space: readonly string[], record: Record<string, unknown>) => {
       const dir = join(spaceDirUnder(base, space), TREE_MODULES, HOST_FOLDER)
@@ -164,6 +168,10 @@ export class FakeHeld extends FakeSpaces {
     write([], { order: this.tree.map((one) => one.id) })
     walk(this.tree, [])
     return base
+  }
+
+  protected override treeChanged(): void {
+    if (this.written) this.writeTree()
   }
 
   /* ---------------------------------------------------------------- the routes a server reads */

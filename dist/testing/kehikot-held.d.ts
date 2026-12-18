@@ -88,6 +88,8 @@ export declare class FakeHeld extends FakeSpaces {
         by: SpaceLinkBy;
         place: DoorPlace;
     }>;
+    /** Whether a scenario put the tree on disk (`writeTree`): an edit the host makes then writes it again. */
+    private written;
     /**
      * A conversation of an agent module, placed in `space`: the token its door calls carry. The fourth argument is its
      * own id (as before) or what it was started for: `{ conversation, step, startedIn }`.
@@ -108,9 +110,11 @@ export declare class FakeHeld extends FakeSpaces {
     /**
      * Put the main project on the tree of spaces on disk, as the host does: `.kehikot/project.json` (when there is none),
      * Root's `modules/host/space.json` (the switch `projectOnTree` reads) and, for every space, its folder with its own
-     * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder.
+     * `space.json` (its name and the order of its sub-spaces). Answers the `.kehikot` folder. Once written, a space the
+     * host makes (`spaces.create`) is written too.
      */
     writeTree(): string;
+    protected treeChanged(): void;
     /** `/host/is-project?path=`: held (with its id), a path a held project had (`movedTo`, with its id), or not a project. */
     isProject(path: string): IsProjectResult;
     /** `/host/project-named?named=`: a held project by its folder, id or name (any case). */
