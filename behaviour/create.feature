@@ -28,3 +28,27 @@ Feature: A new module starts from the template
     And kehikot-check-module warns of it, saying "names, in a comment, kehikot.notes"
     When its code names kehikot.notes outside a comment
     Then kehikot-check-module fails it, saying "names kehikot.notes"
+
+  Scenario: A mapped door lists exactly its registry keys
+    Given this package, packed as a consumer installs it
+    And kehikot-create makes the module "mapped"
+    When its door lists a registry and the service names "write_diagram"
+    Then kehikot-check-module passes it
+    When its service instead names a nested key
+    Then kehikot-check-module fails it, saying "names the tool absent"
+
+  Scenario: A browser import follows the default after a Node condition
+    Given this package, packed as a consumer installs it
+    And kehikot-create makes the module "conditional"
+    When its page imports a package with a Node branch and a browser default
+    Then kehikot-check-module passes it
+    When the browser default imports a builtin
+    Then kehikot-check-module fails it, saying "browser.js → node:os"
+
+  Scenario: A Node factory binds require only inside its block
+    Given this package, packed as a consumer installs it
+    And kehikot-create makes the module "factory"
+    When its page includes a dependency with a Node factory
+    Then kehikot-check-module passes it
+    When the same dependency requires the same file outside the factory
+    Then kehikot-check-module fails it, saying "backend.js → node:fs"
