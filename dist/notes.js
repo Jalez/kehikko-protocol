@@ -145,8 +145,9 @@ export const absentModuleSchema = /*#__PURE__*/ z.object({
  * everything under it.
  * 20 (2.138.0): work through the tree (`spacesWorkLine`), at every depth, Root included — down, work that fits a
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
+ * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
  */
-export const NOTES_VERSION = 20;
+export const NOTES_VERSION = 21;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -277,9 +278,9 @@ export function researchLine(self) {
 /** 2.55.0. The line every agent session is told about ending its turns, on the door of the module that runs it (`turns.ts`). */
 export function finishLine(self) {
     return ('End every turn in one of three ways. Finished: call tell_finished({ event: "done" }) on the '
-        + `${self.name} module’s MCP server (${self.door}). A question only the person can answer: ask in your own reply, ending `
-        + 'with the question on its own line; then call tell_finished({ event: "needs-decision", label }) with that same line, '
-        + 'and stop. The person is notified and answers here. Waiting on something: set up what '
+        + `${self.name} module’s MCP server (${self.door}). A question only the person can answer: call tell_finished({ event: "needs-decision", `
+        + 'label }) with the question as label and optional choices (up to six short answers), then stop. The person can '
+        + 'pick a choice or write a reply in the Inbox. Waiting on something: set up what '
         + 'will wake you first (a background command, a scheduled wake-up, a queued run that notifies this session). Never end a '
         + 'turn only saying you are waiting. If an action is refused (a permission check), ask the same way and say what '
         + 'granting it means. A turn that ends any other way shows the person “Stopped without finishing”.');

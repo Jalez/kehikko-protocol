@@ -17,7 +17,7 @@ import { z } from './zod.js';
  * only to a frame whose manifest declares `inbox:person`. Design notes: docs/inbox.md.
  */
 /** The methods only a module's page may ask, and only for the person. None is a server method. */
-export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo", "inbox.notices", "inbox.noticeAct", "inbox.noticeWrite", "inbox.noticeReply", "inbox.noticeUse", "inbox.adoptMany", "inbox.untrackMany"];
+export declare const PERSON_METHODS: readonly ["inbox.read", "inbox.log", "inbox.act", "inbox.answer", "inbox.say", "inbox.open", "inbox.use", "inbox.adoption", "inbox.adopt", "inbox.adoptWith", "inbox.untrack", "inbox.undo", "inbox.notices", "inbox.noticeAct", "inbox.noticeWrite", "inbox.noticeReply", "inbox.noticeUse", "inbox.adoptMany", "inbox.untrackMany"];
 export type PersonMethod = (typeof PERSON_METHODS)[number];
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
 export declare const PRESSED_METHODS: readonly PersonMethod[];
@@ -62,10 +62,7 @@ export type InboxNextKey = z.infer<typeof inboxNextKeySchema>;
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
  *
- * 2.120.0: only on a question of the HOST's own (an uninstall, an adoption, a notice to keep) — the
- * ones it still answers with `inbox.answer`. A module's question comes as `asks`, text only, and is
- * answered in its conversation (Go to it). A page treats a `question` on an item a host before 2.120.0
- * sent as text, unless the item is one of the host's own lists.
+ * The host’s own questions use this shape. Agent questions use asks.
  */
 export declare const inboxQuestionSchema: z.ZodObject<{
     text: z.ZodString;
@@ -97,14 +94,12 @@ export type InboxGo = z.infer<typeof inboxGoSchema>;
 /** What a page says on an item's `go` button when the host gave no `label`. */
 export declare const INBOX_GO_LABEL = "Take me there";
 /**
- * 2.120.0. What a module's question looks like in the Inbox (`inboxItemSchema.asks`): its whole `text`,
- * how many questions its conversation has open (`count`, the row is one per conversation: "3
- * questions"), and `answered`, the person's answer when one was sent before this version (from the
- * Inbox, then): the item shows "Answered: …" and no longer counts. TEXT, never a control: a page draws
- * the question and its Go to it button (`INBOX_GO_TO_LABEL`, `inbox.open`), never choices or a reply
- * field. The person answers in the conversation. Not `go`: an older page would call that an offer.
+ * A module's question. From 2.208.0 the host sets answerHere when the page may offer choices
+ * and a free-text reply. Older hosts omit it. Keep Go to it available either way.
  */
 export declare const inboxAsksSchema: z.ZodObject<{
+    answerHere: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    choices: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
     text: z.ZodString;
     count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
     answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -118,18 +113,22 @@ export declare const inboxAsksSchema: z.ZodObject<{
     text: string;
     count: number;
     thread?: string | undefined;
+    choices?: string[] | undefined;
     answered?: string | undefined;
+    answerHere?: boolean | undefined;
 }, {
     text: string;
     thread?: unknown;
+    choices?: unknown;
     answered?: unknown;
+    answerHere?: unknown;
     count?: unknown;
 }>;
 export type InboxAsks = z.infer<typeof inboxAsksSchema>;
 /** 2.120.0. The words on the button that takes the person to a question's conversation (`inbox.open`). */
 export declare const INBOX_GO_TO_LABEL = "Go to it";
 /**
- * 2.120.0. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
+ * 2.120.0–2.207.x. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
  * page shows when a stale draft is refused: questions are answered where they were asked.
  */
 export declare const INBOX_ANSWERED_THERE = "Questions are answered in their conversation. Press Go to it.";
@@ -255,11 +254,13 @@ export declare const inboxItemSchema: z.ZodObject<{
         answered?: string | null | undefined;
     }>>;
     /**
-     * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
+     * 2.120.0. A module's question, with optional inline answers (`inboxAsksSchema`); the item's
      * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
      * does not parse. A page before 2.120.0 strips it and shows the label.
      */
     asks: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        answerHere: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+        choices: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
         text: z.ZodString;
         count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
         answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -273,11 +274,15 @@ export declare const inboxItemSchema: z.ZodObject<{
         text: string;
         count: number;
         thread?: string | undefined;
+        choices?: string[] | undefined;
         answered?: string | undefined;
+        answerHere?: boolean | undefined;
     }, {
         text: string;
         thread?: unknown;
+        choices?: unknown;
         answered?: unknown;
+        answerHere?: unknown;
         count?: unknown;
     }>>>;
     mutable: z.ZodDefault<z.ZodBoolean>;
@@ -357,7 +362,9 @@ export declare const inboxItemSchema: z.ZodObject<{
         text: string;
         count: number;
         thread?: string | undefined;
+        choices?: string[] | undefined;
         answered?: string | undefined;
+        answerHere?: boolean | undefined;
     } | undefined;
     detail?: string | undefined;
     icon?: string | undefined;
@@ -479,11 +486,13 @@ export declare const inboxReadResult: z.ZodObject<{
             answered?: string | null | undefined;
         }>>;
         /**
-         * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
+         * 2.120.0. A module's question, with optional inline answers (`inboxAsksSchema`); the item's
          * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
          * does not parse. A page before 2.120.0 strips it and shows the label.
          */
         asks: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            answerHere: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+            choices: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
             text: z.ZodString;
             count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
             answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -497,11 +506,15 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             count: number;
             thread?: string | undefined;
+            choices?: string[] | undefined;
             answered?: string | undefined;
+            answerHere?: boolean | undefined;
         }, {
             text: string;
             thread?: unknown;
+            choices?: unknown;
             answered?: unknown;
+            answerHere?: unknown;
             count?: unknown;
         }>>>;
         mutable: z.ZodDefault<z.ZodBoolean>;
@@ -581,7 +594,9 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             count: number;
             thread?: string | undefined;
+            choices?: string[] | undefined;
             answered?: string | undefined;
+            answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
         icon?: string | undefined;
@@ -713,11 +728,13 @@ export declare const inboxReadResult: z.ZodObject<{
                 answered?: string | null | undefined;
             }>>;
             /**
-             * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
+             * 2.120.0. A module's question, with optional inline answers (`inboxAsksSchema`); the item's
              * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
              * does not parse. A page before 2.120.0 strips it and shows the label.
              */
             asks: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                answerHere: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+                choices: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodString, string, string>, "many">, string[], string[]>>>;
                 text: z.ZodString;
                 count: z.ZodCatch<z.ZodDefault<z.ZodNumber>>;
                 answered: z.ZodCatch<z.ZodOptional<z.ZodString>>;
@@ -731,11 +748,15 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 count: number;
                 thread?: string | undefined;
+                choices?: string[] | undefined;
                 answered?: string | undefined;
+                answerHere?: boolean | undefined;
             }, {
                 text: string;
                 thread?: unknown;
+                choices?: unknown;
                 answered?: unknown;
+                answerHere?: unknown;
                 count?: unknown;
             }>>>;
             mutable: z.ZodDefault<z.ZodBoolean>;
@@ -815,7 +836,9 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 count: number;
                 thread?: string | undefined;
+                choices?: string[] | undefined;
                 answered?: string | undefined;
+                answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
@@ -903,7 +926,9 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 count: number;
                 thread?: string | undefined;
+                choices?: string[] | undefined;
                 answered?: string | undefined;
+                answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
@@ -1006,7 +1031,9 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             count: number;
             thread?: string | undefined;
+            choices?: string[] | undefined;
             answered?: string | undefined;
+            answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
         icon?: string | undefined;
@@ -1065,7 +1092,9 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 count: number;
                 thread?: string | undefined;
+                choices?: string[] | undefined;
                 answered?: string | undefined;
+                answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
             icon?: string | undefined;
@@ -1455,9 +1484,8 @@ export type InboxActResult = z.infer<typeof inboxActResult>;
  * `inbox.answer`: the person's answer to an item's question — one of its `choices`, or their own
  * words (`answer`) — sent as the person's message where the question came from. On their press only.
  *
- * 2.120.0: for the HOST's own questions only (an item with `question`). DEPRECATED for a module's: a
- * host from 2.120.0 declines it with `INBOX_ANSWERED_THERE` and sends nothing, so a draft from a page
- * opened before the update never reaches a conversation. Still parsed, never an error.
+ * From 2.208.0 also for agent questions with asks.answerHere. The host resolves the session and
+ * replyTo, sends via Inbox and dismisses only on success. A decline leaves the draft available.
  */
 export declare const inboxAnswerParams: z.ZodEffects<z.ZodObject<{
     module: z.ZodString;
@@ -1502,6 +1530,46 @@ export declare const inboxAnswerResult: z.ZodObject<{
     why?: string | undefined;
 }>;
 export type InboxAnswerResult = z.infer<typeof inboxAnswerResult>;
+/** Write to a session on the person's press. The host supplies the sender. */
+export declare const inboxSayParams: z.ZodObject<{
+    to: z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        session: string;
+    }, {
+        module: string;
+        session: string;
+    }>;
+    body: z.ZodString;
+    project: z.ZodOptional<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    body: string;
+    to: {
+        module: string;
+        session: string;
+    };
+    project?: number | undefined;
+}, {
+    body: string;
+    to: {
+        module: string;
+        session: string;
+    };
+    project?: number | undefined;
+}>;
+export declare const inboxSayResult: z.ZodObject<{
+    outcome: z.ZodEnum<["sent", "declined"]>;
+    why: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    why: string;
+    outcome: "sent" | "declined";
+}, {
+    outcome: "sent" | "declined";
+    why?: string | undefined;
+}>;
+export type InboxSayResult = z.infer<typeof inboxSayResult>;
 /**
  * `inbox.open`: go to where an item happened — its project, kehikko, epic and parts — as pressing it
  * in the host's own Inbox did; the module that reported it is told (`kehikot.opened`). A finished

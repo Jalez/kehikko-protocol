@@ -6,7 +6,7 @@ import { placeSpace, spaceNodeSchema, spaceRefPathSchema } from './spaces.js'
 import { SPACE_WITH_EPIC, spaceGoesWithEpic } from './compat.js'
 import { ACTIVITY_PRIORITIES, ACTIVITY_STATES } from './activity.js'
 import { NOTICE_LIMITS, aNotice, noticeAboutSchema, noticeTextSchema, noticeToSchema, overlapSchema } from './notices.js'
-import { agentSessionRefSchema } from './agent-messages.js'
+import { agentSessionRefSchema, messageChoicesSchema } from './agent-messages.js'
 
 /**
  * 2.79.0. The person's Inbox, shown by a module's PAGE: the host keeps ONE record of what modules
@@ -32,6 +32,7 @@ export const PERSON_METHODS = [
   'inbox.log',
   'inbox.act',
   'inbox.answer',
+  'inbox.say',
   'inbox.open',
   'inbox.use',
   /* 2.88.0: a tracker item no epic names, adopted into one or no longer tracked. */
@@ -53,7 +54,7 @@ export const PERSON_METHODS = [
 export type PersonMethod = (typeof PERSON_METHODS)[number]
 
 /** The acts a host takes only on the person's fresh press in the frame (everything but reading and `seen`). */
-export const PRESSED_METHODS: readonly PersonMethod[] = ['inbox.act', 'inbox.answer', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo', 'inbox.noticeAct', 'inbox.noticeWrite', 'inbox.noticeReply', 'inbox.noticeUse', 'inbox.adoptMany', 'inbox.untrackMany']
+export const PRESSED_METHODS: readonly PersonMethod[] = ['inbox.act', 'inbox.answer', 'inbox.say', 'inbox.open', 'inbox.use', 'inbox.adopt', 'inbox.adoptWith', 'inbox.untrack', 'inbox.undo', 'inbox.noticeAct', 'inbox.noticeWrite', 'inbox.noticeReply', 'inbox.noticeUse', 'inbox.adoptMany', 'inbox.untrackMany']
 
 /** Whether an act is taken only on the person's fresh press: every one but `seen`. */
 export const actNeedsPress = (method: string, params: unknown): boolean =>
@@ -88,10 +89,7 @@ export type InboxNextKey = z.infer<typeof inboxNextKeySchema>
  * A question an item asks, as the person sees it: the text, the choices to press, and the answer
  * already sent (null while unanswered). Where the answer goes is the host's to know.
  *
- * 2.120.0: only on a question of the HOST's own (an uninstall, an adoption, a notice to keep) — the
- * ones it still answers with `inbox.answer`. A module's question comes as `asks`, text only, and is
- * answered in its conversation (Go to it). A page treats a `question` on an item a host before 2.120.0
- * sent as text, unless the item is one of the host's own lists.
+ * The host’s own questions use this shape. Agent questions use asks.
  */
 export const inboxQuestionSchema = z.object({
   text: z.string().max(LIMITS.ACTIVITY_QUESTION),
@@ -112,14 +110,12 @@ export type InboxGo = z.infer<typeof inboxGoSchema>
 export const INBOX_GO_LABEL = 'Take me there'
 
 /**
- * 2.120.0. What a module's question looks like in the Inbox (`inboxItemSchema.asks`): its whole `text`,
- * how many questions its conversation has open (`count`, the row is one per conversation: "3
- * questions"), and `answered`, the person's answer when one was sent before this version (from the
- * Inbox, then): the item shows "Answered: …" and no longer counts. TEXT, never a control: a page draws
- * the question and its Go to it button (`INBOX_GO_TO_LABEL`, `inbox.open`), never choices or a reply
- * field. The person answers in the conversation. Not `go`: an older page would call that an offer.
+ * A module's question. From 2.208.0 the host sets answerHere when the page may offer choices
+ * and a free-text reply. Older hosts omit it. Keep Go to it available either way.
  */
 export const inboxAsksSchema = z.object({
+  answerHere: z.boolean().optional().catch(undefined),
+  choices: messageChoicesSchema.optional().catch(undefined),
   text: z.string().max(LIMITS.ACTIVITY_QUESTION),
   count: z.number().int().min(1).max(1_000_000).default(1).catch(1),
   answered: z.string().max(LIMITS.MESSAGE_BODY).optional().catch(undefined),
@@ -136,7 +132,7 @@ export type InboxAsks = z.infer<typeof inboxAsksSchema>
 export const INBOX_GO_TO_LABEL = 'Go to it'
 
 /**
- * 2.120.0. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
+ * 2.120.0–2.207.x. The sentence a host answers `inbox.answer` with for a question that is not its own, and a
  * page shows when a stale draft is refused: questions are answered where they were asked.
  */
 export const INBOX_ANSWERED_THERE = 'Questions are answered in their conversation. Press Go to it.'
@@ -212,7 +208,7 @@ export const inboxItemSchema = z.object({
   /** 2.120.0: the host's own questions only (`inboxQuestionSchema`). */
   question: inboxQuestionSchema.optional(),
   /**
-   * 2.120.0. A module's question, as text, answered in its conversation (`inboxAsksSchema`); the item's
+   * 2.120.0. A module's question, with optional inline answers (`inboxAsksSchema`); the item's
    * primary action is then Go to it (`INBOX_GO_TO_LABEL`, `inbox.open`). Dropped, not fatal, when it
    * does not parse. A page before 2.120.0 strips it and shows the label.
    */
@@ -349,9 +345,8 @@ export type InboxActResult = z.infer<typeof inboxActResult>
  * `inbox.answer`: the person's answer to an item's question — one of its `choices`, or their own
  * words (`answer`) — sent as the person's message where the question came from. On their press only.
  *
- * 2.120.0: for the HOST's own questions only (an item with `question`). DEPRECATED for a module's: a
- * host from 2.120.0 declines it with `INBOX_ANSWERED_THERE` and sends nothing, so a draft from a page
- * opened before the update never reaches a conversation. Still parsed, never an error.
+ * From 2.208.0 also for agent questions with asks.answerHere. The host resolves the session and
+ * replyTo, sends via Inbox and dismisses only on success. A decline leaves the draft available.
  */
 export const inboxAnswerParams = z
   .object({
@@ -371,6 +366,15 @@ export const inboxAnswerResult = z.object({
   why: z.string().max(LIMITS.REASON).default(''),
 })
 export type InboxAnswerResult = z.infer<typeof inboxAnswerResult>
+
+/** Write to a session on the person's press. The host supplies the sender. */
+export const inboxSayParams = z.object({
+  to: agentSessionRefSchema,
+  body: z.string().trim().min(1).max(LIMITS.MESSAGE_BODY),
+  project: inboxProject.optional(),
+})
+export const inboxSayResult = inboxAnswerResult
+export type InboxSayResult = z.infer<typeof inboxSayResult>
 
 /**
  * `inbox.open`: go to where an item happened — its project, kehikko, epic and parts — as pressing it

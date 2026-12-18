@@ -61,6 +61,7 @@ export declare const METHOD_SINCE: {
     readonly 'inbox.read': "2.79.0";
     readonly 'inbox.log': "2.79.0";
     readonly 'inbox.act': "2.79.0";
+    readonly 'inbox.say': "2.208.0";
     readonly 'inbox.answer': "2.79.0";
     readonly 'inbox.open': "2.79.0";
     readonly 'inbox.use': "2.79.0";
@@ -462,6 +463,7 @@ export declare const SINCE: {
         readonly 'inbox.read': "2.79.0";
         readonly 'inbox.log': "2.79.0";
         readonly 'inbox.act': "2.79.0";
+        readonly 'inbox.say': "2.208.0";
         readonly 'inbox.answer': "2.79.0";
         readonly 'inbox.open': "2.79.0";
         readonly 'inbox.use': "2.79.0";

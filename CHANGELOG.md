@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.208.0 — 2026-12-18
+
+Kind: feature
+
+- Agents can again offer choices with `tell_finished`. Refusals offer Approve and Deny.
+  Notes version 21 describes answering from the Inbox.
+- When `asks.answerHere` is true, offer choices and a free-text reply via `inbox.answer`.
+  A successful reply dismisses that item. Keep Go to it for older hosts.
+- `inbox.say` sends the person's words to a session on their press.
+
 ## 2.207.1 — 2026-12-18
 
 Kind: fix

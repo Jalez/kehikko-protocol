@@ -182,7 +182,7 @@ export declare const CAPABILITIES: {
     readonly 'services:call': "Ask Kehikot to have another module do something it offers, such as starting an agent’s conversation. When you press for it here, Kehikot shows you what it would start, every time.";
     /** 2.110.0: a work queue lets an app restart the host asked it to hold go (`restart.release`). */
     readonly 'app:restart': "Let Kehikot restart, when a restart it asked to have held behind other work may go.";
-    readonly 'inbox:person': "Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer or go to it.";
+    readonly 'inbox:person': "Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer, write to a session or go to it.";
     /**
      * 2.90.0. Asks the host to open THIS module's settings (the ones it declared, `declares.settings`),
      * at one setting when it names one (`settings.open`): only on the person's press in the module's
@@ -394,6 +394,7 @@ export declare const METHODS: {
     readonly 'view.native.open': "view:native";
     readonly 'view.native.place': "view:native";
     readonly 'view.native.close': "view:native";
+    readonly 'inbox.say': "inbox:person";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -2924,6 +2925,34 @@ export declare const methodParams: {
         answer?: string | undefined;
         project?: number | undefined;
         choice?: string | undefined;
+    }>;
+    readonly 'inbox.say': z.ZodObject<{
+        to: z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            module: string;
+            session: string;
+        }, {
+            module: string;
+            session: string;
+        }>;
+        body: z.ZodString;
+        project: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        body: string;
+        to: {
+            module: string;
+            session: string;
+        };
+        project?: number | undefined;
+    }, {
+        body: string;
+        to: {
+            module: string;
+            session: string;
+        };
+        project?: number | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press (or a host's `next`): answered with `inboxOpenResult`. */
     readonly 'inbox.open': z.ZodObject<{

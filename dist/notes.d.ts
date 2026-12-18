@@ -287,8 +287,9 @@ export interface NotesInput {
  * everything under it.
  * 20 (2.138.0): work through the tree (`spacesWorkLine`), at every depth, Root included — down, work that fits a
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
+ * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
  */
-export declare const NOTES_VERSION = 20;
+export declare const NOTES_VERSION = 21;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;

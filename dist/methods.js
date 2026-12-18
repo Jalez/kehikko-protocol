@@ -33,7 +33,7 @@ import { spacesRunsParams, spacesRunsResult, spacesUnqueueParams, spacesUnqueueR
 import { pageWindowParams, pageWindowResult } from './page-window.js';
 import { gotoProject, showAskSchema } from './show.js';
 import { trafficNoteResult, trafficNoteSchema, trafficReadResult } from './traffic.js';
-import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult, inboxAdoptManyParams, inboxAdoptManyResult, inboxUntrackManyParams, inboxUntrackManyResult } from './inbox.js';
+import { inboxActParams, inboxActResult, inboxAnswerParams, inboxAnswerResult, inboxSayParams, inboxSayResult, inboxLogParams, inboxLogResult, inboxOpenParams, inboxOpenResult, inboxReadParams, inboxReadResult, inboxUseParams, inboxUseResult, inboxAdoptionParams, inboxAdoptionResult, inboxAdoptParams, inboxAdoptResult, inboxAdoptWithParams, inboxAdoptWithResult, inboxUntrackParams, inboxUntrackResult, inboxUndoParams, inboxUndoResult, inboxNoticesParams, inboxNoticesResult, inboxNoticeActParams, inboxNoticeActResult, inboxNoticeWriteParams, inboxNoticeWriteResult, inboxNoticeReplyParams, inboxNoticeReplyResult, inboxNoticeUseParams, inboxNoticeUseResult, inboxAdoptManyParams, inboxAdoptManyResult, inboxUntrackManyParams, inboxUntrackManyResult } from './inbox.js';
 import { noticeBoardSchema, noticeEndParams, noticeEndResult, noticePostParams, noticePostResult, noticeReadParams } from './notices.js';
 import { restartReleaseParams, restartReleaseResult, servicesFindParams, servicesFindResult, sessionsPlaceOfParams, sessionsPlaceOfResult, tasksReportParams, tasksReportResult } from './services.js';
 import { servicesCallParams, servicesCallResult } from './service-calls.js';
@@ -224,7 +224,7 @@ export const CAPABILITIES = {
     'services:call': 'Ask Kehikot to have another module do something it offers, such as starting an agent’s conversation. When you press for it here, Kehikot shows you what it would start, every time.',
     /** 2.110.0: a work queue lets an app restart the host asked it to hold go (`restart.release`). */
     'app:restart': 'Let Kehikot restart, when a restart it asked to have held behind other work may go.',
-    'inbox:person': 'Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer or go to it.',
+    'inbox:person': 'Show your Inbox — what modules need, are doing and have said — and, on your press, mark it seen, dismiss, forget, answer, write to a session or go to it.',
     /**
      * 2.90.0. Asks the host to open THIS module's settings (the ones it declared, `declares.settings`),
      * at one setting when it names one (`settings.open`): only on the person's press in the module's
@@ -437,6 +437,7 @@ export const METHODS = {
     'view.native.open': 'view:native',
     'view.native.place': 'view:native',
     'view.native.close': 'view:native',
+    'inbox.say': 'inbox:person',
 };
 export const METHOD_NAMES = /*#__PURE__*/ Object.keys(METHODS);
 /**
@@ -866,6 +867,7 @@ export const methodParams = {
     'inbox.act': inboxActParams,
     /** 2.79.0. From a page only, on the person's press: answered with `inboxAnswerResult`. */
     'inbox.answer': inboxAnswerParams,
+    'inbox.say': inboxSayParams,
     /** 2.79.0. From a page only, on the person's press (or a host's `next`): answered with `inboxOpenResult`. */
     'inbox.open': inboxOpenParams,
     /** 2.79.0. From a page only, on the person's press: answered with `inboxUseResult`. */
@@ -1176,6 +1178,7 @@ export const methodResults = {
     'inbox.log': inboxLogResult,
     'inbox.act': inboxActResult,
     'inbox.answer': inboxAnswerResult,
+    'inbox.say': inboxSayResult,
     'inbox.open': inboxOpenResult,
     'inbox.use': inboxUseResult,
     'inbox.adoption': inboxAdoptionResult,
