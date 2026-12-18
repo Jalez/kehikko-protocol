@@ -3,10 +3,11 @@
  * consumer installs it (the package and no dependencies of its own), so the module's React is its own.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
+import { checkWholeModule } from '../../src/check/module.ts'
 import { checkModuleServing } from '../../src/check/serving.ts'
 import { create } from '../../src/create/index.ts'
 import { defineSteps } from '../../src/testing/gherkin.ts'
@@ -54,6 +55,20 @@ export const createSteps = defineSteps<World>((define) => {
   define('it typechecks', (world) => {
     const done = spawnSync('bun', ['run', 'typecheck'], { cwd: made(world).dir, encoding: 'utf8' })
     if (done.status !== 0) throw new Error(`its typecheck failed:\n${`${done.stdout}${done.stderr}`.slice(-3000)}`)
+  })
+  define('its manifest declares help that does not parse', (world) => {
+    const file = join(made(world).dir, 'manifest.ts')
+    const text = readFileSync(file, 'utf8')
+    if (!text.includes('  kind: MANIFEST_KIND,')) throw new Error('the made manifest.ts has no `kind: MANIFEST_KIND,` line to add help after')
+    writeFileSync(file, text.replace('  kind: MANIFEST_KIND,', "  kind: MANIFEST_KIND,\n  help: { summary: '' },"))
+  })
+  define('kehikot-check-module passes it', async (world) => {
+    const check = await checkWholeModule(made(world).dir)
+    if (check.failures.length) throw new Error(`kehikot-check-module: ${check.failures.map((one) => `${one.part}: ${one.said}`).join('; ')}`)
+  })
+  define('kehikot-check-module fails it, saying {string}', async (world, said) => {
+    const check = await checkWholeModule(made(world).dir)
+    if (!check.failures.some((one) => one.said.includes(String(said)))) throw new Error(`kehikot-check-module said: ${check.failures.map((one) => one.said).join('; ') || 'nothing wrong'}`)
   })
   define('it takes its port the shared way', (world) => {
     const check = checkModuleServing(made(world).dir)

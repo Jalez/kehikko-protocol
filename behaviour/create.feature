@@ -9,3 +9,12 @@ Feature: A new module starts from the template
     Then no placeholder is left in its files or their names
     And it typechecks
     And it takes its port the shared way
+    And kehikot-check-module passes it
+
+  # A manifest schema drops a field that does not parse rather than refuse the module, so a host runs it without its
+  # help and says nothing. kehikot-check-module reads the manifest the module builds before the schema drops it.
+  Scenario: The module check fails a manifest that drops what it declares
+    Given this package, packed as a consumer installs it
+    And kehikot-create makes the module "dropping"
+    When its manifest declares help that does not parse
+    Then kehikot-check-module fails it, saying "help was dropped"
