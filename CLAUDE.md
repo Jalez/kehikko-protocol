@@ -9,6 +9,8 @@ the source builds), CHANGELOG.md what each version added.
 - What the protocol does is tested by end-to-end scenarios against real modules and the host (and, in an
   agent module, the shared conformance this package ships in `src/testing/`). There are no unit or
   integration tests: new behaviour comes with its scenario.
+- The protocol's own scenarios are `behaviour/*.feature`, played by its own runner (`src/testing/gherkin.ts`)
+  in `behaviour/behaviour.test.ts`: `bun run test`, run by CI on the committed tree before the build.
 - There is no `test/` here. `src/testing/` is shipped library code that modules' tests import, and
   `bin/check-*.ts` with `src/check/` are the check scripts; `template/` makes a module with no unit tests.
 

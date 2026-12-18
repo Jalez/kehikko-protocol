@@ -143,6 +143,7 @@
   "scripts": {
     "build": "bun dev/version.ts && tsc && bun dev/pure.ts",
     "typecheck": "tsc --noEmit",
+    "test": "bun test behaviour/",
     "prepublishOnly": "bun run build",
     "create": "bun run bin/create.ts",
     "check:parts": "bun run bin/check-parts.ts",
