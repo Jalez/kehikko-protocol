@@ -1,49 +1,18 @@
 /**
  * The protocol's own scenarios (`behaviour/*.feature`), played by its own Gherkin runner (`src/testing/gherkin.ts`).
- * Run on the committed tree, before the build writes anything: `bun run test`.
+ * Run on the committed tree, before the build writes anything: `bun run test`. The steps are in `behaviour/steps/`.
  */
 import { describe, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { runFeatures, type GherkinWorld, type StepDefinition } from '../src/testing/gherkin.ts'
+import { runFeatures } from '../src/testing/gherkin.ts'
+import { createSteps } from './steps/create.ts'
+import { releasedSteps } from './steps/released.ts'
+import { versionSteps } from './steps/version.ts'
+import type { World } from './world.ts'
 
 const ROOT = join(import.meta.dir, '..')
-
-/** The package's two public entries, `.` and `./serve`, from the source or from the committed build. */
-const ENTRIES = {
-  source: ['src/index.ts', 'src/serve/index.ts'],
-  build: ['dist/index.js', 'dist/serve/index.js'],
-} as const
-
-interface World extends GherkinWorld {
-  version: string
-  said: { PACKAGE_VERSION: string; protocol: string } | null
-}
-
-const steps: StepDefinition<World>[] = [
-  {
-    pattern: "the package's {word}, as a consumer imports it",
-    run: async (world, copy) => {
-      const paths = ENTRIES[copy as keyof typeof ENTRIES]
-      if (!paths) throw new Error(`no copy of the package called ${copy}`)
-      const [main, serve] = await Promise.all(paths.map((path) => import(join(ROOT, path))))
-      world.said = { PACKAGE_VERSION: main.PACKAGE_VERSION, protocol: serve.establishBuild({ version: '1.0.0', commit: null }).protocol }
-    },
-  },
-  {
-    pattern: "its PACKAGE_VERSION is package.json's version",
-    run: (world) => same('PACKAGE_VERSION', world.said?.PACKAGE_VERSION, world.version),
-  },
-  {
-    pattern: "a module's build stamp names package.json's version as its protocol",
-    run: (world) => same("the build stamp's protocol", world.said?.protocol, world.version),
-  },
-]
-
-function same(what: string, said: string | undefined, version: string): void {
-  if (said !== version) throw new Error(`${what} is ${said}, package.json's version is ${version}`)
-}
 
 const features = readdirSync(import.meta.dir)
   .filter((name) => name.endsWith('.feature'))
@@ -51,11 +20,24 @@ const features = readdirSync(import.meta.dir)
 
 runFeatures<World>({
   features,
-  steps,
+  steps: [...versionSteps, ...releasedSteps, ...createSteps],
   runner: { describe, test },
-  world: async () => ({
-    version: JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
-    said: null,
-    end: async () => {},
-  }),
+  /* Making a module installs a real dependency tree. */
+  timeout: 300_000,
+  world: async () => {
+    const world: World = {
+      version: JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
+      said: null,
+      released: null,
+      read: [],
+      made: null,
+      scratch: [],
+      restore: [],
+      end: async () => {
+        for (const undo of world.restore.splice(0)) undo()
+        for (const dir of world.scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
+      },
+    }
+    return world
+  },
 })

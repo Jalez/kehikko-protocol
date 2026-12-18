@@ -32,7 +32,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Every tag: the scenarios load released copies of this package from theirs (behaviour/released.feature), and
+      # dev/version.ts --check reads PROTOCOL at the newest one.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Semver: a version bump's CHANGELOG entry starts with
       # `Kind: breaking | feature | fix`, and the version is the one that kind
@@ -55,9 +59,16 @@ jobs:
         run: bun run test
 
       # A host says PACKAGE_VERSION as its module protocol. Checked before the build, which would
-      # write it in and hide a commit that left it behind (dev/version.ts).
-      - name: PACKAGE_VERSION is package.json's version
+      # write it in and hide a commit that left it behind (dev/version.ts). And PROTOCOL, the number a module and a
+      # host refuse each other over, moves only in a breaking release.
+      - name: PACKAGE_VERSION is package.json's version, and PROTOCOL moves only when breaking
         run: bun dev/version.ts --check
+
+      # The build and consistency guards (dev/guards.ts): the frozen answers list, the released manifests, the
+      # methods doc, the SINCE tables against each other and the CHANGELOG, zod's one door, the pure marks, whole
+      # class names and the constants. Each says what is wrong and which deleted test it took over from.
+      - name: The guards
+        run: bun dev/guards.ts
 
       - name: Build
         run: bun run build

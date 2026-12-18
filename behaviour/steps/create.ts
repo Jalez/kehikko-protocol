@@ -1,0 +1,62 @@
+/**
+ * A new module starts from the template (`create.feature`): `kehikot-create` against this package packed as a
+ * consumer installs it (the package and no dependencies of its own), so the module's React is its own.
+ */
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+
+import { checkModuleServing } from '../../src/check/serving.ts'
+import { create } from '../../src/create/index.ts'
+import { defineSteps } from '../../src/testing/gherkin.ts'
+import type { World } from '../world.ts'
+
+const ROOT = join(import.meta.dir, '..', '..')
+
+function filesUnder(dir: string, from = dir): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    if (name === 'node_modules' || name === '.git') return []
+    const path = join(dir, name)
+    return statSync(path).isDirectory() ? filesUnder(path, from) : [relative(from, path)]
+  })
+}
+
+const made = (world: World) => {
+  if (!world.made) throw new Error('no module was made')
+  return world.made
+}
+
+export const createSteps = defineSteps<World>((define) => {
+  define('this package, packed as a consumer installs it', (world) => {
+    const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'kehikot-create-')))
+    world.scratch.push(scratch)
+    /* A scratch registry, so the new module's name and port are judged against nothing on this machine. */
+    const before = process.env.KEHIKOT_MODULES_DIR
+    process.env.KEHIKOT_MODULES_DIR = join(scratch, 'registry')
+    world.restore.push(() => (before === undefined ? delete process.env.KEHIKOT_MODULES_DIR : (process.env.KEHIKOT_MODULES_DIR = before)))
+    const packed = spawnSync('bun', ['pm', 'pack', '--destination', scratch, '--quiet'], { cwd: ROOT, encoding: 'utf8' })
+    const tarball = packed.stdout.trim().split('\n').pop() ?? ''
+    if (!tarball.endsWith('.tgz')) throw new Error(`bun pm pack made no tarball: ${packed.stderr}`)
+    world.made = { dir: scratch, files: [tarball.startsWith('/') ? tarball : join(scratch, tarball)] }
+  })
+  define('kehikot-create makes the module {string}', (world, name) => {
+    const { dir, files } = made(world)
+    /* `create` installs the module and runs its typecheck; either failing throws with its output. */
+    const module = create({ name: String(name), dir: join(dir, `kehikko-${name}`), protocolSource: `file:${files[0]}` })
+    world.made = { dir: module.dir, files: module.files }
+  })
+  define('no placeholder is left in its files or their names', (world) => {
+    const { dir } = made(world)
+    const left = filesUnder(dir).filter((file) => file.includes('__MODULE_') || readFileSync(join(dir, file), 'utf8').includes('__MODULE_'))
+    if (left.length) throw new Error(`placeholders left in ${left.join(', ')}`)
+  })
+  define('it typechecks', (world) => {
+    const done = spawnSync('bun', ['run', 'typecheck'], { cwd: made(world).dir, encoding: 'utf8' })
+    if (done.status !== 0) throw new Error(`its typecheck failed:\n${`${done.stdout}${done.stderr}`.slice(-3000)}`)
+  })
+  define('it takes its port the shared way', (world) => {
+    const check = checkModuleServing(made(world).dir)
+    if (check.failures.length) throw new Error(`kehikot-check-serving: ${check.failures.join('; ')}`)
+  })
+})

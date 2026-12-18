@@ -1,6 +1,25 @@
 import { PROTOCOL_VERSION } from './ids.js'
 import { METHODS, type Capability, type Method } from './methods.js'
 import type { ServerMethod } from './server-ask.js'
+import type { ActivityItem } from './activity.js'
+import type { PlaceDoors, RecordedPlaceResult } from './door.js'
+import type { InboxItem, InboxLogRow, InboxNextKey } from './inbox.js'
+import type { Manifest } from './manifest.js'
+import type { HostChanges, SessionModule } from './notes.js'
+import type { SessionFacts } from './notices.js'
+import type { Decision, Proposal } from './proposals/core.js'
+import type { FilingBy, fileProposal } from './proposals/site.js'
+import type { TrackerActivity, TrackerComment, TrackerDetailFacts, TrackerRow } from './tracker.js'
+
+/**
+ * A field table names only fields there are: each `*_FIELD_SINCE` below `satisfies` this over the shapes it dates, so a
+ * name that is no field (a typo, a field renamed or moved) fails the typecheck. Every member of a union counts.
+ */
+type FieldsOf<T> = Partial<Record<T extends unknown ? keyof T : never, string>>
+/** What `PROPOSAL_FIELD_SINCE` dates: a proposal, what a filer says of its filing, a decision, and the answer to a filing. */
+type ProposalPieces = Proposal | FilingBy | Decision | Extract<ReturnType<typeof fileProposal>, { ok: true }>
+/** What `SESSION_FIELD_SINCE` dates: the host's answer to `/host/place`, the manifest lines it is told from, the place a module records, and the facts it says. */
+type SessionPieces = PlaceDoors | Manifest | HostChanges | SessionModule | RecordedPlaceResult | NonNullable<RecordedPlaceResult['place']> | SessionFacts
 
 /**
  * Which version of this package each piece of the protocol arrived in (2.22.0): every method, every
@@ -241,7 +260,7 @@ export const TRACKER_FIELD_SINCE = {
   contributedBy: '2.26.0',
   pipelineUrl: '2.34.0',
   pipelineAt: '2.34.0',
-} as const
+} as const satisfies FieldsOf<TrackerRow>
 export type TrackerField = keyof typeof TRACKER_FIELD_SINCE
 
 /**
@@ -259,7 +278,7 @@ export const TRACKER_DETAIL_FIELD_SINCE = {
   commits: '2.187.0',
   commitsClipped: '2.187.0',
   commitCount: '2.187.0',
-} as const
+} as const satisfies FieldsOf<TrackerDetailFacts>
 export type TrackerDetailField = keyof typeof TRACKER_DETAIL_FIELD_SINCE
 
 /**
@@ -269,7 +288,7 @@ export type TrackerDetailField = keyof typeof TRACKER_DETAIL_FIELD_SINCE
  */
 export const TRACKER_COMMENT_FIELD_SINCE = {
   bot: '2.109.0',
-} as const
+} as const satisfies FieldsOf<TrackerComment>
 export type TrackerCommentField = keyof typeof TRACKER_COMMENT_FIELD_SINCE
 
 /**
@@ -280,7 +299,7 @@ export type TrackerCommentField = keyof typeof TRACKER_COMMENT_FIELD_SINCE
  */
 export const TRACKER_ACTIVITY_FIELD_SINCE = {
   bot: '2.111.0',
-} as const
+} as const satisfies FieldsOf<TrackerActivity>
 export type TrackerActivityField = keyof typeof TRACKER_ACTIVITY_FIELD_SINCE
 
 /**
@@ -297,7 +316,7 @@ export const PROPOSAL_FIELD_SINCE = {
   seen: '2.115.0',
   revised: '2.115.0',
   beside: '2.115.2',
-} as const
+} as const satisfies FieldsOf<ProposalPieces>
 export type ProposalField = keyof typeof PROPOSAL_FIELD_SINCE
 
 /**
@@ -316,7 +335,7 @@ export const INBOX_ITEM_FIELD_SINCE = {
   quiet: '2.113.0',
   notice: '2.114.0',
   asks: '2.120.0',
-} as const
+} as const satisfies FieldsOf<InboxItem>
 export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE
 
 /**
@@ -327,7 +346,7 @@ export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE
 export const INBOX_LOG_ROW_FIELD_SINCE = {
   place: '2.113.0',
   icon: '2.113.0',
-} as const
+} as const satisfies FieldsOf<InboxLogRow>
 export type InboxLogRowField = keyof typeof INBOX_LOG_ROW_FIELD_SINCE
 
 /**
@@ -337,7 +356,7 @@ export type InboxLogRowField = keyof typeof INBOX_LOG_ROW_FIELD_SINCE
  */
 export const INBOX_NEXT_FIELD_SINCE = {
   project: '2.112.0',
-} as const
+} as const satisfies FieldsOf<InboxNextKey>
 export type InboxNextField = keyof typeof INBOX_NEXT_FIELD_SINCE
 
 /**
@@ -356,7 +375,7 @@ export const ACTIVITY_FIELD_SINCE = {
   projectId: '2.1.0',
   event: '2.31.0',
   session: '2.120.0',
-} as const
+} as const satisfies FieldsOf<ActivityItem>
 export type ActivityField = keyof typeof ACTIVITY_FIELD_SINCE
 
 /**
@@ -390,7 +409,7 @@ export const SESSION_FIELD_SINCE = {
   /** What a conversation waits for the person for, in its `facts` (2.117.0). */
   waits: '2.117.0',
   closed: '2.114.0',
-} as const
+} as const satisfies FieldsOf<SessionPieces>
 export type SessionField = keyof typeof SESSION_FIELD_SINCE
 
 /**
