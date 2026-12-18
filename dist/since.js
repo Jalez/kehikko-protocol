@@ -302,6 +302,7 @@ export const INBOX_ITEM_FIELD_SINCE = {
     quiet: '2.113.0',
     notice: '2.114.0',
     asks: '2.120.0',
+    writeTo: '2.209.0',
 };
 /**
  * The fields of a row of the Inbox's Earlier (`inboxLogRowSchema`) added after `inbox.log` first had a

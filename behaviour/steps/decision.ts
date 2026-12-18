@@ -1,6 +1,6 @@
 import { expect } from 'bun:test'
 import {
-  activityQuestionSchema, methodParams, inboxItemSchema, readTellFinished, turnEnd, turnQuestion,
+  activityQuestionSchema, methodParams, inboxReadResult, inboxItemSchema, readTellFinished, turnEnd, turnQuestion,
 } from '../../src/index.ts'
 import { defineSteps } from '../../src/testing/gherkin.ts'
 import type { World } from '../world.ts'
@@ -19,6 +19,23 @@ export const decisionSteps = defineSteps<World>((define) => {
       module: to.module, id: to.session, by: 'Agent', state: end.state, label: end.label, entered: 1,
       asks: { text: question.text, choices: question.choices, answerHere: true },
     })
+  })
+  define('the person can write separately to each addressable conversation', (world) => {
+    const item = world.decision!
+    const asks = { ...item.asks!, thread: 'opaque-group' }
+    const first = { module: 'example.relayed', session: 'first' }
+    const second = { module: item.module, session: 'second' }
+    const { items } = inboxReadResult.parse({ rev: 1, items: [
+      { ...item, asks, writeTo: first },
+      { ...item, id: 'two', asks: undefined, writeTo: second },
+      { ...item, id: 'three', asks },
+      { ...item, id: 'four', asks, writeTo: { ...first, session: '' } },
+    ] })
+    expect(items.map(row => row.asks?.thread)).toEqual(['opaque-group', undefined, 'opaque-group', 'opaque-group'])
+    const destinations = items.flatMap(row => row.writeTo
+      ? [methodParams['inbox.say'].parse({ to: row.writeTo, body: 'A separate message' }).to]
+      : [])
+    expect(destinations).toEqual([first, second])
   })
   define('the person can answer with {word} or {word}', (world, first, second) => {
     const item = world.decision!

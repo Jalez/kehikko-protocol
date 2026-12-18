@@ -161,6 +161,9 @@ export const inboxPlaceSchema = /*#__PURE__*/ z.object({
  *   `inbox.open`, which goes there with a Go back mark and closes the offer. Absent: an ordinary item.
  */
 export const inboxItemSchema = /*#__PURE__*/ z.object({
+    /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
+     * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
+    writeTo: /*#__PURE__*/ agentSessionRefSchema.optional().catch(undefined),
     module: inboxModule,
     id: inboxId,
     by: /*#__PURE__*/ z.string().max(LIMITS.TITLE),

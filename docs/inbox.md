@@ -7,6 +7,27 @@ page may draw it instead, and act on it for the person, under the capability `in
 The record stays the host's. Modules keep reporting into it as before; agents read it with the
 host's own tools. What moves is the display.
 
+## Write to a conversation (2.209.0)
+
+On `inbox.read`, the host may give an `inbox:person` page an item's `writeTo`, an
+`AgentSessionRef` containing only `{ module, session }`. For a question, use a trusted
+`question.to` under the [activity rules](activity.md). Only a relay with
+`messages:as-person` may report another module's destination. For ordinary activity,
+use the known reporter and `reportedSession`. Resolve migrations through the host's
+own records. Verify that the resulting conversation is listed and addressable in
+the item's project. Omit the field for unknown or ambiguous targets.
+Never include a place token. The address identifies a recipient and grants no authority.
+
+On the person's press, pass `writeTo` unchanged as `inbox.say.to` with their message
+and, for an item in `elsewhere`, that project's id as `project`. The host checks the
+destination again on send. Offer a separate message per distinct project, module and
+session, even when there is no question. Sending neither answers nor dismisses an item.
+Use `inbox.answer` for a question.
+
+Older pages ignore the field. If it is absent (including on older hosts) or malformed,
+omit the write action. Never infer an address from an item id or from `asks.thread`.
+Compare thread keys only for grouping. Never parse or display them.
+
 ## The methods
 
 All of them are page methods: asked through the frame (`ask`), answered by the host's page.

@@ -184,6 +184,9 @@ export type InboxPlace = z.infer<typeof inboxPlaceSchema>
  *   `inbox.open`, which goes there with a Go back mark and closes the offer. Absent: an ordinary item.
  */
 export const inboxItemSchema = z.object({
+  /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
+   * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
+  writeTo: agentSessionRefSchema.optional().catch(undefined),
   module: inboxModule,
   id: inboxId,
   by: z.string().max(LIMITS.TITLE),

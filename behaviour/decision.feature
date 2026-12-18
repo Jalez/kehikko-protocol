@@ -14,3 +14,7 @@ Feature: A decision travels from the agent to the Inbox and back
     Given a question reaches the Inbox
     Then the question offers only a text field
     And the person can reply in their own words
+
+  Scenario: Writing separately from a question
+    Given a decision reaches the Inbox
+    Then the person can write separately to each addressable conversation
