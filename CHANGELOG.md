@@ -21,7 +21,8 @@ Kind: feature
   holds the binding (a sentence with no definition or several, a definition no sentence uses), and, when asked, the
   use cases (`useCases`), held-back scenarios on main (`main`) and other worlds (`worlds`). Moved from the agent kit
   (0.27.0), which re-exports it, so the host and modules that are not agents run the same dialect. Node-free and
-  imports nothing.
+  imports nothing. Each test is told what it plays (`ScenarioAbout`: file, world, tags), so a runner can gate or
+  time one world apart.
 
 ## 2.197.0 — 2026-12-18
 
