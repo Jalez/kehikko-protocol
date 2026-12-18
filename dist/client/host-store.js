@@ -378,12 +378,12 @@ export function hostStore(id, events = {}, options = {}) {
                         change({ covered });
                     events.onCovered?.(covered);
                 },
-                onVisible: (visible) => {
+                onVisible: (visible, pass) => {
                     if (stopped)
                         return;
                     if (visible !== standing.visible)
                         change({ visible });
-                    events.onVisible?.(visible);
+                    events.onVisible?.(visible, pass);
                 },
                 onInbox: (signal) => {
                     if (!stopped)

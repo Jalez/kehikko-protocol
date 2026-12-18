@@ -499,11 +499,18 @@ export const coveredSchema = /*#__PURE__*/ z.object({
  * from what is on screen must not count it then, and may count what is in front of the person when
  * it is shown. A host before 2.45.0 sends nothing (the page is to be taken as shown); a module before
  * it drops the message unread (`HOST_MESSAGES`).
+ *
+ * 2.199.0. `pass`: with `visible: true` only, a one-time pass proving that the PERSON showed the page (`press-pass.ts`,
+ * minted for the item `SHOWN_ITEM`), so what the module starts because it was shown can be counted as theirs by a third
+ * party that asks the host (a work queue's lease). One per showing; never minted for an agent, whose acts never reach
+ * the route that mints. Absent from a host before 2.199.0, and on `visible: false`. Dropped, not fatal, when it does not
+ * read.
  */
 export const visibleSchema = /*#__PURE__*/ z.object({
     type: /*#__PURE__*/ messageType(MESSAGE.VISIBLE),
     protocol: /*#__PURE__*/ z.number().int().min(1),
     visible: /*#__PURE__*/ z.boolean(),
+    pass: /*#__PURE__*/ z.string().regex(PRESS_PASS).optional().catch(undefined),
 });
 /**
  * Host → module (2.79.0). The person's Inbox: `changed` (read it again with `inbox.read`; `rev` is the

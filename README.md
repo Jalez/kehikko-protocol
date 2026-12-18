@@ -229,6 +229,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.199.0 | 2026-12-18 | Additive, no method. `kehikot.visible` with `visible: true` may carry a one-time `pass` minted for `SHOWN_ITEM`: proof the person showed the page, checked at `PRESS_PASS_PATH`; `onVisible(visible, pass?)` |
 | 2.197.0 | 2026-12-18 | Additive, no method. A header `run` may carry a `signal` `{ words, short }` (`HEADER_SIGNAL`, `HEADER_SIGNAL_SHORT`, `signalRun`): text a host draws in the header row at every width and folded, one per header; icon `activity`. |
 | 2.196.0 | 2026-12-17 | Additive, no method. Before a host loads a page again by itself it asks whether that loses anything: `kehikot.unsaved` / `kehikot.unsaved.result` (`unsavedSchema`, `unsavedResultSchema`), answered with `onUnsaved` (`connect`, `hostStore`, `useHost`); no answer is never "nothing" |
 | 2.195.0 | 2026-12-17 | Additive, no method. A module that holds live sessions answers `GET /api/kehikot/held` (`HELD_PATH`, `heldSchema`, `heldIn`): how many a restart would end now and how many are busy, by one rule (`heldOf`), so a host updates it when none is. |

@@ -250,8 +250,12 @@ export interface HostEvents {
    * arriving back — and once after every greeting. A hidden page is not being looked at: do not count
    * anything as seen by the person while it is, and count what is in front of them when it is shown.
    * A host before 2.45.0 never calls it. `hostStore` and `useHost` also keep it as `visible`.
+   *
+   * 2.199.0. `pass`, with `true` from a host that mints one: proof that the person showed the page, one-time, for
+   * whoever must believe that something started because they showed it was theirs (`PRESS_PASS_PATH`, item
+   * `SHOWN_ITEM`). Hand it on; never keep it.
    */
-  onVisible?: (visible: boolean) => void
+  onVisible?: (visible: boolean, pass?: string) => void
   /**
    * 2.79.0. The person's Inbox, for a module whose manifest declares `inbox:person`: `changed` — read
    * it again (`inbox.read`); `next` — the person pressed the host's shortcut for the next thing that
@@ -968,7 +972,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
     }
 
     if (message.type === MESSAGE.VISIBLE) {
-      events.onVisible?.(message.visible)
+      events.onVisible?.(message.visible, message.visible ? message.pass : undefined)
       return
     }
 
