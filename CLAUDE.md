@@ -11,6 +11,10 @@ the source builds), CHANGELOG.md what each version added.
   integration tests: new behaviour comes with its scenario.
 - The protocol's own scenarios are `behaviour/*.feature`, played by its own runner (`src/testing/gherkin.ts`)
   in `behaviour/behaviour.test.ts`: `bun run test`, run by CI on the committed tree before the build.
+- What keeps the build and the tables honest is not behaviour: `dev/guards.ts` (each guard in `dev/guards/`, naming
+  the deleted test it took over from) and `bun dev/version.ts --check`, both run by CI before the build. A new table,
+  limit or frozen list gets its guard there, never a unit test. `*_FIELD_SINCE` tables `satisfies` the shapes they
+  date, so the typecheck holds their field names.
 - There is no `test/` here. `src/testing/` is shipped library code that modules' tests import, and
   `bin/check-*.ts` with `src/check/` are the check scripts; `template/` makes a module with no unit tests.
 

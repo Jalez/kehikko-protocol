@@ -1272,12 +1272,12 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                 label: string;
             }[] | undefined;
         }[] | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
             skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: string[] | undefined;
     }, {
         provides?: unknown;
@@ -1293,8 +1293,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         protocol?: string | undefined;
         prompt?: boolean | undefined;
         storage?: boolean | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: unknown;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: unknown;
     }>>;
     /**
@@ -1350,12 +1350,12 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                 label: string;
             }[] | undefined;
         }[] | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
             skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: string[] | undefined;
     };
     reacts: string[];
@@ -1430,8 +1430,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         allowPaths?: string[] | undefined;
     }[] | undefined;
     shows?: string[] | undefined;
-    agentSays?: string | undefined;
-    absentSays?: string | undefined;
     health?: string | undefined;
     partless?: string | undefined;
     events?: {
@@ -1441,6 +1439,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         sound?: string | undefined;
     }[] | undefined;
     reveal?: "push" | "over" | undefined;
+    agentSays?: string | undefined;
+    absentSays?: string | undefined;
     intro?: {
         slides: {
             title: string;
@@ -1546,8 +1546,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         protocol?: string | undefined;
         prompt?: boolean | undefined;
         storage?: boolean | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: unknown;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: unknown;
     } | undefined;
     reacts?: string[] | undefined;
@@ -1571,8 +1571,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     version?: string | undefined;
     guards?: unknown;
     shows?: unknown;
-    agentSays?: unknown;
-    absentSays?: unknown;
     dataVersion?: number | undefined;
     tags?: string[] | undefined;
     guidance?: string | undefined;
@@ -1584,6 +1582,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     partless?: string | undefined;
     events?: unknown;
     reveal?: unknown;
+    agentSays?: unknown;
+    absentSays?: unknown;
     intro?: unknown;
 }>, {
     name: string;
@@ -1615,12 +1615,12 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
                 label: string;
             }[] | undefined;
         }[] | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: {
             loadsSkills: boolean;
             skillPrefix?: "/" | "$" | undefined;
             installsSkills?: boolean | undefined;
         } | undefined;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: string[] | undefined;
     };
     reacts: string[];
@@ -1695,8 +1695,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         allowPaths?: string[] | undefined;
     }[] | undefined;
     shows?: string[] | undefined;
-    agentSays?: string | undefined;
-    absentSays?: string | undefined;
     health?: string | undefined;
     partless?: string | undefined;
     events?: {
@@ -1706,6 +1704,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         sound?: string | undefined;
     }[] | undefined;
     reveal?: "push" | "over" | undefined;
+    agentSays?: string | undefined;
+    absentSays?: string | undefined;
     intro?: {
         slides: {
             title: string;
@@ -1811,8 +1811,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
         protocol?: string | undefined;
         prompt?: boolean | undefined;
         storage?: boolean | undefined;
-        scopes?: ("epic" | "project")[] | undefined;
         agentSessions?: unknown;
+        scopes?: ("epic" | "project")[] | undefined;
         navigates?: unknown;
     } | undefined;
     reacts?: string[] | undefined;
@@ -1836,8 +1836,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     version?: string | undefined;
     guards?: unknown;
     shows?: unknown;
-    agentSays?: unknown;
-    absentSays?: unknown;
     dataVersion?: number | undefined;
     tags?: string[] | undefined;
     guidance?: string | undefined;
@@ -1849,6 +1847,8 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     partless?: string | undefined;
     events?: unknown;
     reveal?: unknown;
+    agentSays?: unknown;
+    absentSays?: unknown;
     intro?: unknown;
 }>;
 export type Manifest = z.infer<typeof manifestSchema>;
