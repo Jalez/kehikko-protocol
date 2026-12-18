@@ -1,91 +1,36 @@
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server } from 'node:http'
-import { tmpdir } from 'node:os'
-import { basename, delimiter, dirname, join } from 'node:path'
 
-import { NOT_PLACED_HEAD, MESSAGE_TOOL_NAMES, PLACE_TOKEN_ARG, placeTokenIn } from '../agent-messages.js'
 import { RECORDED_PLACE_PATH, placeIssueSchema } from '../door.js'
 import { PROTOCOL } from '../constants.js'
 import type { Landed, Opened } from '../messages.js'
 import { MESSAGE } from '../constants.js'
-import { METHODS } from '../methods.js'
 import { SERVER_ASK_PATH } from '../server-ask.js'
 import {
-  AGENT_DELIVERY,
   AGENT_TASKS,
-  AGENT_TASK_ANSWER_MS,
   HOST_CALLER,
   HOST_PASS_PATH,
   SERVICE_CALLER_HEADER,
   SERVICE_PASS_HEADER,
-  agentDeliverResult,
   agentTaskStartResult,
   agentTaskStopResult,
   agentTaskView,
   serviceDescriptor,
   tasksStop,
-  taskStepSchema,
   tasksReportParams,
-  tasksTake,
-  type TaskStep,
 } from '../services.js'
-import { TELL_FINISHED_TOOL } from '../turns.js'
-import { freshPlaceToken } from '../serve/adopt.js'
 import { HOST_ENV } from '../serve/host-door.js'
 import { forgetMessageHosts } from '../serve/messages.js'
 
 /**
- * 2.96.0. The conformance check every agent module runs in its own test suite, with one file:
+ * 2.96.0. What the agent-module conformance needs of a module (`AgentConformanceOptions`), the stand-in host every
+ * scenario of it stands up (`fakeHost`), and the agent-tasks view and stop contracts.
  *
- *     import { expectAgentConformance } from 'kehikot-module-protocol/testing'
- *     test('meets the agent-module conformance', async () => {
- *       await expectAgentConformance({ manifest: MANIFEST, door: answer, project, adopt, launched })
- *     })
- *
- * It stands up a host of its own on a loopback port (`fakeHost`) and points `KEHIKOT_ORIGINS` at it
- * for the run, then holds the module to what every agent module owes, whatever program it runs:
- *
- * 1. A module that messages (`agents:message` in `declares.uses`) provides `agent.delivery`, and its
- *    descriptor parses; the `deliver` route answers a knock with `agentDeliverResult`.
- * 2. Its door lists `send_message` and `read_messages` to a caller with NO place token, and every tool
- *    its manifest names: never a tool listed only for a launched conversation.
- * 3. A message tool called with no key answers in words why and what to do (`NOT_PLACED_HEAD`).
- * 4. A conversation it did not launch, placed the way a person places one (`adopt`), is given its key
- *    in words (`placeTokenLine`), the key is issued to the host for this module, and messaging works
- *    with it as `placeToken`.
- * 5. A made-up key, and the conversation's own id given as a key, are refused.
- * 6. With `launched`: a conversation it launched messages with the token on its door's URL, as before.
- * 7. (2.99.0) Its `tell_finished` takes `placeToken`, and an adopted conversation can tell with its key.
- * 8. (2.99.0) A module providing `agent.tasks` is given `tasks` (a check:agent failure otherwise):
- *    - `start` refuses a caller the host did not vouch for;
- *    - with a program that takes 20 s to boot, `start` ANSWERS within `AGENT_TASK_ANSWER_MS`, accepting
- *      (`started`, a session, `pending: true`);
- *    - with a program that fails, the failure reaches the host as `tasks.report` `failed`, with why;
- *    - with a program that boots, `tasks.report` `started` names the conversation.
- *    - (2.117.0) with `tasks.step`: a start that names a step is taken, one whose step cannot be read is taken
- *      as one that names none, and a report says no other step than the start did;
- *    - (2.117.0) with `tasks.folder`, which a module whose `takes` says `folder` is given and no other: the
- *      program runs in the folder, with git kept in it, and again when the conversation is resumed, for a
- *      worktree inside the project and for one beside it; a folder that is none
- *      (`taskFolder`) declines the start in words and one that is gone refuses the resume in words, and in
- *      neither does the program run anywhere at all.
- *    - (2.126.0) with `tasks.prepare`, which a module whose `takes` says `prepare` (and says `reads`) is given and no
- *      other: `prepare` that is not exactly `true` declines and runs nothing; an ordinary start's run is not held to
- *      reading and a start with `prepare: true` is, and so is its resume.
- * 9. (2.99.0) Every question its server asked the host is under a capability its manifest declares
- *    (`declares.uses`): a module calling a method it did not declare is not answered by a real host.
- * 10. (2.103.0) With `idle`: an idle module makes no `messages.read` ask on a clock. The module is brought
- *    to its normal running state with one own, idle session and no message, and the stand-in host is
- *    watched for `IDLE_WINDOW_MS` (longer than two of its looks), once the first looks have passed (an ask
- *    for each session when it is first listed is steady state, 2.103.1): the host is asked nothing more. The host knocks when a message arrives
- *    (`agent.delivery`), so nothing else needs asking. It was 12 asks a minute per session.
- *    (2.181.2) Only an ask about a session it had already asked about counts (`clockAsks`): a first look that
- *    lands in the window, as on a loaded machine, is steady state.
- *
- * The stand-in host is the only host the module can reach for the run: `KEHIKOT_HOST`,
- * `KEHIKOT_ORIGINS` and `KEHIKOT_ORIGIN` all name it, and are put back after. Node-only. It writes
- * nothing but what the module's own `adopt` and `start` write.
+ * What an agent module promises is `testing/agent-conformance.feature` (2.200.0), driven scenario by scenario by
+ * `agentConformanceSteps` (2.201.0, `agent-conformance-steps.ts`) on a bench of its own (`agent-bench.ts`), each Then
+ * one check of `agent-checks.ts`. A module runs the feature from its `behaviour/features.test.ts`. The stand-in host
+ * is the only host the module can reach while a scenario lasts: `KEHIKOT_HOST`, `KEHIKOT_ORIGINS` and
+ * `KEHIKOT_ORIGIN` all name it, and are put back after. Node-only.
  */
 
 /** One call on the module's doors, as the modules' `answer(method, path, query, body, ticket)` takes it. */
@@ -128,7 +73,7 @@ export interface AgentTasksConformance {
    * returned function puts things back and ends whatever the stand-in left running.
    */
   program(behaviour: StandInProgram): Promise<() => Promise<void> | void>
-  /** 2.117.0. Hold it to a start that names a step (`agentTaskStartParams.step`). */
+  /** 2.117.0. Held a module to a start that names a step. 2.201.0: every module providing `agent.tasks` is; ignored. */
   step?: true
   /** 2.117.0. For a module whose `takes` says `folder`: hold it to that. */
   folder?: AgentFolderConformance
@@ -325,130 +270,6 @@ export async function fakeHost(door: AgentDoor): Promise<FakeHost> {
 
 const OPEN = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS' }
 
-interface ToolText {
-  text: string
-  isError: boolean
-}
-
-async function rpc(door: AgentDoor, token: string | null, method: string, params: Record<string, unknown> = {}): Promise<unknown> {
-  const query = new URLSearchParams(token ? { 'kehikot-place': token } : {})
-  const said = await door('POST', '/mcp', query, { jsonrpc: '2.0', id: 1, method, params })
-  return (said?.body as { result?: unknown } | undefined)?.result
-}
-
-async function listed(door: AgentDoor, token: string | null): Promise<{ name: string; inputSchema?: { properties?: Record<string, unknown> } }[]> {
-  const result = (await rpc(door, token, 'tools/list')) as { tools?: unknown } | undefined
-  return Array.isArray(result?.tools) ? (result.tools as { name: string }[]) : []
-}
-
-async function called(door: AgentDoor, token: string | null, name: string, args: Record<string, unknown>): Promise<ToolText> {
-  const result = (await rpc(door, token, 'tools/call', { name, arguments: args })) as { content?: { text?: string }[]; isError?: boolean } | undefined
-  return { text: result?.content?.map((one) => one.text ?? '').join('\n') ?? '', isError: result?.isError === true }
-}
-
-/** The tool names a manifest's `mcp.subjects` names. */
-function declaredTools(mcp: unknown): string[] {
-  const subjects = (mcp as { subjects?: unknown } | undefined)?.subjects
-  if (!Array.isArray(subjects)) return []
-  return subjects.flatMap((one) => ['show', 'release', 'done'].map((role) => (one as Record<string, unknown>)[role]).filter((name): name is string => typeof name === 'string'))
-}
-
-/** Run the conformance check; what failed and what passed, in words. */
-export async function agentConformance(options: AgentConformanceOptions): Promise<AgentConformance> {
-  const { check, result } = recorder()
-  const { manifest, door } = options
-  const messages = (manifest.declares?.uses ?? []).includes('agents:message')
-
-  const host = await fakeHost(door)
-  const had = { origins: process.env.KEHIKOT_ORIGINS, origin: process.env.KEHIKOT_ORIGIN, host: process.env[HOST_ENV] }
-  process.env.KEHIKOT_ORIGINS = host.origin
-  process.env.KEHIKOT_ORIGIN = host.origin
-  /* 2.99.0: the starting host too, so a module asks this one and no other (`askedHosts`). */
-  process.env[HOST_ENV] = host.origin
-  forgetMessageHosts()
-  try {
-    /* 1. The delivery service. */
-    const delivery = messages ? serviceDescriptor(AGENT_DELIVERY, manifest.services?.[AGENT_DELIVERY]) : null
-    if (messages) {
-      check(Boolean(delivery), 'provides agent.delivery', `${manifest.id} messages (agents:message) and its manifest has no agent.delivery service whose descriptor parses (services['agent.delivery']: { name, program, deliver, adopt }).`)
-      if (delivery) {
-        const knocked = await door('POST', delivery.deliver, new URLSearchParams(), { project: options.project }).catch(() => null)
-        check(
-          knocked?.status === 200 && agentDeliverResult.safeParse(knocked.body).success,
-          'answers a delivery knock',
-          `POST ${delivery.deliver} { project } answered ${knocked ? `HTTP ${knocked.status}` : 'nothing'}, not agentDeliverResult (deliveryReply in kehikot-module-protocol/serve answers it).`,
-        )
-      }
-    }
-
-    /* 2. Nothing listed only for a launched conversation. */
-    const bare = await listed(door, null)
-    const names = new Set(bare.map((tool) => tool.name))
-    const owed = [...(messages ? MESSAGE_TOOL_NAMES : []), ...declaredTools(manifest.mcp)]
-    const missing = owed.filter((name) => !names.has(name))
-    check(missing.length === 0, 'lists every tool to a caller with no place token', `tools/list without a token lacks ${missing.join(', ')}. List every tool; one a caller cannot use yet answers why.`)
-    if (!messages) {
-      await tasksChecks(options, host, check)
-      declaredChecks(manifest, host, check)
-      return result
-    }
-    const takesKey = bare.filter((tool) => (MESSAGE_TOOL_NAMES as readonly string[]).includes(tool.name)).every((tool) => tool.inputSchema?.properties?.[PLACE_TOKEN_ARG])
-    check(takesKey, 'message tools take placeToken', `send_message and read_messages must take ${PLACE_TOKEN_ARG} (messageTools / messageToolsFor in the protocol list it).`)
-
-    /* 3. No identity: said in words. */
-    const anonymous = await called(door, null, 'send_message', { body: 'conformance: no key' })
-    check(anonymous.isError && anonymous.text.includes(NOT_PLACED_HEAD), 'refuses an unknown conversation in words', `send_message with no key answered ${JSON.stringify(anonymous.text.slice(0, 160))}; it should say “${NOT_PLACED_HEAD}…” and what to do (answerMessageTool does).`)
-
-    /* 4. A conversation placed afterwards. */
-    const adopted = await options.adopt(host)
-    const key = placeTokenIn(adopted.said)
-    check(Boolean(key), 'gives an adopted conversation its key in words', `the adopt answer has no “Kehikot key for this conversation: …” line (placeTokenLine): ${JSON.stringify(adopted.said.slice(0, 200))}`)
-    if (key) {
-      const issue = host.issued.get(key)
-      check(issue?.module === manifest.id, 'issues the adopted key to the host', `the key was not issued to the host for ${manifest.id} (issuePlaceToken).`)
-      const sentAdopted = await called(door, null, 'send_message', { body: 'conformance: adopted', [PLACE_TOKEN_ARG]: key })
-      check(!sentAdopted.isError, 'an adopted conversation can send', `send_message with its key answered ${JSON.stringify(sentAdopted.text.slice(0, 200))}`)
-      const readAdopted = await called(door, null, 'read_messages', { [PLACE_TOKEN_ARG]: key })
-      check(!readAdopted.isError, 'an adopted conversation can read', `read_messages with its key answered ${JSON.stringify(readAdopted.text.slice(0, 200))}`)
-      /* 7. 2.99.0: and say how its turn ends. */
-      const tells = bare.find((tool) => tool.name === TELL_FINISHED_TOOL)
-      if (tells) {
-        check(Boolean(tells.inputSchema?.properties?.[PLACE_TOKEN_ARG]), 'tell_finished takes placeToken', `tell_finished must take ${PLACE_TOKEN_ARG} (tellFinishedTool in the protocol lists it), so an adopted conversation can say how its turn ends.`)
-        const toldAdopted = await called(door, null, TELL_FINISHED_TOOL, { event: 'done', label: 'conformance', [PLACE_TOKEN_ARG]: key })
-        check(!toldAdopted.isError, 'an adopted conversation can tell_finished', `tell_finished with its key answered ${JSON.stringify(toldAdopted.text.slice(0, 200))}; resolve the conversation with callToken(urlToken, args), as the message tools do.`)
-      }
-    }
-
-    /* 5. Guessing. */
-    const guessed = await called(door, null, 'send_message', { body: 'conformance: guessed', [PLACE_TOKEN_ARG]: freshPlaceToken() })
-    check(guessed.isError, 'refuses a made-up key', `send_message with a key nobody issued answered ${JSON.stringify(guessed.text.slice(0, 160))}`)
-    const byId = await called(door, null, 'send_message', { body: 'conformance: an id', [PLACE_TOKEN_ARG]: adopted.conversation })
-    check(byId.isError, 'refuses a conversation id given as a key', `send_message with the conversation's id as its key answered ${JSON.stringify(byId.text.slice(0, 160))}`)
-
-    /* 6. The launched path, unchanged. */
-    if (options.launched) {
-      const { token } = await options.launched(host)
-      const withToken = new Set((await listed(door, token)).map((tool) => tool.name))
-      check(MESSAGE_TOOL_NAMES.every((name) => withToken.has(name)), 'lists the message tools to a launched conversation', 'tools/list with a URL token lacks a message tool.')
-      const sentLaunched = await called(door, token, 'send_message', { body: 'conformance: launched' })
-      check(!sentLaunched.isError, 'a launched conversation can send', `send_message with the URL token answered ${JSON.stringify(sentLaunched.text.slice(0, 200))}`)
-    }
-    await tasksChecks(options, host, check)
-    await idleChecks(options, host, check)
-    declaredChecks(manifest, host, check)
-    return result
-  } finally {
-    if (had.origins === undefined) delete process.env.KEHIKOT_ORIGINS
-    else process.env.KEHIKOT_ORIGINS = had.origins
-    if (had.origin === undefined) delete process.env.KEHIKOT_ORIGIN
-    else process.env.KEHIKOT_ORIGIN = had.origin
-    if (had.host === undefined) delete process.env[HOST_ENV]
-    else process.env[HOST_ENV] = had.host
-    forgetMessageHosts()
-    await host.close()
-  }
-}
-
 type Check = (ok: boolean, what: string, why: string) => void
 
 /**
@@ -472,277 +293,6 @@ export function clockAsks(asked: FakeHost['asked'], from: number, module: string
 
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 
-/** 10. An idle module asks the host nothing on a clock: after the first look at its session, no `messages.read`. */
-async function idleChecks(options: AgentConformanceOptions, host: FakeHost, check: Check): Promise<void> {
-  if (!options.idle) return
-  const { manifest } = options
-  const reads = () => host.asked.filter((one) => one.module === manifest.id && one.method === 'messages.read').length
-  const end = await options.idle(host)
-  try {
-    /*
-     * Let the first looks pass: a delivery loop asks about each session once, when it first lists it (the
-     * module's own loop lists the conversations the earlier steps made, five seconds in). Quiet for longer
-     * than the loop's five seconds (`IDLE_QUIET_MS`) is steady; a module that asks on a clock never is, and is counted below.
-     */
-    let last = reads()
-    let quietSince = Date.now()
-    const steadyBy = Date.now() + IDLE_SETTLE_MS
-    while (Date.now() < steadyBy) {
-      await pause(250)
-      const now = reads()
-      if (now !== last) {
-        last = now
-        quietSince = Date.now()
-      } else if (Date.now() - quietSince >= IDLE_QUIET_MS) break
-    }
-    const first = host.asked.length
-    await pause(options.idleWindowMs ?? IDLE_WINDOW_MS)
-    const more = clockAsks(host.asked, first, manifest.id)
-    check(
-      more === 0,
-      'an idle module asks the host nothing on a clock',
-      `${more} messages.read ask${more === 1 ? '' : 's'} in ${(options.idleWindowMs ?? IDLE_WINDOW_MS) / 1000} s about a session it had already asked about, with one idle session and no message. The host knocks agent.delivery when a message arrives: run messageDelivery from kehikot-module-protocol 2.103.0 or later and have nothing of your own ask on a timer.`,
-    )
-  } finally {
-    await end()
-  }
-}
-
-/** 8. `agent.tasks`: start answers at once, and what became of the task reaches the host. */
-async function tasksChecks(options: AgentConformanceOptions, host: FakeHost, check: Check): Promise<void> {
-  const { manifest } = options
-  const descriptor = serviceDescriptor(AGENT_TASKS, manifest.services?.[AGENT_TASKS])
-  if (!descriptor) return
-  const tasks = options.tasks
-  check(Boolean(tasks), 'is given a way to start a task', `${manifest.id} provides agent.tasks and the conformance was given no \`tasks\` ({ start, program }): it cannot check that start answers at once.`)
-  if (!tasks) return
-  const body = { project: options.project, brief: 'conformance: a task for Kehikot', place: null, title: 'Conformance task' }
-  const vouched = () => ({ 'content-type': 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: host.mintPass() })
-
-  const stranger = await tasks.start(body, { 'content-type': 'application/json', [SERVICE_CALLER_HEADER]: HOST_CALLER, [SERVICE_PASS_HEADER]: randomBytes(24).toString('base64url') }).catch(() => null)
-  check(stranger?.status === 403, 'start refuses a caller the host did not vouch for', `start with a pass the host never minted answered ${stranger ? `HTTP ${stranger.status}` : 'nothing'}, not 403 (vouchHost).`)
-
-  /* A program that takes 20 s to boot: the answer comes first. */
-  const slow = await tasks.program({ bootMs: 20_000 })
-  try {
-    const began = Date.now()
-    const got = await tasks.start(body, vouched()).catch((error: unknown) => ({ status: 0, body: String(error) }))
-    const took = Date.now() - began
-    check(took <= AGENT_TASK_ANSWER_MS, 'start answers within a second while its program boots', `start took ${took} ms to answer with a program that boots in 20 s; it must answer within ${AGENT_TASK_ANSWER_MS} ms — accept the task (pending: true) and start the program after.`)
-    const read = agentTaskStartResult.safeParse(got.body)
-    check(
-      got.status === 200 && read.success && read.data.outcome === 'started' && Boolean(read.data.session) && read.data.pending,
-      'start accepts the task (started, a session, pending)',
-      `start answered HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 200)}; an accepted task is { outcome: 'started', session, pending: true }.`,
-    )
-  } finally {
-    await slow()
-  }
-
-  /* What became of it reaches the host: a failure with why, and a start with the conversation. */
-  for (const fails of [true, false]) {
-    const undo = await tasks.program({ bootMs: 100, fails })
-    try {
-      const got = await tasks.start(body, vouched()).catch(() => null)
-      const read = agentTaskStartResult.safeParse(got?.body)
-      const session = read.success ? read.data.session : null
-      const want = fails ? 'failed' : 'started'
-      const report = session ? await reported(options, host, session) : undefined
-      const parsed = tasksReportParams.safeParse(report)
-      const ok = parsed.success && parsed.data.outcome === want && (fails ? parsed.data.why.trim().length > 0 : Boolean(parsed.data.conversation))
-      check(
-        ok,
-        fails ? 'a task whose program fails is reported failed, with why' : 'a task whose program starts is reported started, with its conversation',
-        report
-          ? `tasks.report said ${JSON.stringify(report).slice(0, 200)}; expected outcome ${want}${fails ? ' and a why for the person' : ' and the conversation’s id'}.`
-          : `no tasks.report for session ${session ?? '(none: start did not accept)'} reached the host; report ${want} with askHost('tasks.report', …) once the program has ${fails ? 'failed' : 'started'}.`,
-      )
-    } finally {
-      await undo()
-    }
-  }
-
-  const start = (more: Record<string, unknown>) => tasks.start({ ...body, ...more }, vouched()).catch(() => null)
-  if (tasks.step) await stepChecks(options, host, start, check)
-  const takes = tasksTake(descriptor, 'folder')
-  if (takes || tasks.folder) {
-    check(takes && Boolean(tasks.folder), 'says it takes a folder, and is held to it', takes ? `${manifest.id} says agent.tasks takes \`folder\` and the conformance was given no \`tasks.folder\` ({ worktree, ran, resume }).` : `the conformance was given \`tasks.folder\` and ${manifest.id}'s agent.tasks does not say it takes \`folder\`: no host sends it one.`)
-    if (takes && tasks.folder) for (const where of ['inside', 'beside'] as const) await folderChecks(options, host, start, check, where)
-  }
-  const prepares = tasksTake(descriptor, 'prepare')
-  if (prepares || tasks.prepare || descriptor.takes?.includes('prepare')) {
-    check(
-      prepares && Boolean(tasks.prepare),
-      'says it holds a conversation to reading, says how, and is held to it',
-      !descriptor.takes?.includes('prepare')
-        ? `the conformance was given \`tasks.prepare\` and ${manifest.id}'s agent.tasks does not say it takes \`prepare\`: no host sends it one.`
-        : !prepares
-          ? `${manifest.id} says agent.tasks takes \`prepare\` and says no \`reads\`: say, in one sentence, how its program is held to reading. Without it no host sends it one.`
-          : `${manifest.id} says agent.tasks takes \`prepare\` and the conformance was given no \`tasks.prepare\` ({ held, resume }).`,
-    )
-    if (prepares && tasks.prepare) await prepareChecks(options, host, start, check)
-  }
-}
-
-/** 8, 2.126.0. A conversation that only reads: every run of it is held to reading, a start and a resume alike, and an ordinary one is not. */
-async function prepareChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check): Promise<void> {
-  const given = options.tasks!.prepare!
-  const runs = async () => [...(await given.held())]
-  const next = async (count: number): Promise<boolean | undefined> => {
-    const until = Date.now() + (options.reportWithinMs ?? 15_000)
-    while ((await runs()).length <= count && Date.now() < until) await pause(50)
-    return (await runs()).at(count)
-  }
-  const undo = await options.tasks!.program({ bootMs: 100 })
-  try {
-    /* Misspelled, it declines: a conversation is never started writing because the word was not `true`. */
-    for (const said of ['yes', 1, false]) {
-      const before = (await runs()).length
-      const got = await start({ prepare: said })
-      const read = agentTaskStartResult.safeParse(got?.body)
-      const declined = got !== null && (got.status === 400 || (read.success && read.data.outcome === 'declined'))
-      await pause(300)
-      check(declined && (await runs()).length === before, `declines prepare: ${JSON.stringify(said)}, and runs nothing`, `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}; prepare is exactly true, and anything else declines before the program runs.`)
-    }
-    let count = (await runs()).length
-    const plain = await start({})
-    const ran = await next(count)
-    check(ran === false, 'runs an ordinary task NOT held to reading (so the measure is real)', ran === undefined ? 'the stand-in program did not run for an ordinary start.' : 'an ordinary start was held to reading: `held` does not tell the two apart, so it holds nothing.')
-    void plain
-    count = (await runs()).length
-    const got = await start({ prepare: true, draft: { module: 'kehikot.conformance', id: 'a-draft', epic: null } })
-    const read = agentTaskStartResult.safeParse(got?.body)
-    check(got?.status === 200 && read.success && read.data.outcome === 'started', 'takes a start that only reads', `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}.`)
-    const first = await next(count)
-    check(first === true, 'runs a conversation that only reads held to reading', first === undefined ? 'the stand-in program did not run for a start with prepare.' : 'a start with prepare: true ran its program NOT held to reading: it could write.')
-    const report = read.success && read.data.session ? await reported(options, host, read.data.session) : undefined
-    const conversation = typeof report?.conversation === 'string' ? report.conversation : null
-    if (conversation) {
-      count = (await runs()).length
-      const resumed = await given.resume(conversation)
-      const again = resumed.ok ? await next(count) : undefined
-      check(resumed.ok && again === true, 'resumes a conversation that only reads still held to reading', resumed.ok ? (again === undefined ? 'the program did not run on resume.' : 'resumed, it ran NOT held to reading: it could write.') : `it would not resume: ${resumed.why}`)
-    } else check(false, 'reports the conversation that only reads', 'no tasks.report started with a conversation came for the start with prepare.')
-  } finally {
-    await undo()
-  }
-}
-
-/** 8, 2.117.0. A start that names a step. The step allows nothing and starts nothing else. */
-async function stepChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check): Promise<void> {
-  const step: TaskStep = { module: 'kehikot.conformance', epic: 'conformance', id: 'a-step' }
-  const undo = await options.tasks!.program({ bootMs: 100 })
-  try {
-    for (const [what, said] of [
-      ['a start that names a step', step],
-      ['a start whose step cannot be read', { module: 'Not An Id', epic: 5 }],
-    ] as const) {
-      const got = await start({ step: said })
-      const read = agentTaskStartResult.safeParse(got?.body)
-      check(got?.status === 200 && read.success && read.data.outcome === 'started', `takes ${what}`, `it answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 160)}` : 'nothing'}; a step is data, and never a reason to decline.`)
-      const report = read.success && read.data.session ? await reported(options, host, read.data.session) : undefined
-      const told = report?.step
-      check(
-        told === undefined || (said === step && JSON.stringify(taskStepSchema.safeParse(told).data) === JSON.stringify(step)),
-        `reports no other step, after ${what}`,
-        `tasks.report said the step ${JSON.stringify(told)?.slice(0, 160)}; say the one the start said (acceptTask's \`step\`), or none.`,
-      )
-    }
-  } finally {
-    await undo()
-  }
-}
-
-/** 8, 2.117.0. The folder a task runs in: a linked worktree, in either layout. */
-async function folderChecks(options: AgentConformanceOptions, host: FakeHost, start: (more: Record<string, unknown>) => Promise<{ status: number; body: unknown } | null>, check: Check, where: 'inside' | 'beside'): Promise<void> {
-  const given = options.tasks!.folder!
-  const real = (path: string) => {
-    try {
-      return realpathSync.native(path)
-    } catch {
-      return path
-    }
-  }
-  const runs = async () => (await given.ran()).map((one) => ({ ...one, cwd: real(one.cwd) }))
-  const cwds = async (from: number) => (await runs()).slice(from).map((one) => one.cwd).join(', ')
-  const next = async (count: number) => {
-    const until = Date.now() + (options.reportWithinMs ?? 15_000)
-    while ((await runs()).length <= count && Date.now() < until) await pause(50)
-    return (await runs()).at(count)
-  }
-  const worktree = await given.worktree(where)
-  const folder = real(worktree.folder)
-  const undo = await options.tasks!.program({ bootMs: 100 })
-  /* Folders that are no good, made beside the good one. */
-  const scratch = mkdtempSync(join(tmpdir(), 'kehikot-conformance-'))
-  const [link, empty, forged] = [`${folder}-link`, `${folder}-empty`, `${folder}-forged`]
-  symlinkSync(folder, link)
-  mkdirSync(empty)
-  mkdirSync(forged)
-  copyFileSync(join(folder, '.git'), join(forged, '.git'))
-  const bounded = (run: AgentProgramRun | undefined) => (run?.ceiling ?? '').split(delimiter).map(real).includes(dirname(folder))
-  const CEILING = `GIT_CEILING_DIRECTORIES was not the folder's parent (taskFolder's \`env\`): git there could act on the checkout above.`
-  try {
-    const before = (await runs()).length
-    const got = await start({ folder, branch: worktree.branch })
-    const read = agentTaskStartResult.safeParse(got?.body)
-    const session = read.success && read.data.outcome === 'started' ? read.data.session : null
-    check(session !== null, `takes a start in a worktree ${where} the project`, `start with folder ${folder} answered ${got ? `HTTP ${got.status} ${JSON.stringify(got.body).slice(0, 200)}` : 'nothing'}.`)
-    const report = session ? await reported(options, host, session) : undefined
-    const ran = session ? await next(before) : undefined
-    check(ran?.cwd === folder, `runs the program in the folder it is sent, ${where} the project`, `the program ran in ${ran?.cwd ?? 'no folder'}, not in ${folder}.`)
-    check(bounded(ran), `keeps git in that folder, ${where} the project`, CEILING)
-
-    const bad: [string, unknown][] = [
-      ['one that is not absolute', 'worktrees/a'],
-      ['one with ..', `${folder}/../${basename(folder)}`],
-      ['the project itself', options.project],
-      ['a folder that is nobody’s', scratch],
-      ['a folder of the project with no .git of its own', empty],
-      ['one whose .git names a worktree that does not name it back', forged],
-      ['a file', join(folder, '.git')],
-      ['a link to a worktree', link],
-      ['one that is not there', `${folder}-gone`],
-      ['something else than a folder', 5],
-      ['an empty one', ''],
-    ]
-    const was = (await runs()).length
-    for (const [what, sent] of bad) {
-      const no = await start({ folder: sent })
-      const said = no?.body as { outcome?: unknown; why?: unknown; error?: unknown } | null | undefined
-      const declined = said?.outcome === 'declined' || (no !== null && no.status >= 400 && no.status < 500 && said?.outcome !== 'started')
-      const words = typeof said?.why === 'string' && said.why ? said.why : said?.error
-      check(declined && typeof words === 'string' && words.trim().length > 3, `declines in words a start in a folder that is no good, ${where}: ${what}`, `it answered ${no ? `HTTP ${no.status} ${JSON.stringify(no.body).slice(0, 160)}` : 'nothing'}; hold folder to taskFolder and decline with its why. It must never start elsewhere instead.`)
-    }
-    await pause(400)
-    check((await runs()).length === was, `runs nothing for a folder that is no good, ${where}`, `the program ran in ${await cwds(was)}.`)
-
-    const conversation = String((report?.conversation as string | null | undefined) ?? session ?? '')
-    if (conversation) {
-      const resume = () => given.resume(conversation).catch((error: unknown) => ({ ok: false as const, why: String(error) }))
-      const count = (await runs()).length
-      const again = await resume()
-      const there = again.ok ? await next(count) : undefined
-      check(again.ok && there?.cwd === folder && bounded(there), `resumes the conversation in its folder, ${where}`, again.ok ? (there?.cwd === folder ? CEILING : `the program ran again in ${there?.cwd ?? 'no folder'}, not in ${folder}.`) : `it would not: ${again.why}`)
-      await worktree.remove()
-      for (const what of ['that is gone', 'with nothing of its worktree left in it'] as const) {
-        if (what !== 'that is gone') mkdirSync(folder)
-        const now = (await runs()).length
-        const no = await resume()
-        await pause(400)
-        check(!no.ok && no.why.trim().length > 3, `refuses in words to resume in a folder ${what}, ${where}`, no.ok ? 'it resumed.' : 'it gave no reason.')
-        check((await runs()).length === now, `runs nothing in a folder ${what}, ${where}`, `the program ran in ${await cwds(now)}.`)
-      }
-      rmSync(folder, { recursive: true, force: true })
-    }
-    check(![...host.issued.values()].some((one) => real(one.project) === folder), `never takes the folder for a project, ${where}`, 'a place in the folder was issued to the host as one in a project there; the project is the one the start names.')
-  } finally {
-    await undo()
-    for (const made of [link, empty, forged, scratch]) rmSync(made, { recursive: true, force: true })
-    await worktree.remove()
-  }
-}
-
 /** The `tasks.report` about a session, once it has reached the host. */
 async function reported(options: Pick<AgentConformanceOptions, 'manifest' | 'reportWithinMs'>, host: FakeHost, session: string): Promise<Record<string, unknown> | undefined> {
   const until = Date.now() + (options.reportWithinMs ?? 15_000)
@@ -753,39 +303,14 @@ async function reported(options: Pick<AgentConformanceOptions, 'manifest' | 'rep
   }
 }
 
-/** 9. Every question asked of the host under a declared capability. */
-function declaredChecks(manifest: AgentConformanceOptions['manifest'], host: FakeHost, check: Check): void {
-  const uses = new Set(manifest.declares?.uses ?? [])
-  const undeclared = [
-    ...new Set(
-      host.asked
-        .filter((one) => one.module === manifest.id)
-        .map((one) => one.method)
-        .filter((method) => {
-          const capability = (METHODS as Record<string, string>)[method]
-          return capability !== undefined && !uses.has(capability)
-        })
-        .map((method) => `${method} (${(METHODS as Record<string, string>)[method]})`),
-    ),
-  ]
-  check(undeclared.length === 0, 'asks the host only what its manifest declares', `its server asked ${undeclared.join(', ')} without declaring the capability in declares.uses; a host does not answer that.`)
-}
-
-/** `agentConformance`, throwing one error that lists every failure. For a test. */
-export async function expectAgentConformance(options: AgentConformanceOptions): Promise<AgentConformance> {
-  const said = await agentConformance(options)
-  if (said.failures.length) throw new Error(`${options.manifest.id} fails the agent-module conformance:\n- ${said.failures.join('\n- ')}`)
-  return said
-}
-
 /* ------------------------------------------------------------------------ *
  * 2.121.0. The agent-tasks view
  * ------------------------------------------------------------------------ */
 
 /**
  * 2.121.0. What the view check needs: the module's manifest, a conversation it keeps that no task started, and
- * a way to show its `agent.tasks` view as a host frames it. Separate from `expectAgentConformance` (it is
- * `expectAgentConformance.view`), so a module that runs the shared check does not start failing before it
+ * a way to show its `agent.tasks` view as a host frames it. Separate from the shared feature (it is
+ * `expectAgentConformance.view`), so a module that runs the shared feature does not start failing before it
  * takes this one on.
  */
 export interface AgentViewConformanceOptions {
@@ -859,7 +384,6 @@ export async function expectAgentViewConformance(options: AgentViewConformanceOp
 }
 
 /** 2.121.0. The view contract, beside the shared check and apart from it. */
-expectAgentConformance.view = expectAgentViewConformance
 
 /* ------------------------------------------------------------------------ *
  * 2.122.0. Stopping a task's run
@@ -868,7 +392,7 @@ expectAgentConformance.view = expectAgentViewConformance
 /**
  * 2.122.0. What the stop check needs: the module's manifest, its `start` and `stop` routes as a request from the
  * host reaches them, its program's stand-in, and whether the stand-in still runs a task's turn. Separate from
- * `expectAgentConformance` (it is `expectAgentConformance.stop`), so a module that runs the shared check does not
+ * the shared feature (it is `expectAgentConformance.stop`), so a module that runs the shared feature does not
  * start failing before it takes `stop` on.
  */
 export interface AgentStopConformanceOptions {
@@ -970,4 +494,3 @@ export async function expectAgentStopConformance(options: AgentStopConformanceOp
 }
 
 /** 2.122.0. The stop contract, beside the shared check and apart from it. */
-expectAgentConformance.stop = expectAgentStopConformance

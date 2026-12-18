@@ -22,8 +22,8 @@ import { manifestOf, sourcesOf } from './parts.js'
  *   with no token, an adopted conversation messaging with its key, guesses refused — is checked there,
  *   by `bun test`, against the module's own door. (2.200.0) That is its behaviour running
  *   `agent-conformance.feature` with `agentConformanceSteps` (`kehikot-module-protocol/testing`, in a
- *   `*.test.*` file or under `behaviour/`); or, until every agent module has moved, the old test calling
- *   `expectAgentConformance` or `agentConformance`;
+ *   `*.test.*` file or under `behaviour/`). (2.201.0) A test that only calls `expectAgentConformance` no
+ *   longer counts: the five agent modules run the feature;
  * - lists the message tools only behind a token (`token ? … messageToolsFor` / `messageToolsFor(…) : []`);
  * - (2.99.0) provides `agent.tasks` and its conformance gives no `tasks` (`{ start, program }`): the
  *   check that `start` answers within a second while its program takes 20 s to boot, and that what became
@@ -42,18 +42,10 @@ export interface AgentCheck {
 
 /** 2.200.0. The conformance as a feature: the module's behaviour runs `agent-conformance.feature` with its steps. */
 const CONFORMANCE_FEATURE = /kehikot-module-protocol\/testing['"][\s\S]*\b(?:agentConformanceSteps|agentConformanceFeature|AGENT_CONFORMANCE_FEATURE)\b|agent-conformance\.feature/
-/**
- * The conformance as one test (2.96.0).
- * TODO(remove-agent-conformance-test): drop this, and `OLD_WITH_TASKS`, once all five agent modules (Claude, Codex,
- * Vibe, OpenCode, Antigravity) run agent-conformance.feature and have deleted test/agent-conformance.test.ts.
- */
-const CONFORMANCE_TEST = /kehikot-module-protocol\/testing['"][\s\S]*\b(?:expectAgentConformance|agentConformance)\s*\(/
-const runsConformance = (text: string) => CONFORMANCE_FEATURE.test(text) || CONFORMANCE_TEST.test(text)
-/** 2.99.0. The conformance given `tasks` (`tasks:` or the shorthand `tasks,` / `tasks }`). */
-const OLD_WITH_TASKS = /\b(?:expectAgentConformance|agentConformance)\s*\(\s*\{[\s\S]*?\btasks\s*[:,}]/
+const runsConformance = (text: string) => CONFORMANCE_FEATURE.test(text)
 /** 2.200.0. The steps given `tasks`: in the options, or in what makes them. */
 const WITH_TASKS = /\bagentConformanceSteps\s*\([\s\S]*?\btasks\s*[:,}]/
-const givesTasks = (text: string) => WITH_TASKS.test(text) || OLD_WITH_TASKS.test(text)
+const givesTasks = (text: string) => WITH_TASKS.test(text)
 
 /** Test files under a module directory (test/, tests/, behaviour/, or `*.test.*` anywhere outside node_modules). */
 function testsOf(dir: string): { path: string; text: string }[] {
