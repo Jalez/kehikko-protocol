@@ -1699,6 +1699,33 @@ export {
   type PageWindowResult,
 } from './page-window.js'
 
+/* A native view: a web page drawn by the app itself in part of a module's frame, driven over DevTools (2.205.0). */
+export {
+  NATIVE_CLOSE_OUTCOMES,
+  NATIVE_OPEN_OUTCOMES,
+  NATIVE_PLACE_OUTCOMES,
+  NATIVE_SIDE_MOST,
+  NATIVE_SURFACE_ID,
+  nativeCloseParams,
+  nativeCloseResult,
+  nativeOpenParams,
+  nativeOpenResult,
+  nativePlaceParams,
+  nativePlaceResult,
+  nativeRect,
+  nativeUrl,
+  type NativeCloseOutcome,
+  type NativeCloseParams,
+  type NativeCloseResult,
+  type NativeOpenOutcome,
+  type NativeOpenParams,
+  type NativeOpenResult,
+  type NativePlaceOutcome,
+  type NativePlaceParams,
+  type NativePlaceResult,
+  type NativeRect,
+} from './native-view.js'
+
 /* A module calls another module's service through the host (2.116.0): what is open, and the pure reading of a call. */
 export {
   AGENT_TASK_CALL_BRIEF_MAX,
