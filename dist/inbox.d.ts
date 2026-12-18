@@ -196,6 +196,18 @@ export type InboxPlace = z.infer<typeof inboxPlaceSchema>;
  *   `inbox.open`, which goes there with a Go back mark and closes the offer. Absent: an ordinary item.
  */
 export declare const inboxItemSchema: z.ZodObject<{
+    /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
+     * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
+    writeTo: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        session: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        module: string;
+        session: string;
+    }, {
+        module: string;
+        session: string;
+    }>>>;
     module: z.ZodString;
     id: z.ZodString;
     by: z.ZodString;
@@ -367,6 +379,10 @@ export declare const inboxItemSchema: z.ZodObject<{
         answerHere?: boolean | undefined;
     } | undefined;
     detail?: string | undefined;
+    writeTo?: {
+        module: string;
+        session: string;
+    } | undefined;
     icon?: string | undefined;
     heard?: number | undefined;
     quiet?: true | undefined;
@@ -399,6 +415,7 @@ export declare const inboxItemSchema: z.ZodObject<{
     asks?: unknown;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
+    writeTo?: unknown;
     icon?: unknown;
     where?: string | undefined;
     here?: boolean | undefined;
@@ -428,6 +445,18 @@ export declare const INBOX_ITEMS_MAX = 500;
 export declare const inboxReadResult: z.ZodObject<{
     rev: z.ZodNumber;
     items: z.ZodArray<z.ZodObject<{
+        /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
+         * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
+        writeTo: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            session: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            module: string;
+            session: string;
+        }, {
+            module: string;
+            session: string;
+        }>>>;
         module: z.ZodString;
         id: z.ZodString;
         by: z.ZodString;
@@ -599,6 +628,10 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
+        writeTo?: {
+            module: string;
+            session: string;
+        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
@@ -631,6 +664,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -670,6 +704,18 @@ export declare const inboxReadResult: z.ZodObject<{
             id: number;
         }>;
         items: z.ZodArray<z.ZodObject<{
+            /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
+             * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
+            writeTo: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                module: z.ZodString;
+                session: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                module: string;
+                session: string;
+            }, {
+                module: string;
+                session: string;
+            }>>>;
             module: z.ZodString;
             id: z.ZodString;
             by: z.ZodString;
@@ -841,6 +887,10 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            writeTo?: {
+                module: string;
+                session: string;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -873,6 +923,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -931,6 +982,10 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            writeTo?: {
+                module: string;
+                session: string;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -969,6 +1024,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;
@@ -1036,6 +1092,10 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
+        writeTo?: {
+            module: string;
+            session: string;
+        } | undefined;
         icon?: string | undefined;
         heard?: number | undefined;
         quiet?: true | undefined;
@@ -1097,6 +1157,10 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            writeTo?: {
+                module: string;
+                session: string;
+            } | undefined;
             icon?: string | undefined;
             heard?: number | undefined;
             quiet?: true | undefined;
@@ -1138,6 +1202,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
         here?: boolean | undefined;
@@ -1183,6 +1248,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
             here?: boolean | undefined;

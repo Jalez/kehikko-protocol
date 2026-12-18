@@ -231,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.209.0 | 2026-12-19 | An [Inbox item](docs/inbox.md) may carry `writeTo` for a separate message to its conversation. |
 | 2.208.0 | 2026-12-18 | Answer agent questions in the Inbox with choices or free text. Write to a session with `inbox.say` ([docs/inbox.md](docs/inbox.md)). |
 | 2.207.1 | 2026-12-18 | Fix mapped door tools and browser dependency checks in `kehikot-check-module`. |
 | 2.207.0 | 2026-12-18 | Additive. `menu: true` on a pressable footer item keeps it in the row's "⋯" at every width (`footerLayout`); an older host strips it and draws the item as before. See [the footer](docs/footer.md). |

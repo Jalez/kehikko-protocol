@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.209.0 — 2026-12-19
+
+Kind: feature
+
+- An Inbox page can send a separate message via `inbox.say` to an item's optional
+  `writeTo` address. Older pages ignore it. Without a valid address, omit the write action.
+  Question replies still use `inbox.answer` and `asks.thread` stays opaque.
+
 ## 2.208.0 — 2026-12-18
 
 Kind: feature
