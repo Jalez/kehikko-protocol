@@ -1,6 +1,6 @@
 {
   "name": "kehikot-module-protocol",
-  "version": "2.204.0",
+  "version": "2.204.1",
   "description": "The shapes a Kehikot host and a module it frames agree on: the manifest, the wire, and the extension payloads. Shapes only — no I/O, no state, no decisions.",
   "keywords": [
     "kehikot",
@@ -141,7 +141,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "tsc && bun dev/pure.ts",
+    "build": "bun dev/version.ts && tsc && bun dev/pure.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "bun run build",
     "create": "bun run bin/create.ts",

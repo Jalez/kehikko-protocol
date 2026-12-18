@@ -49,6 +49,11 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # A host says PACKAGE_VERSION as its module protocol. Checked before the build, which would
+      # write it in and hide a commit that left it behind (dev/version.ts).
+      - name: PACKAGE_VERSION is package.json's version
+        run: bun dev/version.ts --check
+
       - name: Build
         run: bun run build
 
