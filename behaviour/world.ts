@@ -38,4 +38,6 @@ export interface World extends GherkinWorld {
   made: { dir: string; files: string[] } | null
   scratch: string[]
   restore: (() => void)[]
+  /** A stand-in host holding its reads to the launch key, the environment a module server has, and what was vouched. */
+  vouch?: { origin: string; secret: string; env: Record<string, string>; vouched: boolean | null }
 }
