@@ -11,6 +11,16 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.204.1 — 2026-12-18
+
+Kind: fix
+
+- **`PACKAGE_VERSION` is this package's version again.** It had stayed at 2.197.0 since 2.198.0, when the unit test
+  that held it to `package.json` was deleted, so a host built with 2.198.0 through 2.204.0 said module protocol 2.197
+  and refused modules that need a newer one (Kehikot 0.28.2: "needs Kehikot 0.28.2 or later (you have 0.28.2)").
+  `bun run build` now writes `package.json`'s version into `src/build.ts` (`dev/version.ts`), and CI fails a commit
+  where the two differ (`bun dev/version.ts --check`).
+
 ## 2.204.0 — 2026-12-18
 
 Kind: feature
