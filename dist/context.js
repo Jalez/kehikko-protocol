@@ -261,6 +261,8 @@ export const contextSchema = /*#__PURE__*/ z.object({
      * before 2.149.0; one that does not parse reads as absent. The same at every space, Root included.
      */
     agent: /*#__PURE__*/ contextAgentSchema.nullable().optional().catch(undefined),
+    /** 2.210.0. This frame's agent role on its kehikko. Missing, unknown or null clears the crown. */
+    agentRole: /*#__PURE__*/ z.enum(['primary', 'secondary']).nullable().optional().catch(undefined),
 });
 /**
  * 2.9.0. Whether a context is about one epic or the whole project, `epic` when it does not say (a

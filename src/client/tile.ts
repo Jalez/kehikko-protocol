@@ -4,12 +4,14 @@ import {
   useInsertionEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent,
   type ReactElement,
 } from 'react'
 
 import { TILE_ACTIONS, TILE_NEEDS_YOU, TILE_NOTE_MS, expandDeclined, isTile, tileRoom, tileStateOf, type BoxSize, type TileItem } from '../tile.js'
+import { observeRole, pageRole } from './agent-role.js'
 import { TILE_MARKS } from './marks.js'
 
 /**
@@ -107,6 +109,10 @@ export const TILE_CSS = `
 .kehikot-tile[data-actions=true] .kehikot-tile-face{padding-bottom:34px}
 .kehikot-tile button:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:-2px}
 .kehikot-tile-icon{position:relative;flex:none}
+.kehikot-tile-icon .kt-crown{position:absolute;top:-5%;left:-5%;width:42%;height:42%;min-width:10px;min-height:10px;pointer-events:none;color:oklch(0.6 0.13 80);filter:drop-shadow(0 0 1px var(--background,#fff))}
+.kehikot-tile-icon .kt-crown[data-agent-role=secondary]{color:oklch(0.53 0.035 255)}
+.dark .kehikot-tile-icon .kt-crown{color:oklch(0.82 0.15 85)}
+.dark .kehikot-tile-icon .kt-crown[data-agent-role=secondary]{color:oklch(0.84 0.025 255)}
 .kehikot-tile-icon svg.kt-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kehikot-tile-icon svg.kt-ring circle{fill:none;stroke-width:2.5}
 .kehikot-tile-icon svg.kt-ring circle.kt-track{stroke:var(--border,oklch(0.5 0 0 / .2))}
@@ -123,6 +129,7 @@ export const TILE_CSS = `
 .kehikot-tile-word{font-size:10px;color:var(--kt-muted)}
 .kehikot-tile[data-needs=true] .kehikot-tile-word{color:inherit;font-weight:600}
 .kehikot-tile-unread{position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:999px;background:var(--kt-work);pointer-events:none}
+.kehikot-tile-unread[data-tiny]{left:2px;top:2px;width:6px;height:6px}
 .kehikot-tile-actions{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px;padding:0 4px;pointer-events:none}
 .kehikot-tile-actions button,.kehikot-tile-answer button{pointer-events:auto;font:inherit;font-size:11px;color:inherit;background:var(--background,transparent);border:1px solid var(--border,currentColor);border-radius:6px;padding:2px 7px;cursor:pointer;white-space:nowrap}
 .kehikot-tile-actions button:hover,.kehikot-tile-answer button:hover{background:var(--accent,transparent)}
@@ -172,8 +179,10 @@ function ring(): ReactElement {
 /** Draw an agent module's tile. Fills its parent; give it one with a height (the page, at tile size). */
 export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand, expandWord = TILE_ACTIONS.expand, onAnswer, onCompact, onClear }: AgentTileProps): ReactElement {
   useInsertionEffect(style, [])
+  const role = useSyncExternalStore(observeRole, pageRole, pageRole)
   const state = tileStateOf(item, { title, name, unread })
   const room = tileRoom(size)
+  const label = role ? `${role === 'primary' ? 'Primary' : 'Secondary'} agent of this kehikko. ${state.sentence}` : state.sentence
   const [answering, setAnswering] = useState(false)
   const [reply, setReply] = useState('')
   const [sending, setSending] = useState(false)
@@ -253,14 +262,20 @@ export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand,
     onExpand ? 'button' : 'div',
     {
       className: 'kehikot-tile-face',
-      ...(expand ? { type: 'button', onClick: expand, 'data-press': 'true', 'aria-label': `${state.sentence} ${expandWord}.` } : { role: 'status' }),
-      title: state.sentence,
+      ...(expand ? { type: 'button', onClick: expand, 'data-press': 'true', 'aria-label': `${label} ${expandWord}.` } : { role: 'status' }),
+      title: label,
+      ...(!expand && role ? { 'aria-label': label } : {}),
     },
     createElement(
       'span',
       { className: 'kehikot-tile-icon', style: { width: room.icon, height: room.icon, ['--kt-icon' as string]: `${room.icon}px` } },
       ring(),
       mark(icon),
+      role ? createElement('svg', {
+        className: 'kt-crown', 'data-agent-role': role, 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'currentColor',
+      }, role === 'primary'
+        ? createElement('path', { d: 'M2 6l6 4 4-7 4 7 6-4-3 11H5zM5 21h14', stroke: 'currentColor', strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' })
+        : createElement('path', { d: 'M1 4l5 7 3-8 3 8 3-8 3 8 5-7-3 13H4zM4 19h16v3H4z' })) : null,
       state.badge ? createElement('span', { className: 'kehikot-tile-badge', 'aria-hidden': true }, state.badge) : null,
     ),
     room.title ? createElement('span', { className: 'kehikot-tile-title' }, (title ?? '').trim() || name) : null,
@@ -318,7 +333,12 @@ export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand,
       'data-actions': actions.length ? 'true' : 'false',
     },
     face,
-    unread > 0 ? createElement('span', { className: 'kehikot-tile-unread', 'aria-hidden': true }) : null,
+    unread > 0 ? createElement('span', {
+      className: 'kehikot-tile-unread',
+      'aria-hidden': true,
+      // In a tiny square the normal 14px corner reaches the crown. A longer side keeps them apart.
+      'data-tiny': role && Math.max(size.width, size.height) < 60 ? 'true' : undefined,
+    }) : null,
     actions.length ? createElement('div', { className: 'kehikot-tile-actions' }, actions) : null,
     note ? createElement('p', { className: 'kehikot-tile-note', role: 'status', 'aria-live': 'polite' }, note) : null,
     answer,

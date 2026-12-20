@@ -11,6 +11,13 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.210.0 — 2026-12-20
+
+Kind: feature
+
+- AgentTile shows a gold primary or silver secondary crown on the icon when
+  the host supplies `context.agentRole`. Older hosts leave the icon unchanged.
+
 ## 2.209.0 — 2026-12-19
 
 Kind: feature

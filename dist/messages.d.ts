@@ -2662,6 +2662,7 @@ export declare const helloSchema: z.ZodObject<{
             name: string;
             skillPrefix?: unknown;
         }>>>>;
+        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -2794,6 +2795,7 @@ export declare const helloSchema: z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
+        agentRole?: "primary" | "secondary" | null | undefined;
     }, {
         space?: {
             path: {
@@ -2909,6 +2911,7 @@ export declare const helloSchema: z.ZodObject<{
             epic?: string | null | undefined;
         }[] | undefined;
         storage?: unknown;
+        agentRole?: unknown;
     }>;
     /**
      * Whatever this module last asked the host to keep for it (`state.set`), verbatim and opaque. This
@@ -3104,6 +3107,7 @@ export declare const helloSchema: z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
+        agentRole?: "primary" | "secondary" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -3232,6 +3236,7 @@ export declare const helloSchema: z.ZodObject<{
             epic?: string | null | undefined;
         }[] | undefined;
         storage?: unknown;
+        agentRole?: unknown;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -3825,6 +3830,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         name: string;
         skillPrefix?: unknown;
     }>>>>;
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -3962,6 +3968,7 @@ export declare const contextMessageSchema: z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
+    agentRole?: "primary" | "secondary" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;
@@ -4079,6 +4086,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         epic?: string | null | undefined;
     }[] | undefined;
     storage?: unknown;
+    agentRole?: unknown;
 }>;
 /**
  * Why a request was refused, a closed set: `unknown-module`, this host has no module by that name;
@@ -5543,6 +5551,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             name: string;
             skillPrefix?: unknown;
         }>>>>;
+        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -5675,6 +5684,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
+        agentRole?: "primary" | "secondary" | null | undefined;
     }, {
         space?: {
             path: {
@@ -5790,6 +5800,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic?: string | null | undefined;
         }[] | undefined;
         storage?: unknown;
+        agentRole?: unknown;
     }>;
     /**
      * Whatever this module last asked the host to keep for it (`state.set`), verbatim and opaque. This
@@ -5985,6 +5996,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
+        agentRole?: "primary" | "secondary" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -6113,6 +6125,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             epic?: string | null | undefined;
         }[] | undefined;
         storage?: unknown;
+        agentRole?: unknown;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -6700,6 +6713,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         name: string;
         skillPrefix?: unknown;
     }>>>>;
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -6837,6 +6851,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
+    agentRole?: "primary" | "secondary" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;
@@ -6954,6 +6969,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         epic?: string | null | undefined;
     }[] | undefined;
     storage?: unknown;
+    agentRole?: unknown;
 }>, z.ZodDiscriminatedUnion<"ok", [z.ZodObject<{
     type: z.ZodLiteral<"kehikot.response">;
     id: z.ZodString;

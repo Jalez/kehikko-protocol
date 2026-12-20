@@ -12,6 +12,7 @@ import { createSteps } from './steps/create.ts'
 import { releasedSteps } from './steps/released.ts'
 import { versionSteps } from './steps/version.ts'
 import { vouchSteps } from './steps/vouch.ts'
+import { agentRoleSteps } from './steps/agent-role.ts'
 import { footerMenuSteps } from './steps/footer-menu.ts'
 import type { World } from './world.ts'
 
@@ -23,7 +24,7 @@ const features = readdirSync(import.meta.dir)
 
 runFeatures<World>({
   features,
-  steps: [...decisionSteps, ...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps],
+  steps: [...decisionSteps, ...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps, ...agentRoleSteps],
   runner: { describe, test },
   /* Making a module installs a real dependency tree. */
   timeout: 300_000,
