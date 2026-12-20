@@ -129,6 +129,7 @@ export const TILE_CSS = `
 .kehikot-tile-word{font-size:10px;color:var(--kt-muted)}
 .kehikot-tile[data-needs=true] .kehikot-tile-word{color:inherit;font-weight:600}
 .kehikot-tile-unread{position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:999px;background:var(--kt-work);pointer-events:none}
+.kehikot-tile-unread[data-tiny]{left:2px;top:2px;width:6px;height:6px}
 .kehikot-tile-actions{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px;padding:0 4px;pointer-events:none}
 .kehikot-tile-actions button,.kehikot-tile-answer button{pointer-events:auto;font:inherit;font-size:11px;color:inherit;background:var(--background,transparent);border:1px solid var(--border,currentColor);border-radius:6px;padding:2px 7px;cursor:pointer;white-space:nowrap}
 .kehikot-tile-actions button:hover,.kehikot-tile-answer button:hover{background:var(--accent,transparent)}
@@ -332,7 +333,12 @@ export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand,
       'data-actions': actions.length ? 'true' : 'false',
     },
     face,
-    unread > 0 ? createElement('span', { className: 'kehikot-tile-unread', 'aria-hidden': true }) : null,
+    unread > 0 ? createElement('span', {
+      className: 'kehikot-tile-unread',
+      'aria-hidden': true,
+      // In a tiny square the normal 14px corner reaches the crown. A longer side keeps them apart.
+      'data-tiny': role && Math.max(size.width, size.height) < 60 ? 'true' : undefined,
+    }) : null,
     actions.length ? createElement('div', { className: 'kehikot-tile-actions' }, actions) : null,
     note ? createElement('p', { className: 'kehikot-tile-note', role: 'status', 'aria-live': 'polite' }, note) : null,
     answer,

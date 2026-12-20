@@ -7,10 +7,11 @@ import { defineSteps } from '../../src/testing/gherkin.ts'
 import type { World } from '../world.ts'
 
 function checkTile(role: string | null) {
-  for (const height of [84, 180]) {
+  for (const [width, height] of [[40, 40], [40, 96], [72, 96], [108, 84], [108, 180]] as const) {
     const html = renderToStaticMarkup(createElement(AgentTile, {
-      name: 'Agent', size: { width: 108, height }, unread: 2, onExpand: () => true,
+      name: 'Agent', size: { width, height }, unread: 2, onExpand: () => true,
     }))
+    expect(html.includes('data-tiny="true"')).toBe(role !== null && width === 40 && height === 40)
     if (role === null) {
       expect(html).not.toContain('kt-crown')
       expect(html).not.toContain('agent of this kehikko')
