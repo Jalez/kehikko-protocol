@@ -273,6 +273,8 @@ export const contextSchema = z.object({
    * before 2.149.0; one that does not parse reads as absent. The same at every space, Root included.
    */
   agent: contextAgentSchema.nullable().optional().catch(undefined),
+  /** 2.210.0. This frame's agent role on its kehikko. Missing, unknown or null clears the crown. */
+  agentRole: z.enum(['primary', 'secondary']).nullable().optional().catch(undefined),
 })
 export type ModuleContext = z.infer<typeof contextSchema>
 

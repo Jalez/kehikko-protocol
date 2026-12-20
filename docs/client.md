@@ -883,6 +883,13 @@ returned the raw context and a `state` string, and never delivered `onClear` or 
 
 ## An agent module as a tile (2.58.0)
 
+Since 2.210.0 the host can send each frame its own `agentRole` on the greeting
+and subsequent context messages. In a module page using `connect` or `useHost`,
+`AgentTile` automatically draws a gold crown for `primary` or a silver one for
+`secondary` on the upper left of the icon. Null, missing and unknown roles
+clear it. The role lasts only for this connection and grants no permissions.
+Rebuild the module with the updated client and tile together.
+
 A person keeps an agent module in a small square on the canvas, and a terminal in a square two
 hundred pixels wide is unreadable. So below `TILE_BELOW` (220 by 160 CSS pixels of its own page) an
 agent module draws a TILE instead of its terminal, the same in every agent module:

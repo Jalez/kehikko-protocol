@@ -30,6 +30,7 @@ export interface Released {
 }
 
 export interface World extends GherkinWorld {
+  changeRole?: (role?: string | null) => void
   decision?: import('../src/index.ts').InboxItem
   version: string
   said: { PACKAGE_VERSION: string; protocol: string } | null

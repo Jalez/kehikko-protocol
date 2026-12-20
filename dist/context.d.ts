@@ -1117,6 +1117,8 @@ export declare const contextSchema: z.ZodObject<{
         name: string;
         skillPrefix?: unknown;
     }>>>>;
+    /** 2.210.0. This frame's agent role on its kehikko. Missing, unknown or null clears the crown. */
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
 }, "strip", z.ZodTypeAny, {
     space: {
         path: {
@@ -1249,6 +1251,7 @@ export declare const contextSchema: z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
+    agentRole?: "primary" | "secondary" | null | undefined;
 }, {
     space?: {
         path: {
@@ -1364,6 +1367,7 @@ export declare const contextSchema: z.ZodObject<{
         epic?: string | null | undefined;
     }[] | undefined;
     storage?: unknown;
+    agentRole?: unknown;
 }>;
 export type ModuleContext = z.infer<typeof contextSchema>;
 /**

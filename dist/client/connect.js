@@ -11,6 +11,7 @@ import { rowsAdvice } from '../rows.js';
 import { mailbox } from './mailbox.js';
 import { mayGreet, pageOrigins } from './greet.js';
 import { reportPageError } from './errors.js';
+import { forgetPageRole, setPageRole } from './agent-role.js';
 import { applyBackground } from './theme.js';
 import { backgroundOf } from '../page.js';
 import { pageFind } from './find.js';
@@ -75,6 +76,7 @@ const pointerClock = () => (typeof performance !== 'undefined' ? performance.now
  * before a greeting arrives either.
  */
 export function connect(id, events = {}, options = {}) {
+    const roleOwner = Symbol(id);
     const source = options.source ?? mailbox;
     const answerWithin = options.answerWithin ?? ANSWER_WITHIN_MS;
     const gotoBackstop = options.gotoBackstop ?? GOTO_BACKSTOP_MS;
@@ -488,6 +490,7 @@ export function connect(id, events = {}, options = {}) {
             projectIdNow = projectIdOf(message.context);
             sendActivity();
             pointer(message.pointer === true);
+            setPageRole(roleOwner, message.context.agentRole);
             if (appearing)
                 applyBackground(backgroundOf(message.context), { theme: message.context.theme === 'dark' ? 'dark' : 'light', remember: true });
             closeFind();
@@ -522,6 +525,7 @@ export function connect(id, events = {}, options = {}) {
                 if (!byProject)
                     sendActivity();
             }
+            setPageRole(roleOwner, context.agentRole);
             if (appearing)
                 applyBackground(backgroundOf(context), { theme: context.theme === 'dark' ? 'dark' : 'light', remember: true });
             events.onContext?.(context);
@@ -893,6 +897,7 @@ export function connect(id, events = {}, options = {}) {
         },
         greeted: () => host !== null,
         stop() {
+            forgetPageRole(roleOwner);
             live = false;
             if (holdTimer !== null)
                 clearTimeout(holdTimer);

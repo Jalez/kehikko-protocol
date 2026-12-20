@@ -38,6 +38,7 @@ import type { Covered } from '../reveal.js'
 import { mailbox, type MessageSource } from './mailbox.js'
 import { mayGreet, pageOrigins } from './greet.js'
 import { reportPageError } from './errors.js'
+import { forgetPageRole, setPageRole } from './agent-role.js'
 import { applyBackground } from './theme.js'
 import { backgroundOf } from '../page.js'
 import { pageFind, type PageFind, type PageFindOptions } from './find.js'
@@ -494,6 +495,7 @@ export interface Connection {
  * before a greeting arrives either.
  */
 export function connect(id: string, events: HostEvents = {}, options: ConnectOptions = {}): Connection {
+  const roleOwner = Symbol(id)
   const source = options.source ?? mailbox
   const answerWithin = options.answerWithin ?? ANSWER_WITHIN_MS
   const gotoBackstop = options.gotoBackstop ?? GOTO_BACKSTOP_MS
@@ -881,6 +883,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
       projectIdNow = projectIdOf(message.context)
       sendActivity()
       pointer(message.pointer === true)
+      setPageRole(roleOwner, message.context.agentRole)
       if (appearing) applyBackground(backgroundOf(message.context), { theme: message.context.theme === 'dark' ? 'dark' : 'light', remember: true })
       closeFind()
       findKeys(message.find === true)
@@ -913,6 +916,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
         projectIdNow = projectId
         if (!byProject) sendActivity()
       }
+      setPageRole(roleOwner, context.agentRole)
       if (appearing) applyBackground(backgroundOf(context), { theme: context.theme === 'dark' ? 'dark' : 'light', remember: true })
       events.onContext?.(context)
       return
@@ -1281,6 +1285,7 @@ export function connect(id: string, events: HostEvents = {}, options: ConnectOpt
     greeted: () => host !== null,
 
     stop() {
+      forgetPageRole(roleOwner)
       live = false
       if (holdTimer !== null) clearTimeout(holdTimer)
       holdTimer = null
