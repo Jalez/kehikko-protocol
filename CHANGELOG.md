@@ -11,6 +11,15 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.212.0 — 2026-12-21
+Kind: feature
+
+Inbox items may offer an action (`review` or `external`). On a fresh press,
+`inbox.open` with `target: 'action'` opens the host-resolved destination.
+Omitting the target still opens the item's place. Neither fulfils the request.
+Journey gates can supply a short `note` for context. A host question can report
+agent delivery (`pending` or `delivered`) separately from the saved answer.
+
 ## 2.211.0 — 2026-12-21
 
 Kind: feature

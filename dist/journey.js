@@ -354,6 +354,7 @@ export function planOfJourney(record) {
                         id,
                         title: textOf(gate.title),
                         kind: gateKindOf(gate.kind),
+                        ...(textOf(gate.note) ? { note: textOf(gate.note).slice(0, LIMITS.ACTIVITY_DETAIL) } : {}),
                         ...(textOf(gate.ref) ? { ref: textOf(gate.ref) } : {}),
                         ...(textOf(gate.epic) ? { epic: textOf(gate.epic) } : {}),
                         ...(textOf(gate.owner) ? { owner: textOf(gate.owner) } : {}),

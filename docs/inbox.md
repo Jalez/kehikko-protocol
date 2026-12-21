@@ -39,7 +39,7 @@ All of them are page methods: asked through the frame (`ask`), answered by the h
 | `inbox.act` | `{ do: 'seen' \| 'dismiss' \| 'forget' \| 'seen-all', keys?, scope?, project? }` | `inboxActResult` |
 | `inbox.answer` | `{ module, id, choice? \| answer?, project? }` | `inboxAnswerResult` for host questions and agent questions with `asks.answerHere` |
 | `inbox.say` | `{ to: { module, session }, body, project? }` | `inboxSayResult` on the person's press |
-| `inbox.open` | `{ module, id, project? }` | `inboxOpenResult` |
+| `inbox.open` | `{ module, id, project?, target?: "action" }` | `inboxOpenResult` |
 | `inbox.use` | `{ module, use }` | `inboxUseResult` |
 | `inbox.adoption` (2.88.0) | `{ module, id, project? }` | `inboxAdoptionResult`: the item, epics, suggestion, conversations, agent, proposal |
 | `inbox.adopt` (2.88.0) | `{ module, id, epic, parts?, project? }` | `inboxAdoptResult` |
@@ -77,6 +77,22 @@ see files an item ("the failing test is in the auth epic, part 3") instead of mo
   an agent's `jump` would (kehikko, epic, parts, step), leaves a Go back mark that restores where the
   person was, and closes the item — an offer is done once taken.
 - Dismiss works as for any item.
+
+## Reviews and step decisions (2.212.0)
+
+When an item advertises `action`, offer **Open review** for `review` or **Open task**
+for `external`. On a fresh press call `inbox.open` with `target: 'action'`. The host
+checks that the item still offers the action and resolves its destination. The
+Next shortcut never authorizes this action. Omit the target to visit the owning
+space, using the full `place.space` path for its label. Adoption and opening
+either destination leave the requirement outstanding. Older hosts omit `action`.
+
+A Journey decision uses `question.text` for the gate title and `detail` for context.
+Use the existing `inbox.answer` on a fresh press. A saved `question.answered`
+can appear without a conversation. Show `question.delivery` when supplied,
+including after reload. `pending` means the agent still needs to receive the
+saved answer and `delivered` means it reached the agent. Neither calls for
+another reply. An absent status makes no promise about delivery.
 
 ## Answering questions in the Inbox (2.208.0)
 

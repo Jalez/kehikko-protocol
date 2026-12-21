@@ -74,7 +74,7 @@ export declare class FakeAnswers extends FakeMessages {
             comments?: {
                 at: string;
                 id: string;
-                kind: "comment" | "review" | "line";
+                kind: "review" | "comment" | "line";
                 body: string;
                 bodyClipped: boolean;
                 path?: string | undefined;
@@ -88,7 +88,7 @@ export declare class FakeAnswers extends FakeMessages {
             commentCount?: number | undefined;
             checks?: {
                 name: string;
-                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                state: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual";
                 at?: string | undefined;
                 url?: string | undefined;
                 stage?: string | undefined;
@@ -111,6 +111,7 @@ export declare class FakeAnswers extends FakeMessages {
                 repo: string;
             } | undefined;
         } | undefined;
+        review?: "required" | "approved" | "changes-requested" | undefined;
         author?: string | null | undefined;
         column?: {
             name: string;
@@ -119,14 +120,13 @@ export declare class FakeAnswers extends FakeMessages {
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
-        review?: "required" | "approved" | "changes-requested" | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
-        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
         columns?: {
@@ -158,7 +158,7 @@ export declare class FakeAnswers extends FakeMessages {
         } | undefined;
         lastActivity?: {
             at: string;
-            kind: "state" | "comment" | "review" | "commit";
+            kind: "state" | "review" | "comment" | "commit";
             login: string;
             path?: string | undefined;
             line?: number | undefined;

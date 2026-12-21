@@ -60,6 +60,8 @@ export type PlanPhase = z.infer<typeof planPhaseSchema>
 export const planGateSchema = z.object({
   id: planId,
   title,
+  /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+  note: z.string().trim().min(1).max(LIMITS.ACTIVITY_DETAIL).optional().catch(undefined),
   kind: z.enum(PLAN_GATE_KIND_NAMES as [PlanGateKind, ...PlanGateKind[]]),
   /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
   ref: ref.optional(),

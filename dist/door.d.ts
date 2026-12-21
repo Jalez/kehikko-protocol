@@ -997,7 +997,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {
@@ -1308,7 +1308,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
     messages?: {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {

@@ -67,14 +67,18 @@ export type InboxNextKey = z.infer<typeof inboxNextKeySchema>;
 export declare const inboxQuestionSchema: z.ZodObject<{
     text: z.ZodString;
     choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    /** 2.212.0. Delivery of a saved step answer to an agent. Absent means unknown. */
+    delivery: z.ZodCatch<z.ZodOptional<z.ZodEnum<["pending", "delivered"]>>>;
     answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     text: string;
     choices: string[];
     answered: string | null;
+    delivery?: "pending" | "delivered" | undefined;
 }, {
     text: string;
     choices?: string[] | undefined;
+    delivery?: unknown;
     answered?: string | null | undefined;
 }>;
 export type InboxQuestion = z.infer<typeof inboxQuestionSchema>;
@@ -208,6 +212,9 @@ export declare const inboxItemSchema: z.ZodObject<{
         module: string;
         session: string;
     }>>>;
+    /** 2.212.0. Offer Open review or Open task via inbox.open with target 'action'.
+     * The host resolves the destination. Opening either destination leaves the requirement open. */
+    action: z.ZodCatch<z.ZodOptional<z.ZodEnum<["review", "external"]>>>;
     module: z.ZodString;
     id: z.ZodString;
     by: z.ZodString;
@@ -255,14 +262,18 @@ export declare const inboxItemSchema: z.ZodObject<{
     question: z.ZodOptional<z.ZodObject<{
         text: z.ZodString;
         choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        /** 2.212.0. Delivery of a saved step answer to an agent. Absent means unknown. */
+        delivery: z.ZodCatch<z.ZodOptional<z.ZodEnum<["pending", "delivered"]>>>;
         answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         text: string;
         choices: string[];
         answered: string | null;
+        delivery?: "pending" | "delivered" | undefined;
     }, {
         text: string;
         choices?: string[] | undefined;
+        delivery?: unknown;
         answered?: string | null | undefined;
     }>>;
     /**
@@ -362,6 +373,7 @@ export declare const inboxItemSchema: z.ZodObject<{
         text: string;
         choices: string[];
         answered: string | null;
+        delivery?: "pending" | "delivered" | undefined;
     } | undefined;
     place?: {
         space?: {
@@ -379,6 +391,7 @@ export declare const inboxItemSchema: z.ZodObject<{
         answerHere?: boolean | undefined;
     } | undefined;
     detail?: string | undefined;
+    action?: "review" | "external" | undefined;
     writeTo?: {
         module: string;
         session: string;
@@ -408,6 +421,7 @@ export declare const inboxItemSchema: z.ZodObject<{
     question?: {
         text: string;
         choices?: string[] | undefined;
+        delivery?: unknown;
         answered?: string | null | undefined;
     } | undefined;
     project?: boolean | undefined;
@@ -415,6 +429,7 @@ export declare const inboxItemSchema: z.ZodObject<{
     asks?: unknown;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
+    action?: unknown;
     writeTo?: unknown;
     icon?: unknown;
     where?: string | undefined;
@@ -457,6 +472,9 @@ export declare const inboxReadResult: z.ZodObject<{
             module: string;
             session: string;
         }>>>;
+        /** 2.212.0. Offer Open review or Open task via inbox.open with target 'action'.
+         * The host resolves the destination. Opening either destination leaves the requirement open. */
+        action: z.ZodCatch<z.ZodOptional<z.ZodEnum<["review", "external"]>>>;
         module: z.ZodString;
         id: z.ZodString;
         by: z.ZodString;
@@ -504,14 +522,18 @@ export declare const inboxReadResult: z.ZodObject<{
         question: z.ZodOptional<z.ZodObject<{
             text: z.ZodString;
             choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            /** 2.212.0. Delivery of a saved step answer to an agent. Absent means unknown. */
+            delivery: z.ZodCatch<z.ZodOptional<z.ZodEnum<["pending", "delivered"]>>>;
             answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             text: string;
             choices: string[];
             answered: string | null;
+            delivery?: "pending" | "delivered" | undefined;
         }, {
             text: string;
             choices?: string[] | undefined;
+            delivery?: unknown;
             answered?: string | null | undefined;
         }>>;
         /**
@@ -611,6 +633,7 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             choices: string[];
             answered: string | null;
+            delivery?: "pending" | "delivered" | undefined;
         } | undefined;
         place?: {
             space?: {
@@ -628,6 +651,7 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
+        action?: "review" | "external" | undefined;
         writeTo?: {
             module: string;
             session: string;
@@ -657,6 +681,7 @@ export declare const inboxReadResult: z.ZodObject<{
         question?: {
             text: string;
             choices?: string[] | undefined;
+            delivery?: unknown;
             answered?: string | null | undefined;
         } | undefined;
         project?: boolean | undefined;
@@ -664,6 +689,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        action?: unknown;
         writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
@@ -716,6 +742,9 @@ export declare const inboxReadResult: z.ZodObject<{
                 module: string;
                 session: string;
             }>>>;
+            /** 2.212.0. Offer Open review or Open task via inbox.open with target 'action'.
+             * The host resolves the destination. Opening either destination leaves the requirement open. */
+            action: z.ZodCatch<z.ZodOptional<z.ZodEnum<["review", "external"]>>>;
             module: z.ZodString;
             id: z.ZodString;
             by: z.ZodString;
@@ -763,14 +792,18 @@ export declare const inboxReadResult: z.ZodObject<{
             question: z.ZodOptional<z.ZodObject<{
                 text: z.ZodString;
                 choices: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+                /** 2.212.0. Delivery of a saved step answer to an agent. Absent means unknown. */
+                delivery: z.ZodCatch<z.ZodOptional<z.ZodEnum<["pending", "delivered"]>>>;
                 answered: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             }, "strip", z.ZodTypeAny, {
                 text: string;
                 choices: string[];
                 answered: string | null;
+                delivery?: "pending" | "delivered" | undefined;
             }, {
                 text: string;
                 choices?: string[] | undefined;
+                delivery?: unknown;
                 answered?: string | null | undefined;
             }>>;
             /**
@@ -870,6 +903,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 choices: string[];
                 answered: string | null;
+                delivery?: "pending" | "delivered" | undefined;
             } | undefined;
             place?: {
                 space?: {
@@ -887,6 +921,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -916,6 +951,7 @@ export declare const inboxReadResult: z.ZodObject<{
             question?: {
                 text: string;
                 choices?: string[] | undefined;
+                delivery?: unknown;
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
@@ -923,6 +959,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
@@ -965,6 +1002,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 choices: string[];
                 answered: string | null;
+                delivery?: "pending" | "delivered" | undefined;
             } | undefined;
             place?: {
                 space?: {
@@ -982,6 +1020,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -1017,6 +1056,7 @@ export declare const inboxReadResult: z.ZodObject<{
             question?: {
                 text: string;
                 choices?: string[] | undefined;
+                delivery?: unknown;
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
@@ -1024,6 +1064,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
@@ -1075,6 +1116,7 @@ export declare const inboxReadResult: z.ZodObject<{
             text: string;
             choices: string[];
             answered: string | null;
+            delivery?: "pending" | "delivered" | undefined;
         } | undefined;
         place?: {
             space?: {
@@ -1092,6 +1134,7 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
+        action?: "review" | "external" | undefined;
         writeTo?: {
             module: string;
             session: string;
@@ -1140,6 +1183,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 text: string;
                 choices: string[];
                 answered: string | null;
+                delivery?: "pending" | "delivered" | undefined;
             } | undefined;
             place?: {
                 space?: {
@@ -1157,6 +1201,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
+            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -1195,6 +1240,7 @@ export declare const inboxReadResult: z.ZodObject<{
         question?: {
             text: string;
             choices?: string[] | undefined;
+            delivery?: unknown;
             answered?: string | null | undefined;
         } | undefined;
         project?: boolean | undefined;
@@ -1202,6 +1248,7 @@ export declare const inboxReadResult: z.ZodObject<{
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
+        action?: unknown;
         writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
@@ -1241,6 +1288,7 @@ export declare const inboxReadResult: z.ZodObject<{
             question?: {
                 text: string;
                 choices?: string[] | undefined;
+                delivery?: unknown;
                 answered?: string | null | undefined;
             } | undefined;
             project?: boolean | undefined;
@@ -1248,6 +1296,7 @@ export declare const inboxReadResult: z.ZodObject<{
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
+            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
@@ -1584,7 +1633,7 @@ export declare const inboxAnswerParams: z.ZodEffects<z.ZodObject<{
     project?: number | undefined;
     choice?: string | undefined;
 }>;
-/** `sent`: the answer went and the item is marked answered. `declined`: it did not, and why. */
+/** `sent`: the question is answered. For a step this means saved, even while agent delivery is pending. `declined`: it did not, and why. */
 export declare const inboxAnswerResult: z.ZodObject<{
     outcome: z.ZodEnum<["sent", "declined"]>;
     why: z.ZodDefault<z.ZodString>;
@@ -1653,15 +1702,21 @@ export type InboxSayResult = z.infer<typeof inboxSayResult>;
 export declare const inboxOpenParams: z.ZodObject<{
     module: z.ZodString;
     id: z.ZodString;
+} & {
     project: z.ZodOptional<z.ZodNumber>;
+    /** 2.212.0. Omit for the item's place. For 'action' recheck the current item and decline
+     * if its action is unavailable. The page supplies neither a URL nor a space path. */
+    target: z.ZodOptional<z.ZodLiteral<"action">>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     module: string;
     project?: number | undefined;
+    target?: "action" | undefined;
 }, {
     id: string;
     module: string;
     project?: number | undefined;
+    target?: "action" | undefined;
 }>;
 /** `opened`: the host went there. `declined`: it would not now. `no-such-item`: nothing open by that key. */
 export declare const inboxOpenResult: z.ZodObject<{
