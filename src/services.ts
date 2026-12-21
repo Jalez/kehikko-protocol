@@ -335,7 +335,12 @@ export const checklistHolderSchema = z.object({
    *   body says who answers. `vouchCaller` proves the module and not the person, so a consumer posts it
    *   only for a press on its own page (its ticket), and offers no tool that does.
    */
-  forRef: z.object({ read: servicePath, answer: servicePath }).optional(),
+  forRef: z.object({
+    read: servicePath,
+    answer: servicePath,
+    /** 2.213.0. Read-only host POST of checklistEvaluateParams returning checklistEvaluation. */
+    evaluate: servicePath.optional(),
+  }).optional(),
 })
 export type ChecklistHolder = z.infer<typeof checklistHolderSchema>
 

@@ -283,7 +283,12 @@ export const checklistHolderSchema = /*#__PURE__*/ z.object({
      *   body says who answers. `vouchCaller` proves the module and not the person, so a consumer posts it
      *   only for a press on its own page (its ticket), and offers no tool that does.
      */
-    forRef: /*#__PURE__*/ z.object({ read: servicePath, answer: servicePath }).optional(),
+    forRef: /*#__PURE__*/ z.object({
+        read: servicePath,
+        answer: servicePath,
+        /** 2.213.0. Read-only host POST of checklistEvaluateParams returning checklistEvaluation. */
+        evaluate: /*#__PURE__*/ servicePath.optional(),
+    }).optional(),
 });
 /** What `format: 'json'` asks a `checklist.holder`'s `list` tool for (2.85.0). */
 export const CHECKLIST_JSON = 'json';

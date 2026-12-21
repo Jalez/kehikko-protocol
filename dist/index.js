@@ -200,3 +200,4 @@ export { SCRATCH_KINDS, SCRATCH_LOCATIONS, SCRATCH_SWITCHES, SCRATCH_DROPPED_PRE
 export { PRESS_PASS, PRESS_PASS_PATH, PRESS_PASS_MS, SHOWN_ITEM, pressPassSchema, pressPassResult } from './press-pass.js';
 /* 2.192.0. When an agent module's sessions last made a tool call. See `tool-reports.ts`. */
 export { TOOL_PHASES, TOOL_REPORT_EVERY_MS, toolReportSchema, sessionsToolsParams, sessionsToolsResult, laterToolReport, } from './tool-reports.js';
+export { objectiveControlParams, objectiveStatus, checklistEvaluateParams, checklistEvaluation, } from './objective.js';

@@ -121,6 +121,9 @@ export const ANSWERS_MORE_METHODS = [
   'inbox.say',
   /* 2.211.0 */
   'tracker.merges',
+  /* 2.213.0 */
+  'objective.status',
+  'objective.control',
 ] as const satisfies readonly Method[]
 
 const inAnswers: ReadonlySet<string> = new Set<string>(ANSWERS_METHODS)

@@ -2594,3 +2594,8 @@ export {
   type SessionsToolsParams,
   type SessionsToolsResult,
 } from './tool-reports.js'
+
+export {
+  objectiveControlParams, objectiveStatus, checklistEvaluateParams, checklistEvaluation,
+  type ObjectiveControlParams, type ObjectiveStatus, type ChecklistEvaluateParams, type ChecklistEvaluation,
+} from './objective.js'

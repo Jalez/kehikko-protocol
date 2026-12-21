@@ -339,6 +339,8 @@ and a module that declares none gets none of the methods below.
 | `disposition.set` | `disposition:set` |
 | `tracker.get` | `trackers:read` |
 | `tracker.refresh` | `trackers:refresh` |
+| `objective.status` | `objectives:person` |
+| `objective.control` | `objectives:person` |
 | `tracker.merges` | `trackers:refresh` |
 | `tracker.columns` | `trackers:read` |
 | `tracker.image` | `trackers:read` |
@@ -1245,6 +1247,20 @@ and answer when the read lands. Every module on the canvas is told through
 
 A host joins a refresh to one already running rather than starting a
 second; two presses are one read.
+
+#### `objective.status` and `objective.control` (2.213.0)
+
+The Checklist page reads status with `{}`. On a fresh press it can send
+`{action}` with start, pause, resume or stop. Only start accepts `overrides`,
+a map of mr and pr to checklist IDs chosen for the current kehikko. Both
+methods return `objectiveStatus`. The host supplies the project and space,
+checks the caller and keeps existing permissions and capacity limits.
+Stopping leaves checklists and answers intact.
+
+The host can POST `checklistEvaluateParams` to the holder's optional
+`forRef.evaluate` route and read `checklistEvaluation`. Each call evaluates
+one row without answering anything. A null checklist calls for selection.
+A human criterion still requires a person.
 
 #### `methodParams.tracker.merges`
 

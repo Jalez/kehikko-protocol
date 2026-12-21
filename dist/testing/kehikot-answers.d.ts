@@ -120,12 +120,18 @@ export declare class FakeAnswers extends FakeMessages {
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: string | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
+        baseSha?: string | undefined;
+        conflicts?: boolean | undefined;
+        needsRebase?: boolean | undefined;
+        pipelineId?: string | undefined;
+        pipelineSha?: string | undefined;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
@@ -140,6 +146,8 @@ export declare class FakeAnswers extends FakeMessages {
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }[] | undefined;
         authorLogin?: string | null | undefined;

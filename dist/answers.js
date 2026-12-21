@@ -117,6 +117,9 @@ export const ANSWERS_MORE_METHODS = [
     'inbox.say',
     /* 2.211.0 */
     'tracker.merges',
+    /* 2.213.0 */
+    'objective.status',
+    'objective.control',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */

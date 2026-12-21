@@ -305,6 +305,10 @@ export const trackerReviewerSchema = z.object({
    * bounded number of the newest notes. Dropped, not fatal, when it does not parse.
    */
   activeAt: instant.optional().catch(undefined),
+  /** Latest reply by somebody else on the change (2.213.0). */
+  lastReplyAt: instant.optional().catch(undefined),
+  /** Only true when the host can distinguish no activity from an incomplete history (2.213.0). */
+  historyComplete: z.boolean().optional().catch(undefined),
   /**
    * The unresolved review threads they started (2.67.0). Only when the host read every thread on the
    * change; absent otherwise. Dropped, not fatal, when it does not parse.
@@ -492,6 +496,15 @@ export const trackerRowSchema = z.object({
    * host and where nothing was read; dropped, not fatal, when it does not parse.
    */
   contributedBy: z.array(ref).max(LIMITS.TRACKER_LINKS).optional().catch(undefined),
+  /** 2.213.0. Source and target revisions at this reading, independent of older cached detail. */
+  headSha: word.min(1).optional().catch(undefined),
+  baseSha: word.min(1).optional().catch(undefined),
+  /** The tracker's verdict for this pair of revisions. Missing means unknown, even on a green run. */
+  conflicts: z.boolean().optional().catch(undefined),
+  needsRebase: z.boolean().optional().catch(undefined),
+  /** Opaque current run identity and the source revision it tested. Never order runs by this id. */
+  pipelineId: word.min(1).optional().catch(undefined),
+  pipelineSha: word.min(1).optional().catch(undefined),
   /** On a change: its head pipeline. Absent on issues and where none ran or none was read. */
   pipeline: z.enum(PIPELINE_STATES).optional(),
   /**

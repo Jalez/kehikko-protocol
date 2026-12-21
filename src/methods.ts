@@ -1,4 +1,5 @@
 import { z } from './zod.js'
+import { objectiveControlParams, objectiveStatus } from './objective.js'
 import { LIMITS } from './limits.js'
 import { EPIC_SLUG, MODULE_ID, PROJECT_ID } from './ids.js'
 import { gotoRef, placeKehikko, placeParts, ref, stepNumber } from './fragments.js'
@@ -270,6 +271,7 @@ export const CAPABILITIES = {
    * DevTools protocol (`view.native.open`, `.place`, `.close`; `native-view.ts`). From a page only.
    */
   'view:native': 'Show a web page drawn by the app itself in its container, and drive that page.',
+  'objectives:person': 'Show checklist maintenance in this space and, on your press, start, pause, resume or stop it.',
 } as const
 
 export type Capability = keyof typeof CAPABILITIES
@@ -450,6 +452,8 @@ export const METHODS = {
   'view.native.close': 'view:native',
   'inbox.say': 'inbox:person',
   'tracker.merges': 'trackers:refresh',
+  'objective.status': 'objectives:person',
+  'objective.control': 'objectives:person',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -737,6 +741,8 @@ export const methodParams = {
    */
   'tracker.refresh': z.object(trackerScope).refine(oneScope, { message: ONE_SCOPE }),
   'tracker.merges': trackerMergesParams,
+  'objective.status': z.object({}).strict(),
+  'objective.control': objectiveControlParams,
   /**
    * The boards of the open project's sources and their columns, from the host's reading; answered at
    * once with `trackerColumnsResult`. Where each item stands is on its row (`column`). (2.6.0)
@@ -1226,6 +1232,8 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
   'tracker.get': trackerReadingResult,
   'tracker.refresh': trackerRefreshResult,
   'tracker.merges': trackerMergesResult,
+  'objective.status': objectiveStatus,
+  'objective.control': objectiveStatus,
   'tracker.columns': trackerColumnsResult,
   'tracker.image': trackerImageResult,
   'tracker.shots': trackerShotsResult,
