@@ -8,6 +8,27 @@ Back to the [index](README.md).
 
 ## Overview
 
+### Merges on demand
+
+Since 2.211.0, a page with both `trackers:refresh` and `trackers:read` can call
+`request('tracker.merges', { from, until })` when someone asks for merge history.
+The host checks both grants. This call neither schedules background reads nor
+changes the shared reading or overlay.
+
+Choose up to 60 days on the local calendar. Convert the start and the next
+exclusive boundary to ISO UTC strings ending in `Z`, capping `until` at now.
+The host rejects future ends. The wire allows a positive span of at most
+61 elapsed days to accommodate daylight saving time.
+
+The reply echoes `{ from, until, sources }`. Each configured repository gets
+one entry `{ tracker, host, repo, complete, error, rows }`, even on failure.
+Follow pagination to a verified end before reporting `complete: true` and
+`error: null`. A failed page, unverified coverage or truncation (including
+the 2,000-row limit per source) means `complete: false` with a reason.
+Keep verified rows and show partial counts as such. Only count merged
+changes whose actual `mergedAt` falls in `[from, until)`. A closing or
+update time cannot establish when a change merged.
+
 ### One tracker reading, shared
 
 Every module that showed a ref used to read its state its own way, so two

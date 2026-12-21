@@ -2874,6 +2874,1955 @@ export declare const trackerRefreshResult: z.ZodObject<{
     why?: string | undefined;
 }>;
 export type TrackerRefreshResult = z.infer<typeof trackerRefreshResult>;
+/** On demand only. The caller caps until at now. The host checks both read and refresh (2.211.0). */
+export declare const trackerMergesParams: z.ZodEffects<z.ZodObject<{
+    from: z.ZodString;
+    until: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    until: string;
+    from: string;
+}, {
+    until: string;
+    from: string;
+}>, {
+    until: string;
+    from: string;
+}, {
+    until: string;
+    from: string;
+}>;
+export type TrackerMergesParams = z.infer<typeof trackerMergesParams>;
+type MergeRowSchema = z.ZodType<TrackerRow, z.ZodTypeDef, z.input<typeof trackerRowSchema>>;
+declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
+    tracker: z.ZodEnum<["github", "gitlab"]>;
+    host: z.ZodString;
+    repo: z.ZodString;
+    /**
+     * Short spellings — `gh#41`, `gl#12`, `!7` — resolve to the default source of
+     * their tracker. A project has at most one default per tracker.
+     */
+    default: z.ZodDefault<z.ZodBoolean>;
+    /** Whether its recent issues and changes are listed, beyond the refs somebody named. */
+    listed: z.ZodDefault<z.ZodBoolean>;
+    /** When this source was last read successfully. Null if it never has been. */
+    at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    /**
+     * Why the last read of this source failed, in a sentence a person can act
+     * on, or null. A failure never blanks the rows the source last gave: they
+     * stay, with their own `readAt`, and this says why they are not newer.
+     */
+    error: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+    refreshing: z.ZodDefault<z.ZodBoolean>;
+}, "host" | "repo" | "tracker"> & {
+    complete: z.ZodBoolean;
+    error: z.ZodNullable<z.ZodString>;
+    rows: z.ZodArray<MergeRowSchema, "many">;
+}, "strip", z.ZodTypeAny, {
+    host: string;
+    rows: {
+        number: number;
+        host: string;
+        ref: string;
+        title: string;
+        kind: "issue" | "change";
+        url: string;
+        state: "merged" | "closed" | "open";
+        repo: string;
+        readAt: string;
+        tracker: "github" | "gitlab";
+        labels: string[];
+        assignees: string[];
+        links: {
+            ref: string;
+            relation: "closes" | "closed-by";
+            state?: "merged" | "closed" | "open" | undefined;
+            draft?: boolean | undefined;
+        }[];
+        createdAt?: string | null | undefined;
+        detail?: {
+            files: {
+                path: string;
+                additions?: number | undefined;
+                deletions?: number | undefined;
+            }[];
+            body: string;
+            bodyClipped: boolean;
+            filesClipped: boolean;
+            readAt: string;
+            headSha?: string | null | undefined;
+            approvedBy?: string[] | undefined;
+            milestone?: {
+                title: string;
+                url?: string | undefined;
+                dueOn?: string | undefined;
+            } | undefined;
+            comments?: {
+                at: string;
+                id: string;
+                kind: "comment" | "review" | "line";
+                body: string;
+                bodyClipped: boolean;
+                path?: string | undefined;
+                name?: string | undefined;
+                url?: string | undefined;
+                login?: string | undefined;
+                editedAt?: string | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+            }[] | undefined;
+            commentCount?: number | undefined;
+            checks?: {
+                name: string;
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                at?: string | undefined;
+                url?: string | undefined;
+                stage?: string | undefined;
+            }[] | undefined;
+            approvals?: {
+                required: number;
+                given: number;
+            } | undefined;
+            checksClipped?: boolean | undefined;
+            commits?: {
+                title: string;
+                sha: string;
+                at?: string | undefined;
+                author?: string | undefined;
+            }[] | undefined;
+            commitsClipped?: boolean | undefined;
+            commitCount?: number | undefined;
+            fork?: {
+                branch: string;
+                repo: string;
+            } | undefined;
+        } | undefined;
+        author?: string | null | undefined;
+        column?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        } | undefined;
+        updatedAt?: string | null | undefined;
+        draft?: boolean | undefined;
+        review?: "required" | "approved" | "changes-requested" | undefined;
+        stateReason?: string | null | undefined;
+        closedByMerge?: boolean | undefined;
+        closedAt?: string | null | undefined;
+        mergedAt?: string | null | undefined;
+        contributes?: string[] | undefined;
+        contributedBy?: string[] | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipelineUrl?: string | undefined;
+        pipelineAt?: string | undefined;
+        columns?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        }[] | undefined;
+        reviewers?: {
+            state: "changes" | "approved" | "commented" | "requested";
+            login: string;
+            name?: string | undefined;
+            reviewedAt?: string | undefined;
+            activeAt?: string | undefined;
+            openThreads?: number | undefined;
+        }[] | undefined;
+        authorLogin?: string | null | undefined;
+        assigneeLogins?: string[] | undefined;
+        myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+        discussions?: {
+            resolved: number;
+            unresolved: number;
+        } | undefined;
+        lastPushAt?: string | undefined;
+        baseBranch?: string | undefined;
+        headBranch?: string | undefined;
+        stack?: {
+            above: string[];
+            below?: string | undefined;
+        } | undefined;
+        lastActivity?: {
+            at: string;
+            kind: "state" | "comment" | "review" | "commit";
+            login: string;
+            path?: string | undefined;
+            line?: number | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
+            bot?: boolean | undefined;
+            commits?: number | undefined;
+            mine?: boolean | undefined;
+        } | undefined;
+        people?: Record<string, {
+            name?: string | undefined;
+            avatarUrl?: string | undefined;
+        }> | undefined;
+        workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+        branches?: {
+            name: string;
+            url?: string | undefined;
+        }[] | undefined;
+    }[];
+    repo: string;
+    tracker: "github" | "gitlab";
+    error: string | null;
+    complete: boolean;
+}, {
+    host: string;
+    rows: {
+        number: number;
+        host: string;
+        ref: string;
+        title: string;
+        kind: "issue" | "change";
+        url: string;
+        state: "merged" | "closed" | "open";
+        repo: string;
+        readAt: string;
+        tracker: "github" | "gitlab";
+        createdAt?: string | null | undefined;
+        detail?: {
+            readAt: string;
+            files?: {
+                path: string;
+                additions?: number | undefined;
+                deletions?: number | undefined;
+            }[] | undefined;
+            body?: string | undefined;
+            bodyClipped?: boolean | undefined;
+            filesClipped?: boolean | undefined;
+            headSha?: string | null | undefined;
+            approvedBy?: string[] | undefined;
+            milestone?: unknown;
+            comments?: unknown;
+            commentCount?: unknown;
+            checks?: unknown;
+            approvals?: unknown;
+            checksClipped?: unknown;
+            commits?: unknown;
+            commitsClipped?: unknown;
+            commitCount?: unknown;
+            fork?: unknown;
+        } | undefined;
+        author?: string | null | undefined;
+        column?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        } | undefined;
+        updatedAt?: string | null | undefined;
+        draft?: boolean | undefined;
+        review?: "required" | "approved" | "changes-requested" | undefined;
+        stateReason?: string | null | undefined;
+        closedByMerge?: boolean | undefined;
+        labels?: string[] | undefined;
+        assignees?: string[] | undefined;
+        closedAt?: string | null | undefined;
+        mergedAt?: string | null | undefined;
+        links?: {
+            ref: string;
+            relation: "closes" | "closed-by";
+            state?: unknown;
+            draft?: unknown;
+        }[] | undefined;
+        contributes?: unknown;
+        contributedBy?: unknown;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipelineUrl?: unknown;
+        pipelineAt?: unknown;
+        columns?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        }[] | undefined;
+        reviewers?: {
+            state: "changes" | "approved" | "commented" | "requested";
+            login: string;
+            name?: string | undefined;
+            reviewedAt?: unknown;
+            activeAt?: unknown;
+            openThreads?: unknown;
+        }[] | undefined;
+        authorLogin?: string | null | undefined;
+        assigneeLogins?: string[] | undefined;
+        myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+        discussions?: {
+            resolved: number;
+            unresolved: number;
+        } | undefined;
+        lastPushAt?: string | undefined;
+        baseBranch?: string | undefined;
+        headBranch?: string | undefined;
+        stack?: {
+            below?: string | undefined;
+            above?: string[] | undefined;
+        } | undefined;
+        lastActivity?: {
+            at: string;
+            kind: "state" | "comment" | "review" | "commit";
+            login: string;
+            path?: unknown;
+            line?: unknown;
+            verdict?: unknown;
+            bot?: unknown;
+            commits?: unknown;
+            mine?: boolean | undefined;
+        } | undefined;
+        people?: Record<string, {
+            name?: string | undefined;
+            avatarUrl?: string | undefined;
+        }> | undefined;
+        workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+        branches?: {
+            name: string;
+            url?: string | undefined;
+        }[] | undefined;
+    }[];
+    repo: string;
+    tracker: "github" | "gitlab";
+    error: string | null;
+    complete: boolean;
+}>, {
+    host: string;
+    rows: {
+        number: number;
+        host: string;
+        ref: string;
+        title: string;
+        kind: "issue" | "change";
+        url: string;
+        state: "merged" | "closed" | "open";
+        repo: string;
+        readAt: string;
+        tracker: "github" | "gitlab";
+        labels: string[];
+        assignees: string[];
+        links: {
+            ref: string;
+            relation: "closes" | "closed-by";
+            state?: "merged" | "closed" | "open" | undefined;
+            draft?: boolean | undefined;
+        }[];
+        createdAt?: string | null | undefined;
+        detail?: {
+            files: {
+                path: string;
+                additions?: number | undefined;
+                deletions?: number | undefined;
+            }[];
+            body: string;
+            bodyClipped: boolean;
+            filesClipped: boolean;
+            readAt: string;
+            headSha?: string | null | undefined;
+            approvedBy?: string[] | undefined;
+            milestone?: {
+                title: string;
+                url?: string | undefined;
+                dueOn?: string | undefined;
+            } | undefined;
+            comments?: {
+                at: string;
+                id: string;
+                kind: "comment" | "review" | "line";
+                body: string;
+                bodyClipped: boolean;
+                path?: string | undefined;
+                name?: string | undefined;
+                url?: string | undefined;
+                login?: string | undefined;
+                editedAt?: string | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+            }[] | undefined;
+            commentCount?: number | undefined;
+            checks?: {
+                name: string;
+                state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                at?: string | undefined;
+                url?: string | undefined;
+                stage?: string | undefined;
+            }[] | undefined;
+            approvals?: {
+                required: number;
+                given: number;
+            } | undefined;
+            checksClipped?: boolean | undefined;
+            commits?: {
+                title: string;
+                sha: string;
+                at?: string | undefined;
+                author?: string | undefined;
+            }[] | undefined;
+            commitsClipped?: boolean | undefined;
+            commitCount?: number | undefined;
+            fork?: {
+                branch: string;
+                repo: string;
+            } | undefined;
+        } | undefined;
+        author?: string | null | undefined;
+        column?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        } | undefined;
+        updatedAt?: string | null | undefined;
+        draft?: boolean | undefined;
+        review?: "required" | "approved" | "changes-requested" | undefined;
+        stateReason?: string | null | undefined;
+        closedByMerge?: boolean | undefined;
+        closedAt?: string | null | undefined;
+        mergedAt?: string | null | undefined;
+        contributes?: string[] | undefined;
+        contributedBy?: string[] | undefined;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipelineUrl?: string | undefined;
+        pipelineAt?: string | undefined;
+        columns?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        }[] | undefined;
+        reviewers?: {
+            state: "changes" | "approved" | "commented" | "requested";
+            login: string;
+            name?: string | undefined;
+            reviewedAt?: string | undefined;
+            activeAt?: string | undefined;
+            openThreads?: number | undefined;
+        }[] | undefined;
+        authorLogin?: string | null | undefined;
+        assigneeLogins?: string[] | undefined;
+        myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+        discussions?: {
+            resolved: number;
+            unresolved: number;
+        } | undefined;
+        lastPushAt?: string | undefined;
+        baseBranch?: string | undefined;
+        headBranch?: string | undefined;
+        stack?: {
+            above: string[];
+            below?: string | undefined;
+        } | undefined;
+        lastActivity?: {
+            at: string;
+            kind: "state" | "comment" | "review" | "commit";
+            login: string;
+            path?: string | undefined;
+            line?: number | undefined;
+            verdict?: "changes" | "approved" | "commented" | undefined;
+            bot?: boolean | undefined;
+            commits?: number | undefined;
+            mine?: boolean | undefined;
+        } | undefined;
+        people?: Record<string, {
+            name?: string | undefined;
+            avatarUrl?: string | undefined;
+        }> | undefined;
+        workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+        branches?: {
+            name: string;
+            url?: string | undefined;
+        }[] | undefined;
+    }[];
+    repo: string;
+    tracker: "github" | "gitlab";
+    error: string | null;
+    complete: boolean;
+}, {
+    host: string;
+    rows: {
+        number: number;
+        host: string;
+        ref: string;
+        title: string;
+        kind: "issue" | "change";
+        url: string;
+        state: "merged" | "closed" | "open";
+        repo: string;
+        readAt: string;
+        tracker: "github" | "gitlab";
+        createdAt?: string | null | undefined;
+        detail?: {
+            readAt: string;
+            files?: {
+                path: string;
+                additions?: number | undefined;
+                deletions?: number | undefined;
+            }[] | undefined;
+            body?: string | undefined;
+            bodyClipped?: boolean | undefined;
+            filesClipped?: boolean | undefined;
+            headSha?: string | null | undefined;
+            approvedBy?: string[] | undefined;
+            milestone?: unknown;
+            comments?: unknown;
+            commentCount?: unknown;
+            checks?: unknown;
+            approvals?: unknown;
+            checksClipped?: unknown;
+            commits?: unknown;
+            commitsClipped?: unknown;
+            commitCount?: unknown;
+            fork?: unknown;
+        } | undefined;
+        author?: string | null | undefined;
+        column?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        } | undefined;
+        updatedAt?: string | null | undefined;
+        draft?: boolean | undefined;
+        review?: "required" | "approved" | "changes-requested" | undefined;
+        stateReason?: string | null | undefined;
+        closedByMerge?: boolean | undefined;
+        labels?: string[] | undefined;
+        assignees?: string[] | undefined;
+        closedAt?: string | null | undefined;
+        mergedAt?: string | null | undefined;
+        links?: {
+            ref: string;
+            relation: "closes" | "closed-by";
+            state?: unknown;
+            draft?: unknown;
+        }[] | undefined;
+        contributes?: unknown;
+        contributedBy?: unknown;
+        pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+        pipelineUrl?: unknown;
+        pipelineAt?: unknown;
+        columns?: {
+            name: string;
+            board: string;
+            boardUrl?: string | undefined;
+        }[] | undefined;
+        reviewers?: {
+            state: "changes" | "approved" | "commented" | "requested";
+            login: string;
+            name?: string | undefined;
+            reviewedAt?: unknown;
+            activeAt?: unknown;
+            openThreads?: unknown;
+        }[] | undefined;
+        authorLogin?: string | null | undefined;
+        assigneeLogins?: string[] | undefined;
+        myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+        discussions?: {
+            resolved: number;
+            unresolved: number;
+        } | undefined;
+        lastPushAt?: string | undefined;
+        baseBranch?: string | undefined;
+        headBranch?: string | undefined;
+        stack?: {
+            below?: string | undefined;
+            above?: string[] | undefined;
+        } | undefined;
+        lastActivity?: {
+            at: string;
+            kind: "state" | "comment" | "review" | "commit";
+            login: string;
+            path?: unknown;
+            line?: unknown;
+            verdict?: unknown;
+            bot?: unknown;
+            commits?: unknown;
+            mine?: boolean | undefined;
+        } | undefined;
+        people?: Record<string, {
+            name?: string | undefined;
+            avatarUrl?: string | undefined;
+        }> | undefined;
+        workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+        branches?: {
+            name: string;
+            url?: string | undefined;
+        }[] | undefined;
+    }[];
+    repo: string;
+    tracker: "github" | "gitlab";
+    error: string | null;
+    complete: boolean;
+}>;
+export type TrackerMergeSource = z.infer<typeof mergeSource>;
+/** One entry per configured source, including verified rows from partial reads (2.211.0). */
+export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<{
+    from: z.ZodString;
+    until: z.ZodString;
+} & {
+    sources: z.ZodArray<z.ZodEffects<z.ZodObject<Pick<{
+        tracker: z.ZodEnum<["github", "gitlab"]>;
+        host: z.ZodString;
+        repo: z.ZodString;
+        /**
+         * Short spellings — `gh#41`, `gl#12`, `!7` — resolve to the default source of
+         * their tracker. A project has at most one default per tracker.
+         */
+        default: z.ZodDefault<z.ZodBoolean>;
+        /** Whether its recent issues and changes are listed, beyond the refs somebody named. */
+        listed: z.ZodDefault<z.ZodBoolean>;
+        /** When this source was last read successfully. Null if it never has been. */
+        at: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+        /**
+         * Why the last read of this source failed, in a sentence a person can act
+         * on, or null. A failure never blanks the rows the source last gave: they
+         * stay, with their own `readAt`, and this says why they are not newer.
+         */
+        error: z.ZodDefault<z.ZodNullable<z.ZodString>>;
+        refreshing: z.ZodDefault<z.ZodBoolean>;
+    }, "host" | "repo" | "tracker"> & {
+        complete: z.ZodBoolean;
+        error: z.ZodNullable<z.ZodString>;
+        rows: z.ZodArray<MergeRowSchema, "many">;
+    }, "strip", z.ZodTypeAny, {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            labels: string[];
+            assignees: string[];
+            links: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: "merged" | "closed" | "open" | undefined;
+                draft?: boolean | undefined;
+            }[];
+            createdAt?: string | null | undefined;
+            detail?: {
+                files: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[];
+                body: string;
+                bodyClipped: boolean;
+                filesClipped: boolean;
+                readAt: string;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: {
+                    title: string;
+                    url?: string | undefined;
+                    dueOn?: string | undefined;
+                } | undefined;
+                comments?: {
+                    at: string;
+                    id: string;
+                    kind: "comment" | "review" | "line";
+                    body: string;
+                    bodyClipped: boolean;
+                    path?: string | undefined;
+                    name?: string | undefined;
+                    url?: string | undefined;
+                    login?: string | undefined;
+                    editedAt?: string | undefined;
+                    verdict?: "changes" | "approved" | "commented" | undefined;
+                    bot?: boolean | undefined;
+                }[] | undefined;
+                commentCount?: number | undefined;
+                checks?: {
+                    name: string;
+                    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                    at?: string | undefined;
+                    url?: string | undefined;
+                    stage?: string | undefined;
+                }[] | undefined;
+                approvals?: {
+                    required: number;
+                    given: number;
+                } | undefined;
+                checksClipped?: boolean | undefined;
+                commits?: {
+                    title: string;
+                    sha: string;
+                    at?: string | undefined;
+                    author?: string | undefined;
+                }[] | undefined;
+                commitsClipped?: boolean | undefined;
+                commitCount?: number | undefined;
+                fork?: {
+                    branch: string;
+                    repo: string;
+                } | undefined;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            contributes?: string[] | undefined;
+            contributedBy?: string[] | undefined;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: string | undefined;
+            pipelineAt?: string | undefined;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: string | undefined;
+                activeAt?: string | undefined;
+                openThreads?: number | undefined;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                above: string[];
+                below?: string | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: string | undefined;
+                line?: number | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+                commits?: number | undefined;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }, {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            createdAt?: string | null | undefined;
+            detail?: {
+                readAt: string;
+                files?: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[] | undefined;
+                body?: string | undefined;
+                bodyClipped?: boolean | undefined;
+                filesClipped?: boolean | undefined;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: unknown;
+                comments?: unknown;
+                commentCount?: unknown;
+                checks?: unknown;
+                approvals?: unknown;
+                checksClipped?: unknown;
+                commits?: unknown;
+                commitsClipped?: unknown;
+                commitCount?: unknown;
+                fork?: unknown;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            labels?: string[] | undefined;
+            assignees?: string[] | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            links?: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: unknown;
+                draft?: unknown;
+            }[] | undefined;
+            contributes?: unknown;
+            contributedBy?: unknown;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: unknown;
+            pipelineAt?: unknown;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: unknown;
+                activeAt?: unknown;
+                openThreads?: unknown;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                below?: string | undefined;
+                above?: string[] | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: unknown;
+                line?: unknown;
+                verdict?: unknown;
+                bot?: unknown;
+                commits?: unknown;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }>, {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            labels: string[];
+            assignees: string[];
+            links: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: "merged" | "closed" | "open" | undefined;
+                draft?: boolean | undefined;
+            }[];
+            createdAt?: string | null | undefined;
+            detail?: {
+                files: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[];
+                body: string;
+                bodyClipped: boolean;
+                filesClipped: boolean;
+                readAt: string;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: {
+                    title: string;
+                    url?: string | undefined;
+                    dueOn?: string | undefined;
+                } | undefined;
+                comments?: {
+                    at: string;
+                    id: string;
+                    kind: "comment" | "review" | "line";
+                    body: string;
+                    bodyClipped: boolean;
+                    path?: string | undefined;
+                    name?: string | undefined;
+                    url?: string | undefined;
+                    login?: string | undefined;
+                    editedAt?: string | undefined;
+                    verdict?: "changes" | "approved" | "commented" | undefined;
+                    bot?: boolean | undefined;
+                }[] | undefined;
+                commentCount?: number | undefined;
+                checks?: {
+                    name: string;
+                    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                    at?: string | undefined;
+                    url?: string | undefined;
+                    stage?: string | undefined;
+                }[] | undefined;
+                approvals?: {
+                    required: number;
+                    given: number;
+                } | undefined;
+                checksClipped?: boolean | undefined;
+                commits?: {
+                    title: string;
+                    sha: string;
+                    at?: string | undefined;
+                    author?: string | undefined;
+                }[] | undefined;
+                commitsClipped?: boolean | undefined;
+                commitCount?: number | undefined;
+                fork?: {
+                    branch: string;
+                    repo: string;
+                } | undefined;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            contributes?: string[] | undefined;
+            contributedBy?: string[] | undefined;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: string | undefined;
+            pipelineAt?: string | undefined;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: string | undefined;
+                activeAt?: string | undefined;
+                openThreads?: number | undefined;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                above: string[];
+                below?: string | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: string | undefined;
+                line?: number | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+                commits?: number | undefined;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }, {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            createdAt?: string | null | undefined;
+            detail?: {
+                readAt: string;
+                files?: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[] | undefined;
+                body?: string | undefined;
+                bodyClipped?: boolean | undefined;
+                filesClipped?: boolean | undefined;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: unknown;
+                comments?: unknown;
+                commentCount?: unknown;
+                checks?: unknown;
+                approvals?: unknown;
+                checksClipped?: unknown;
+                commits?: unknown;
+                commitsClipped?: unknown;
+                commitCount?: unknown;
+                fork?: unknown;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            labels?: string[] | undefined;
+            assignees?: string[] | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            links?: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: unknown;
+                draft?: unknown;
+            }[] | undefined;
+            contributes?: unknown;
+            contributedBy?: unknown;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: unknown;
+            pipelineAt?: unknown;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: unknown;
+                activeAt?: unknown;
+                openThreads?: unknown;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                below?: string | undefined;
+                above?: string[] | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: unknown;
+                line?: unknown;
+                verdict?: unknown;
+                bot?: unknown;
+                commits?: unknown;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }>, "many">;
+}, "strip", z.ZodTypeAny, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            labels: string[];
+            assignees: string[];
+            links: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: "merged" | "closed" | "open" | undefined;
+                draft?: boolean | undefined;
+            }[];
+            createdAt?: string | null | undefined;
+            detail?: {
+                files: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[];
+                body: string;
+                bodyClipped: boolean;
+                filesClipped: boolean;
+                readAt: string;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: {
+                    title: string;
+                    url?: string | undefined;
+                    dueOn?: string | undefined;
+                } | undefined;
+                comments?: {
+                    at: string;
+                    id: string;
+                    kind: "comment" | "review" | "line";
+                    body: string;
+                    bodyClipped: boolean;
+                    path?: string | undefined;
+                    name?: string | undefined;
+                    url?: string | undefined;
+                    login?: string | undefined;
+                    editedAt?: string | undefined;
+                    verdict?: "changes" | "approved" | "commented" | undefined;
+                    bot?: boolean | undefined;
+                }[] | undefined;
+                commentCount?: number | undefined;
+                checks?: {
+                    name: string;
+                    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                    at?: string | undefined;
+                    url?: string | undefined;
+                    stage?: string | undefined;
+                }[] | undefined;
+                approvals?: {
+                    required: number;
+                    given: number;
+                } | undefined;
+                checksClipped?: boolean | undefined;
+                commits?: {
+                    title: string;
+                    sha: string;
+                    at?: string | undefined;
+                    author?: string | undefined;
+                }[] | undefined;
+                commitsClipped?: boolean | undefined;
+                commitCount?: number | undefined;
+                fork?: {
+                    branch: string;
+                    repo: string;
+                } | undefined;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            contributes?: string[] | undefined;
+            contributedBy?: string[] | undefined;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: string | undefined;
+            pipelineAt?: string | undefined;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: string | undefined;
+                activeAt?: string | undefined;
+                openThreads?: number | undefined;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                above: string[];
+                below?: string | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: string | undefined;
+                line?: number | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+                commits?: number | undefined;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            createdAt?: string | null | undefined;
+            detail?: {
+                readAt: string;
+                files?: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[] | undefined;
+                body?: string | undefined;
+                bodyClipped?: boolean | undefined;
+                filesClipped?: boolean | undefined;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: unknown;
+                comments?: unknown;
+                commentCount?: unknown;
+                checks?: unknown;
+                approvals?: unknown;
+                checksClipped?: unknown;
+                commits?: unknown;
+                commitsClipped?: unknown;
+                commitCount?: unknown;
+                fork?: unknown;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            labels?: string[] | undefined;
+            assignees?: string[] | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            links?: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: unknown;
+                draft?: unknown;
+            }[] | undefined;
+            contributes?: unknown;
+            contributedBy?: unknown;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: unknown;
+            pipelineAt?: unknown;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: unknown;
+                activeAt?: unknown;
+                openThreads?: unknown;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                below?: string | undefined;
+                above?: string[] | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: unknown;
+                line?: unknown;
+                verdict?: unknown;
+                bot?: unknown;
+                commits?: unknown;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}>, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            labels: string[];
+            assignees: string[];
+            links: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: "merged" | "closed" | "open" | undefined;
+                draft?: boolean | undefined;
+            }[];
+            createdAt?: string | null | undefined;
+            detail?: {
+                files: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[];
+                body: string;
+                bodyClipped: boolean;
+                filesClipped: boolean;
+                readAt: string;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: {
+                    title: string;
+                    url?: string | undefined;
+                    dueOn?: string | undefined;
+                } | undefined;
+                comments?: {
+                    at: string;
+                    id: string;
+                    kind: "comment" | "review" | "line";
+                    body: string;
+                    bodyClipped: boolean;
+                    path?: string | undefined;
+                    name?: string | undefined;
+                    url?: string | undefined;
+                    login?: string | undefined;
+                    editedAt?: string | undefined;
+                    verdict?: "changes" | "approved" | "commented" | undefined;
+                    bot?: boolean | undefined;
+                }[] | undefined;
+                commentCount?: number | undefined;
+                checks?: {
+                    name: string;
+                    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                    at?: string | undefined;
+                    url?: string | undefined;
+                    stage?: string | undefined;
+                }[] | undefined;
+                approvals?: {
+                    required: number;
+                    given: number;
+                } | undefined;
+                checksClipped?: boolean | undefined;
+                commits?: {
+                    title: string;
+                    sha: string;
+                    at?: string | undefined;
+                    author?: string | undefined;
+                }[] | undefined;
+                commitsClipped?: boolean | undefined;
+                commitCount?: number | undefined;
+                fork?: {
+                    branch: string;
+                    repo: string;
+                } | undefined;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            contributes?: string[] | undefined;
+            contributedBy?: string[] | undefined;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: string | undefined;
+            pipelineAt?: string | undefined;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: string | undefined;
+                activeAt?: string | undefined;
+                openThreads?: number | undefined;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                above: string[];
+                below?: string | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: string | undefined;
+                line?: number | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+                commits?: number | undefined;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            createdAt?: string | null | undefined;
+            detail?: {
+                readAt: string;
+                files?: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[] | undefined;
+                body?: string | undefined;
+                bodyClipped?: boolean | undefined;
+                filesClipped?: boolean | undefined;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: unknown;
+                comments?: unknown;
+                commentCount?: unknown;
+                checks?: unknown;
+                approvals?: unknown;
+                checksClipped?: unknown;
+                commits?: unknown;
+                commitsClipped?: unknown;
+                commitCount?: unknown;
+                fork?: unknown;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            labels?: string[] | undefined;
+            assignees?: string[] | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            links?: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: unknown;
+                draft?: unknown;
+            }[] | undefined;
+            contributes?: unknown;
+            contributedBy?: unknown;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: unknown;
+            pipelineAt?: unknown;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: unknown;
+                activeAt?: unknown;
+                openThreads?: unknown;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                below?: string | undefined;
+                above?: string[] | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: unknown;
+                line?: unknown;
+                verdict?: unknown;
+                bot?: unknown;
+                commits?: unknown;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}>, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            labels: string[];
+            assignees: string[];
+            links: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: "merged" | "closed" | "open" | undefined;
+                draft?: boolean | undefined;
+            }[];
+            createdAt?: string | null | undefined;
+            detail?: {
+                files: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[];
+                body: string;
+                bodyClipped: boolean;
+                filesClipped: boolean;
+                readAt: string;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: {
+                    title: string;
+                    url?: string | undefined;
+                    dueOn?: string | undefined;
+                } | undefined;
+                comments?: {
+                    at: string;
+                    id: string;
+                    kind: "comment" | "review" | "line";
+                    body: string;
+                    bodyClipped: boolean;
+                    path?: string | undefined;
+                    name?: string | undefined;
+                    url?: string | undefined;
+                    login?: string | undefined;
+                    editedAt?: string | undefined;
+                    verdict?: "changes" | "approved" | "commented" | undefined;
+                    bot?: boolean | undefined;
+                }[] | undefined;
+                commentCount?: number | undefined;
+                checks?: {
+                    name: string;
+                    state: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual";
+                    at?: string | undefined;
+                    url?: string | undefined;
+                    stage?: string | undefined;
+                }[] | undefined;
+                approvals?: {
+                    required: number;
+                    given: number;
+                } | undefined;
+                checksClipped?: boolean | undefined;
+                commits?: {
+                    title: string;
+                    sha: string;
+                    at?: string | undefined;
+                    author?: string | undefined;
+                }[] | undefined;
+                commitsClipped?: boolean | undefined;
+                commitCount?: number | undefined;
+                fork?: {
+                    branch: string;
+                    repo: string;
+                } | undefined;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            contributes?: string[] | undefined;
+            contributedBy?: string[] | undefined;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: string | undefined;
+            pipelineAt?: string | undefined;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: string | undefined;
+                activeAt?: string | undefined;
+                openThreads?: number | undefined;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                above: string[];
+                below?: string | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: string | undefined;
+                line?: number | undefined;
+                verdict?: "changes" | "approved" | "commented" | undefined;
+                bot?: boolean | undefined;
+                commits?: number | undefined;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}, {
+    until: string;
+    from: string;
+    sources: {
+        host: string;
+        rows: {
+            number: number;
+            host: string;
+            ref: string;
+            title: string;
+            kind: "issue" | "change";
+            url: string;
+            state: "merged" | "closed" | "open";
+            repo: string;
+            readAt: string;
+            tracker: "github" | "gitlab";
+            createdAt?: string | null | undefined;
+            detail?: {
+                readAt: string;
+                files?: {
+                    path: string;
+                    additions?: number | undefined;
+                    deletions?: number | undefined;
+                }[] | undefined;
+                body?: string | undefined;
+                bodyClipped?: boolean | undefined;
+                filesClipped?: boolean | undefined;
+                headSha?: string | null | undefined;
+                approvedBy?: string[] | undefined;
+                milestone?: unknown;
+                comments?: unknown;
+                commentCount?: unknown;
+                checks?: unknown;
+                approvals?: unknown;
+                checksClipped?: unknown;
+                commits?: unknown;
+                commitsClipped?: unknown;
+                commitCount?: unknown;
+                fork?: unknown;
+            } | undefined;
+            author?: string | null | undefined;
+            column?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            } | undefined;
+            updatedAt?: string | null | undefined;
+            draft?: boolean | undefined;
+            review?: "required" | "approved" | "changes-requested" | undefined;
+            stateReason?: string | null | undefined;
+            closedByMerge?: boolean | undefined;
+            labels?: string[] | undefined;
+            assignees?: string[] | undefined;
+            closedAt?: string | null | undefined;
+            mergedAt?: string | null | undefined;
+            links?: {
+                ref: string;
+                relation: "closes" | "closed-by";
+                state?: unknown;
+                draft?: unknown;
+            }[] | undefined;
+            contributes?: unknown;
+            contributedBy?: unknown;
+            pipeline?: "failed" | "running" | "pending" | "success" | "canceled" | "skipped" | "manual" | undefined;
+            pipelineUrl?: unknown;
+            pipelineAt?: unknown;
+            columns?: {
+                name: string;
+                board: string;
+                boardUrl?: string | undefined;
+            }[] | undefined;
+            reviewers?: {
+                state: "changes" | "approved" | "commented" | "requested";
+                login: string;
+                name?: string | undefined;
+                reviewedAt?: unknown;
+                activeAt?: unknown;
+                openThreads?: unknown;
+            }[] | undefined;
+            authorLogin?: string | null | undefined;
+            assigneeLogins?: string[] | undefined;
+            myRoles?: ("author" | "reviewer-asked" | "reviewer-done" | "assignee")[] | undefined;
+            discussions?: {
+                resolved: number;
+                unresolved: number;
+            } | undefined;
+            lastPushAt?: string | undefined;
+            baseBranch?: string | undefined;
+            headBranch?: string | undefined;
+            stack?: {
+                below?: string | undefined;
+                above?: string[] | undefined;
+            } | undefined;
+            lastActivity?: {
+                at: string;
+                kind: "state" | "comment" | "review" | "commit";
+                login: string;
+                path?: unknown;
+                line?: unknown;
+                verdict?: unknown;
+                bot?: unknown;
+                commits?: unknown;
+                mine?: boolean | undefined;
+            } | undefined;
+            people?: Record<string, {
+                name?: string | undefined;
+                avatarUrl?: string | undefined;
+            }> | undefined;
+            workItem?: "epic" | "task" | "incident" | "test_case" | "requirement" | "objective" | "key_result" | "ticket" | undefined;
+            branches?: {
+                name: string;
+                url?: string | undefined;
+            }[] | undefined;
+        }[];
+        repo: string;
+        tracker: "github" | "gitlab";
+        error: string | null;
+        complete: boolean;
+    }[];
+}>;
+export type TrackerMergesResult = z.infer<typeof trackerMergesResult>;
 /** One board of the project, with its columns in board order. See `tracker.columns`. (2.6.0) */
 export declare const trackerBoardSchema: z.ZodObject<{
     board: z.ZodString;
@@ -3196,3 +5145,4 @@ export declare function spellTrackerRef(name: {
     number: number;
     isDefault: boolean;
 }): string;
+export {};

@@ -339,6 +339,7 @@ and a module that declares none gets none of the methods below.
 | `disposition.set` | `disposition:set` |
 | `tracker.get` | `trackers:read` |
 | `tracker.refresh` | `trackers:refresh` |
+| `tracker.merges` | `trackers:refresh` |
 | `tracker.columns` | `trackers:read` |
 | `tracker.image` | `trackers:read` |
 | `tracker.shots` | `trackers:read` |
@@ -1244,6 +1245,11 @@ and answer when the read lands. Every module on the canvas is told through
 
 A host joins a refresh to one already running rather than starting a
 second; two presses are one read.
+
+#### `methodParams.tracker.merges`
+
+The host also checks `trackers:read`. See [merges on demand](tracker.md#merges-on-demand)
+for the UTC window and per-source results (2.211.0).
 
 #### `methodParams.tracker.columns`
 

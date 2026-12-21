@@ -654,6 +654,40 @@ export const trackerRefreshResult = z.object({
 })
 export type TrackerRefreshResult = z.infer<typeof trackerRefreshResult>
 
+// Sixty local calendar days may include a fall-back transition.
+const mergeWindow = z.object({ from: z.string().datetime(), until: z.string().datetime() })
+function validMergeWindow({ from, until }: z.infer<typeof mergeWindow>): boolean {
+  const span = Date.parse(until) - Date.parse(from)
+  return span > 0 && span <= 61 * 86_400_000
+}
+
+/** On demand only. The caller caps until at now. The host checks both read and refresh (2.211.0). */
+export const trackerMergesParams = mergeWindow.refine(validMergeWindow, 'Expected a positive window of at most 61 days')
+export type TrackerMergesParams = z.infer<typeof trackerMergesParams>
+
+type MergeRowSchema = z.ZodType<TrackerRow, z.ZodTypeDef, z.input<typeof trackerRowSchema>>
+const mergeSource = trackerSourceSchema.pick({ tracker: true, host: true, repo: true }).extend({
+  complete: z.boolean(),
+  error: z.string().trim().min(1).max(LIMITS.REASON).nullable(),
+  rows: z.array<MergeRowSchema>(trackerRowSchema).max(LIMITS.TRACKER_ROWS),
+}).refine(source => source.complete === (source.error === null), 'Explain any incomplete read')
+export type TrackerMergeSource = z.infer<typeof mergeSource>
+
+/** One entry per configured source, including verified rows from partial reads (2.211.0). */
+export const trackerMergesResult = mergeWindow.extend({
+  sources: z.array(mergeSource).max(LIMITS.TRACKER_SOURCES),
+}).refine(validMergeWindow, 'Expected a positive window of at most 61 days').refine(({ from, until, sources }) => {
+  const start = Date.parse(from)
+  const end = Date.parse(until)
+  return sources.every(source => source.rows.every(row => {
+    if (row.tracker !== source.tracker || row.host !== source.host || row.repo !== source.repo) return false
+    if (row.kind !== 'change' || row.state !== 'merged' || !row.mergedAt) return false
+    const merged = Date.parse(row.mergedAt)
+    return merged >= start && merged < end
+  }))
+}, 'Expected merged changes from this source in [from, until)')
+export type TrackerMergesResult = z.infer<typeof trackerMergesResult>
+
 /** One board of the project, with its columns in board order. See `tracker.columns`. (2.6.0) */
 export const trackerBoardSchema = z.object({
   board: z.string().min(1).max(LIMITS.TITLE),

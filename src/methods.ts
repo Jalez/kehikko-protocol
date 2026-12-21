@@ -18,7 +18,7 @@ import { DISPOSITIONS } from './context.js'
 import { filterChoiceSchema } from './filters.js'
 import { LOCATION_INTENTS, codeLocationSchema } from './location.js'
 import { passageSchema } from './passage.js'
-import { TRACKER_DETAILS, trackerArchiveId, trackerColumnsResult, trackerImageResult, trackerReadingResult, trackerRefreshResult, trackerShotsOpenResult, trackerShotsResult } from './tracker.js'
+import { TRACKER_DETAILS, trackerArchiveId, trackerColumnsResult, trackerImageResult, trackerMergesParams, trackerMergesResult, trackerReadingResult, trackerRefreshResult, trackerShotsOpenResult, trackerShotsResult } from './tracker.js'
 import { PART_ID, partListSchema, partsSchema } from './parts.js'
 import { dispositionSchema } from './context.js'
 import { stepsListResult } from './plan.js'
@@ -449,6 +449,7 @@ export const METHODS = {
   'view.native.place': 'view:native',
   'view.native.close': 'view:native',
   'inbox.say': 'inbox:person',
+  'tracker.merges': 'trackers:refresh',
 } as const satisfies Record<string, Capability>
 
 export type Method = keyof typeof METHODS
@@ -735,6 +736,7 @@ export const methodParams = {
    * refresh to one already running rather than starting a second.
    */
   'tracker.refresh': z.object(trackerScope).refine(oneScope, { message: ONE_SCOPE }),
+  'tracker.merges': trackerMergesParams,
   /**
    * The boards of the open project's sources and their columns, from the host's reading; answered at
    * once with `trackerColumnsResult`. Where each item stands is on its row (`column`). (2.6.0)
@@ -1223,6 +1225,7 @@ export const methodResults: Partial<Record<Method, z.ZodTypeAny>> = {
    */
   'tracker.get': trackerReadingResult,
   'tracker.refresh': trackerRefreshResult,
+  'tracker.merges': trackerMergesResult,
   'tracker.columns': trackerColumnsResult,
   'tracker.image': trackerImageResult,
   'tracker.shots': trackerShotsResult,

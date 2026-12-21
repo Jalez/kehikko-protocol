@@ -231,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.211.0 | 2026-12-21 | [`tracker.merges`](docs/tracker.md#merges-on-demand) reads merged changes by time window and reports coverage per source. |
 | 2.210.0 | 2026-12-20 | [AgentTile](docs/client.md) follows the frame’s optional `agentRole`. |
 | 2.209.0 | 2026-12-19 | An [Inbox item](docs/inbox.md) may carry `writeTo` for a separate message to its conversation. |
 | 2.208.0 | 2026-12-18 | Answer agent questions in the Inbox with choices or free text. Write to a session with `inbox.say` ([docs/inbox.md](docs/inbox.md)). |

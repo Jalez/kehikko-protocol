@@ -115,6 +115,8 @@ export const ANSWERS_MORE_METHODS = [
     'view.native.close',
     /* 2.208.0 */
     'inbox.say',
+    /* 2.211.0 */
+    'tracker.merges',
 ];
 const inAnswers = /*#__PURE__*/ new Set(ANSWERS_METHODS);
 /** A method's name as a greeting may carry it. */
