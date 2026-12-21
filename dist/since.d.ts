@@ -30,6 +30,7 @@ export declare const METHOD_SINCE: {
     readonly 'disposition.set': "0.25.0";
     readonly 'tracker.get': "0.25.0";
     readonly 'tracker.refresh': "0.25.0";
+    readonly 'tracker.merges': "2.211.0";
     readonly 'tracker.columns': "2.6.0";
     readonly 'tracker.image': "2.101.0";
     readonly 'tracker.shots': "2.191.0";
@@ -433,6 +434,7 @@ export declare const SINCE: {
         readonly 'disposition.set': "0.25.0";
         readonly 'tracker.get': "0.25.0";
         readonly 'tracker.refresh': "0.25.0";
+        readonly 'tracker.merges': "2.211.0";
         readonly 'tracker.columns': "2.6.0";
         readonly 'tracker.image': "2.101.0";
         readonly 'tracker.shots': "2.191.0";

@@ -55,6 +55,7 @@ export const METHOD_SINCE = {
   'disposition.set': SINCE_FLOOR,
   'tracker.get': SINCE_FLOOR,
   'tracker.refresh': SINCE_FLOOR,
+  'tracker.merges': '2.211.0',
   'tracker.columns': '2.6.0',
   'tracker.image': '2.101.0',
   'tracker.shots': '2.191.0',

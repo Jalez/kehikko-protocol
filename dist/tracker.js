@@ -584,6 +584,34 @@ export const trackerRefreshResult = /*#__PURE__*/ z.object({
     at: /*#__PURE__*/ instant.nullable().default(null),
     why: /*#__PURE__*/ z.string().max(LIMITS.REASON).default(''),
 });
+// Sixty local calendar days may include a fall-back transition.
+const mergeWindow = /*#__PURE__*/ z.object({ from: /*#__PURE__*/ z.string().datetime(), until: /*#__PURE__*/ z.string().datetime() });
+function validMergeWindow({ from, until }) {
+    const span = Date.parse(until) - Date.parse(from);
+    return span > 0 && span <= 61 * 86_400_000;
+}
+/** On demand only. The caller caps until at now. The host checks both read and refresh (2.211.0). */
+export const trackerMergesParams = /*#__PURE__*/ mergeWindow.refine(validMergeWindow, 'Expected a positive window of at most 61 days');
+const mergeSource = /*#__PURE__*/ trackerSourceSchema.pick({ tracker: true, host: true, repo: true }).extend({
+    complete: /*#__PURE__*/ z.boolean(),
+    error: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.REASON).nullable(),
+    rows: /*#__PURE__*/ z.array(trackerRowSchema).max(LIMITS.TRACKER_ROWS),
+}).refine(source => source.complete === (source.error === null), 'Explain any incomplete read');
+/** One entry per configured source, including verified rows from partial reads (2.211.0). */
+export const trackerMergesResult = /*#__PURE__*/ mergeWindow.extend({
+    sources: /*#__PURE__*/ z.array(mergeSource).max(LIMITS.TRACKER_SOURCES),
+}).refine(validMergeWindow, 'Expected a positive window of at most 61 days').refine(({ from, until, sources }) => {
+    const start = Date.parse(from);
+    const end = Date.parse(until);
+    return sources.every(source => source.rows.every(row => {
+        if (row.tracker !== source.tracker || row.host !== source.host || row.repo !== source.repo)
+            return false;
+        if (row.kind !== 'change' || row.state !== 'merged' || !row.mergedAt)
+            return false;
+        const merged = Date.parse(row.mergedAt);
+        return merged >= start && merged < end;
+    }));
+}, 'Expected merged changes from this source in [from, until)');
 /** One board of the project, with its columns in board order. See `tracker.columns`. (2.6.0) */
 export const trackerBoardSchema = /*#__PURE__*/ z.object({
     board: /*#__PURE__*/ z.string().min(1).max(LIMITS.TITLE),

@@ -395,6 +395,7 @@ export declare const METHODS: {
     readonly 'view.native.place': "view:native";
     readonly 'view.native.close': "view:native";
     readonly 'inbox.say': "inbox:person";
+    readonly 'tracker.merges': "trackers:refresh";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -1239,6 +1240,22 @@ export declare const methodParams: {
         epic?: string | undefined;
         refs?: string[] | undefined;
         project?: true | undefined;
+    }>;
+    readonly 'tracker.merges': z.ZodEffects<z.ZodObject<{
+        from: z.ZodString;
+        until: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        until: string;
+        from: string;
+    }, {
+        until: string;
+        from: string;
+    }>, {
+        until: string;
+        from: string;
+    }, {
+        until: string;
+        from: string;
     }>;
     /**
      * The boards of the open project's sources and their columns, from the host's reading; answered at

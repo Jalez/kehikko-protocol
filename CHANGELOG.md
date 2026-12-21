@@ -11,6 +11,13 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.211.0 — 2026-12-21
+
+Kind: feature
+
+- `tracker.merges` reads merged changes on demand for a UTC interval.
+  Each configured repository reports its own coverage and any failure.
+
 ## 2.210.0 — 2026-12-20
 
 Kind: feature
