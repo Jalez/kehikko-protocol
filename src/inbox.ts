@@ -94,6 +94,8 @@ export type InboxNextKey = z.infer<typeof inboxNextKeySchema>
 export const inboxQuestionSchema = z.object({
   text: z.string().max(LIMITS.ACTIVITY_QUESTION),
   choices: z.array(z.string().max(LIMITS.MESSAGE_CHOICE)).max(LIMITS.MESSAGE_CHOICES).default([]),
+  /** 2.212.0. Delivery of a saved step answer to an agent. Absent means unknown. */
+  delivery: z.enum(['pending', 'delivered']).optional().catch(undefined),
   answered: z.string().max(LIMITS.MESSAGE_BODY).nullable().default(null),
 })
 export type InboxQuestion = z.infer<typeof inboxQuestionSchema>
@@ -187,6 +189,9 @@ export const inboxItemSchema = z.object({
   /** 2.209.0. Host-verified destination in this project for a separate inbox.say on the person's press.
    * Never derive it from asks.thread. Missing or invalid means no write action for this item. */
   writeTo: agentSessionRefSchema.optional().catch(undefined),
+  /** 2.212.0. Offer Open review or Open task via inbox.open with target 'action'.
+   * The host resolves the destination. Opening either destination leaves the requirement open. */
+  action: z.enum(['review', 'external']).optional().catch(undefined),
   module: inboxModule,
   id: inboxId,
   by: z.string().max(LIMITS.TITLE),
@@ -363,7 +368,7 @@ export const inboxAnswerParams = z
     message: 'an answer is one of the choices or the person’s own words, not both',
   })
 
-/** `sent`: the answer went and the item is marked answered. `declined`: it did not, and why. */
+/** `sent`: the question is answered. For a step this means saved, even while agent delivery is pending. `declined`: it did not, and why. */
 export const inboxAnswerResult = z.object({
   outcome: z.enum(['sent', 'declined']),
   why: z.string().max(LIMITS.REASON).default(''),
@@ -393,7 +398,12 @@ export type InboxSayResult = z.infer<typeof inboxSayResult>
  * that does not answer, after `LANDED_WAIT_MS`), the host clears every item of that conversation that was
  * open when the person pressed, as gone to; a newer one stays. Nothing is ever typed into it.
  */
-export const inboxOpenParams = z.object({ module: inboxModule, id: inboxId, project: inboxProject.optional() })
+export const inboxOpenParams = inboxKeySchema.extend({
+  project: inboxProject.optional(),
+  /** 2.212.0. Omit for the item's place. For 'action' recheck the current item and decline
+   * if its action is unavailable. The page supplies neither a URL nor a space path. */
+  target: z.literal('action').optional(),
+})
 
 /** `opened`: the host went there. `declined`: it would not now. `no-such-item`: nothing open by that key. */
 export const inboxOpenResult = z.object({

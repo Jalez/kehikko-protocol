@@ -308,6 +308,7 @@ export declare const INBOX_ITEM_FIELD_SINCE: {
     readonly notice: "2.114.0";
     readonly asks: "2.120.0";
     readonly writeTo: "2.209.0";
+    readonly action: "2.212.0";
 };
 export type InboxItemField = keyof typeof INBOX_ITEM_FIELD_SINCE;
 /**

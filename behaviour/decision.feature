@@ -18,3 +18,11 @@ Feature: A decision travels from the agent to the Inbox and back
   Scenario: Writing separately from a question
     Given a decision reaches the Inbox
     Then the person can write separately to each addressable conversation
+
+  Scenario: A review keeps its nested owner after adoption
+    Given a review request belongs to Parent then Child
+    Then opening the action and visiting its owner are separate presses
+
+  Scenario: A step answer survives a reload without a conversation
+    Given a Journey decision reaches the Inbox without an agent
+    Then the saved answer survives pending and delivered reads

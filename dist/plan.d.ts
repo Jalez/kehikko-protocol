@@ -51,6 +51,8 @@ export type PlanPhase = z.infer<typeof planPhaseSchema>;
 export declare const planGateSchema: z.ZodObject<{
     id: z.ZodString;
     title: z.ZodString;
+    /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+    note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
     /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
     ref: z.ZodOptional<z.ZodString>;
@@ -70,6 +72,7 @@ export declare const planGateSchema: z.ZodObject<{
     done: boolean;
     epic?: string | undefined;
     ref?: string | undefined;
+    note?: string | undefined;
     owner?: string | undefined;
 }, {
     id: string;
@@ -77,6 +80,7 @@ export declare const planGateSchema: z.ZodObject<{
     kind: "ref" | "decision" | "access" | "work";
     epic?: string | undefined;
     ref?: string | undefined;
+    note?: unknown;
     owner?: string | undefined;
     waitsOn?: string[] | undefined;
     done?: boolean | undefined;
@@ -151,6 +155,8 @@ export declare const planStepSchema: z.ZodObject<{
     gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         title: z.ZodString;
+        /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+        note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
         /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
         ref: z.ZodOptional<z.ZodString>;
@@ -170,6 +176,7 @@ export declare const planStepSchema: z.ZodObject<{
         done: boolean;
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: string | undefined;
         owner?: string | undefined;
     }, {
         id: string;
@@ -177,6 +184,7 @@ export declare const planStepSchema: z.ZodObject<{
         kind: "ref" | "decision" | "access" | "work";
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: unknown;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
         done?: boolean | undefined;
@@ -245,6 +253,7 @@ export declare const planStepSchema: z.ZodObject<{
         done: boolean;
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: string | undefined;
         owner?: string | undefined;
     }[];
     part?: string | undefined;
@@ -280,6 +289,7 @@ export declare const planStepSchema: z.ZodObject<{
         kind: "ref" | "decision" | "access" | "work";
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: unknown;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
         done?: boolean | undefined;
@@ -340,6 +350,8 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
+            /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+            note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
@@ -359,6 +371,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }, {
             id: string;
@@ -366,6 +379,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -434,6 +448,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         part?: string | undefined;
@@ -469,6 +484,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -502,6 +518,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         part?: string | undefined;
@@ -545,6 +562,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -584,6 +602,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         part?: string | undefined;
@@ -627,6 +646,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -666,6 +686,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         part?: string | undefined;
@@ -709,6 +730,7 @@ export declare const planSchema: z.ZodEffects<z.ZodEffects<z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -795,6 +817,8 @@ export declare const providedStepSchema: z.ZodObject<{
     gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         title: z.ZodString;
+        /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+        note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
         /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
         ref: z.ZodOptional<z.ZodString>;
@@ -814,6 +838,7 @@ export declare const providedStepSchema: z.ZodObject<{
         done: boolean;
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: string | undefined;
         owner?: string | undefined;
     }, {
         id: string;
@@ -821,6 +846,7 @@ export declare const providedStepSchema: z.ZodObject<{
         kind: "ref" | "decision" | "access" | "work";
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: unknown;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
         done?: boolean | undefined;
@@ -891,6 +917,7 @@ export declare const providedStepSchema: z.ZodObject<{
         done: boolean;
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: string | undefined;
         owner?: string | undefined;
     }[];
     module: string;
@@ -928,6 +955,7 @@ export declare const providedStepSchema: z.ZodObject<{
         kind: "ref" | "decision" | "access" | "work";
         epic?: string | undefined;
         ref?: string | undefined;
+        note?: unknown;
         owner?: string | undefined;
         waitsOn?: string[] | undefined;
         done?: boolean | undefined;
@@ -1015,6 +1043,8 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
+            /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+            note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
@@ -1034,6 +1064,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }, {
             id: string;
@@ -1041,6 +1072,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -1111,6 +1143,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         module: string;
@@ -1148,6 +1181,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -1219,6 +1253,8 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
+            /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+            note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
@@ -1238,6 +1274,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }, {
             id: string;
@@ -1245,6 +1282,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -1315,6 +1353,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         module: string;
@@ -1352,6 +1391,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -1423,6 +1463,8 @@ export declare const stepsListResult: z.ZodObject<{
         gates: z.ZodDefault<z.ZodArray<z.ZodObject<{
             id: z.ZodString;
             title: z.ZodString;
+            /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+            note: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             kind: z.ZodEnum<["ref" | "decision" | "access" | "work", ...("ref" | "decision" | "access" | "work")[]]>;
             /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
             ref: z.ZodOptional<z.ZodString>;
@@ -1442,6 +1484,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }, {
             id: string;
@@ -1449,6 +1492,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;
@@ -1519,6 +1563,7 @@ export declare const stepsListResult: z.ZodObject<{
             done: boolean;
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: string | undefined;
             owner?: string | undefined;
         }[];
         module: string;
@@ -1556,6 +1601,7 @@ export declare const stepsListResult: z.ZodObject<{
             kind: "ref" | "decision" | "access" | "work";
             epic?: string | undefined;
             ref?: string | undefined;
+            note?: unknown;
             owner?: string | undefined;
             waitsOn?: string[] | undefined;
             done?: boolean | undefined;

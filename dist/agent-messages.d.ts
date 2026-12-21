@@ -438,7 +438,7 @@ export declare const agentMessageSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
-    kind: "report" | "question" | "note";
+    kind: "note" | "report" | "question";
     body: string;
     thread: string | null;
     to: {
@@ -650,7 +650,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     to?: {
         module?: string | undefined;
@@ -672,7 +672,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     to?: {
         module?: string | undefined;
@@ -694,7 +694,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     to?: {
         module?: string | undefined;
@@ -716,7 +716,7 @@ export declare const messageSendParams: z.ZodEffects<z.ZodObject<{
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     to?: {
         module?: string | undefined;
@@ -881,7 +881,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -901,7 +901,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -921,7 +921,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -941,7 +941,7 @@ export declare const messageSayParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -1094,7 +1094,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -1115,7 +1115,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -1136,7 +1136,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -1157,7 +1157,7 @@ export declare const messagePostParams: z.ZodEffects<z.ZodObject<{
             kehikko?: string | undefined;
         } | undefined;
     };
-    kind?: "report" | "question" | "note" | undefined;
+    kind?: "note" | "report" | "question" | undefined;
     thread?: string | undefined;
     choices?: string[] | undefined;
     replyTo?: number | undefined;
@@ -1191,13 +1191,13 @@ export declare const messageNotifyParams: z.ZodObject<{
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }, {
     body: string;
     token: string;
     key?: string | undefined;
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }>;
 /** 2.194.0. How many notices one `messages.withdraw` may name. */
@@ -1254,12 +1254,12 @@ export declare const messageNotifySessionParams: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     body: string;
     session: string;
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }, {
     body: string;
     session: string;
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }>;
 /**
@@ -1353,7 +1353,7 @@ export declare const messageTellParams: z.ZodObject<{
             kehikko?: string | undefined;
         };
     };
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }, {
     body: string;
@@ -1365,7 +1365,7 @@ export declare const messageTellParams: z.ZodObject<{
             kehikko?: string | undefined;
         };
     };
-    kind?: "report" | "note" | undefined;
+    kind?: "note" | "report" | undefined;
     thread?: string | undefined;
 }>;
 /**
@@ -1599,7 +1599,7 @@ export declare const messageMineResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {
@@ -1688,7 +1688,7 @@ export declare const messageMineResult: z.ZodObject<{
     messages: {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {
@@ -2016,7 +2016,7 @@ export declare const messageReadResult: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {
@@ -2134,7 +2134,7 @@ export declare const messageReadResult: z.ZodObject<{
     messages: {
         at: string;
         id: number;
-        kind: "report" | "question" | "note";
+        kind: "note" | "report" | "question";
         body: string;
         thread: string | null;
         to: {
@@ -2448,7 +2448,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
         }, "strip", z.ZodTypeAny, {
             at: string;
             id: number;
-            kind: "report" | "question" | "note";
+            kind: "note" | "report" | "question";
             body: string;
             thread: string | null;
             to: {
@@ -2566,7 +2566,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
         messages: {
             at: string;
             id: number;
-            kind: "report" | "question" | "note";
+            kind: "note" | "report" | "question";
             body: string;
             thread: string | null;
             to: {
@@ -2670,7 +2670,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
         messages: {
             at: string;
             id: number;
-            kind: "report" | "question" | "note";
+            kind: "note" | "report" | "question";
             body: string;
             thread: string | null;
             to: {
@@ -2983,7 +2983,7 @@ export declare const messagePeekResult: z.ZodObject<{
             }, "strip", z.ZodTypeAny, {
                 at: string;
                 id: number;
-                kind: "report" | "question" | "note";
+                kind: "note" | "report" | "question";
                 body: string;
                 thread: string | null;
                 to: {
@@ -3101,7 +3101,7 @@ export declare const messagePeekResult: z.ZodObject<{
             messages: {
                 at: string;
                 id: number;
-                kind: "report" | "question" | "note";
+                kind: "note" | "report" | "question";
                 body: string;
                 thread: string | null;
                 to: {
@@ -3205,7 +3205,7 @@ export declare const messagePeekResult: z.ZodObject<{
             messages: {
                 at: string;
                 id: number;
-                kind: "report" | "question" | "note";
+                kind: "note" | "report" | "question";
                 body: string;
                 thread: string | null;
                 to: {
@@ -3327,7 +3327,7 @@ export declare const messagePeekResult: z.ZodObject<{
             messages: {
                 at: string;
                 id: number;
-                kind: "report" | "question" | "note";
+                kind: "note" | "report" | "question";
                 body: string;
                 thread: string | null;
                 to: {

@@ -74,7 +74,7 @@ export declare class FakeHeld extends FakeSpaces {
             person?: true | undefined;
             session?: string | undefined;
         };
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         more?: string | undefined;

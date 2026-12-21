@@ -2047,7 +2047,7 @@ export declare const methodParams: {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         to?: {
             module?: string | undefined;
@@ -2069,7 +2069,7 @@ export declare const methodParams: {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         to?: {
             module?: string | undefined;
@@ -2091,7 +2091,7 @@ export declare const methodParams: {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         to?: {
             module?: string | undefined;
@@ -2113,7 +2113,7 @@ export declare const methodParams: {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         to?: {
             module?: string | undefined;
@@ -2310,7 +2310,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2331,7 +2331,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2352,7 +2352,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2373,7 +2373,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2390,13 +2390,13 @@ export declare const methodParams: {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }, {
         body: string;
         token: string;
         key?: string | undefined;
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }>;
     /** 2.75.0. From a module's server: its news to every session at a place; answered with `messageSendResult`. */
@@ -2476,7 +2476,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             };
         };
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }, {
         body: string;
@@ -2488,7 +2488,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             };
         };
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }>;
     /**
@@ -2629,7 +2629,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2649,7 +2649,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2669,7 +2669,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2689,7 +2689,7 @@ export declare const methodParams: {
                 kehikko?: string | undefined;
             } | undefined;
         };
-        kind?: "report" | "question" | "note" | undefined;
+        kind?: "note" | "report" | "question" | undefined;
         thread?: string | undefined;
         choices?: string[] | undefined;
         replyTo?: number | undefined;
@@ -2709,12 +2709,12 @@ export declare const methodParams: {
     }, "strip", z.ZodTypeAny, {
         body: string;
         session: string;
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }, {
         body: string;
         session: string;
-        kind?: "report" | "note" | undefined;
+        kind?: "note" | "report" | undefined;
         thread?: string | undefined;
     }>;
     /** 2.81.0. From a module's server or page: who provides a service here; answered with `servicesFindResult`. See `services.ts`. */
@@ -2975,15 +2975,19 @@ export declare const methodParams: {
     readonly 'inbox.open': z.ZodObject<{
         module: z.ZodString;
         id: z.ZodString;
+    } & {
         project: z.ZodOptional<z.ZodNumber>;
+        target: z.ZodOptional<z.ZodLiteral<"action">>;
     }, "strip", z.ZodTypeAny, {
         id: string;
         module: string;
         project?: number | undefined;
+        target?: "action" | undefined;
     }, {
         id: string;
         module: string;
         project?: number | undefined;
+        target?: "action" | undefined;
     }>;
     /** 2.79.0. From a page only, on the person's press: answered with `inboxUseResult`. */
     readonly 'inbox.use': z.ZodObject<{
@@ -3637,7 +3641,7 @@ export declare const methodParams: {
         } | undefined;
         token?: string | undefined;
     }>, z.ZodEffects<z.ZodEffects<z.ZodObject<{
-        kind: z.ZodEnum<["link" | "note" | "state" | "said" | "changed" | "did", ...("link" | "note" | "state" | "said" | "changed" | "did")[]]>;
+        kind: z.ZodEnum<["note" | "link" | "state" | "said" | "changed" | "did", ...("note" | "link" | "state" | "said" | "changed" | "did")[]]>;
         text: z.ZodEffects<z.ZodString, string, string>;
         more: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         ref: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
@@ -3651,7 +3655,7 @@ export declare const methodParams: {
         session: z.ZodOptional<z.ZodString>;
         person: z.ZodOptional<z.ZodLiteral<true>>;
     }, "strip", z.ZodTypeAny, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3661,7 +3665,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3671,7 +3675,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }>, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3681,7 +3685,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3691,7 +3695,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }>, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;
@@ -3701,7 +3705,7 @@ export declare const methodParams: {
             op: string;
         } | undefined;
     }, {
-        kind: "link" | "note" | "state" | "said" | "changed" | "did";
+        kind: "note" | "link" | "state" | "said" | "changed" | "did";
         text: string;
         ref?: string | undefined;
         person?: true | undefined;

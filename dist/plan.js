@@ -49,6 +49,8 @@ export const planPhaseSchema = /*#__PURE__*/ z.object({ id: planId, title });
 export const planGateSchema = /*#__PURE__*/ z.object({
     id: planId,
     title,
+    /** 2.212.0. Short context for the gate title. Invalid context never removes a gate. */
+    note: /*#__PURE__*/ z.string().trim().min(1).max(LIMITS.ACTIVITY_DETAIL).optional().catch(undefined),
     kind: /*#__PURE__*/ z.enum(PLAN_GATE_KIND_NAMES),
     /** The tracker ref it is, for `ref`; for another kind, the ref that tracks it, when one does. */
     ref: /*#__PURE__*/ ref.optional(),
