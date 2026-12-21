@@ -31,6 +31,8 @@ export declare const METHOD_SINCE: {
     readonly 'tracker.get': "0.25.0";
     readonly 'tracker.refresh': "0.25.0";
     readonly 'tracker.merges': "2.211.0";
+    readonly 'objective.status': "2.213.0";
+    readonly 'objective.control': "2.213.0";
     readonly 'tracker.columns': "2.6.0";
     readonly 'tracker.image': "2.101.0";
     readonly 'tracker.shots': "2.191.0";
@@ -143,6 +145,7 @@ export declare const CAPABILITY_SINCE: {
     readonly 'spaces:read': "2.132.0";
     readonly 'spaces:links': "2.132.0";
     readonly 'view:native': "2.205.0";
+    readonly 'objectives:person': "2.213.0";
 };
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
 export declare const SERVER_METHOD_SINCE: {
@@ -237,6 +240,12 @@ export declare const TRACKER_FIELD_SINCE: {
     readonly contributedBy: "2.26.0";
     readonly pipelineUrl: "2.34.0";
     readonly pipelineAt: "2.34.0";
+    readonly headSha: "2.213.0";
+    readonly baseSha: "2.213.0";
+    readonly conflicts: "2.213.0";
+    readonly needsRebase: "2.213.0";
+    readonly pipelineId: "2.213.0";
+    readonly pipelineSha: "2.213.0";
 };
 export type TrackerField = keyof typeof TRACKER_FIELD_SINCE;
 /**
@@ -436,6 +445,8 @@ export declare const SINCE: {
         readonly 'tracker.get': "0.25.0";
         readonly 'tracker.refresh': "0.25.0";
         readonly 'tracker.merges': "2.211.0";
+        readonly 'objective.status': "2.213.0";
+        readonly 'objective.control': "2.213.0";
         readonly 'tracker.columns': "2.6.0";
         readonly 'tracker.image': "2.101.0";
         readonly 'tracker.shots': "2.191.0";
@@ -547,6 +558,7 @@ export declare const SINCE: {
         readonly 'spaces:read': "2.132.0";
         readonly 'spaces:links': "2.132.0";
         readonly 'view:native': "2.205.0";
+        readonly 'objectives:person': "2.213.0";
     };
     readonly serverMethods: {
         readonly 'tracker.get': "2.19.0";
@@ -623,6 +635,12 @@ export declare const SINCE: {
         readonly contributedBy: "2.26.0";
         readonly pipelineUrl: "2.34.0";
         readonly pipelineAt: "2.34.0";
+        readonly headSha: "2.213.0";
+        readonly baseSha: "2.213.0";
+        readonly conflicts: "2.213.0";
+        readonly needsRebase: "2.213.0";
+        readonly pipelineId: "2.213.0";
+        readonly pipelineSha: "2.213.0";
     };
     readonly activityFields: {
         readonly priority: "1.7.0";
@@ -733,6 +751,7 @@ export declare const PIECE_SAID: {
         readonly 'spaces:read': "your spaces, their links and states";
         readonly 'spaces:links': "editing the links between your spaces";
         readonly 'view:native': "web pages drawn by the app itself";
+        readonly 'objectives:person': "checklist maintenance for this space";
     };
     readonly declarations: {
         readonly 'mcp.subjects': "door subjects";

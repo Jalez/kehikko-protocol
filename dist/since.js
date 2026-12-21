@@ -33,6 +33,8 @@ export const METHOD_SINCE = {
     'tracker.get': SINCE_FLOOR,
     'tracker.refresh': SINCE_FLOOR,
     'tracker.merges': '2.211.0',
+    'objective.status': '2.213.0',
+    'objective.control': '2.213.0',
     'tracker.columns': '2.6.0',
     'tracker.image': '2.101.0',
     'tracker.shots': '2.191.0',
@@ -145,6 +147,7 @@ export const CAPABILITY_SINCE = {
     'spaces:read': '2.132.0',
     'spaces:links': '2.132.0',
     'view:native': '2.205.0',
+    'objectives:person': '2.213.0',
 };
 /** Each method a module's server may ask (`SERVER_METHODS`), and the version a server could first ask it in. */
 export const SERVER_METHOD_SINCE = {
@@ -238,6 +241,12 @@ export const TRACKER_FIELD_SINCE = {
     contributedBy: '2.26.0',
     pipelineUrl: '2.34.0',
     pipelineAt: '2.34.0',
+    headSha: '2.213.0',
+    baseSha: '2.213.0',
+    conflicts: '2.213.0',
+    needsRebase: '2.213.0',
+    pipelineId: '2.213.0',
+    pipelineSha: '2.213.0',
 };
 /**
  * The fields of a ref's `detail` (`trackerDetailSchema`) added after it first had a shape, and the
@@ -476,6 +485,7 @@ export const PIECE_SAID = {
         'spaces:read': 'your spaces, their links and states',
         'spaces:links': 'editing the links between your spaces',
         'view:native': 'web pages drawn by the app itself',
+        'objectives:person': 'checklist maintenance for this space',
     },
     declarations: {
         'mcp.subjects': 'door subjects',

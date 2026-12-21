@@ -566,6 +566,10 @@ export declare const trackerReviewerSchema: z.ZodObject<{
      * bounded number of the newest notes. Dropped, not fatal, when it does not parse.
      */
     activeAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /** Latest reply by somebody else on the change (2.213.0). */
+    lastReplyAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /** Only true when the host can distinguish no activity from an incomplete history (2.213.0). */
+    historyComplete: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
     /**
      * The unresolved review threads they started (2.67.0). Only when the host read every thread on the
      * change; absent otherwise. Dropped, not fatal, when it does not parse.
@@ -577,6 +581,8 @@ export declare const trackerReviewerSchema: z.ZodObject<{
     name?: string | undefined;
     reviewedAt?: string | undefined;
     activeAt?: string | undefined;
+    lastReplyAt?: string | undefined;
+    historyComplete?: boolean | undefined;
     openThreads?: number | undefined;
 }, {
     state: "changes" | "approved" | "commented" | "requested";
@@ -584,6 +590,8 @@ export declare const trackerReviewerSchema: z.ZodObject<{
     name?: string | undefined;
     reviewedAt?: unknown;
     activeAt?: unknown;
+    lastReplyAt?: unknown;
+    historyComplete?: unknown;
     openThreads?: unknown;
 }>;
 export type TrackerReviewer = z.infer<typeof trackerReviewerSchema>;
@@ -818,6 +826,15 @@ export declare const trackerRowSchema: z.ZodObject<{
      * host and where nothing was read; dropped, not fatal, when it does not parse.
      */
     contributedBy: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+    /** 2.213.0. Source and target revisions at this reading, independent of older cached detail. */
+    headSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    baseSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /** The tracker's verdict for this pair of revisions. Missing means unknown, even on a green run. */
+    conflicts: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    needsRebase: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+    /** Opaque current run identity and the source revision it tested. Never order runs by this id. */
+    pipelineId: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    pipelineSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     /** On a change: its head pipeline. Absent on issues and where none ran or none was read. */
     pipeline: z.ZodOptional<z.ZodEnum<["success", "failed", "running", "pending", "canceled", "skipped", "manual"]>>;
     /**
@@ -893,6 +910,10 @@ export declare const trackerRowSchema: z.ZodObject<{
          * bounded number of the newest notes. Dropped, not fatal, when it does not parse.
          */
         activeAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /** Latest reply by somebody else on the change (2.213.0). */
+        lastReplyAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /** Only true when the host can distinguish no activity from an incomplete history (2.213.0). */
+        historyComplete: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
         /**
          * The unresolved review threads they started (2.67.0). Only when the host read every thread on the
          * change; absent otherwise. Dropped, not fatal, when it does not parse.
@@ -904,6 +925,8 @@ export declare const trackerRowSchema: z.ZodObject<{
         name?: string | undefined;
         reviewedAt?: string | undefined;
         activeAt?: string | undefined;
+        lastReplyAt?: string | undefined;
+        historyComplete?: boolean | undefined;
         openThreads?: number | undefined;
     }, {
         state: "changes" | "approved" | "commented" | "requested";
@@ -911,6 +934,8 @@ export declare const trackerRowSchema: z.ZodObject<{
         name?: string | undefined;
         reviewedAt?: unknown;
         activeAt?: unknown;
+        lastReplyAt?: unknown;
+        historyComplete?: unknown;
         openThreads?: unknown;
     }>, "many">>;
     /** The author's login, beside `author` (which may be a display name). Null: the tracker named none. (2.7.0) */
@@ -1427,12 +1452,18 @@ export declare const trackerRowSchema: z.ZodObject<{
     } | undefined;
     updatedAt?: string | null | undefined;
     draft?: boolean | undefined;
+    headSha?: string | undefined;
     stateReason?: string | null | undefined;
     closedByMerge?: boolean | undefined;
     closedAt?: string | null | undefined;
     mergedAt?: string | null | undefined;
     contributes?: string[] | undefined;
     contributedBy?: string[] | undefined;
+    baseSha?: string | undefined;
+    conflicts?: boolean | undefined;
+    needsRebase?: boolean | undefined;
+    pipelineId?: string | undefined;
+    pipelineSha?: string | undefined;
     pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: string | undefined;
     pipelineAt?: string | undefined;
@@ -1447,6 +1478,8 @@ export declare const trackerRowSchema: z.ZodObject<{
         name?: string | undefined;
         reviewedAt?: string | undefined;
         activeAt?: string | undefined;
+        lastReplyAt?: string | undefined;
+        historyComplete?: boolean | undefined;
         openThreads?: number | undefined;
     }[] | undefined;
     authorLogin?: string | null | undefined;
@@ -1527,6 +1560,7 @@ export declare const trackerRowSchema: z.ZodObject<{
     } | undefined;
     updatedAt?: string | null | undefined;
     draft?: boolean | undefined;
+    headSha?: unknown;
     stateReason?: string | null | undefined;
     closedByMerge?: boolean | undefined;
     labels?: string[] | undefined;
@@ -1541,6 +1575,11 @@ export declare const trackerRowSchema: z.ZodObject<{
     }[] | undefined;
     contributes?: unknown;
     contributedBy?: unknown;
+    baseSha?: unknown;
+    conflicts?: unknown;
+    needsRebase?: unknown;
+    pipelineId?: unknown;
+    pipelineSha?: unknown;
     pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
     pipelineUrl?: unknown;
     pipelineAt?: unknown;
@@ -1555,6 +1594,8 @@ export declare const trackerRowSchema: z.ZodObject<{
         name?: string | undefined;
         reviewedAt?: unknown;
         activeAt?: unknown;
+        lastReplyAt?: unknown;
+        historyComplete?: unknown;
         openThreads?: unknown;
     }[] | undefined;
     authorLogin?: string | null | undefined;
@@ -1780,6 +1821,15 @@ export declare const trackerReadingResult: z.ZodObject<{
          * host and where nothing was read; dropped, not fatal, when it does not parse.
          */
         contributedBy: z.ZodCatch<z.ZodOptional<z.ZodArray<z.ZodString, "many">>>;
+        /** 2.213.0. Source and target revisions at this reading, independent of older cached detail. */
+        headSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        baseSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /** The tracker's verdict for this pair of revisions. Missing means unknown, even on a green run. */
+        conflicts: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+        needsRebase: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
+        /** Opaque current run identity and the source revision it tested. Never order runs by this id. */
+        pipelineId: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        pipelineSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         /** On a change: its head pipeline. Absent on issues and where none ran or none was read. */
         pipeline: z.ZodOptional<z.ZodEnum<["success", "failed", "running", "pending", "canceled", "skipped", "manual"]>>;
         /**
@@ -1855,6 +1905,10 @@ export declare const trackerReadingResult: z.ZodObject<{
              * bounded number of the newest notes. Dropped, not fatal, when it does not parse.
              */
             activeAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            /** Latest reply by somebody else on the change (2.213.0). */
+            lastReplyAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            /** Only true when the host can distinguish no activity from an incomplete history (2.213.0). */
+            historyComplete: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
             /**
              * The unresolved review threads they started (2.67.0). Only when the host read every thread on the
              * change; absent otherwise. Dropped, not fatal, when it does not parse.
@@ -1866,6 +1920,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }, {
             state: "changes" | "approved" | "commented" | "requested";
@@ -1873,6 +1929,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: unknown;
             activeAt?: unknown;
+            lastReplyAt?: unknown;
+            historyComplete?: unknown;
             openThreads?: unknown;
         }>, "many">>;
         /** The author's login, beside `author` (which may be a display name). Null: the tracker named none. (2.7.0) */
@@ -2389,12 +2447,18 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: string | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
+        baseSha?: string | undefined;
+        conflicts?: boolean | undefined;
+        needsRebase?: boolean | undefined;
+        pipelineId?: string | undefined;
+        pipelineSha?: string | undefined;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
@@ -2409,6 +2473,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -2489,6 +2555,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: unknown;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
@@ -2503,6 +2570,11 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
+        baseSha?: unknown;
+        conflicts?: unknown;
+        needsRebase?: unknown;
+        pipelineId?: unknown;
+        pipelineSha?: unknown;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
@@ -2517,6 +2589,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: unknown;
             activeAt?: unknown;
+            lastReplyAt?: unknown;
+            historyComplete?: unknown;
             openThreads?: unknown;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -2652,12 +2726,18 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: string | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
+        baseSha?: string | undefined;
+        conflicts?: boolean | undefined;
+        needsRebase?: boolean | undefined;
+        pipelineId?: string | undefined;
+        pipelineSha?: string | undefined;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
@@ -2672,6 +2752,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -2770,6 +2852,7 @@ export declare const trackerReadingResult: z.ZodObject<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: unknown;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
@@ -2784,6 +2867,11 @@ export declare const trackerReadingResult: z.ZodObject<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
+        baseSha?: unknown;
+        conflicts?: unknown;
+        needsRebase?: unknown;
+        pipelineId?: unknown;
+        pipelineSha?: unknown;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
@@ -2798,6 +2886,8 @@ export declare const trackerReadingResult: z.ZodObject<{
             name?: string | undefined;
             reviewedAt?: unknown;
             activeAt?: unknown;
+            lastReplyAt?: unknown;
+            historyComplete?: unknown;
             openThreads?: unknown;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -3005,12 +3095,18 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: string | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
+        baseSha?: string | undefined;
+        conflicts?: boolean | undefined;
+        needsRebase?: boolean | undefined;
+        pipelineId?: string | undefined;
+        pipelineSha?: string | undefined;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
@@ -3025,6 +3121,8 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -3112,6 +3210,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: unknown;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
@@ -3126,6 +3225,11 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
+        baseSha?: unknown;
+        conflicts?: unknown;
+        needsRebase?: unknown;
+        pipelineId?: unknown;
+        pipelineSha?: unknown;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
@@ -3140,6 +3244,8 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             name?: string | undefined;
             reviewedAt?: unknown;
             activeAt?: unknown;
+            lastReplyAt?: unknown;
+            historyComplete?: unknown;
             openThreads?: unknown;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -3269,12 +3375,18 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: string | undefined;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         closedAt?: string | null | undefined;
         mergedAt?: string | null | undefined;
         contributes?: string[] | undefined;
         contributedBy?: string[] | undefined;
+        baseSha?: string | undefined;
+        conflicts?: boolean | undefined;
+        needsRebase?: boolean | undefined;
+        pipelineId?: string | undefined;
+        pipelineSha?: string | undefined;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: string | undefined;
         pipelineAt?: string | undefined;
@@ -3289,6 +3401,8 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             name?: string | undefined;
             reviewedAt?: string | undefined;
             activeAt?: string | undefined;
+            lastReplyAt?: string | undefined;
+            historyComplete?: boolean | undefined;
             openThreads?: number | undefined;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -3376,6 +3490,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         } | undefined;
         updatedAt?: string | null | undefined;
         draft?: boolean | undefined;
+        headSha?: unknown;
         stateReason?: string | null | undefined;
         closedByMerge?: boolean | undefined;
         labels?: string[] | undefined;
@@ -3390,6 +3505,11 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
         }[] | undefined;
         contributes?: unknown;
         contributedBy?: unknown;
+        baseSha?: unknown;
+        conflicts?: unknown;
+        needsRebase?: unknown;
+        pipelineId?: unknown;
+        pipelineSha?: unknown;
         pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
         pipelineUrl?: unknown;
         pipelineAt?: unknown;
@@ -3404,6 +3524,8 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             name?: string | undefined;
             reviewedAt?: unknown;
             activeAt?: unknown;
+            lastReplyAt?: unknown;
+            historyComplete?: unknown;
             openThreads?: unknown;
         }[] | undefined;
         authorLogin?: string | null | undefined;
@@ -3564,12 +3686,18 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: string | undefined;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             closedAt?: string | null | undefined;
             mergedAt?: string | null | undefined;
             contributes?: string[] | undefined;
             contributedBy?: string[] | undefined;
+            baseSha?: string | undefined;
+            conflicts?: boolean | undefined;
+            needsRebase?: boolean | undefined;
+            pipelineId?: string | undefined;
+            pipelineSha?: string | undefined;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: string | undefined;
             pipelineAt?: string | undefined;
@@ -3584,6 +3712,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
                 activeAt?: string | undefined;
+                lastReplyAt?: string | undefined;
+                historyComplete?: boolean | undefined;
                 openThreads?: number | undefined;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -3671,6 +3801,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: unknown;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             labels?: string[] | undefined;
@@ -3685,6 +3816,11 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             }[] | undefined;
             contributes?: unknown;
             contributedBy?: unknown;
+            baseSha?: unknown;
+            conflicts?: unknown;
+            needsRebase?: unknown;
+            pipelineId?: unknown;
+            pipelineSha?: unknown;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: unknown;
             pipelineAt?: unknown;
@@ -3699,6 +3835,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: unknown;
                 activeAt?: unknown;
+                lastReplyAt?: unknown;
+                historyComplete?: unknown;
                 openThreads?: unknown;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -3828,12 +3966,18 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: string | undefined;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             closedAt?: string | null | undefined;
             mergedAt?: string | null | undefined;
             contributes?: string[] | undefined;
             contributedBy?: string[] | undefined;
+            baseSha?: string | undefined;
+            conflicts?: boolean | undefined;
+            needsRebase?: boolean | undefined;
+            pipelineId?: string | undefined;
+            pipelineSha?: string | undefined;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: string | undefined;
             pipelineAt?: string | undefined;
@@ -3848,6 +3992,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
                 activeAt?: string | undefined;
+                lastReplyAt?: string | undefined;
+                historyComplete?: boolean | undefined;
                 openThreads?: number | undefined;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -3935,6 +4081,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: unknown;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             labels?: string[] | undefined;
@@ -3949,6 +4096,11 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             }[] | undefined;
             contributes?: unknown;
             contributedBy?: unknown;
+            baseSha?: unknown;
+            conflicts?: unknown;
+            needsRebase?: unknown;
+            pipelineId?: unknown;
+            pipelineSha?: unknown;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: unknown;
             pipelineAt?: unknown;
@@ -3963,6 +4115,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: unknown;
                 activeAt?: unknown;
+                lastReplyAt?: unknown;
+                historyComplete?: unknown;
                 openThreads?: unknown;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4096,12 +4250,18 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: string | undefined;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             closedAt?: string | null | undefined;
             mergedAt?: string | null | undefined;
             contributes?: string[] | undefined;
             contributedBy?: string[] | undefined;
+            baseSha?: string | undefined;
+            conflicts?: boolean | undefined;
+            needsRebase?: boolean | undefined;
+            pipelineId?: string | undefined;
+            pipelineSha?: string | undefined;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: string | undefined;
             pipelineAt?: string | undefined;
@@ -4116,6 +4276,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
                 activeAt?: string | undefined;
+                lastReplyAt?: string | undefined;
+                historyComplete?: boolean | undefined;
                 openThreads?: number | undefined;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4207,6 +4369,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: unknown;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             labels?: string[] | undefined;
@@ -4221,6 +4384,11 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             }[] | undefined;
             contributes?: unknown;
             contributedBy?: unknown;
+            baseSha?: unknown;
+            conflicts?: unknown;
+            needsRebase?: unknown;
+            pipelineId?: unknown;
+            pipelineSha?: unknown;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: unknown;
             pipelineAt?: unknown;
@@ -4235,6 +4403,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: unknown;
                 activeAt?: unknown;
+                lastReplyAt?: unknown;
+                historyComplete?: unknown;
                 openThreads?: unknown;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4368,12 +4538,18 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: string | undefined;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             closedAt?: string | null | undefined;
             mergedAt?: string | null | undefined;
             contributes?: string[] | undefined;
             contributedBy?: string[] | undefined;
+            baseSha?: string | undefined;
+            conflicts?: boolean | undefined;
+            needsRebase?: boolean | undefined;
+            pipelineId?: string | undefined;
+            pipelineSha?: string | undefined;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: string | undefined;
             pipelineAt?: string | undefined;
@@ -4388,6 +4564,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
                 activeAt?: string | undefined;
+                lastReplyAt?: string | undefined;
+                historyComplete?: boolean | undefined;
                 openThreads?: number | undefined;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4479,6 +4657,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: unknown;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             labels?: string[] | undefined;
@@ -4493,6 +4672,11 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             }[] | undefined;
             contributes?: unknown;
             contributedBy?: unknown;
+            baseSha?: unknown;
+            conflicts?: unknown;
+            needsRebase?: unknown;
+            pipelineId?: unknown;
+            pipelineSha?: unknown;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: unknown;
             pipelineAt?: unknown;
@@ -4507,6 +4691,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: unknown;
                 activeAt?: unknown;
+                lastReplyAt?: unknown;
+                historyComplete?: unknown;
                 openThreads?: unknown;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4640,12 +4826,18 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: string | undefined;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             closedAt?: string | null | undefined;
             mergedAt?: string | null | undefined;
             contributes?: string[] | undefined;
             contributedBy?: string[] | undefined;
+            baseSha?: string | undefined;
+            conflicts?: boolean | undefined;
+            needsRebase?: boolean | undefined;
+            pipelineId?: string | undefined;
+            pipelineSha?: string | undefined;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: string | undefined;
             pipelineAt?: string | undefined;
@@ -4660,6 +4852,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
                 activeAt?: string | undefined;
+                lastReplyAt?: string | undefined;
+                historyComplete?: boolean | undefined;
                 openThreads?: number | undefined;
             }[] | undefined;
             authorLogin?: string | null | undefined;
@@ -4751,6 +4945,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             } | undefined;
             updatedAt?: string | null | undefined;
             draft?: boolean | undefined;
+            headSha?: unknown;
             stateReason?: string | null | undefined;
             closedByMerge?: boolean | undefined;
             labels?: string[] | undefined;
@@ -4765,6 +4960,11 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
             }[] | undefined;
             contributes?: unknown;
             contributedBy?: unknown;
+            baseSha?: unknown;
+            conflicts?: unknown;
+            needsRebase?: unknown;
+            pipelineId?: unknown;
+            pipelineSha?: unknown;
             pipeline?: "pending" | "failed" | "running" | "success" | "canceled" | "skipped" | "manual" | undefined;
             pipelineUrl?: unknown;
             pipelineAt?: unknown;
@@ -4779,6 +4979,8 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 name?: string | undefined;
                 reviewedAt?: unknown;
                 activeAt?: unknown;
+                lastReplyAt?: unknown;
+                historyComplete?: unknown;
                 openThreads?: unknown;
             }[] | undefined;
             authorLogin?: string | null | undefined;

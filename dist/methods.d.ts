@@ -220,6 +220,7 @@ export declare const CAPABILITIES: {
      * DevTools protocol (`view.native.open`, `.place`, `.close`; `native-view.ts`). From a page only.
      */
     readonly 'view:native': "Show a web page drawn by the app itself in its container, and drive that page.";
+    readonly 'objectives:person': "Show checklist maintenance in this space and, on your press, start, pause, resume or stop it.";
 };
 export type Capability = keyof typeof CAPABILITIES;
 export declare const CAPABILITY_NAMES: Capability[];
@@ -396,6 +397,8 @@ export declare const METHODS: {
     readonly 'view.native.close': "view:native";
     readonly 'inbox.say': "inbox:person";
     readonly 'tracker.merges': "trackers:refresh";
+    readonly 'objective.status': "objectives:person";
+    readonly 'objective.control': "objectives:person";
 };
 export type Method = keyof typeof METHODS;
 export declare const METHOD_NAMES: Method[];
@@ -1257,6 +1260,38 @@ export declare const methodParams: {
         until: string;
         from: string;
     }>;
+    readonly 'objective.status': z.ZodObject<{}, "strict", z.ZodTypeAny, {}, {}>;
+    readonly 'objective.control': z.ZodDiscriminatedUnion<"action", [z.ZodObject<{
+        action: z.ZodLiteral<"start">;
+        overrides: z.ZodOptional<z.ZodObject<{
+            mr: z.ZodOptional<z.ZodString>;
+            pr: z.ZodOptional<z.ZodString>;
+        }, "strict", z.ZodTypeAny, {
+            mr?: string | undefined;
+            pr?: string | undefined;
+        }, {
+            mr?: string | undefined;
+            pr?: string | undefined;
+        }>>;
+    }, "strict", z.ZodTypeAny, {
+        action: "start";
+        overrides?: {
+            mr?: string | undefined;
+            pr?: string | undefined;
+        } | undefined;
+    }, {
+        action: "start";
+        overrides?: {
+            mr?: string | undefined;
+            pr?: string | undefined;
+        } | undefined;
+    }>, z.ZodObject<{
+        action: z.ZodEnum<["pause", "resume", "stop"]>;
+    }, "strict", z.ZodTypeAny, {
+        action: "resume" | "stop" | "pause";
+    }, {
+        action: "resume" | "stop" | "pause";
+    }>]>;
     /**
      * The boards of the open project's sources and their columns, from the host's reading; answered at
      * once with `trackerColumnsResult`. Where each item stands is on its row (`column`). (2.6.0)

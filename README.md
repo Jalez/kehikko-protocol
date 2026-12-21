@@ -231,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.213.0 | 2026-12-21 | Review evidence, standing objective controls and read-only Checklist evaluation. |
 | 2.212.0 | 2026-12-21 | Inbox actions open reviews and external tasks. Journey decisions carry context and answer delivery status. |
 | 2.211.0 | 2026-12-21 | [`tracker.merges`](docs/tracker.md#merges-on-demand) reads merged changes by time window and reports coverage per source. |
 | 2.210.0 | 2026-12-20 | [AgentTile](docs/client.md) follows the frame’s optional `agentRole`. |

@@ -370,13 +370,13 @@ export declare const spaceStateRowSchema: z.ZodObject<{
     finished: z.ZodDefault<z.ZodBoolean>;
     turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
     turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
-    left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["stalled" | "paused", ...("stalled" | "paused")[]]>>>>;
+    left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["paused" | "stalled", ...("paused" | "stalled")[]]>>>>;
 }, "strip", z.ZodTypeAny, {
     space: string[];
     why: string;
     turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
     state: string;
-    left: "stalled" | "paused" | null;
+    left: "paused" | "stalled" | null;
     parent: "off" | "stopped" | "on" | null;
     finished: boolean;
     watched: number;
@@ -453,13 +453,13 @@ export declare const spacesStatesResult: z.ZodObject<{
         finished: z.ZodDefault<z.ZodBoolean>;
         turn: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["done" | "aside" | "you" | "idle" | "agent" | "blocked", ...("done" | "aside" | "you" | "idle" | "agent" | "blocked")[]]>>>>;
         turnWhy: z.ZodDefault<z.ZodCatch<z.ZodString>>;
-        left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["stalled" | "paused", ...("stalled" | "paused")[]]>>>>;
+        left: z.ZodDefault<z.ZodCatch<z.ZodNullable<z.ZodEnum<["paused" | "stalled", ...("paused" | "stalled")[]]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: string[];
         why: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
-        left: "stalled" | "paused" | null;
+        left: "paused" | "stalled" | null;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         watched: number;
@@ -539,7 +539,7 @@ export declare const spacesStatesResult: z.ZodObject<{
         why: string;
         turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
         state: string;
-        left: "stalled" | "paused" | null;
+        left: "paused" | "stalled" | null;
         parent: "off" | "stopped" | "on" | null;
         finished: boolean;
         watched: number;

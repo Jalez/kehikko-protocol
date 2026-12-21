@@ -536,12 +536,16 @@ export declare const checklistHolderSchema: z.ZodObject<{
     forRef: z.ZodOptional<z.ZodObject<{
         read: z.ZodEffects<z.ZodString, string, string>;
         answer: z.ZodEffects<z.ZodString, string, string>;
+        /** 2.213.0. Read-only host POST of checklistEvaluateParams returning checklistEvaluation. */
+        evaluate: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     }, "strip", z.ZodTypeAny, {
         answer: string;
         read: string;
+        evaluate?: string | undefined;
     }, {
         answer: string;
         read: string;
+        evaluate?: string | undefined;
     }>>;
 }, "strip", z.ZodTypeAny, {
     name: string;
@@ -556,6 +560,7 @@ export declare const checklistHolderSchema: z.ZodObject<{
     forRef?: {
         answer: string;
         read: string;
+        evaluate?: string | undefined;
     } | undefined;
 }, {
     name: string;
@@ -570,6 +575,7 @@ export declare const checklistHolderSchema: z.ZodObject<{
     forRef?: {
         answer: string;
         read: string;
+        evaluate?: string | undefined;
     } | undefined;
 }>;
 export type ChecklistHolder = z.infer<typeof checklistHolderSchema>;
@@ -2414,12 +2420,16 @@ export declare const SERVICES: {
             forRef: z.ZodOptional<z.ZodObject<{
                 read: z.ZodEffects<z.ZodString, string, string>;
                 answer: z.ZodEffects<z.ZodString, string, string>;
+                /** 2.213.0. Read-only host POST of checklistEvaluateParams returning checklistEvaluation. */
+                evaluate: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
             }, "strip", z.ZodTypeAny, {
                 answer: string;
                 read: string;
+                evaluate?: string | undefined;
             }, {
                 answer: string;
                 read: string;
+                evaluate?: string | undefined;
             }>>;
         }, "strip", z.ZodTypeAny, {
             name: string;
@@ -2434,6 +2444,7 @@ export declare const SERVICES: {
             forRef?: {
                 answer: string;
                 read: string;
+                evaluate?: string | undefined;
             } | undefined;
         }, {
             name: string;
@@ -2448,6 +2459,7 @@ export declare const SERVICES: {
             forRef?: {
                 answer: string;
                 read: string;
+                evaluate?: string | undefined;
             } | undefined;
         }>;
     };

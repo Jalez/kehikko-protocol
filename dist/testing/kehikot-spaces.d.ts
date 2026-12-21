@@ -158,7 +158,7 @@ export declare class FakeSpaces {
             why: string;
             turn: "done" | "aside" | "you" | "idle" | "agent" | "blocked" | null;
             state: string;
-            left: "stalled" | "paused" | null;
+            left: "paused" | "stalled" | null;
             parent: "off" | "stopped" | "on" | null;
             finished: boolean;
             watched: number;

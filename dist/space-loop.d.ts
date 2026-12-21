@@ -181,13 +181,13 @@ export declare const takeBackParams: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     space: string[];
     project: string;
-    op: string;
     row: string;
+    op: string;
 }, {
     space: string[];
     project: string;
-    op: string;
     row: string;
+    op: string;
 }>;
 export type TakeBackParams = z.infer<typeof takeBackParams>;
 /**

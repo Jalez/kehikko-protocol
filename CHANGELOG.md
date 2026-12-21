@@ -11,6 +11,17 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.213.0 — 2026-12-21
+Kind: feature
+
+Tracker readings can carry `headSha`, `baseSha`, `conflicts`, `needsRebase`,
+`pipelineId` and `pipelineSha`. Reviewers can report `lastReplyAt` and
+`historyComplete`. Missing evidence stays unknown.
+
+With `objectives:person`, Checklist can read `objective.status` and use
+`objective.control` on a press. A holder can offer `forRef.evaluate` for
+read-only checks against the selected list.
+
 ## 2.212.0 — 2026-12-21
 Kind: feature
 
