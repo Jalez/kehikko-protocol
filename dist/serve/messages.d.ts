@@ -1,4 +1,4 @@
-import { type DeliveryState, type MessageReadResult, type MessageToolDefinition, type MessagePlace } from '../agent-messages.js';
+import { type AgentMessage, type DeliveryState, type MessageReadResult, type MessageToolDefinition, type MessagePlace } from '../agent-messages.js';
 import { askHost, type AskedHost, type AskHostOptions } from './ask.js';
 /** 2.174.0. How long a forwarder waits before asking the host once more after no host answered a `messages.send`. */
 export declare const SEND_AGAIN_MS = 1000;
@@ -18,6 +18,8 @@ export declare const SEND_AGAIN_MS = 1000;
 export interface MessageToolOptions extends Omit<AskHostOptions, 'project'> {
     /** The place token on the door's URL (`placeTokenOf(query)`): the session asking. Null for a call that carried none. */
     token: string | null;
+    /** 2.214.0. A successful read_messages, including repeat reads, before formatting for the agent. */
+    onRead?(token: string, data: MessageReadResult): void;
     /**
      * 2.43.0. The person allowed this module's sessions to act on messages (`actsOnMessages` of the
      * module's settings for the session's project): `read_messages` and the tools' descriptions say
@@ -161,13 +163,14 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
      * Type `text` (`typedMessages`: several lines) into that session's prompt as ONE bracketed paste
      * (`pasted`) and submit it, through the pty the person's keys go to. True when it was typed; false
      * (its state changed, it ended) and the same messages are tried again on a later tick.
+     * 2.214.0. Both type and resume receive the source messages so the module can match answerItem.
      */
-    type(key: string, text: string): boolean | Promise<boolean>;
+    type(key: string, text: string, messages: readonly AgentMessage[]): boolean | Promise<boolean>;
     /**
      * Resume an asleep session the way the module resumes one, with `text` as its first prompt. True
      * when it was started. Absent: an asleep session waits for its notes, as before 2.48.0.
      */
-    resume?(key: string, text: string): boolean | Promise<boolean>;
+    resume?(key: string, text: string, messages: readonly AgentMessage[]): boolean | Promise<boolean>;
     /**
      * The module's program takes a line typed while a turn runs and sends it as the next prompt (or into
      * the turn): a busy session is typed into at once. False (the default): it waits until idle.

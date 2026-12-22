@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.214.0 — 2026-12-22
+Kind: feature
+
+The host can identify the Inbox activity item a person answered with
+`AgentMessage.answerItem`. Delivery passes the source messages to `type`
+and `resume`. Modules can observe successful `read_messages` calls with
+`MessageToolOptions.onRead`. Existing two-argument handlers still work.
+
 ## 2.213.0 — 2026-12-21
 Kind: feature
 

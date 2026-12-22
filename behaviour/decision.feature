@@ -26,3 +26,7 @@ Feature: A decision travels from the agent to the Inbox and back
   Scenario: A step answer survives a reload without a conversation
     Given a Journey decision reaches the Inbox without an agent
     Then the saved answer survives pending and delivered reads
+
+  Scenario: Two decisions ask the same question
+    Given a decision reaches the Inbox
+    Then only host-confirmed item identities reach the read tool and delivery handlers

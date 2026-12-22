@@ -994,6 +994,16 @@ export declare const placeDoorsSchema: z.ZodObject<{
         replyTo: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodNumber>>>;
         once: z.ZodCatch<z.ZodDefault<z.ZodBoolean>>;
         answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+        answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            module: string;
+        }, {
+            id: string;
+            module: string;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
@@ -1030,6 +1040,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }, {
         at: string;
         id: number;
@@ -1066,6 +1080,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
+        answerItem?: unknown;
     }>, "many">>>;
     /** 2.41.0. How many more unread wait beyond `messages`: handed at the next ask. */
     messagesMore: z.ZodCatch<z.ZodOptional<z.ZodNumber>>;
@@ -1341,6 +1356,10 @@ export declare const placeDoorsSchema: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }[] | undefined;
     everywhere?: {
         name: string;

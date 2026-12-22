@@ -451,6 +451,12 @@ module's SERVER for the session whose place token is on the door's URL; the
 host stamps the sender and takes the project from the token. A page has no
 session, and a host declines them there. See [agent messages](agent-messages.md).
 
+2.214.0. Only the host can attach `answerItem: { module, id }` to a person's
+answer to an Inbox activity question. Match the module and opaque activity ID
+together. Missing or invalid metadata leaves the answer unlinked. Never infer
+a match from the message text. Use the third argument of delivery's `type`
+or `resume`, or `onRead(token, data)` for the read tool. Reads can repeat.
+
 2.50.0. `messages.send` also takes `kind` (`question`, `report`, `note`),
 `choices` (only with a question, at most `MESSAGE_CHOICES` of at most
 `MESSAGE_CHOICE` characters) and `replyTo` (a message id). And a module's PAGE

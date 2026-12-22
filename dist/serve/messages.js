@@ -107,7 +107,7 @@ function withEpicFromSpace(to) {
 export async function answerMessageTool(name, args, options) {
     if (!isMessageTool(name))
         return null;
-    const { token: urlToken, act, adopt, ...rest } = options;
+    const { token: urlToken, act, adopt, onRead, ...rest } = options;
     const token = callToken(urlToken, args);
     if (!token)
         return { text: notPlacedText(adopt ? [adopt] : []), isError: true };
@@ -145,6 +145,7 @@ export async function answerMessageTool(name, args, options) {
     const read = await askHost('messages.read', params, rest);
     if (!read.ok)
         return { text: `Could not read messages: ${read.why}`, isError: true };
+    onRead?.(token, read.data);
     return { text: readMessagesText(read.data, Boolean(act)), isError: false };
 }
 /** How often the waker looks at idle sessions, in ms. */
@@ -480,7 +481,7 @@ export function messageDelivery(options) {
                         resumes.push(mem.resumedAt);
                 }
                 try {
-                    ok = decided.act === 'resume' ? await resume(one.key, text) : await type(one.key, text);
+                    ok = decided.act === 'resume' ? await resume(one.key, text, mem.held) : await type(one.key, text, mem.held);
                 }
                 catch {
                     ok = false;
