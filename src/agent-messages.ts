@@ -182,6 +182,12 @@ export const agentMessageSchema = z.object({
    * a host before 2.55.0.
    */
   answers: z.string().max(LIMITS.ACTIVITY_QUESTION).nullable().default(null).catch(null),
+  /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+   * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+  answerItem: z.object({
+    module: z.string().regex(MODULE_ID),
+    id: z.string().min(1).max(LIMITS.ACTIVITY_ID),
+  }).optional().catch(undefined),
 })
 export type AgentMessage = z.infer<typeof agentMessageSchema>
 

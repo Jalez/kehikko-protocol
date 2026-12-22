@@ -46,6 +46,8 @@ export const SEND_AGAIN_MS = 1_000
 export interface MessageToolOptions extends Omit<AskHostOptions, 'project'> {
   /** The place token on the door's URL (`placeTokenOf(query)`): the session asking. Null for a call that carried none. */
   token: string | null
+  /** 2.214.0. A successful read_messages, including repeat reads, before formatting for the agent. */
+  onRead?(token: string, data: MessageReadResult): void
   /**
    * 2.43.0. The person allowed this module's sessions to act on messages (`actsOnMessages` of the
    * module's settings for the session's project): `read_messages` and the tools' descriptions say
@@ -169,7 +171,7 @@ function withEpicFromSpace(to: unknown): unknown {
  */
 export async function answerMessageTool(name: string, args: Record<string, unknown> | null | undefined, options: MessageToolOptions): Promise<MessageToolAnswer | null> {
   if (!isMessageTool(name)) return null
-  const { token: urlToken, act, adopt, ...rest } = options
+  const { token: urlToken, act, adopt, onRead, ...rest } = options
   const token = callToken(urlToken, args)
   if (!token) return { text: notPlacedText(adopt ? [adopt] : []), isError: true }
   const given = args && typeof args === 'object' && !Array.isArray(args) ? args : {}
@@ -197,6 +199,7 @@ export async function answerMessageTool(name: string, args: Record<string, unkno
   for (const key of ['unread', 'since', 'thread', 'limit'] as const) if (given[key] !== undefined) params[key] = given[key]
   const read = await askHost('messages.read', params, rest)
   if (!read.ok) return { text: `Could not read messages: ${read.why}`, isError: true }
+  onRead?.(token, read.data)
   return { text: readMessagesText(read.data, Boolean(act)), isError: false }
 }
 
@@ -362,13 +365,14 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
    * Type `text` (`typedMessages`: several lines) into that session's prompt as ONE bracketed paste
    * (`pasted`) and submit it, through the pty the person's keys go to. True when it was typed; false
    * (its state changed, it ended) and the same messages are tried again on a later tick.
+   * 2.214.0. Both type and resume receive the source messages so the module can match answerItem.
    */
-  type(key: string, text: string): boolean | Promise<boolean>
+  type(key: string, text: string, messages: readonly AgentMessage[]): boolean | Promise<boolean>
   /**
    * Resume an asleep session the way the module resumes one, with `text` as its first prompt. True
    * when it was started. Absent: an asleep session waits for its notes, as before 2.48.0.
    */
-  resume?(key: string, text: string): boolean | Promise<boolean>
+  resume?(key: string, text: string, messages: readonly AgentMessage[]): boolean | Promise<boolean>
   /**
    * The module's program takes a line typed while a turn runs and sends it as the next prompt (or into
    * the turn): a busy session is typed into at once. False (the default): it waits until idle.
@@ -673,7 +677,7 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
           if (mem.you?.role !== 'orchestrator') resumes.push(mem.resumedAt)
         }
         try {
-          ok = decided.act === 'resume' ? await resume!(one.key, text) : await type(one.key, text)
+          ok = decided.act === 'resume' ? await resume!(one.key, text, mem.held) : await type(one.key, text, mem.held)
         } catch {
           ok = false
         }

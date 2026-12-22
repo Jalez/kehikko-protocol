@@ -1,7 +1,8 @@
 import { expect } from 'bun:test'
 import {
-  actNeedsPress, planOfJourney, activityQuestionSchema, methodParams, inboxReadResult, inboxItemSchema, readTellFinished, turnEnd, turnQuestion,
+  messageReadResult, type AgentMessage, actNeedsPress, planOfJourney, activityQuestionSchema, methodParams, inboxReadResult, inboxItemSchema, readTellFinished, turnEnd, turnQuestion,
 } from '../../src/index.ts'
+import { answerMessageTool, messageDelivery } from '../../src/serve/messages.ts'
 import { defineSteps } from '../../src/testing/gherkin.ts'
 import type { World } from '../world.ts'
 
@@ -48,6 +49,53 @@ const hostSteps = defineSteps<World>((define) => {
       expect(read.items.map(one => one.question)).toEqual([{
         text: 'Which day?', choices: [], answered: 'Friday', delivery: delivery === 'unknown' ? undefined : delivery,
       }])
+    }
+  })
+})
+
+const deliverySteps = defineSteps<World>((define) => {
+  define('only host-confirmed item identities reach the read tool and delivery handlers', async (world) => {
+    const { module, id: session, asks } = world.decision!
+    const token = 'a'.repeat(32)
+    const place = { epic: null, parts: [], kehikko: null }
+    const you = { module, session, place }
+    const to = { session: { module, session } }
+    const first = { module, id: session + ':decision:one' }
+    const second = { module, id: session + ':decision:two' }
+    const body = 'Blue'
+    const send = { token, to, body, answerItem: first }
+    for (const method of ['messages.send', 'messages.say', 'messages.post'] as const) {
+      expect(methodParams[method].parse(send)).not.toHaveProperty('answerItem')
+    }
+    const messages = [first, undefined, second, { ...first, module: '!' }, { module, id: '' },
+      { module, id: 'a'.repeat(129) }].map((answerItem, i) => ({
+      id: i + 1, at: '2026-01-01T00:00:00Z', from: { module, session: null, person: true, place },
+      to, body, answers: asks!.text, answerItem,
+    }))
+    const data = messageReadResult.parse({ you, messages, unread: messages.length })
+    const expected = [first, undefined, second, undefined, undefined, undefined]
+    const items = (batch: readonly AgentMessage[]) => batch.map(m => m.answerItem)
+    const seen: unknown[] = []
+    const result = await answerMessageTool('read_messages', { unread: true }, {
+      module, token, env: { KEHIKOT_ORIGIN: 'http://127.0.0.1:12345' },
+      fetch: (async () => Response.json({ ok: true, data: { you, messages } })) as typeof fetch,
+      onRead: (key, read) => seen.push([key, items(read.messages)]),
+    })
+    expect(result?.isError).toBe(false)
+    expect(seen).toEqual([[token, expected]])
+    for (const state of ['idle', 'asleep'] as const) {
+      const received: unknown[] = []
+      const record = (key: string, text: string, batch: readonly AgentMessage[]) => {
+        received.push([key, text.includes(first.id), items(batch)])
+        return true
+      }
+      const delivery = messageDelivery({
+        module, now: () => Date.UTC(2026, 0, 2), settleMs: 0, read: async () => ({ ok: true, data }),
+        sessions: () => [{ key: session, token, own: true, wake: true, act: false, state }],
+        type: record, resume: record,
+      })
+      expect(await delivery.tick()).toBe(1)
+      expect(received).toEqual([[session, false, expected]])
     }
   })
 })
@@ -103,4 +151,4 @@ const agentSteps = defineSteps<World>((define) => {
   })
 })
 
-export const decisionSteps = [...hostSteps, ...agentSteps]
+export const decisionSteps = [...hostSteps, ...agentSteps, ...deliverySteps]

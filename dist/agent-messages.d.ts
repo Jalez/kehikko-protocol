@@ -435,6 +435,18 @@ export declare const agentMessageSchema: z.ZodObject<{
      * a host before 2.55.0.
      */
     answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+    /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+     * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+    answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+        module: z.ZodString;
+        id: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        module: string;
+    }, {
+        id: string;
+        module: string;
+    }>>>;
 }, "strip", z.ZodTypeAny, {
     at: string;
     id: number;
@@ -471,6 +483,10 @@ export declare const agentMessageSchema: z.ZodObject<{
     replyTo: number | null;
     once: boolean;
     answers: string | null;
+    answerItem?: {
+        id: string;
+        module: string;
+    } | undefined;
 }, {
     at: string;
     id: number;
@@ -507,6 +523,7 @@ export declare const agentMessageSchema: z.ZodObject<{
     replyTo?: unknown;
     once?: unknown;
     answers?: unknown;
+    answerItem?: unknown;
 }>;
 export type AgentMessage = z.infer<typeof agentMessageSchema>;
 /**
@@ -1596,6 +1613,18 @@ export declare const messageMineResult: z.ZodObject<{
          * a host before 2.55.0.
          */
         answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+        /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+         * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+        answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            module: string;
+        }, {
+            id: string;
+            module: string;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
@@ -1632,6 +1661,10 @@ export declare const messageMineResult: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }, {
         at: string;
         id: number;
@@ -1668,6 +1701,7 @@ export declare const messageMineResult: z.ZodObject<{
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
+        answerItem?: unknown;
     }>, "many">;
     more: z.ZodDefault<z.ZodNumber>;
     ended: z.ZodCatch<z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -1721,6 +1755,10 @@ export declare const messageMineResult: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }[];
     more: number;
     ended: {
@@ -1765,6 +1803,7 @@ export declare const messageMineResult: z.ZodObject<{
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
+        answerItem?: unknown;
     }[];
     more?: number | undefined;
     ended?: unknown;
@@ -2013,6 +2052,18 @@ export declare const messageReadResult: z.ZodObject<{
          * a host before 2.55.0.
          */
         answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+        /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+         * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+        answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+            module: z.ZodString;
+            id: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            module: string;
+        }, {
+            id: string;
+            module: string;
+        }>>>;
     }, "strip", z.ZodTypeAny, {
         at: string;
         id: number;
@@ -2049,6 +2100,10 @@ export declare const messageReadResult: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }, {
         at: string;
         id: number;
@@ -2085,6 +2140,7 @@ export declare const messageReadResult: z.ZodObject<{
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
+        answerItem?: unknown;
     }>, "many">;
     unread: z.ZodDefault<z.ZodNumber>;
     you: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -2167,6 +2223,10 @@ export declare const messageReadResult: z.ZodObject<{
         replyTo: number | null;
         once: boolean;
         answers: string | null;
+        answerItem?: {
+            id: string;
+            module: string;
+        } | undefined;
     }[];
     unread: number;
     you: {
@@ -2217,6 +2277,7 @@ export declare const messageReadResult: z.ZodObject<{
         replyTo?: unknown;
         once?: unknown;
         answers?: unknown;
+        answerItem?: unknown;
     }[];
     unread?: number | undefined;
     you?: {
@@ -2445,6 +2506,18 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
              * a host before 2.55.0.
              */
             answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+            /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+             * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+            answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                module: z.ZodString;
+                id: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                id: string;
+                module: string;
+            }, {
+                id: string;
+                module: string;
+            }>>>;
         }, "strip", z.ZodTypeAny, {
             at: string;
             id: number;
@@ -2481,6 +2554,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo: number | null;
             once: boolean;
             answers: string | null;
+            answerItem?: {
+                id: string;
+                module: string;
+            } | undefined;
         }, {
             at: string;
             id: number;
@@ -2517,6 +2594,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo?: unknown;
             once?: unknown;
             answers?: unknown;
+            answerItem?: unknown;
         }>, "many">;
         unread: z.ZodDefault<z.ZodNumber>;
         you: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -2599,6 +2677,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo: number | null;
             once: boolean;
             answers: string | null;
+            answerItem?: {
+                id: string;
+                module: string;
+            } | undefined;
         }[];
         unread: number;
         you: {
@@ -2649,6 +2731,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo?: unknown;
             once?: unknown;
             answers?: unknown;
+            answerItem?: unknown;
         }[];
         unread?: number | undefined;
         you?: {
@@ -2703,6 +2786,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo: number | null;
             once: boolean;
             answers: string | null;
+            answerItem?: {
+                id: string;
+                module: string;
+            } | undefined;
         }[];
         unread: number;
         you: {
@@ -2757,6 +2844,7 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             replyTo?: unknown;
             once?: unknown;
             answers?: unknown;
+            answerItem?: unknown;
         }[];
         unread?: number | undefined;
         you?: {
@@ -2980,6 +3068,18 @@ export declare const messagePeekResult: z.ZodObject<{
                  * a host before 2.55.0.
                  */
                 answers: z.ZodCatch<z.ZodDefault<z.ZodNullable<z.ZodString>>>;
+                /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+                 * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+                answerItem: z.ZodCatch<z.ZodOptional<z.ZodObject<{
+                    module: z.ZodString;
+                    id: z.ZodString;
+                }, "strip", z.ZodTypeAny, {
+                    id: string;
+                    module: string;
+                }, {
+                    id: string;
+                    module: string;
+                }>>>;
             }, "strip", z.ZodTypeAny, {
                 at: string;
                 id: number;
@@ -3016,6 +3116,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo: number | null;
                 once: boolean;
                 answers: string | null;
+                answerItem?: {
+                    id: string;
+                    module: string;
+                } | undefined;
             }, {
                 at: string;
                 id: number;
@@ -3052,6 +3156,7 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo?: unknown;
                 once?: unknown;
                 answers?: unknown;
+                answerItem?: unknown;
             }>, "many">;
             unread: z.ZodDefault<z.ZodNumber>;
             you: z.ZodDefault<z.ZodNullable<z.ZodObject<{
@@ -3134,6 +3239,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo: number | null;
                 once: boolean;
                 answers: string | null;
+                answerItem?: {
+                    id: string;
+                    module: string;
+                } | undefined;
             }[];
             unread: number;
             you: {
@@ -3184,6 +3293,7 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo?: unknown;
                 once?: unknown;
                 answers?: unknown;
+                answerItem?: unknown;
             }[];
             unread?: number | undefined;
             you?: {
@@ -3238,6 +3348,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo: number | null;
                 once: boolean;
                 answers: string | null;
+                answerItem?: {
+                    id: string;
+                    module: string;
+                } | undefined;
             }[];
             unread: number;
             you: {
@@ -3292,6 +3406,7 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo?: unknown;
                 once?: unknown;
                 answers?: unknown;
+                answerItem?: unknown;
             }[];
             unread?: number | undefined;
             you?: {
@@ -3360,6 +3475,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo: number | null;
                 once: boolean;
                 answers: string | null;
+                answerItem?: {
+                    id: string;
+                    module: string;
+                } | undefined;
             }[];
             unread: number;
             you: {
@@ -3420,6 +3539,7 @@ export declare const messagePeekResult: z.ZodObject<{
                 replyTo?: unknown;
                 once?: unknown;
                 answers?: unknown;
+                answerItem?: unknown;
             }[];
             unread?: number | undefined;
             you?: {

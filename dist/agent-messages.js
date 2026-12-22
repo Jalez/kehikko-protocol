@@ -160,6 +160,12 @@ export const agentMessageSchema = /*#__PURE__*/ z.object({
      * a host before 2.55.0.
      */
     answers: /*#__PURE__*/ z.string().max(LIMITS.ACTIVITY_QUESTION).nullable().default(null).catch(null),
+    /** 2.214.0. Only the host identifies the Inbox activity item the person answered.
+     * Match both fields. Neither the question text nor an ordinary message identifies an answer. */
+    answerItem: /*#__PURE__*/ z.object({
+        module: /*#__PURE__*/ z.string().regex(MODULE_ID),
+        id: /*#__PURE__*/ z.string().min(1).max(LIMITS.ACTIVITY_ID),
+    }).optional().catch(undefined),
 });
 /** `token` in a call: the place token on the session's door URL, which names who is asking. The host checks the asking module issued it. */
 const token = /*#__PURE__*/ z.string().regex(TOKEN, 'token is the session’s place token (the kehikot-place on its door’s URL)');
