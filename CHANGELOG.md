@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.215.0 — 2026-12-22
+Kind: feature
+
+Agent providers can opt into durable delivery with `messageDelivery({ durable: true, … })`.
+A supporting host reserves the selected unread messages before input and releases
+a confirmed rejection for recovery within its retry limit. Uncertain input stays
+unresolved. Existing providers keep their boolean handlers and read behavior.
+
 ## 2.214.0 — 2026-12-22
 Kind: feature
 

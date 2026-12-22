@@ -448,6 +448,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     guards: z.ZodCatch<z.ZodOptional<z.ZodEffects<z.ZodUnknown, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -455,7 +456,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
@@ -1417,6 +1417,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     guards?: {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -1424,7 +1425,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
@@ -1682,6 +1682,7 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
     guards?: {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -1689,7 +1690,6 @@ export declare const manifestSchema: z.ZodEffects<z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;

@@ -100,6 +100,120 @@ const deliverySteps = defineSteps<World>((define) => {
   })
 })
 
+const restartSteps = defineSteps<World>((define) => {
+  define('an answer beyond two pages of notices is claimed alone', async (world) => {
+    const { module, id: session } = world.decision!
+    const token = 'a'.repeat(32)
+    const place = { epic: null, parts: [], kehikko: null }
+    const you = { module, session, place }
+    const waiting = Array.from({ length: 121 }, (_, i) => ({
+      id: i + 1, at: '2026-01-01T00:00:00Z', from: { module, session: null, person: true, place },
+      to: i === 120 ? { session: { module, session } } : { module }, body: 'Blue',
+    }))
+    const pages: number[] = []
+    const claims: unknown[] = []
+    const loop = messageDelivery({
+      module, durable: true, now: () => Date.UTC(2026, 0, 2), settleMs: 0,
+      sessions: () => [{ key: session, token, own: true, wake: true, act: false, state: 'idle' }],
+      filter: (_, data) => {
+        const messages = data.messages.filter(m => m.to.session)
+        return { ...data, messages, unread: messages.length }
+      },
+      type: () => 'submitted', env: { KEHIKOT_ORIGIN: 'http://127.0.0.1:12345' },
+      fetch: (async (_url, init) => {
+        const params = methodParams['messages.read'].parse(JSON.parse(String(init?.body)).params)
+        const request = params.delivery
+        const reply = (messages: unknown[], unread: number, claim?: string) => Response.json({ ok: true, data: {
+          messages, you, unread, delivery: request ? { supported: true, claim } : undefined,
+        } })
+        if (!request) return reply(waiting.slice(-params.limit), waiting.length)
+        if (request.action === 'preview') {
+          pages.push(request.after ?? 0)
+          const page = waiting.filter(m => m.id > (request.after ?? 0))
+          return reply(page.slice(0, params.limit), page.length)
+        }
+        if (request.action === 'claim') {
+          claims.push(request)
+          return reply([waiting.pop()], waiting.length, 'ticket')
+        }
+        return reply([], waiting.length, request.claim)
+      }) as typeof fetch,
+    })
+    expect(await loop.tick()).toBe(0)
+    expect(pages).toEqual([0, 50])
+    expect(await loop.look()).toBe(1)
+    expect(pages).toEqual([0, 50, 100])
+    expect(claims).toEqual([{ action: 'claim', filtered: true, ids: [121] }])
+    expect(waiting.map(m => m.id)).toEqual(Array.from({ length: 120 }, (_, i) => i + 1))
+  })
+})
+
+const recoverySteps = defineSteps<World>((define) => {
+  define('only confirmed zero input can be delivered again', async (world) => {
+    const { module, id: session } = world.decision!
+    const token = 'a'.repeat(32)
+    const place = { epic: null, parts: [], kehikko: null }
+    const you = { module, session, place }
+    const message = { id: 7, at: '2026-01-01T00:00:00Z', from: { module, session: null, person: true, place },
+      to: { session: { module, session } }, body: 'Blue' }
+    for (const state of ['idle', 'asleep'] as const) {
+      for (const mode of ['rejected', 'throw', 'lost claim', 'wrong ids', 'lost receipt', 'busy', 'legacy'] as const) {
+        let unread = 1
+        let working = mode === 'busy'
+        const actions: string[] = []
+        const inputs: number[] = []
+        const dispatch = (_key: string, _text: string, batch: readonly AgentMessage[]) => {
+          inputs.push(...batch.map(m => m.id))
+          if (mode === 'throw') throw Error('after write')
+          return mode === 'rejected' && inputs.length === 1 ? 'rejected' as const : 'submitted' as const
+        }
+        const start = () => messageDelivery({
+          module, durable: true, now: () => Date.UTC(2026, 0, 2), settleMs: 0,
+          sessions: () => [{ key: session, token, own: true, wake: true, act: false, state: working ? 'busy' : state }],
+          type: dispatch, resume: dispatch, env: { KEHIKOT_ORIGIN: 'http://127.0.0.1:12345' },
+          fetch: (async (_url, init) => {
+            const params = methodParams['messages.read'].parse(JSON.parse(String(init?.body)).params)
+            const request = params.delivery
+            const reply = (messages: unknown[], claim?: string) => Response.json({ ok: true, data: {
+              messages, you, unread: working && request ? 0 : unread, delivery: request && mode !== 'legacy' ? { supported: true, claim } : undefined,
+            } })
+            if (!request) {
+              if (params.unread) { actions.push('take'); unread = 0 }
+              return reply([message])
+            }
+            actions.push(params.unread ? 'unsafe' : request.action)
+            if (request.action === 'preview') return reply(working ? [] : [message])
+            if (request.action === 'claim') {
+              if (String(request.ids) !== '7') return reply([])
+              unread = 0
+              if (mode === 'lost claim') throw Error('committed')
+              return reply([mode === 'wrong ids' ? { ...message, id: 8 } : message], 'ticket')
+            }
+            if (request.claim !== 'ticket') return reply([])
+            if (mode === 'lost receipt') throw Error('after Enter')
+            if (request.action === 'rejected') unread = 1
+            return reply([], request.claim)
+          }) as typeof fetch,
+        })
+        const first = start()
+        await first.tick()
+        if (working) {
+          expect(inputs).toEqual([])
+          working = false
+          expect(await first.look()).toBe(1)
+        } else if (mode !== 'rejected') await first.tick()
+        await start().tick()
+        expect(inputs).toEqual(mode === 'rejected' ? [7, 7] : ['lost claim', 'wrong ids'].includes(mode) ? [] : [7])
+        expect(actions).toEqual(mode === 'legacy' ? ['preview', 'take'] :
+          mode === 'rejected' ? ['preview', 'claim', 'rejected', 'preview', 'claim', 'submitted'] :
+          mode === 'throw' ? ['preview', 'claim', 'unknown'] :
+          mode === 'busy' ? ['preview', 'preview', 'claim', 'submitted'] :
+          mode === 'lost receipt' ? ['preview', 'claim', 'submitted'] : ['preview', 'claim'])
+      }
+    }
+  })
+})
+
 const agentSteps = defineSteps<World>((define) => {
   define('a {word} reaches the Inbox', (world, kind) => {
     const to = { module: 'example.agent', session: 'one' }
@@ -151,4 +265,4 @@ const agentSteps = defineSteps<World>((define) => {
   })
 })
 
-export const decisionSteps = [...hostSteps, ...agentSteps, ...deliverySteps]
+export const decisionSteps = [...hostSteps, ...agentSteps, ...deliverySteps, ...restartSteps, ...recoverySteps]

@@ -338,6 +338,12 @@ export const messageMineResult = /*#__PURE__*/ z.object({
  * (after `since`, a message id, when given), oldest first, and the cursor stays.
  */
 export const messageReadParams = /*#__PURE__*/ z.object({
+    /** 2.215.0. Provider only. Always send unread:false without since/thread so older hosts only list history. */
+    delivery: /*#__PURE__*/ z.union([
+        /*#__PURE__*/ z.object({ action: /*#__PURE__*/ z.literal('preview'), after: /*#__PURE__*/ z.number().int().positive().optional() }),
+        /*#__PURE__*/ z.object({ action: /*#__PURE__*/ z.literal('claim'), filtered: /*#__PURE__*/ z.literal(true).optional(), ids: /*#__PURE__*/ z.array(/*#__PURE__*/ z.number().int().positive()).min(1).max(LIMITS.MESSAGES_READ) }),
+        /*#__PURE__*/ z.object({ action: /*#__PURE__*/ z.enum(['submitted', 'rejected', 'unknown']), claim: /*#__PURE__*/ z.string().min(1).max(256) }),
+    ]).optional(),
     token,
     unread: /*#__PURE__*/ z.boolean().default(false),
     since: /*#__PURE__*/ z.number().int().min(0).optional(),
@@ -361,6 +367,8 @@ export const messageSendResult = /*#__PURE__*/ z.object({
  * after it (`unread`); and the session as others address it (`you`), to give them.
  */
 export const messageReadResult = /*#__PURE__*/ z.object({
+    /** 2.215.0. Only a successful claim grants one dispatch of the returned batch. */
+    delivery: /*#__PURE__*/ z.object({ supported: /*#__PURE__*/ z.literal(true), claim: /*#__PURE__*/ z.string().min(1).max(256).optional() }).optional(),
     messages: /*#__PURE__*/ z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
     unread: /*#__PURE__*/ z.number().int().min(0).default(0),
     you: /*#__PURE__*/ z

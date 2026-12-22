@@ -1111,6 +1111,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         guard: {
             id: string;
             why: string;
+            action: "rewrite" | "deny";
             tool: "shell" | "edit";
             match: {
                 commands: string[];
@@ -1118,7 +1119,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
                 paths?: string[] | undefined;
                 checkouts?: "main"[] | undefined;
             };
-            action: "rewrite" | "deny";
             rewrite?: string | undefined;
             allow?: string[] | undefined;
             allowPaths?: string[] | undefined;
@@ -1450,6 +1450,7 @@ export declare const placeDoorsSchema: z.ZodObject<{
         guard: {
             id: string;
             why: string;
+            action: "rewrite" | "deny";
             tool: "shell" | "edit";
             match: {
                 commands: string[];
@@ -1457,7 +1458,6 @@ export declare const placeDoorsSchema: z.ZodObject<{
                 paths?: string[] | undefined;
                 checkouts?: "main"[] | undefined;
             };
-            action: "rewrite" | "deny";
             rewrite?: string | undefined;
             allow?: string[] | undefined;
             allowPaths?: string[] | undefined;

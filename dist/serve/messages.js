@@ -296,6 +296,10 @@ export const DELIVERY_KEEP_MS = 10 * 60_000;
  * again. Never into a question for the person or text they have not sent; never a session running
  * elsewhere; never its own message. Never throws.
  *
+ * 2.215.0: with durable enabled and a supporting host, preview eligible unread rows instead,
+ * then claim their exact IDs and record the dispatch outcome. A claim never enters the retry queue.
+ * A suppressed preview is checked again on readiness. A filtered preview continues two pages per look.
+ *
  * 2.103.0: it does not poll the host. The timer's look is local; the host is asked about a session when
  * knocked (`tick`, from the `agent.delivery` route), when the session is first listed or newly armed
  * (the person turned its wake on), and past `safetyEveryMs`. What an ask found (messages waiting, the
@@ -303,9 +307,9 @@ export const DELIVERY_KEEP_MS = 10 * 60_000;
  * typed when it idles without another ask. An idle module makes about no asks a minute.
  */
 export function messageDelivery(options) {
-    const { sessions, type, resume, queues = false, everyMs = WAKE_EVERY_MS, asleepEveryMs = ASLEEP_EVERY_MS, safetyEveryMs = DELIVERY_SAFETY_MS, settleMs = WAKE_SETTLE_MS, now = Date.now, read: readFor, peek: peekFor, filter = (_token, data) => data, asker = askHost, log = () => { }, ...ask } = options;
+    const { durable = false, sessions, type, resume, queues = false, everyMs = WAKE_EVERY_MS, asleepEveryMs = ASLEEP_EVERY_MS, safetyEveryMs = DELIVERY_SAFETY_MS, settleMs = WAKE_SETTLE_MS, now = Date.now, read: readFor, peek: peekFor, filter = (_token, data) => data, asker = askHost, log = () => { }, ...ask } = options;
     /* 2.163.0: what the module keeps of a read that counts nothing delivered (`filter`), by the session's token. */
-    const filtered = (token, asked) => asked.ok ? { ...asked, data: filter(token, asked.data) } : asked;
+    const filtered = (token, asked) => asked.ok && !durable ? { ...asked, data: filter(token, asked.data) } : asked;
     const read = readFor ??
         (async (token, unread) => {
             const asked = await asker('messages.read', unread ? { token, unread: true, limit: DELIVER_MOST } : { token, limit: LIMITS.MESSAGES_READ }, ask);
@@ -346,6 +350,33 @@ export function messageDelivery(options) {
             }
             return out;
         });
+    // Ordinary history is only a hint. Released rows can lie behind the cursor, and
+    // a session waiting solely for an answer can omit whole pages of notices.
+    async function preview(token, hint, next) {
+        let after = next?.token === token ? next.after : undefined;
+        for (let page = 0; page < 2; page++) {
+            const result = await asker('messages.read', { token, unread: false, limit: LIMITS.MESSAGES_READ,
+                delivery: { action: 'preview', after } }, ask).catch(() => null);
+            if (!result?.ok)
+                return null;
+            const data = result.data;
+            if (!data.delivery?.supported)
+                return after ? null : { data: filter(token, hint) };
+            const selected = filter(token, data);
+            const found = wakeMessages(selected);
+            const ids = found.slice(0, DELIVER_MOST).map(m => m.id);
+            if (ids.length || data.messages.length >= data.unread) {
+                const narrower = after !== undefined || ids.some((id, i) => data.messages[i]?.id !== id);
+                return { data: selected, request: { token, ids, ...(narrower ? { filtered: true } : {}) } };
+            }
+            const last = data.messages.at(-1)?.id;
+            if (!last || last <= (after ?? 0))
+                return null;
+            after = last;
+        }
+        // Yield to the other sessions before looking further.
+        return { data: { ...hint, messages: [], unread: 0 }, next: { token, after: after } };
+    }
     const memory = new Map();
     let resumes = [];
     let busy = false;
@@ -379,6 +410,11 @@ export function messageDelivery(options) {
                 if (!mem)
                     memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }));
                 mem.seenAt = at;
+                // Working or waiting for the person can suppress the host preview. Recheck once on readiness.
+                if (mem.peek?.recheckOnReady && (one.state === 'idle' || one.state === 'asleep')) {
+                    mem.peek.recheckOnReady = false;
+                    mem.dirty = true;
+                }
                 if (knock === true || (knock && knockNames(one).some((name) => knock.has(name))))
                     mem.dirty = true;
                 if (one.state === 'idle')
@@ -420,12 +456,28 @@ export function messageDelivery(options) {
                     failed.add(mem);
                     continue;
                 }
+                const hint = peeked.data;
+                const seen = durable && hint.unread > 0 ? await preview(one.token, hint, mem.peek?.next) : { data: hint };
+                if (!seen) {
+                    mem.failures++;
+                    mem.peek = null;
+                    failed.add(mem);
+                    continue;
+                }
+                const { data, request, next } = seen;
+                if (next)
+                    mem.dirty = true;
                 mem.failures = 0;
                 /* 2.122.0: who it is, its role with it, from the ask that found them. */
-                mem.you = peeked.data.you ?? mem.you;
-                const found = wakeMessages(peeked.data);
+                mem.you = data.you ?? mem.you;
+                const found = wakeMessages(data);
                 const sent = Date.parse(found.at(-1)?.at ?? '');
-                mem.peek = { waiting: found.length, newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY };
+                mem.peek = {
+                    request, next,
+                    recheckOnReady: durable && hint.unread > 0 && !found.length && one.state !== 'idle' && one.state !== 'asleep',
+                    waiting: found.length,
+                    newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY,
+                };
             }
             for (const { one, mem } of armedNow) {
                 if (failed.has(mem))
@@ -450,30 +502,51 @@ export function messageDelivery(options) {
                 });
                 if (decided.act !== 'type' && decided.act !== 'resume')
                     continue;
-                if (!mem.held.length) {
-                    let taken;
-                    try {
-                        taken = await read(one.token, true);
-                    }
-                    catch {
-                        continue;
-                    }
-                    if (!taken.ok)
-                        continue;
-                    /* Read now, so what was found is spent: if nothing came of it (another reader took them), do not read again until the next news. */
+                let batch = mem.held;
+                let claim;
+                const token = one.token;
+                const request = mem.peek?.request;
+                if (request) {
+                    // A lost claim response may mean a committed claim. Only a fresh preview can authorize another attempt.
                     mem.peek = null;
-                    const data = taken.data;
-                    const you = data.you;
+                    if (request.token !== token) {
+                        mem.dirty = true;
+                        continue;
+                    }
+                    const { ids } = request;
+                    const taken = await asker('messages.read', { token, unread: false, limit: DELIVER_MOST,
+                        delivery: { action: 'claim', ids, ...(request.filtered ? { filtered: true } : {}) } }, ask).catch(() => null);
+                    if (!taken?.ok) {
+                        mem.failures++;
+                        log(`Claim unconfirmed for ${one.key} (newest #${ids.at(-1)})`);
+                        continue;
+                    }
+                    const { delivery, messages, you } = taken.data;
+                    if (!delivery?.supported || !delivery.claim || messages.length !== ids.length ||
+                        messages.some((m, i) => m.id !== ids[i])) {
+                        mem.failures++;
+                        continue;
+                    }
+                    claim = delivery.claim;
+                    batch = messages;
                     mem.you = you;
-                    mem.held = data.messages.filter((m) => !you || !(m.from.module === you.module && m.from.session !== null && m.from.session === you.session));
-                    if (!mem.held.length)
+                }
+                else if (!batch.length) {
+                    const taken = await read(token, true).catch(() => null);
+                    if (!taken?.ok)
+                        continue;
+                    mem.peek = null;
+                    const { messages, you } = taken.data;
+                    mem.you = you;
+                    // Only legacy reads have an in-memory retry queue.
+                    mem.held = batch = messages.filter(m => !you || !(m.from.module === you.module && m.from.session !== null && m.from.session === you.session));
+                    if (!batch.length)
                         continue;
                 }
-                /* 2.75.0: compact markers; a sender at this session's own place is said without it. */
-                const text = typedMessages(mem.held, one.act, { you: mem.you });
-                const count = mem.held.length;
-                const newest = mem.held.at(-1).id;
-                let ok = false;
+                const text = typedMessages(batch, one.act, { you: mem.you });
+                const count = batch.length;
+                const newest = batch.at(-1).id;
+                let outcome = durable ? 'unknown' : 'rejected';
                 if (decided.act === 'resume') {
                     mem.resumedAt = now();
                     /* 2.122.0: the orchestrator's resumes are not counted in RESUME_MOST. */
@@ -481,13 +554,29 @@ export function messageDelivery(options) {
                         resumes.push(mem.resumedAt);
                 }
                 try {
-                    ok = decided.act === 'resume' ? await resume(one.key, text, mem.held) : await type(one.key, text, mem.held);
+                    const result = await (decided.act === 'resume' ? resume : type)(one.key, text, batch);
+                    if (durable)
+                        outcome = result === 'submitted' || result === 'rejected' ? result : 'unknown';
+                    else
+                        outcome = result ? 'submitted' : 'rejected';
                 }
                 catch {
-                    ok = false;
+                    // Only legacy callbacks promise that a throw is retryable.
                 }
-                if (!ok) {
-                    log(`${count} message${count === 1 ? '' : 's'} for ${one.key} not ${decided.act === 'resume' ? 'resumed with' : 'typed'} yet (newest #${newest}); tried again later`);
+                if (claim) {
+                    const receipt = await asker('messages.read', { token, unread: false, delivery: { action: outcome, claim } }, ask).catch(() => null);
+                    if (!receipt?.ok || receipt.data.delivery?.claim !== claim)
+                        log(`Delivery outcome unconfirmed for ${one.key} (newest #${newest})`);
+                    mem.dirty = true;
+                }
+                if (outcome === 'unknown') {
+                    mem.held = [];
+                    log(`Delivery uncertain for ${one.key} (newest #${newest}), no automatic retry`);
+                    continue;
+                }
+                if (outcome === 'rejected') {
+                    const reason = claim ? 'rejected before dispatch' : 'held for retry';
+                    log(`${count} message${count === 1 ? '' : 's'} for ${one.key} ${reason} (newest #${newest})`);
                     continue;
                 }
                 mem.held = [];

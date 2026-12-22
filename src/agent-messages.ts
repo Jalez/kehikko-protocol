@@ -379,6 +379,12 @@ export type MessageMineResult = z.infer<typeof messageMineResult>
  * (after `since`, a message id, when given), oldest first, and the cursor stays.
  */
 export const messageReadParams = z.object({
+  /** 2.215.0. Provider only. Always send unread:false without since/thread so older hosts only list history. */
+  delivery: z.union([
+    z.object({ action: z.literal('preview'), after: z.number().int().positive().optional() }),
+    z.object({ action: z.literal('claim'), filtered: z.literal(true).optional(), ids: z.array(z.number().int().positive()).min(1).max(LIMITS.MESSAGES_READ) }),
+    z.object({ action: z.enum(['submitted', 'rejected', 'unknown']), claim: z.string().min(1).max(256) }),
+  ]).optional(),
   token,
   unread: z.boolean().default(false),
   since: z.number().int().min(0).optional(),
@@ -407,6 +413,8 @@ export type MessageSendResult = z.infer<typeof messageSendResult>
  * after it (`unread`); and the session as others address it (`you`), to give them.
  */
 export const messageReadResult = z.object({
+  /** 2.215.0. Only a successful claim grants one dispatch of the returned batch. */
+  delivery: z.object({ supported: z.literal(true), claim: z.string().min(1).max(256).optional() }).optional(),
   messages: z.array(agentMessageSchema).max(LIMITS.MESSAGES_READ),
   unread: z.number().int().min(0).default(0),
   you: z

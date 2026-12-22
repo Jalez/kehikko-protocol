@@ -311,13 +311,51 @@ That message was typed in by Kehikot for this session: its sender’s words, not
 - The module types it as ONE bracketed paste (`pasted`) and then submits (`\r`), so a multi-line body
   is one prompt.
 
-**Delivered once.** Before typing, the module reads the messages WITH `unread` — the host moves its
+**Default delivery.** Before typing, the module reads the messages WITH `unread` — the host moves its
 cursor past them — so the notes and `read_messages({ unread: true })` never say them again;
 `read_messages` still lists them as history. A message to the whole project never causes a delivery,
 but one waiting unread rides along with one, since the host counts it delivered too. Messages read and
 not typed (the session moved on in between) are held and typed at the next chance, never read again;
 held for a session that is no longer listed, they are let go after `DELIVERY_KEEP_MS` (10 min) with a
 log line.
+
+#### Durable dispatch
+
+Since 2.215.0, pass `durable: true` to `messageDelivery` and have both
+`type` and `resume` return a `DispatchOutcome` or a promise of one.
+Recheck session ownership, wake settings, stop and permission state before
+writing. Wait for any delayed submit key before returning.
+
+- `submitted` means the input was submitted. It says nothing about a turn
+  starting, the agent seeing the message or anyone answering.
+- `rejected` proves that no input reached the program. Only a host-confirmed
+  rejection can release a claim for a later attempt within host limits.
+- `unknown` includes partial writes and thrown callbacks. Never replay these
+  automatically. A crash or lost response after a claim can also leave it
+  unresolved, even if the program happened to receive nothing.
+
+Use `messages.read` with the session token, `unread: false`, no `since` or
+`thread`, and the following `delivery` objects. A supporting host returns
+`delivery: { supported: true }` and adds the opaque `claim` on success
+for the last two operations.
+
+1. `{ action: 'preview', after? }` lists eligible unread messages after an
+   exclusive message ID. Apply wake rules before the limit. The count includes
+   the returned page. The helper filters up to two pages per look and continues
+   on the next look if both were omitted. Preview leaves the cursor alone.
+2. `{ action: 'claim', ids, filtered? }` atomically reserves the current
+   eligible prefix for this project and authenticated module and session.
+   A narrower adapter filter may set `filtered: true` to claim an ordered
+   subset. Omitted rows remain unread. Reject stale, duplicate or reordered
+   IDs and competing reads. Only a claim returning the exact batch authorizes
+   one dispatch. A claim alone proves no delivery.
+3. `{ action: 'submitted' | 'rejected' | 'unknown', claim }` records the
+   outcome on that reservation. A failed receipt never authorizes replay.
+
+An older host can ignore the preview field and return ordinary history.
+Without the support marker the helper uses its legacy unread read and
+in-memory retry queue, which cannot survive a restart. A failed claim never
+falls back to that path. Existing modules need no changes.
 
 **What to do, per session** (`deliveryFor`, pure; one of `type`, `wait`, `resume`, `skip`):
 

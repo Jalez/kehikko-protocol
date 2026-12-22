@@ -304,6 +304,8 @@ export {
   type DeliverySession,
   type MessageDelivery,
   type MessageDeliveryOptions,
+  type DispatchOutcome,
+  type DurableDeliveryOptions,
   placeTeller,
   tellDigest,
   TELL_EVERY_MS,
