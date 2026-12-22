@@ -30,3 +30,11 @@ Feature: A decision travels from the agent to the Inbox and back
   Scenario: Two decisions ask the same question
     Given a decision reaches the Inbox
     Then only host-confirmed item identities reach the read tool and delivery handlers
+
+  Scenario: Restart during delivery of a decision
+    Given a decision reaches the Inbox
+    Then only confirmed zero input can be delivered again
+
+  Scenario: Only a direct answer can wake a conversation
+    Given a decision reaches the Inbox
+    Then an answer beyond two pages of notices is claimed alone

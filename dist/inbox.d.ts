@@ -382,6 +382,7 @@ export declare const inboxItemSchema: z.ZodObject<{
         }[] | undefined;
         kehikko?: string | undefined;
     } | undefined;
+    action?: "review" | "external" | undefined;
     asks?: {
         text: string;
         count: number;
@@ -391,7 +392,6 @@ export declare const inboxItemSchema: z.ZodObject<{
         answerHere?: boolean | undefined;
     } | undefined;
     detail?: string | undefined;
-    action?: "review" | "external" | undefined;
     writeTo?: {
         module: string;
         session: string;
@@ -426,10 +426,10 @@ export declare const inboxItemSchema: z.ZodObject<{
     } | undefined;
     project?: boolean | undefined;
     place?: unknown;
+    action?: unknown;
     asks?: unknown;
     detail?: string | undefined;
     priority?: "urgent" | "normal" | "low" | undefined;
-    action?: unknown;
     writeTo?: unknown;
     icon?: unknown;
     where?: string | undefined;
@@ -642,6 +642,7 @@ export declare const inboxReadResult: z.ZodObject<{
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
+        action?: "review" | "external" | undefined;
         asks?: {
             text: string;
             count: number;
@@ -651,7 +652,6 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
-        action?: "review" | "external" | undefined;
         writeTo?: {
             module: string;
             session: string;
@@ -686,10 +686,10 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         project?: boolean | undefined;
         place?: unknown;
+        action?: unknown;
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
-        action?: unknown;
         writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
@@ -912,6 +912,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
+            action?: "review" | "external" | undefined;
             asks?: {
                 text: string;
                 count: number;
@@ -921,7 +922,6 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
-            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -956,10 +956,10 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             project?: boolean | undefined;
             place?: unknown;
+            action?: unknown;
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
@@ -1011,6 +1011,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
+            action?: "review" | "external" | undefined;
             asks?: {
                 text: string;
                 count: number;
@@ -1020,7 +1021,6 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
-            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -1061,10 +1061,10 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             project?: boolean | undefined;
             place?: unknown;
+            action?: unknown;
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;
@@ -1125,6 +1125,7 @@ export declare const inboxReadResult: z.ZodObject<{
             }[] | undefined;
             kehikko?: string | undefined;
         } | undefined;
+        action?: "review" | "external" | undefined;
         asks?: {
             text: string;
             count: number;
@@ -1134,7 +1135,6 @@ export declare const inboxReadResult: z.ZodObject<{
             answerHere?: boolean | undefined;
         } | undefined;
         detail?: string | undefined;
-        action?: "review" | "external" | undefined;
         writeTo?: {
             module: string;
             session: string;
@@ -1192,6 +1192,7 @@ export declare const inboxReadResult: z.ZodObject<{
                 }[] | undefined;
                 kehikko?: string | undefined;
             } | undefined;
+            action?: "review" | "external" | undefined;
             asks?: {
                 text: string;
                 count: number;
@@ -1201,7 +1202,6 @@ export declare const inboxReadResult: z.ZodObject<{
                 answerHere?: boolean | undefined;
             } | undefined;
             detail?: string | undefined;
-            action?: "review" | "external" | undefined;
             writeTo?: {
                 module: string;
                 session: string;
@@ -1245,10 +1245,10 @@ export declare const inboxReadResult: z.ZodObject<{
         } | undefined;
         project?: boolean | undefined;
         place?: unknown;
+        action?: unknown;
         asks?: unknown;
         detail?: string | undefined;
         priority?: "urgent" | "normal" | "low" | undefined;
-        action?: unknown;
         writeTo?: unknown;
         icon?: unknown;
         where?: string | undefined;
@@ -1293,10 +1293,10 @@ export declare const inboxReadResult: z.ZodObject<{
             } | undefined;
             project?: boolean | undefined;
             place?: unknown;
+            action?: unknown;
             asks?: unknown;
             detail?: string | undefined;
             priority?: "urgent" | "normal" | "low" | undefined;
-            action?: unknown;
             writeTo?: unknown;
             icon?: unknown;
             where?: string | undefined;

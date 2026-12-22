@@ -2169,6 +2169,37 @@ export declare const methodParams: {
     }>;
     /** 2.41.0. What the session `token` names may read, answered with `messageReadResult`. */
     readonly 'messages.read': z.ZodObject<{
+        delivery: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+            action: z.ZodLiteral<"preview">;
+            after: z.ZodOptional<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            action: "preview";
+            after?: number | undefined;
+        }, {
+            action: "preview";
+            after?: number | undefined;
+        }>, z.ZodObject<{
+            action: z.ZodLiteral<"claim">;
+            filtered: z.ZodOptional<z.ZodLiteral<true>>;
+            ids: z.ZodArray<z.ZodNumber, "many">;
+        }, "strip", z.ZodTypeAny, {
+            ids: number[];
+            action: "claim";
+            filtered?: true | undefined;
+        }, {
+            ids: number[];
+            action: "claim";
+            filtered?: true | undefined;
+        }>, z.ZodObject<{
+            action: z.ZodEnum<["submitted", "rejected", "unknown"]>;
+            claim: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            action: "unknown" | "submitted" | "rejected";
+            claim: string;
+        }, {
+            action: "unknown" | "submitted" | "rejected";
+            claim: string;
+        }>]>>;
         token: z.ZodString;
         unread: z.ZodDefault<z.ZodBoolean>;
         since: z.ZodOptional<z.ZodNumber>;
@@ -2180,11 +2211,33 @@ export declare const methodParams: {
         unread: boolean;
         thread?: string | undefined;
         since?: number | undefined;
+        delivery?: {
+            action: "preview";
+            after?: number | undefined;
+        } | {
+            ids: number[];
+            action: "claim";
+            filtered?: true | undefined;
+        } | {
+            action: "unknown" | "submitted" | "rejected";
+            claim: string;
+        } | undefined;
     }, {
         token: string;
         thread?: string | undefined;
         since?: number | undefined;
         limit?: number | undefined;
+        delivery?: {
+            action: "preview";
+            after?: number | undefined;
+        } | {
+            ids: number[];
+            action: "claim";
+            filtered?: true | undefined;
+        } | {
+            action: "unknown" | "submitted" | "rejected";
+            claim: string;
+        } | undefined;
         unread?: boolean | undefined;
     }>;
     /** 2.163.0. From a server: what each session `tokens` names may read, as `messages.read` without `unread`; answered with `messagePeekResult`. */

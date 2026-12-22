@@ -231,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.215.0 | 2026-12-22 | Agent providers can claim unread messages before dispatch and report uncertain input. |
 | 2.214.0 | 2026-12-22 | Host-confirmed Inbox activity answers retain their item identity through reads and delivery. |
 | 2.213.0 | 2026-12-21 | Review evidence, standing objective controls and read-only Checklist evaluation. |
 | 2.212.0 | 2026-12-21 | Inbox actions open reviews and external tasks. Journey decisions carry context and answer delivery status. |

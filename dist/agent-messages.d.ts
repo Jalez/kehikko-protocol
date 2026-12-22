@@ -1816,6 +1816,38 @@ export type MessageMineResult = z.infer<typeof messageMineResult>;
  * (after `since`, a message id, when given), oldest first, and the cursor stays.
  */
 export declare const messageReadParams: z.ZodObject<{
+    /** 2.215.0. Provider only. Always send unread:false without since/thread so older hosts only list history. */
+    delivery: z.ZodOptional<z.ZodUnion<[z.ZodObject<{
+        action: z.ZodLiteral<"preview">;
+        after: z.ZodOptional<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        action: "preview";
+        after?: number | undefined;
+    }, {
+        action: "preview";
+        after?: number | undefined;
+    }>, z.ZodObject<{
+        action: z.ZodLiteral<"claim">;
+        filtered: z.ZodOptional<z.ZodLiteral<true>>;
+        ids: z.ZodArray<z.ZodNumber, "many">;
+    }, "strip", z.ZodTypeAny, {
+        ids: number[];
+        action: "claim";
+        filtered?: true | undefined;
+    }, {
+        ids: number[];
+        action: "claim";
+        filtered?: true | undefined;
+    }>, z.ZodObject<{
+        action: z.ZodEnum<["submitted", "rejected", "unknown"]>;
+        claim: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        action: "unknown" | "submitted" | "rejected";
+        claim: string;
+    }, {
+        action: "unknown" | "submitted" | "rejected";
+        claim: string;
+    }>]>>;
     token: z.ZodString;
     unread: z.ZodDefault<z.ZodBoolean>;
     since: z.ZodOptional<z.ZodNumber>;
@@ -1827,11 +1859,33 @@ export declare const messageReadParams: z.ZodObject<{
     unread: boolean;
     thread?: string | undefined;
     since?: number | undefined;
+    delivery?: {
+        action: "preview";
+        after?: number | undefined;
+    } | {
+        ids: number[];
+        action: "claim";
+        filtered?: true | undefined;
+    } | {
+        action: "unknown" | "submitted" | "rejected";
+        claim: string;
+    } | undefined;
 }, {
     token: string;
     thread?: string | undefined;
     since?: number | undefined;
     limit?: number | undefined;
+    delivery?: {
+        action: "preview";
+        after?: number | undefined;
+    } | {
+        ids: number[];
+        action: "claim";
+        filtered?: true | undefined;
+    } | {
+        action: "unknown" | "submitted" | "rejected";
+        claim: string;
+    } | undefined;
     unread?: boolean | undefined;
 }>;
 /**
@@ -1863,6 +1917,17 @@ export type MessageSendResult = z.infer<typeof messageSendResult>;
  * after it (`unread`); and the session as others address it (`you`), to give them.
  */
 export declare const messageReadResult: z.ZodObject<{
+    /** 2.215.0. Only a successful claim grants one dispatch of the returned batch. */
+    delivery: z.ZodOptional<z.ZodObject<{
+        supported: z.ZodLiteral<true>;
+        claim: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        supported: true;
+        claim?: string | undefined;
+    }, {
+        supported: true;
+        claim?: string | undefined;
+    }>>;
     messages: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         at: z.ZodString;
@@ -2240,6 +2305,10 @@ export declare const messageReadResult: z.ZodObject<{
         };
         role?: "orchestrator" | undefined;
     } | null;
+    delivery?: {
+        supported: true;
+        claim?: string | undefined;
+    } | undefined;
 }, {
     messages: {
         at: string;
@@ -2279,6 +2348,10 @@ export declare const messageReadResult: z.ZodObject<{
         answers?: unknown;
         answerItem?: unknown;
     }[];
+    delivery?: {
+        supported: true;
+        claim?: string | undefined;
+    } | undefined;
     unread?: number | undefined;
     you?: {
         module: string;
@@ -2317,6 +2390,17 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
     token: z.ZodString;
     ok: z.ZodLiteral<true>;
     data: z.ZodObject<{
+        /** 2.215.0. Only a successful claim grants one dispatch of the returned batch. */
+        delivery: z.ZodOptional<z.ZodObject<{
+            supported: z.ZodLiteral<true>;
+            claim: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            supported: true;
+            claim?: string | undefined;
+        }, {
+            supported: true;
+            claim?: string | undefined;
+        }>>;
         messages: z.ZodArray<z.ZodObject<{
             id: z.ZodNumber;
             at: z.ZodString;
@@ -2694,6 +2778,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             };
             role?: "orchestrator" | undefined;
         } | null;
+        delivery?: {
+            supported: true;
+            claim?: string | undefined;
+        } | undefined;
     }, {
         messages: {
             at: string;
@@ -2733,6 +2821,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             answers?: unknown;
             answerItem?: unknown;
         }[];
+        delivery?: {
+            supported: true;
+            claim?: string | undefined;
+        } | undefined;
         unread?: number | undefined;
         you?: {
             module: string;
@@ -2803,6 +2895,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             };
             role?: "orchestrator" | undefined;
         } | null;
+        delivery?: {
+            supported: true;
+            claim?: string | undefined;
+        } | undefined;
     };
 }, {
     token: string;
@@ -2846,6 +2942,10 @@ export declare const messagePeekEntry: z.ZodDiscriminatedUnion<"ok", [z.ZodObjec
             answers?: unknown;
             answerItem?: unknown;
         }[];
+        delivery?: {
+            supported: true;
+            claim?: string | undefined;
+        } | undefined;
         unread?: number | undefined;
         you?: {
             module: string;
@@ -2879,6 +2979,17 @@ export declare const messagePeekResult: z.ZodObject<{
         token: z.ZodString;
         ok: z.ZodLiteral<true>;
         data: z.ZodObject<{
+            /** 2.215.0. Only a successful claim grants one dispatch of the returned batch. */
+            delivery: z.ZodOptional<z.ZodObject<{
+                supported: z.ZodLiteral<true>;
+                claim: z.ZodOptional<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                supported: true;
+                claim?: string | undefined;
+            }, {
+                supported: true;
+                claim?: string | undefined;
+            }>>;
             messages: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
                 at: z.ZodString;
@@ -3256,6 +3367,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 };
                 role?: "orchestrator" | undefined;
             } | null;
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
         }, {
             messages: {
                 at: string;
@@ -3295,6 +3410,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 answers?: unknown;
                 answerItem?: unknown;
             }[];
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
             unread?: number | undefined;
             you?: {
                 module: string;
@@ -3365,6 +3484,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 };
                 role?: "orchestrator" | undefined;
             } | null;
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
         };
     }, {
         token: string;
@@ -3408,6 +3531,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 answers?: unknown;
                 answerItem?: unknown;
             }[];
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
             unread?: number | undefined;
             you?: {
                 module: string;
@@ -3492,6 +3619,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 };
                 role?: "orchestrator" | undefined;
             } | null;
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
         };
     } | {
         why: string;
@@ -3541,6 +3672,10 @@ export declare const messagePeekResult: z.ZodObject<{
                 answers?: unknown;
                 answerItem?: unknown;
             }[];
+            delivery?: {
+                supported: true;
+                claim?: string | undefined;
+            } | undefined;
             unread?: number | undefined;
             you?: {
                 module: string;

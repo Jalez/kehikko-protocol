@@ -129,6 +129,7 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
 }, "strip", z.ZodTypeAny, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -136,13 +137,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -150,13 +151,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }>, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -164,13 +165,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -178,13 +179,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }>, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -192,13 +193,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -206,13 +207,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }>, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -220,13 +221,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -234,13 +235,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }>, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -248,13 +249,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -262,13 +263,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }>, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -276,13 +277,13 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
 }, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands?: string[] | undefined;
@@ -290,7 +291,6 @@ export declare const guardSchema: z.ZodEffects<z.ZodEffects<z.ZodEffects<z.ZodEf
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
@@ -303,6 +303,7 @@ export type Guard = z.infer<typeof guardSchema>;
 export declare const guardsSchema: z.ZodEffects<z.ZodUnknown, {
     id: string;
     why: string;
+    action: "rewrite" | "deny";
     tool: "shell" | "edit";
     match: {
         commands: string[];
@@ -310,7 +311,6 @@ export declare const guardsSchema: z.ZodEffects<z.ZodUnknown, {
         paths?: string[] | undefined;
         checkouts?: "main"[] | undefined;
     };
-    action: "rewrite" | "deny";
     rewrite?: string | undefined;
     allow?: string[] | undefined;
     allowPaths?: string[] | undefined;
@@ -354,6 +354,7 @@ export declare const placedGuardSchema: z.ZodObject<{
     }, "strip", z.ZodTypeAny, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -361,13 +362,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -375,13 +376,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }>, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -389,13 +390,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -403,13 +404,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }>, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -417,13 +418,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -431,13 +432,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }>, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -445,13 +446,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -459,13 +460,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }>, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -473,13 +474,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -487,13 +488,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }>, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -501,13 +502,13 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
     }, {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -515,7 +516,6 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
@@ -526,6 +526,7 @@ export declare const placedGuardSchema: z.ZodObject<{
     guard: {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -533,7 +534,6 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
@@ -543,6 +543,7 @@ export declare const placedGuardSchema: z.ZodObject<{
     guard: {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands?: string[] | undefined;
@@ -550,7 +551,6 @@ export declare const placedGuardSchema: z.ZodObject<{
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;
@@ -565,6 +565,7 @@ export declare const placedGuardsSchema: z.ZodEffects<z.ZodUnknown, ({
     guard: {
         id: string;
         why: string;
+        action: "rewrite" | "deny";
         tool: "shell" | "edit";
         match: {
             commands: string[];
@@ -572,7 +573,6 @@ export declare const placedGuardsSchema: z.ZodEffects<z.ZodUnknown, ({
             paths?: string[] | undefined;
             checkouts?: "main"[] | undefined;
         };
-        action: "rewrite" | "deny";
         rewrite?: string | undefined;
         allow?: string[] | undefined;
         allowPaths?: string[] | undefined;

@@ -451,6 +451,11 @@ module's SERVER for the session whose place token is on the door's URL; the
 host stamps the sender and takes the project from the token. A page has no
 session, and a host declines them there. See [agent messages](agent-messages.md).
 
+2.215.0. A provider can use [durable dispatch](agent-messages.md#durable-dispatch)
+through `messages.read` with `unread: false` and an optional `delivery` request.
+This uses the existing session token and grants. The agent's `read_messages`
+tool does not forward this field.
+
 2.214.0. Only the host can attach `answerItem: { module, id }` to a person's
 answer to an Inbox activity question. Match the module and opaque activity ID
 together. Missing or invalid metadata leaves the answer unlinked. Never infer

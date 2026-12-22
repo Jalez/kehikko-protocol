@@ -157,6 +157,7 @@ export interface DeliverySession {
     act: boolean;
 }
 export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> {
+    durable?: false;
     /** The sessions to consider now: every own session that runs, and every own session asleep that can be resumed. Called once per tick. */
     sessions(): readonly DeliverySession[] | Promise<readonly DeliverySession[]>;
     /**
@@ -204,6 +205,15 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
     /** 2.163.0. The asking, for tests: `askHost`'s shape. Default `askHost`. */
     asker?: typeof askHost;
     log?: (line: string) => void;
+}
+/** 2.215.0. Rejected proves no input reached the program. Any possible partial write is unknown. */
+export type DispatchOutcome = 'submitted' | 'rejected' | 'unknown';
+type Dispatch = (key: string, text: string, messages: readonly AgentMessage[]) => DispatchOutcome | Promise<DispatchOutcome>;
+/** Request a host claim before typing or resuming. A thrown dispatch is always uncertain. */
+export interface DurableDeliveryOptions extends Omit<MessageDeliveryOptions, 'durable' | 'type' | 'resume'> {
+    durable: true;
+    type: Dispatch;
+    resume?: Dispatch;
 }
 /** 2.48.0. How often an asleep session is asked about, at most, in ms, when nobody knocked. */
 export declare const ASLEEP_EVERY_MS = 30000;
@@ -268,13 +278,17 @@ export interface MessageDelivery {
  * again. Never into a question for the person or text they have not sent; never a session running
  * elsewhere; never its own message. Never throws.
  *
+ * 2.215.0: with durable enabled and a supporting host, preview eligible unread rows instead,
+ * then claim their exact IDs and record the dispatch outcome. A claim never enters the retry queue.
+ * A suppressed preview is checked again on readiness. A filtered preview continues two pages per look.
+ *
  * 2.103.0: it does not poll the host. The timer's look is local; the host is asked about a session when
  * knocked (`tick`, from the `agent.delivery` route), when the session is first listed or newly armed
  * (the person turned its wake on), and past `safetyEveryMs`. What an ask found (messages waiting, the
  * newest one's time) is kept until the messages are read, so a message waiting for a busy session is
  * typed when it idles without another ask. An idle module makes about no asks a minute.
  */
-export declare function messageDelivery(options: MessageDeliveryOptions): MessageDelivery;
+export declare function messageDelivery(options: MessageDeliveryOptions | DurableDeliveryOptions): MessageDelivery;
 /** 2.75.0. How long `placeTeller` holds a place after a message to it, in ms: one a minute (`LIMITS.TELLS_PER_MINUTE`). */
 export declare const TELL_EVERY_MS = 60000;
 export interface PlaceTellerOptions extends Omit<AskHostOptions, 'project'> {
@@ -323,3 +337,4 @@ export declare function tellDigest(bodies: readonly string[]): string;
  *     await teller.tell({ epic: 'auth' }, 'The review of auth.ts finished: 3 comments.')
  */
 export declare function placeTeller(options: PlaceTellerOptions): PlaceTeller;
+export {};

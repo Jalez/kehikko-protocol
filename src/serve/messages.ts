@@ -359,6 +359,7 @@ export interface DeliverySession {
 }
 
 export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> {
+  durable?: false
   /** The sessions to consider now: every own session that runs, and every own session asleep that can be resumed. Called once per tick. */
   sessions(): readonly DeliverySession[] | Promise<readonly DeliverySession[]>
   /**
@@ -406,6 +407,17 @@ export interface MessageDeliveryOptions extends Omit<AskHostOptions, 'project'> 
   /** 2.163.0. The asking, for tests: `askHost`'s shape. Default `askHost`. */
   asker?: typeof askHost
   log?: (line: string) => void
+}
+
+/** 2.215.0. Rejected proves no input reached the program. Any possible partial write is unknown. */
+export type DispatchOutcome = 'submitted' | 'rejected' | 'unknown'
+type Dispatch = (key: string, text: string, messages: readonly AgentMessage[]) => DispatchOutcome | Promise<DispatchOutcome>
+
+/** Request a host claim before typing or resuming. A thrown dispatch is always uncertain. */
+export interface DurableDeliveryOptions extends Omit<MessageDeliveryOptions, 'durable' | 'type' | 'resume'> {
+  durable: true
+  type: Dispatch
+  resume?: Dispatch
 }
 
 /** 2.48.0. How often an asleep session is asked about, at most, in ms, when nobody knocked. */
@@ -482,14 +494,19 @@ export interface MessageDelivery {
  * again. Never into a question for the person or text they have not sent; never a session running
  * elsewhere; never its own message. Never throws.
  *
+ * 2.215.0: with durable enabled and a supporting host, preview eligible unread rows instead,
+ * then claim their exact IDs and record the dispatch outcome. A claim never enters the retry queue.
+ * A suppressed preview is checked again on readiness. A filtered preview continues two pages per look.
+ *
  * 2.103.0: it does not poll the host. The timer's look is local; the host is asked about a session when
  * knocked (`tick`, from the `agent.delivery` route), when the session is first listed or newly armed
  * (the person turned its wake on), and past `safetyEveryMs`. What an ask found (messages waiting, the
  * newest one's time) is kept until the messages are read, so a message waiting for a busy session is
  * typed when it idles without another ask. An idle module makes about no asks a minute.
  */
-export function messageDelivery(options: MessageDeliveryOptions): MessageDelivery {
+export function messageDelivery(options: MessageDeliveryOptions | DurableDeliveryOptions): MessageDelivery {
   const {
+    durable = false,
     sessions,
     type,
     resume,
@@ -508,7 +525,7 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
   } = options
   /* 2.163.0: what the module keeps of a read that counts nothing delivered (`filter`), by the session's token. */
   const filtered = (token: string, asked: AskedHost<'messages.read'>): AskedHost<'messages.read'> =>
-    asked.ok ? ({ ...asked, data: filter(token, asked.data as MessageReadResult) } as AskedHost<'messages.read'>) : asked
+    asked.ok && !durable ? ({ ...asked, data: filter(token, asked.data as MessageReadResult) } as AskedHost<'messages.read'>) : asked
   const read =
     readFor ??
     (async (token: string, unread: boolean) => {
@@ -550,8 +567,35 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
     })
   /* Per session: since when it is idle, what was read for it and not yet typed, when it was last resumed for a message, and when it was last listed. */
   interface Peek {
+    request?: { token: string; ids: number[]; filtered?: true }
+    next?: { token: string; after: number }
+    recheckOnReady?: boolean
     waiting: number
     newestAt: number
+  }
+  // Ordinary history is only a hint. Released rows can lie behind the cursor, and
+  // a session waiting solely for an answer can omit whole pages of notices.
+  async function preview(token: string, hint: MessageReadResult, next?: Peek['next']) {
+    let after = next?.token === token ? next.after : undefined
+    for (let page = 0; page < 2; page++) {
+      const result = await asker('messages.read', { token, unread: false, limit: LIMITS.MESSAGES_READ,
+        delivery: { action: 'preview', after } }, ask).catch(() => null)
+      if (!result?.ok) return null
+      const data = result.data
+      if (!data.delivery?.supported) return after ? null : { data: filter(token, hint) }
+      const selected = filter(token, data)
+      const found = wakeMessages(selected)
+      const ids = found.slice(0, DELIVER_MOST).map(m => m.id)
+      if (ids.length || data.messages.length >= data.unread) {
+        const narrower = after !== undefined || ids.some((id, i) => data.messages[i]?.id !== id)
+        return { data: selected, request: { token, ids, ...(narrower ? { filtered: true as const } : {}) } }
+      }
+      const last = data.messages.at(-1)?.id
+      if (!last || last <= (after ?? 0)) return null
+      after = last
+    }
+    // Yield to the other sessions before looking further.
+    return { data: { ...hint, messages: [], unread: 0 }, next: { token, after: after! } }
   }
   const memory = new Map<
     string,
@@ -588,6 +632,11 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
         let mem = memory.get(one.key)
         if (!mem) memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }))
         mem.seenAt = at
+        // Working or waiting for the person can suppress the host preview. Recheck once on readiness.
+        if (mem.peek?.recheckOnReady && (one.state === 'idle' || one.state === 'asleep')) {
+          mem.peek.recheckOnReady = false
+          mem.dirty = true
+        }
         if (knock === true || (knock && knockNames(one).some((name) => knock.has(name)))) mem.dirty = true
         if (one.state === 'idle') mem.idleSince ??= at
         else mem.idleSince = null
@@ -622,12 +671,27 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
           failed.add(mem)
           continue
         }
+        const hint = peeked.data as MessageReadResult
+        const seen = durable && hint.unread > 0 ? await preview(one.token!, hint, mem.peek?.next) : { data: hint }
+        if (!seen) {
+          mem.failures++
+          mem.peek = null
+          failed.add(mem)
+          continue
+        }
+        const { data, request, next } = seen
+        if (next) mem.dirty = true
         mem.failures = 0
         /* 2.122.0: who it is, its role with it, from the ask that found them. */
-        mem.you = (peeked.data as MessageReadResult).you ?? mem.you
-        const found = wakeMessages(peeked.data as MessageReadResult)
+        mem.you = data.you ?? mem.you
+        const found = wakeMessages(data)
         const sent = Date.parse(found.at(-1)?.at ?? '')
-        mem.peek = { waiting: found.length, newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY }
+        mem.peek = {
+          request, next,
+          recheckOnReady: durable && hint.unread > 0 && !found.length && one.state !== 'idle' && one.state !== 'asleep',
+          waiting: found.length,
+          newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY,
+        }
       }
       for (const { one, mem } of armedNow) {
         if (failed.has(mem)) continue
@@ -650,39 +714,73 @@ export function messageDelivery(options: MessageDeliveryOptions): MessageDeliver
           role: mem.you?.role ?? null,
         })
         if (decided.act !== 'type' && decided.act !== 'resume') continue
-        if (!mem.held.length) {
-          let taken: AskedHost<'messages.read'>
-          try {
-            taken = await read(one.token!, true)
-          } catch {
+        let batch = mem.held
+        let claim: string | undefined
+        const token = one.token!
+        const request = mem.peek?.request
+        if (request) {
+          // A lost claim response may mean a committed claim. Only a fresh preview can authorize another attempt.
+          mem.peek = null
+          if (request.token !== token) {
+            mem.dirty = true
             continue
           }
-          if (!taken.ok) continue
-          /* Read now, so what was found is spent: if nothing came of it (another reader took them), do not read again until the next news. */
-          mem.peek = null
-          const data = taken.data as MessageReadResult
-          const you = data.you
+          const { ids } = request
+          const taken = await asker('messages.read', { token, unread: false, limit: DELIVER_MOST,
+            delivery: { action: 'claim', ids, ...(request.filtered ? { filtered: true } : {}) } }, ask).catch(() => null)
+          if (!taken?.ok) {
+            mem.failures++
+            log(`Claim unconfirmed for ${one.key} (newest #${ids.at(-1)})`)
+            continue
+          }
+          const { delivery, messages, you } = taken.data
+          if (!delivery?.supported || !delivery.claim || messages.length !== ids.length ||
+              messages.some((m, i) => m.id !== ids[i])) {
+            mem.failures++
+            continue
+          }
+          claim = delivery.claim
+          batch = messages
           mem.you = you
-          mem.held = data.messages.filter((m) => !you || !(m.from.module === you.module && m.from.session !== null && m.from.session === you.session))
-          if (!mem.held.length) continue
+        } else if (!batch.length) {
+          const taken = await read(token, true).catch(() => null)
+          if (!taken?.ok) continue
+          mem.peek = null
+          const { messages, you } = taken.data
+          mem.you = you
+          // Only legacy reads have an in-memory retry queue.
+          mem.held = batch = messages.filter(m => !you || !(m.from.module === you.module && m.from.session !== null && m.from.session === you.session))
+          if (!batch.length) continue
         }
-        /* 2.75.0: compact markers; a sender at this session's own place is said without it. */
-        const text = typedMessages(mem.held, one.act, { you: mem.you })
-        const count = mem.held.length
-        const newest = mem.held.at(-1)!.id
-        let ok = false
+        const text = typedMessages(batch, one.act, { you: mem.you })
+        const count = batch.length
+        const newest = batch.at(-1)!.id
+        let outcome: DispatchOutcome = durable ? 'unknown' : 'rejected'
         if (decided.act === 'resume') {
           mem.resumedAt = now()
           /* 2.122.0: the orchestrator's resumes are not counted in RESUME_MOST. */
           if (mem.you?.role !== 'orchestrator') resumes.push(mem.resumedAt)
         }
         try {
-          ok = decided.act === 'resume' ? await resume!(one.key, text, mem.held) : await type(one.key, text, mem.held)
+          const result = await (decided.act === 'resume' ? resume! : type)(one.key, text, batch)
+          if (durable) outcome = result === 'submitted' || result === 'rejected' ? result : 'unknown'
+          else outcome = result ? 'submitted' : 'rejected'
         } catch {
-          ok = false
+          // Only legacy callbacks promise that a throw is retryable.
         }
-        if (!ok) {
-          log(`${count} message${count === 1 ? '' : 's'} for ${one.key} not ${decided.act === 'resume' ? 'resumed with' : 'typed'} yet (newest #${newest}); tried again later`)
+        if (claim) {
+          const receipt = await asker('messages.read', { token, unread: false, delivery: { action: outcome, claim } }, ask).catch(() => null)
+          if (!receipt?.ok || receipt.data.delivery?.claim !== claim) log(`Delivery outcome unconfirmed for ${one.key} (newest #${newest})`)
+          mem.dirty = true
+        }
+        if (outcome === 'unknown') {
+          mem.held = []
+          log(`Delivery uncertain for ${one.key} (newest #${newest}), no automatic retry`)
+          continue
+        }
+        if (outcome === 'rejected') {
+          const reason = claim ? 'rejected before dispatch' : 'held for retry'
+          log(`${count} message${count === 1 ? '' : 's'} for ${one.key} ${reason} (newest #${newest})`)
           continue
         }
         mem.held = []
