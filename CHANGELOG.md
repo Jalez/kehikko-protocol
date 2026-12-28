@@ -11,6 +11,13 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.216.1 — 2026-12-28
+Kind: fix
+
+Session notes now keep routine progress local and ask for one short handoff on completion.
+Agents still raise questions promptly, report persistent blockers once when help is needed,
+and avoid watches that duplicate an existing watch or handoff.
+
 ## 2.216.0 — 2026-12-28
 Kind: feature
 
