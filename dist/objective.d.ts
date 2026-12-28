@@ -150,6 +150,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             name: z.ZodOptional<z.ZodString>;
             state: z.ZodEnum<["requested", "approved", "changes", "commented"]>;
             reviewedAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            reviewedSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             activeAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             lastReplyAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             historyComplete: z.ZodCatch<z.ZodOptional<z.ZodBoolean>>;
@@ -159,6 +160,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -168,6 +170,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -592,6 +595,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -708,6 +712,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -863,6 +868,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -984,6 +990,7 @@ export declare const checklistEvaluateParams: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;

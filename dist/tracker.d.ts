@@ -559,6 +559,8 @@ export declare const trackerReviewerSchema: z.ZodObject<{
      * Dropped, not fatal, when it does not parse.
      */
     reviewedAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+    /** Commit the latest review was given on (2.216.0). Absent when unknown, even on a renewed request. */
+    reviewedSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
     /**
      * The latest thing they did on the item among what the host read (2.67.0): a comment, a note in a
      * thread, a review or an approval. A reviewer still `requested` who has commented has started.
@@ -580,6 +582,7 @@ export declare const trackerReviewerSchema: z.ZodObject<{
     login: string;
     name?: string | undefined;
     reviewedAt?: string | undefined;
+    reviewedSha?: string | undefined;
     activeAt?: string | undefined;
     lastReplyAt?: string | undefined;
     historyComplete?: boolean | undefined;
@@ -589,6 +592,7 @@ export declare const trackerReviewerSchema: z.ZodObject<{
     login: string;
     name?: string | undefined;
     reviewedAt?: unknown;
+    reviewedSha?: unknown;
     activeAt?: unknown;
     lastReplyAt?: unknown;
     historyComplete?: unknown;
@@ -903,6 +907,8 @@ export declare const trackerRowSchema: z.ZodObject<{
          * Dropped, not fatal, when it does not parse.
          */
         reviewedAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+        /** Commit the latest review was given on (2.216.0). Absent when unknown, even on a renewed request. */
+        reviewedSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
         /**
          * The latest thing they did on the item among what the host read (2.67.0): a comment, a note in a
          * thread, a review or an approval. A reviewer still `requested` who has commented has started.
@@ -924,6 +930,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         name?: string | undefined;
         reviewedAt?: string | undefined;
+        reviewedSha?: string | undefined;
         activeAt?: string | undefined;
         lastReplyAt?: string | undefined;
         historyComplete?: boolean | undefined;
@@ -933,6 +940,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         name?: string | undefined;
         reviewedAt?: unknown;
+        reviewedSha?: unknown;
         activeAt?: unknown;
         lastReplyAt?: unknown;
         historyComplete?: unknown;
@@ -1477,6 +1485,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         name?: string | undefined;
         reviewedAt?: string | undefined;
+        reviewedSha?: string | undefined;
         activeAt?: string | undefined;
         lastReplyAt?: string | undefined;
         historyComplete?: boolean | undefined;
@@ -1593,6 +1602,7 @@ export declare const trackerRowSchema: z.ZodObject<{
         login: string;
         name?: string | undefined;
         reviewedAt?: unknown;
+        reviewedSha?: unknown;
         activeAt?: unknown;
         lastReplyAt?: unknown;
         historyComplete?: unknown;
@@ -1898,6 +1908,8 @@ export declare const trackerReadingResult: z.ZodObject<{
              * Dropped, not fatal, when it does not parse.
              */
             reviewedAt: z.ZodCatch<z.ZodOptional<z.ZodString>>;
+            /** Commit the latest review was given on (2.216.0). Absent when unknown, even on a renewed request. */
+            reviewedSha: z.ZodCatch<z.ZodOptional<z.ZodString>>;
             /**
              * The latest thing they did on the item among what the host read (2.67.0): a comment, a note in a
              * thread, a review or an approval. A reviewer still `requested` who has commented has started.
@@ -1919,6 +1931,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -1928,6 +1941,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -2472,6 +2486,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -2588,6 +2603,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -2751,6 +2767,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -2885,6 +2902,7 @@ export declare const trackerReadingResult: z.ZodObject<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -3120,6 +3138,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -3243,6 +3262,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -3400,6 +3420,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
@@ -3523,6 +3544,7 @@ declare const mergeSource: z.ZodEffects<z.ZodObject<Pick<{
             login: string;
             name?: string | undefined;
             reviewedAt?: unknown;
+            reviewedSha?: unknown;
             activeAt?: unknown;
             lastReplyAt?: unknown;
             historyComplete?: unknown;
@@ -3711,6 +3733,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
+                reviewedSha?: string | undefined;
                 activeAt?: string | undefined;
                 lastReplyAt?: string | undefined;
                 historyComplete?: boolean | undefined;
@@ -3834,6 +3857,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: unknown;
+                reviewedSha?: unknown;
                 activeAt?: unknown;
                 lastReplyAt?: unknown;
                 historyComplete?: unknown;
@@ -3991,6 +4015,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
+                reviewedSha?: string | undefined;
                 activeAt?: string | undefined;
                 lastReplyAt?: string | undefined;
                 historyComplete?: boolean | undefined;
@@ -4114,6 +4139,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: unknown;
+                reviewedSha?: unknown;
                 activeAt?: unknown;
                 lastReplyAt?: unknown;
                 historyComplete?: unknown;
@@ -4275,6 +4301,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
+                reviewedSha?: string | undefined;
                 activeAt?: string | undefined;
                 lastReplyAt?: string | undefined;
                 historyComplete?: boolean | undefined;
@@ -4402,6 +4429,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: unknown;
+                reviewedSha?: unknown;
                 activeAt?: unknown;
                 lastReplyAt?: unknown;
                 historyComplete?: unknown;
@@ -4563,6 +4591,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
+                reviewedSha?: string | undefined;
                 activeAt?: string | undefined;
                 lastReplyAt?: string | undefined;
                 historyComplete?: boolean | undefined;
@@ -4690,6 +4719,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: unknown;
+                reviewedSha?: unknown;
                 activeAt?: unknown;
                 lastReplyAt?: unknown;
                 historyComplete?: unknown;
@@ -4851,6 +4881,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: string | undefined;
+                reviewedSha?: string | undefined;
                 activeAt?: string | undefined;
                 lastReplyAt?: string | undefined;
                 historyComplete?: boolean | undefined;
@@ -4978,6 +5009,7 @@ export declare const trackerMergesResult: z.ZodEffects<z.ZodEffects<z.ZodObject<
                 login: string;
                 name?: string | undefined;
                 reviewedAt?: unknown;
+                reviewedSha?: unknown;
                 activeAt?: unknown;
                 lastReplyAt?: unknown;
                 historyComplete?: unknown;

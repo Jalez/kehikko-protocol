@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.216.0 — 2026-12-28
+Kind: feature
+
+A tracker reviewer can carry the commit they reviewed in `reviewedSha` (#312). Modules can compare
+it with the change’s current `headSha`. Older hosts can omit it and older readers ignore it.
+
 ## 2.215.0 — 2026-12-22
 Kind: feature
 

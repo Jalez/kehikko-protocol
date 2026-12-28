@@ -298,6 +298,8 @@ export const trackerReviewerSchema = z.object({
    * Dropped, not fatal, when it does not parse.
    */
   reviewedAt: instant.optional().catch(undefined),
+  /** Commit the latest review was given on (2.216.0). Absent when unknown, even on a renewed request. */
+  reviewedSha: word.min(1).optional().catch(undefined),
   /**
    * The latest thing they did on the item among what the host read (2.67.0): a comment, a note in a
    * thread, a review or an approval. A reviewer still `requested` who has commented has started.

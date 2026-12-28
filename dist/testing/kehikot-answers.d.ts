@@ -145,6 +145,7 @@ export declare class FakeAnswers extends FakeMessages {
             login: string;
             name?: string | undefined;
             reviewedAt?: string | undefined;
+            reviewedSha?: string | undefined;
             activeAt?: string | undefined;
             lastReplyAt?: string | undefined;
             historyComplete?: boolean | undefined;
