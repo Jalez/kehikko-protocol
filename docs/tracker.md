@@ -166,6 +166,11 @@ started, only when every thread was read). A reviewer still `requested` with an
 `activeAt` has started: they commented without submitting a review. A
 `reviewedAt` older than the change's `lastPushAt` is a review of an older head.
 
+Since 2.216.0, `reviewedSha` identifies the commit the reviewer last reviewed,
+even when the tracker asks them again. Compare it with the change's `headSha`
+to show what changed. If absent, the reviewed commit is unknown. Do not infer
+it from timestamps or substitute the current head.
+
 `lastActivity` may say more about what it was: `commits` on a `commit` (how many
 the push added), `path` and `line` on a `comment` on a change's diff, and
 `verdict` on a `review` (`approved`, `changes`, `commented`). Each is optional

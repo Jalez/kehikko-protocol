@@ -24,6 +24,20 @@ export const objectiveSteps = defineSteps<World>((define) => {
     expect(trackerRowSchema.parse(row).conflicts).toBeUndefined()
     expect(trackerRowSchema.parse({ ...row, needsRebase: 'no' }).needsRebase).toBeUndefined()
   })
+  define('a reviewer is asked again after a push', () => {
+    const reviewer = { login: 'sam', state: 'requested', reviewedAt: readAt, reviewedSha: 'abc1234' }
+    const change = { ...row, headSha: 'def5678', reviewers: [reviewer] }
+    expect(trackerRowSchema.parse(change)).toMatchObject(change)
+  })
+  define('an unknown reviewed commit leaves the request intact', () => {
+    const request = { login: 'sam', state: 'requested', reviewedAt: readAt }
+    for (const extra of [{}, { reviewedSha: '' }, { reviewedSha: 42 }, { reviewedSha: null }]) {
+      const change = { ...row, headSha: 'def5678', reviewers: [{ ...request, ...extra }] }
+      const reviewer = trackerRowSchema.parse(change).reviewers?.[0]
+      expect(reviewer).toMatchObject(request)
+      expect(reviewer?.reviewedSha).toBeUndefined()
+    }
+  })
   define('the person starts maintenance with a pull request override', () => {
     expect(METHODS['objective.control']).toBe('objectives:person')
     const start = { action: 'start', overrides: { pr: 'review' } }
