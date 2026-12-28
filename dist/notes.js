@@ -146,8 +146,9 @@ export const absentModuleSchema = /*#__PURE__*/ z.object({
  * 20 (2.138.0): work through the tree (`spacesWorkLine`), at every depth, Root included — down, work that fits a
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
  * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
+ * 22 (2.216.1): keep routine progress local and avoid duplicate handoffs and watches.
  */
-export const NOTES_VERSION = 21;
+export const NOTES_VERSION = 22;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -326,12 +327,17 @@ export function parentLine(host) {
         + 'Work a parent started never accepts a program’s permission request, merges, publishes, sends email or messages to people, spends money, changes the person’s settings or its limits, '
         + 'deletes anything, dismisses Inbox items other than its own, or acts in another project.');
 }
+const handoffLine = 'Up — report: keep routine progress, retries and temporary permission waits local unless explicitly asked for updates. '
+    + 'Send one handoff to the starting session or live parent on completion. In at most three short sentences give the outcome and ref, remaining work and any action needed. '
+    + 'Ask that session genuine questions promptly, including decisions for the person. Report a persistent blocker once when help is needed. '
+    + 'Only a conversation without a live parent (including Root) asks the person directly. '
+    + 'Check read_orchestration on demand. Add a watch only for a needed event that no handoff or open watch covers. ';
 /**
  * 2.138.0. How a conversation works in the tree of spaces, said to every conversation and the same at every depth,
  * Root included — both directions, equally plainly:
  * - DOWN, it delegates: work that fits a sub-space goes to that sub-space's conversation, which then has the context
  *   for just that task; substantial work that fits none gets a sub-space of its own; only small glue is done here.
- * - UP, it reports: finished, blocked or needing a decision, it tells its parent space's conversation what was done,
+ * - UP, it reports: finished, persistently blocked or needing a decision, it tells its parent space's conversation what was done,
  *   what is left and what is needed. Only a conversation with no parent conversation (Root, or a space whose parent has
  *   none live) works with the person directly.
  */
@@ -340,8 +346,8 @@ export function spacesWorkLine(host) {
     return ('Work through the tree, the same at Root and at every depth. Down — delegate: when work fits one of this space’s sub-spaces, it goes to that sub-space’s conversation '
         + `(start it there with ${start}, or tell its live conversation) rather than being done here or by your own subagents, so it has the context for just that task; `
         + `when no sub-space fits and the work is substantial, create one with edit_space on the ${host} MCP server (a short name for what it is for and a summary of what it provides in at most ${LIMITS.SPACE_SUMMARY_WORDS} words, under this space) and start the work there; do small glue between them yourself. `
-        + 'Up — report: when you finish, are blocked or need a decision, tell your parent space’s conversation what was done, what is left and what is needed, and let it work that through with the person. '
-        + 'Only a conversation with no parent conversation — Root, or a space whose parent has none live — asks the person directly. my_place says who your parent and sub-spaces are, and how to reach them.');
+        + handoffLine
+        + 'my_place says who your parent and sub-spaces are, and how to reach them.');
 }
 /**
  * 2.184.0. The tree of spaces in ONE paragraph, what a session's start notes say (`startNotes`) in place of `parentLine`
@@ -354,8 +360,7 @@ export function treeLine(host) {
     const [start, watch, read] = PARENT_TOOL_NAMES;
     return ('Spaces form a tree, worked the same at Root and at every depth. Root is the whole project: a conversation placed at the project with no space is in it, and is the parent of the top-level spaces. '
         + `my_place on the ${host} MCP server names this conversation’s parent space and sub-spaces, and how to reach them. `
-        + 'Up — report: when you finish, are blocked or need a decision, tell your parent space’s conversation what was done, what is left and what is needed, and ask it about the work; '
-        + 'it works that through with the person, who still decides what only they decide. Only a conversation with no live parent conversation (Root, or a space whose parent has none live) asks the person directly. '
+        + handoffLine
         + `Down — delegate: work that fits one of this space’s sub-spaces goes to that sub-space’s conversation (${start}, or tell its live conversation), not here or to your own subagents, so it has the context for just that task; `
         + `substantial work that fits none gets a new sub-space, made with edit_space (a short name and a summary of what it provides in at most ${LIMITS.SPACE_SUMMARY_WORDS} words, under this space; parts as an ordered chain, each following the one before: the kehikko-spaces skill says how) and started there; small glue and a small fix stay here. `
         + `Where that server lists them, over its own sub-spaces only (never a sibling, its own parent or another branch), a conversation may call ${start} (start work in a space of its own subtree, in that space’s own worktree, within the limits the person set), `

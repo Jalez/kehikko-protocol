@@ -288,8 +288,9 @@ export interface NotesInput {
  * 20 (2.138.0): work through the tree (`spacesWorkLine`), at every depth, Root included — down, work that fits a
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
  * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
+ * 22 (2.216.1): keep routine progress local and avoid duplicate handoffs and watches.
  */
-export declare const NOTES_VERSION = 21;
+export declare const NOTES_VERSION = 22;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
@@ -391,7 +392,7 @@ export declare function parentLine(host: string): string;
  * Root included — both directions, equally plainly:
  * - DOWN, it delegates: work that fits a sub-space goes to that sub-space's conversation, which then has the context
  *   for just that task; substantial work that fits none gets a sub-space of its own; only small glue is done here.
- * - UP, it reports: finished, blocked or needing a decision, it tells its parent space's conversation what was done,
+ * - UP, it reports: finished, persistently blocked or needing a decision, it tells its parent space's conversation what was done,
  *   what is left and what is needed. Only a conversation with no parent conversation (Root, or a space whose parent has
  *   none live) works with the person directly.
  */
