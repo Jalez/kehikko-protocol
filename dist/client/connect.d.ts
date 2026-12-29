@@ -154,9 +154,13 @@ export interface HostEvents {
      * cannot take is refused before this is called. 2.38.0: `place` is `'footer'` for an item of the
      * page's footer (declared with `footer`), absent for one of its header. 2.46.0: a footer field
      * submitted with Enter arrives here too, with `text` (what was typed). Do it, declare the header again, and return
-     * nothing — or return the sentence saying why not. `connect` answers the host exactly once.
+     * nothing — or return the sentence saying why not. Handle optionAction before selection and
+     * verify the bound pass on the module server (docs/header.md). `connect` answers the host exactly once.
      */
-    onPress?: (press: Pick<Press, 'item' | 'value' | 'place' | 'carried' | 'text' | 'pass'>) => PressAnswer | Promise<PressAnswer>;
+    onPress?: (press: Pick<Press, 'item' | 'value' | 'place' | 'carried' | 'text' | 'pass'> & {
+        optionAction?: 'edit' | 'delete';
+        token?: string;
+    }) => PressAnswer | Promise<PressAnswer>;
     /**
      * The person opened one of this module's Inbox items (2.35.0): pressed it in the Inbox, on a
      * toast or with Next, and the host has gone to its place. `item` is the id the module reported.

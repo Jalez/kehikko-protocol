@@ -29,6 +29,10 @@ export const SHOWN_ITEM = 'kehikot.shown';
 /** What the host says of a pass: whether it is one it minted for the person's press, and for what. */
 export const pressPassResult = /*#__PURE__*/ z.object({
     person: /*#__PURE__*/ z.boolean(),
+    optionAction: /*#__PURE__*/ z.enum(['edit', 'delete']).optional(),
+    value: /*#__PURE__*/ z.string().max(64).optional(),
+    token: /*#__PURE__*/ z.string().max(256).optional(),
+    text: /*#__PURE__*/ z.string().max(200).optional(),
     module: /*#__PURE__*/ z.string().regex(MODULE_ID).optional(),
     item: /*#__PURE__*/ z.string().min(1).max(64).optional(),
 });

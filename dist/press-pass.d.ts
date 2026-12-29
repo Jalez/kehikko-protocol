@@ -28,15 +28,27 @@ export declare const SHOWN_ITEM = "kehikot.shown";
 /** What the host says of a pass: whether it is one it minted for the person's press, and for what. */
 export declare const pressPassResult: z.ZodObject<{
     person: z.ZodBoolean;
+    optionAction: z.ZodOptional<z.ZodEnum<["edit", "delete"]>>;
+    value: z.ZodOptional<z.ZodString>;
+    token: z.ZodOptional<z.ZodString>;
+    text: z.ZodOptional<z.ZodString>;
     module: z.ZodOptional<z.ZodString>;
     item: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     person: boolean;
+    value?: string | undefined;
     item?: string | undefined;
+    text?: string | undefined;
     module?: string | undefined;
+    token?: string | undefined;
+    optionAction?: "edit" | "delete" | undefined;
 }, {
     person: boolean;
+    value?: string | undefined;
     item?: string | undefined;
+    text?: string | undefined;
     module?: string | undefined;
+    token?: string | undefined;
+    optionAction?: "edit" | "delete" | undefined;
 }>;
 export type PressPassResult = z.infer<typeof pressPassResult>;

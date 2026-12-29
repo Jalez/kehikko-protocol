@@ -37,6 +37,10 @@ export const SHOWN_ITEM = 'kehikot.shown'
 /** What the host says of a pass: whether it is one it minted for the person's press, and for what. */
 export const pressPassResult = z.object({
   person: z.boolean(),
+  optionAction: z.enum(['edit', 'delete']).optional(),
+  value: z.string().max(64).optional(),
+  token: z.string().max(256).optional(),
+  text: z.string().max(200).optional(),
   module: z.string().regex(MODULE_ID).optional(),
   item: z.string().min(1).max(64).optional(),
 })

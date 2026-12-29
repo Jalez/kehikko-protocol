@@ -9,7 +9,7 @@ import { buildSchema } from './build.js'
 import { contextSchema } from './context.js'
 import { filterGroupSchema } from './filters.js'
 import { footerItemsSchema } from './footer.js'
-import { RUN_CARRIES, headerItemsSchema, pressValueSchema } from './header.js'
+import { optionBindingSchema, headerIdSchema, RUN_CARRIES, headerItemsSchema, pressValueSchema } from './header.js'
 import { gotoRef, kehikkoSchema, stepNumber } from './fragments.js'
 import { coveredFields } from './reveal.js'
 import { fileDragSchema } from './file-drag.js'
@@ -170,6 +170,14 @@ export const pressSchema = z.object({
    */
   pass: z.string().regex(PRESS_PASS).optional(),
 })
+// Separate discriminator so an older client cannot fall back to selecting the option.
+export const optionPressSchema = z.object({
+  type: messageType(MESSAGE.OPTION_PRESS),
+  protocol: z.number().int().min(1),
+  id: correlation,
+  item: headerIdSchema,
+  pass: z.string().regex(PRESS_PASS),
+}).and(optionBindingSchema)
 export type Press = z.infer<typeof pressSchema>
 
 /**
@@ -790,6 +798,7 @@ export const hostMessageSchema = z.union([
   clearSchema,
   refreshSchema,
   pressSchema,
+  optionPressSchema,
   openedSchema,
   coveredSchema,
   visibleSchema,

@@ -27,12 +27,25 @@ const headerLabel = headerLabelSchema;
  * text, never markup. A host before 2.68.0 strips both and draws the label alone, so the label
  * says what the option is by itself.
  */
+const optionToken = /*#__PURE__*/ z.string().min(1).max(256).refine(value => !!value.trim());
+const line = /*#__PURE__*/ z.string().max(200).regex(/^[^\r\n\0]*$/);
+export const optionBindingSchema = /*#__PURE__*/ z.object({
+    value: headerId,
+    token: optionToken,
+    optionAction: /*#__PURE__*/ z.enum(['edit', 'delete']),
+    text: /*#__PURE__*/ line.optional(),
+}).refine(({ optionAction, text }) => optionAction === 'delete'
+    ? text === undefined
+    : !!text && text.trim() === text);
 export const headerOptionSchema = /*#__PURE__*/ z.object({
     id: headerId,
     label: headerLabel,
+    token: /*#__PURE__*/ optionToken.optional(),
+    edit: /*#__PURE__*/ z.object({ text: line }).optional(),
+    remove: /*#__PURE__*/ z.object({ confirm: /*#__PURE__*/ line.refine(value => !!value.trim()) }).optional(),
     group: /*#__PURE__*/ z.string().min(1).max(LIMITS.HEADER_OPTION_GROUP).optional(),
     detail: /*#__PURE__*/ z.string().min(1).max(LIMITS.HEADER_OPTION_DETAIL).optional(),
-});
+}).refine(option => !(option.edit || option.remove) || !!option.token);
 const options = /*#__PURE__*/ z.array(headerOptionSchema).min(1).max(LIMITS.HEADER_OPTIONS);
 /** What every kind of item has. */
 const common = {
@@ -296,6 +309,13 @@ export function pressRefusal(items, press) {
     if (!item) {
         const names = items.map((one) => one.id);
         return `There is no "${press.item}" here now. ${names.length ? `What can be pressed: ${names.join(', ')}.` : 'Nothing here can be pressed.'}`;
+    }
+    if (press.optionAction !== undefined || press.token !== undefined) {
+        const option = (item.kind === 'switch' || item.kind === 'go') && item.options.find(one => one.id === press.value);
+        if (!option || !optionBindingSchema.safeParse(press).success || option.token !== press.token ||
+            !(press.optionAction === 'edit' ? option.edit : option.remove))
+            return 'That option or action has changed. Open the menu again.';
+        return null;
     }
     if (item.kind === 'toggle') {
         return typeof press.value === 'boolean' ? null : `"${item.id}" is a toggle: say true to turn it on or false to turn it off.`;

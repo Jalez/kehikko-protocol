@@ -33,12 +33,27 @@ const headerLabel = headerLabelSchema
  * text, never markup. A host before 2.68.0 strips both and draws the label alone, so the label
  * says what the option is by itself.
  */
+const optionToken = z.string().min(1).max(256).refine(value => !!value.trim())
+const line = z.string().max(200).regex(/^[^\r\n\0]*$/)
+export const optionBindingSchema = z.object({
+  value: headerId,
+  token: optionToken,
+  optionAction: z.enum(['edit', 'delete']),
+  text: line.optional(),
+}).refine(({ optionAction, text }) => optionAction === 'delete'
+  ? text === undefined
+  : !!text && text.trim() === text)
+export type OptionBinding = z.infer<typeof optionBindingSchema>
+
 export const headerOptionSchema = z.object({
   id: headerId,
   label: headerLabel,
+  token: optionToken.optional(),
+  edit: z.object({ text: line }).optional(),
+  remove: z.object({ confirm: line.refine(value => !!value.trim()) }).optional(),
   group: z.string().min(1).max(LIMITS.HEADER_OPTION_GROUP).optional(),
   detail: z.string().min(1).max(LIMITS.HEADER_OPTION_DETAIL).optional(),
-})
+}).refine(option => !(option.edit || option.remove) || !!option.token)
 export type HeaderOption = z.infer<typeof headerOptionSchema>
 
 const options = z.array(headerOptionSchema).min(1).max(LIMITS.HEADER_OPTIONS)
@@ -322,11 +337,17 @@ export type PressValue = z.infer<typeof pressValueSchema>
  * and the same rule on both sides: a host asks it before sending (for an agent's press above all),
  * and `connect` asks it again on arrival, because the header may have been declared anew in between.
  */
-export function pressRefusal(items: readonly HeaderItem[], press: { item: string; value?: PressValue }): string | null {
+export function pressRefusal(items: readonly HeaderItem[], press: { item: string; value?: PressValue; optionAction?: OptionBinding['optionAction']; token?: string; text?: string }): string | null {
   const item = items.find((one) => one.id === press.item)
   if (!item) {
     const names = items.map((one) => one.id)
     return `There is no "${press.item}" here now. ${names.length ? `What can be pressed: ${names.join(', ')}.` : 'Nothing here can be pressed.'}`
+  }
+  if (press.optionAction !== undefined || press.token !== undefined) {
+    const option = (item.kind === 'switch' || item.kind === 'go') && item.options.find(one => one.id === press.value)
+    if (!option || !optionBindingSchema.safeParse(press).success || option.token !== press.token ||
+        !(press.optionAction === 'edit' ? option.edit : option.remove)) return 'That option or action has changed. Open the menu again.'
+    return null
   }
   if (item.kind === 'toggle') {
     return typeof press.value === 'boolean' ? null : `"${item.id}" is a toggle: say true to turn it on or false to turn it off.`

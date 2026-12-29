@@ -9,7 +9,7 @@ import { buildSchema } from './build.js';
 import { contextSchema } from './context.js';
 import { filterGroupSchema } from './filters.js';
 import { footerItemsSchema } from './footer.js';
-import { RUN_CARRIES, headerItemsSchema, pressValueSchema } from './header.js';
+import { optionBindingSchema, headerIdSchema, RUN_CARRIES, headerItemsSchema, pressValueSchema } from './header.js';
 import { gotoRef, kehikkoSchema, stepNumber } from './fragments.js';
 import { coveredFields } from './reveal.js';
 import { fileDragSchema } from './file-drag.js';
@@ -147,6 +147,14 @@ export const pressSchema = /*#__PURE__*/ z.object({
      */
     pass: /*#__PURE__*/ z.string().regex(PRESS_PASS).optional(),
 });
+// Separate discriminator so an older client cannot fall back to selecting the option.
+export const optionPressSchema = /*#__PURE__*/ z.object({
+    type: /*#__PURE__*/ messageType(MESSAGE.OPTION_PRESS),
+    protocol: /*#__PURE__*/ z.number().int().min(1),
+    id: correlation,
+    item: headerIdSchema,
+    pass: /*#__PURE__*/ z.string().regex(PRESS_PASS),
+}).and(optionBindingSchema);
 /**
  * Module → host. What became of one press: taken, or not and why. "Taken" is not "finished": a run
  * that takes a minute answers at once and says how it is going by declaring its header again.
@@ -694,6 +702,7 @@ export const hostMessageSchema = /*#__PURE__*/ z.union([
     clearSchema,
     refreshSchema,
     pressSchema,
+    optionPressSchema,
     openedSchema,
     coveredSchema,
     visibleSchema,

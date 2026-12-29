@@ -355,3 +355,36 @@ The proposal lists this as not established, and it decides the order things are 
 3. **Send `kehikot.press`** with a correlation id, only for an item in the last header and only when `pressRefusal` is `null`; time out (longer than `PRESS_BACKSTOP_MS`); show a refusal's `why`.
 4. **`press_item { module, item, value }`** at its own MCP door, through the open page: refuse an item that is not `agents: true`; refuse an item with `tool` by naming that tool and the module's door; refuse with `pressRefusal`'s sentence; refuse when no page is open. And list each container's items in `read_canvas`, which means the page posts each declaration to the host's server.
 5. **Answer `view.fold`**, fill `containers[].folded`, and say on the container who asked.
+
+## Inline option actions (2.217.0)
+
+A switch or go option can offer either action independently. For example,
+
+```ts
+{ id: 'notes', label: 'Notes', token: 'notes-r7',
+  edit: { text: 'Notes' }, remove: { confirm: 'This keeps the underlying file.' } }
+```
+
+The token is a nonblank opaque revision (1–256 characters). Change it whenever
+the target, editable text, permission or meaning of the confirmation changes.
+It is visible to the host. Keep secrets out of it. Initial text can be empty.
+Confirmation copy must be nonblank. Both are single lines of at most 200 UTF-16
+code units. The host supplies the option label and a separate Delete button.
+
+Handle `optionAction` before ordinary selection in `onPress`. A person presses F2
+or the pencil to edit, or Delete or the X to review removal. Cancel sends nothing.
+The host sends `kehikot.optionPress` with the usual protocol and correlation id,
+`item`, `value` (the option id, even on an inactive row), `token`, `pass` and
+`optionAction` ('edit' or 'delete'). Only edits include `text`, trimmed and
+nonempty, up to 200 units. The client checks the current header again.
+Return the usual asynchronous press answer and redeclare after success.
+
+Before writing, call `vouchPressPass(pass)` on the module server. Require
+`person === true`, your own module id and exact equality for item, value,
+token, optionAction and text (including absent text for deletion). Fail closed
+on a missing or spent pass. Check authority and revision again at the write.
+Never fall through to selecting the option on refusal.
+
+Older hosts strip these declarations. Older clients ignore the distinct
+message type. Ordinary selection keeps using `kehikot.press`. These actions
+are absent from agent presses, the footer and standalone fallback controls.

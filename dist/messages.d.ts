@@ -200,21 +200,74 @@ export type Refresh = z.infer<typeof refreshSchema>;
 export declare const headerSchema: z.ZodObject<{
     type: z.ZodLiteral<"kehikot.header">;
     items: z.ZodEffects<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         value: z.ZodEffects<z.ZodString, string, string>;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -230,8 +283,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -246,8 +306,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -288,21 +355,74 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         id: z.ZodEffects<z.ZodString, string, string>;
         label: z.ZodString;
@@ -316,8 +436,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -331,8 +458,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -384,9 +518,9 @@ export declare const headerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -414,6 +548,7 @@ export declare const headerSchema: z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -421,7 +556,6 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -431,8 +565,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -456,8 +597,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -473,9 +621,9 @@ export declare const headerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -496,8 +644,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -521,8 +676,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -544,6 +706,7 @@ export declare const headerSchema: z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -551,7 +714,6 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -561,8 +723,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -586,8 +755,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -603,9 +779,9 @@ export declare const headerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -626,8 +802,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -651,8 +834,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -674,6 +864,7 @@ export declare const headerSchema: z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -681,7 +872,6 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -691,8 +881,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -716,8 +913,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -733,9 +937,9 @@ export declare const headerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -756,8 +960,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -781,8 +992,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -804,6 +1022,7 @@ export declare const headerSchema: z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -811,7 +1030,6 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -824,8 +1042,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -849,8 +1074,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -866,9 +1098,9 @@ export declare const headerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -892,8 +1124,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -917,8 +1156,15 @@ export declare const headerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -940,6 +1186,7 @@ export declare const headerSchema: z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -947,7 +1194,6 @@ export declare const headerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -1017,21 +1263,74 @@ export declare const footerSchema: z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         value: z.ZodEffects<z.ZodString, string, string>;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -1056,8 +1355,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1076,8 +1382,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1141,21 +1454,74 @@ export declare const footerSchema: z.ZodObject<{
         actsOn?: string | undefined;
         menu?: boolean | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         id: z.ZodEffects<z.ZodString, string, string>;
         label: z.ZodString;
@@ -1178,8 +1544,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1197,8 +1570,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1264,9 +1644,9 @@ export declare const footerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -1291,6 +1671,7 @@ export declare const footerSchema: z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -1298,7 +1679,6 @@ export declare const footerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1360,8 +1740,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1395,8 +1782,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1417,9 +1811,9 @@ export declare const footerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -1467,8 +1861,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1502,8 +1903,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1529,6 +1937,7 @@ export declare const footerSchema: z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -1536,7 +1945,6 @@ export declare const footerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1576,8 +1984,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1611,8 +2026,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1633,9 +2055,9 @@ export declare const footerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -1683,8 +2105,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1718,8 +2147,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1745,6 +2181,7 @@ export declare const footerSchema: z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -1752,7 +2189,6 @@ export declare const footerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -1795,8 +2231,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1830,8 +2273,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1852,9 +2302,9 @@ export declare const footerSchema: z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -1905,8 +2355,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -1940,8 +2397,15 @@ export declare const footerSchema: z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -1967,6 +2431,7 @@ export declare const footerSchema: z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -1974,7 +2439,6 @@ export declare const footerSchema: z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -2054,6 +2518,50 @@ export declare const pressSchema: z.ZodObject<{
     pass?: string | undefined;
     carried?: "open" | "copy" | undefined;
 }>;
+export declare const optionPressSchema: z.ZodIntersection<z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.optionPress">;
+    protocol: z.ZodNumber;
+    id: z.ZodString;
+    item: z.ZodEffects<z.ZodString, string, string>;
+    pass: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.optionPress";
+    id: string;
+    item: string;
+    pass: string;
+    protocol: number;
+}, {
+    type: "kehikot.optionPress";
+    id: string;
+    item: string;
+    pass: string;
+    protocol: number;
+}>, z.ZodEffects<z.ZodObject<{
+    value: z.ZodEffects<z.ZodString, string, string>;
+    token: z.ZodEffects<z.ZodString, string, string>;
+    optionAction: z.ZodEnum<["edit", "delete"]>;
+    text: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}>, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}>>;
 export type Press = z.infer<typeof pressSchema>;
 /**
  * Module → host. What became of one press: taken, or not and why. "Taken" is not "finished": a run
@@ -7169,7 +7677,50 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     place?: "header" | "footer" | undefined;
     pass?: string | undefined;
     carried?: "open" | "copy" | undefined;
-}>, z.ZodObject<{
+}>, z.ZodIntersection<z.ZodObject<{
+    type: z.ZodLiteral<"kehikot.optionPress">;
+    protocol: z.ZodNumber;
+    id: z.ZodString;
+    item: z.ZodEffects<z.ZodString, string, string>;
+    pass: z.ZodString;
+}, "strip", z.ZodTypeAny, {
+    type: "kehikot.optionPress";
+    id: string;
+    item: string;
+    pass: string;
+    protocol: number;
+}, {
+    type: "kehikot.optionPress";
+    id: string;
+    item: string;
+    pass: string;
+    protocol: number;
+}>, z.ZodEffects<z.ZodObject<{
+    value: z.ZodEffects<z.ZodString, string, string>;
+    token: z.ZodEffects<z.ZodString, string, string>;
+    optionAction: z.ZodEnum<["edit", "delete"]>;
+    text: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}>, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}, {
+    value: string;
+    token: string;
+    optionAction: "edit" | "delete";
+    text?: string | undefined;
+}>>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.opened">;
     protocol: z.ZodNumber;
     item: z.ZodString;
@@ -7591,21 +8142,74 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
 }>, z.ZodObject<{
     type: z.ZodLiteral<"kehikot.header">;
     items: z.ZodEffects<z.ZodEffects<z.ZodArray<z.ZodEffects<z.ZodDiscriminatedUnion<"kind", [z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         value: z.ZodEffects<z.ZodString, string, string>;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -7621,8 +8225,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -7637,8 +8248,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -7679,21 +8297,74 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         id: z.ZodEffects<z.ZodString, string, string>;
         label: z.ZodString;
@@ -7707,8 +8378,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -7722,8 +8400,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -7775,9 +8460,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -7805,6 +8490,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -7812,7 +8498,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -7822,8 +8507,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -7847,8 +8539,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -7864,9 +8563,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -7887,8 +8586,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -7912,8 +8618,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -7935,6 +8648,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -7942,7 +8656,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -7952,8 +8665,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -7977,8 +8697,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -7994,9 +8721,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8017,8 +8744,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8042,8 +8776,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8065,6 +8806,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -8072,7 +8814,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -8082,8 +8823,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8107,8 +8855,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8124,9 +8879,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8147,8 +8902,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8172,8 +8934,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8195,6 +8964,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -8202,7 +8972,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -8215,8 +8984,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8240,8 +9016,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8257,9 +9040,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         group?: string | undefined;
         tool?: string | undefined;
         icon?: string | undefined;
@@ -8283,8 +9066,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8308,8 +9098,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8331,6 +9128,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         pinned?: boolean | undefined;
         result?: string | null | undefined;
         surface?: "fullscreen" | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -8338,7 +9136,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         signal?: {
             words: string;
             short: string;
@@ -8416,21 +9213,74 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         value: z.ZodEffects<z.ZodString, string, string>;
         id: z.ZodEffects<z.ZodString, string, string>;
@@ -8455,8 +9305,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8475,8 +9332,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8540,21 +9404,74 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         actsOn?: string | undefined;
         menu?: boolean | undefined;
     }>, z.ZodObject<{
-        options: z.ZodArray<z.ZodObject<{
+        options: z.ZodArray<z.ZodEffects<z.ZodObject<{
             id: z.ZodEffects<z.ZodString, string, string>;
             label: z.ZodString;
+            token: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
+            edit: z.ZodOptional<z.ZodObject<{
+                text: z.ZodString;
+            }, "strip", z.ZodTypeAny, {
+                text: string;
+            }, {
+                text: string;
+            }>>;
+            remove: z.ZodOptional<z.ZodObject<{
+                confirm: z.ZodEffects<z.ZodString, string, string>;
+            }, "strip", z.ZodTypeAny, {
+                confirm: string;
+            }, {
+                confirm: string;
+            }>>;
             group: z.ZodOptional<z.ZodString>;
             detail: z.ZodOptional<z.ZodString>;
         }, "strip", z.ZodTypeAny, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }, {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }>, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
+        }, {
+            id: string;
+            label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
+            detail?: string | undefined;
+            group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }>, "many">;
         id: z.ZodEffects<z.ZodString, string, string>;
         label: z.ZodString;
@@ -8577,8 +9494,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8596,8 +9520,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8663,9 +9594,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -8690,6 +9621,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -8697,7 +9629,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8759,8 +9690,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8794,8 +9732,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8816,9 +9761,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -8866,8 +9811,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -8901,8 +9853,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -8928,6 +9887,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -8935,7 +9895,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -8975,8 +9934,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -9010,8 +9976,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -9032,9 +10005,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -9082,8 +10055,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -9117,8 +10097,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -9144,6 +10131,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -9151,7 +10139,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;
@@ -9194,8 +10181,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -9229,8 +10223,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -9251,9 +10252,9 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         state: "idle" | "busy" | "failed";
         label: string;
         result: string | null;
+        confirm: boolean;
         agents: boolean;
         disabled: string | null;
-        confirm: boolean;
         align: "start" | "end" | "center";
         menu: boolean;
         group?: string | undefined;
@@ -9304,8 +10305,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "switch";
@@ -9339,8 +10347,15 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         options: {
             id: string;
             label: string;
+            remove?: {
+                confirm: string;
+            } | undefined;
+            token?: string | undefined;
             detail?: string | undefined;
             group?: string | undefined;
+            edit?: {
+                text: string;
+            } | undefined;
         }[];
         id: string;
         kind: "go";
@@ -9366,6 +10381,7 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         icon?: string | undefined;
         open?: string | undefined;
         result?: string | null | undefined;
+        confirm?: boolean | undefined;
         copy?: {
             plain: string;
             html?: string | undefined;
@@ -9373,7 +10389,6 @@ export declare const moduleMessageSchema: z.ZodUnion<[z.ZodObject<{
         shortcut?: string | undefined;
         agents?: boolean | undefined;
         disabled?: string | null | undefined;
-        confirm?: boolean | undefined;
         align?: "start" | "end" | "center" | undefined;
         tooltip?: string | undefined;
         actsOn?: string | undefined;

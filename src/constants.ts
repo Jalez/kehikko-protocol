@@ -94,6 +94,8 @@ export const MESSAGE = {
    * Sent only to a module that declared the item.
    */
   PRESS: 'kehikot.press',
+  /** Person-only edit or confirmed deletion of one declared header option. */
+  OPTION_PRESS: 'kehikot.optionPress',
   /** Module → host. "I took that press", or "I did not, and here is why." One per `press`, by its `id`. */
   PRESSED: 'kehikot.pressed',
   /**
@@ -251,6 +253,7 @@ export const HOST_MESSAGES = [
   MESSAGE.EVENT,
   MESSAGE.CLEAR,
   MESSAGE.REFRESH,
+  MESSAGE.OPTION_PRESS,
   MESSAGE.PRESS,
   MESSAGE.OPENED,
   MESSAGE.COVERED,

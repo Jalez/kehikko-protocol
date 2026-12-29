@@ -335,7 +335,10 @@ export {
   headerItemSchema,
   headerItemsSchema,
   headerOptionSchema,
+  optionBindingSchema,
+  type OptionBinding,
   pressSchema,
+  optionPressSchema,
   pressedSchema,
   openedSchema,
   /* 2.120.0: where a page put the person after Go to it. */
