@@ -147,8 +147,9 @@ export const absentModuleSchema = /*#__PURE__*/ z.object({
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
  * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
  * 22 (2.216.1): keep routine progress local and avoid duplicate handoffs and watches.
+ * 23 (2.217.1): check outstanding Inbox requests on resolution and before handoff.
  */
-export const NOTES_VERSION = 22;
+export const NOTES_VERSION = 23;
 /** 2.50.0. What one module on the kehikko says to agents, as the notes say it. */
 const sayOf = (one) => oneLine(one.says) || oneLine(one.summary);
 /** The line before the full notes a session gets again because the notes' wording changed since it was told. */
@@ -328,9 +329,10 @@ export function parentLine(host) {
         + 'deletes anything, dismisses Inbox items other than its own, or acts in another project.');
 }
 const handoffLine = 'Up — report: keep routine progress, retries and temporary permission waits local unless explicitly asked for updates. '
-    + 'Send one handoff to the starting session or live parent on completion. In at most three short sentences give the outcome and ref, remaining work and any action needed. '
-    + 'Ask that session genuine questions promptly, including decisions for the person. Report a persistent blocker once when help is needed. '
-    + 'Only a conversation without a live parent (including Root) asks the person directly. '
+    + 'On resolution and before handoff, check read_inbox for your own outstanding requests. Call close_my_items with exact ids and a brief reason in why only for resolved or superseded requests. '
+    + 'Keep unanswered decisions open. Dismissal is no answer. Re-ask only if essential. '
+    + 'Handle operational choices within grants. Ask the starting session or live parent genuine questions promptly. Report persistent blockers there once when help is needed. Only agents without a live parent ask the person directly. '
+    + 'On completion send that session one handoff in at most three short sentences covering outcome and ref, remaining work and action needed. '
     + 'Check read_orchestration on demand. Add a watch only for a needed event that no handoff or open watch covers. ';
 /**
  * 2.138.0. How a conversation works in the tree of spaces, said to every conversation and the same at every depth,
