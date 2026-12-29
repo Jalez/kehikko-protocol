@@ -569,7 +569,8 @@ export function messageDelivery(options: MessageDeliveryOptions | DurableDeliver
   interface Peek {
     request?: { token: string; ids: number[]; filtered?: true }
     next?: { token: string; after: number }
-    recheckOnReady?: boolean
+    state: DeliveryState
+    recheckOnReady: boolean
     waiting: number
     newestAt: number
   }
@@ -626,18 +627,26 @@ export function messageDelivery(options: MessageDeliveryOptions | DurableDeliver
       /* First every session's standing, and which are due an ask; then ONE ask for all of them (2.163.0, `peekAll`). */
       type Mem = NonNullable<ReturnType<typeof memory.get>>
       const armedNow: { one: DeliverySession; mem: Mem }[] = []
-      const dueNow: { one: DeliverySession; mem: Mem }[] = []
+      const dueNow: { one: DeliverySession; mem: Mem; targeted: boolean }[] = []
       for (const one of listed) {
         const at = now()
         let mem = memory.get(one.key)
         if (!mem) memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }))
         mem.seenAt = at
-        // Working or waiting for the person can suppress the host preview. Recheck once on readiness.
+        // A sleeping session can be filtered to answers alone. Never carry that
+        // preview (or a live session's broader selection) across the transition.
+        if (mem.peek && options.filter && (mem.peek.state === 'asleep') !== (one.state === 'asleep')) {
+          mem.peek = null
+          mem.dirty = true
+        }
+        // A targeted knock can arrive while even the ordinary read is empty.
+        // Look once more at the prompt, without polling during work or a permission request.
         if (mem.peek?.recheckOnReady && (one.state === 'idle' || one.state === 'asleep')) {
           mem.peek.recheckOnReady = false
           mem.dirty = true
         }
-        if (knock === true || (knock && knockNames(one).some((name) => knock.has(name)))) mem.dirty = true
+        const targeted = knock instanceof Set && knockNames(one).some(name => knock.has(name))
+        if (knock === true || targeted) mem.dirty = true
         if (one.state === 'idle') mem.idleSince ??= at
         else mem.idleSince = null
         const armed = one.own && Boolean(one.token) && one.wake && !(one.state === 'asleep' && !resume)
@@ -659,12 +668,12 @@ export function messageDelivery(options: MessageDeliveryOptions | DurableDeliver
         if (!due) continue
         mem.peekedAt = at
         mem.dirty = false
-        dueNow.push({ one, mem })
+        dueNow.push({ one, mem, targeted })
       }
       const answers = dueNow.length ? await peekAll(dueNow.map(({ one }) => one.token!)).catch(() => new Map<string, null>()) : new Map<string, null>()
       /* A session whose ask failed is decided nothing this look, as before 2.163.0. */
       const failed = new Set<Mem>()
-      for (const { one, mem } of dueNow) {
+      for (const { one, mem, targeted } of dueNow) {
         const peeked = answers.get(one.token!) ?? null
         if (!peeked?.ok) {
           mem.failures += 1
@@ -688,7 +697,9 @@ export function messageDelivery(options: MessageDeliveryOptions | DurableDeliver
         const sent = Date.parse(found.at(-1)?.at ?? '')
         mem.peek = {
           request, next,
-          recheckOnReady: durable && hint.unread > 0 && !found.length && one.state !== 'idle' && one.state !== 'asleep',
+          state: one.state,
+          recheckOnReady: !found.length && one.state !== 'idle' && one.state !== 'asleep' &&
+            (targeted || (durable && hint.unread > 0)),
           waiting: found.length,
           newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY,
         }

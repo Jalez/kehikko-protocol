@@ -54,9 +54,11 @@ keeps the messages; an agent module does only what only it can:
    module asks under its own pass and the session's token. `adopt` is the sentence a conversation
    the host does not know is told.
 3. **Keep the older tools as forwarders.** A module's own `send_message` / `read_messages`
-   (`messageToolsFor`, `answerMessageTool`) are listed to EVERY caller, token or not, lead with
-   `OLDER_MESSAGE_DOOR`, take `placeToken` too, and forward to the host. They are removed in a later
-   breaking release of each module.
+   still forward through `answerMessageTool` for clients with cached listings. When the host sets
+   `KEHIKOT_MESSAGE_DOOR` to its starting origin (`KEHIKOT_HOST`), the agent kit leaves both
+   off the module's listing and marks `sessions` with `_meta["kehikot/messageDoor"] = "kehikko"`
+   for the running door check. Otherwise list both through `messageToolsFor` with or without a token.
+   Direct messages arrive automatically. Use `read_messages` only for history or recovery.
 
 **Never omit a tool silently.** Before 2.96.0 the module tools were listed only for a door with a
 token on its URL, so a conversation placed afterwards never saw them and nothing said why. A tool a
@@ -201,6 +203,11 @@ pressed, nothing is opened. The person can read every one in the host.
 `messageWaker` stays for modules built before 2.48.0; a module now runs `messageDelivery` (below).
 
 **It does not poll (2.103.0).** The timer's look (`look()`) is local: it lists the sessions and applies what it already knows. The host is asked `messages.read` for a session when it knocks (`tick()`; the `agent.delivery` route calls it), when the session is first listed or newly armed, and past `DELIVERY_SAFETY_MS` (5 minutes) for a lost knock. An idle module makes about no asks a minute; before, 12 a minute per session, each costing a server-pass vouch and a place lookup. The agent conformance holds it (`idle`). A session whose ask failed (a token the host no longer holds, a project it refuses, no host answering) is asked again after `DELIVERY_RETRY_MS` (10 s), doubling with each failure in a row up to `DELIVERY_SAFETY_MS`, and at once on a knock (2.157.0); before, it was asked at every look.
+
+If a targeted knock finds nothing while the session is working or waiting for input, delivery
+checks again once the session is ready. A provider that filters sleeping conversations to answers
+alone gets a fresh preview when the session enters or leaves sleep. These checks use the same
+delivery loop and respect ownership, wake settings and prompt readiness.
 
 A message to a session idle at its prompt used to wait until the person typed something. Now the
 module that runs the session types one line into its prompt and submits it, so the session reads it.

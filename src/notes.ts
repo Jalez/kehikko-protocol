@@ -189,9 +189,8 @@ export interface NotesInput {
    * 2.41.0. Present when the host keeps messages (its answer carried `messages`) and the module offers
    * the tools (`messageTools`): the start says so, with the session's own address when known.
    *
-   * 2.66.0. `listed: false` when the session's door of this module carries no place token, so it lists
-   * no message tools (`doorCarriesPlace`): the start says that instead, and how to get them
-   * (`messagingUnlistedLine`). Absent: true, as before.
+   * `listed: false` when the session's module door carries no place token. Explain how to
+   * supply the key (`messagingUnlistedLine`). Absent means true.
    */
   messaging?: { session: string | null; listed?: boolean } | null
   /**
