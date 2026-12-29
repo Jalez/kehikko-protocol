@@ -54,9 +54,11 @@ keeps the messages; an agent module does only what only it can:
    module asks under its own pass and the session's token. `adopt` is the sentence a conversation
    the host does not know is told.
 3. **Keep the older tools as forwarders.** A module's own `send_message` / `read_messages`
-   (`messageToolsFor`, `answerMessageTool`) are listed to EVERY caller, token or not, lead with
-   `OLDER_MESSAGE_DOOR`, take `placeToken` too, and forward to the host. They are removed in a later
-   breaking release of each module.
+   still forward through `answerMessageTool` for clients with cached listings. When the host sets
+   `KEHIKOT_MESSAGE_DOOR` to its starting origin (`KEHIKOT_HOST`), the agent kit leaves both
+   off the module's listing and marks `sessions` with `_meta["kehikot/messageDoor"] = "kehikko"`
+   for the running door check. Otherwise list both through `messageToolsFor` with or without a token.
+   Direct messages arrive automatically. Use `read_messages` only for history or recovery.
 
 **Never omit a tool silently.** Before 2.96.0 the module tools were listed only for a door with a
 token on its URL, so a conversation placed afterwards never saw them and nothing said why. A tool a

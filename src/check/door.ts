@@ -88,9 +88,16 @@ export function checkDoor(manifest: Declared, tools: readonly DoorTool[]): DoorC
     }
   }
 
-  /* 2.96.0. A module that messages lists the message tools to every caller: the door was asked with no place token. */
+  /* A running provider explicitly identifies the host as the message door on its sessions tool.
+     Otherwise both fallback tools must be available, even without a token. */
   if ((manifest.declares?.uses ?? []).includes('agents:message')) {
+    const meta = byName.get('sessions')?._meta as Record<string, unknown> | undefined
+    const hosted = meta?.['kehikot/messageDoor'] === 'kehikko'
     for (const name of MESSAGE_TOOL_NAMES) {
+      if (hosted) {
+        if (byName.has(name)) failures.push(`${manifest.id} advertises host messaging but also lists ${name}.`)
+        continue
+      }
       if (!byName.has(name)) {
         failures.push(`${manifest.id} messages (agents:message), and its door lists no ${name} to a caller with no place token. List it to every caller; an unknown conversation is answered in words (messageToolsFor, answerMessageTool).`)
       }
