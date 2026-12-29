@@ -289,8 +289,9 @@ export interface NotesInput {
  * sub-space goes to its conversation; up, a finished, blocked or deciding conversation reports to its parent's; `start_in_space` starts in its own space's subtree, in that space's worktree.
  * 21 (2.208.0): decisions can be answered in the Inbox with choices or free text.
  * 22 (2.216.1): keep routine progress local and avoid duplicate handoffs and watches.
+ * 23 (2.217.1): check outstanding Inbox requests on resolution and before handoff.
  */
-export declare const NOTES_VERSION = 22;
+export declare const NOTES_VERSION = 23;
 /** What a session was last told: its place by key, and which modules (null when they could not be read). */
 export interface NotesTold {
     key: string | null;
