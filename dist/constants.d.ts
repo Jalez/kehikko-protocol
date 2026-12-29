@@ -90,6 +90,8 @@ export declare const MESSAGE: {
      * Sent only to a module that declared the item.
      */
     readonly PRESS: "kehikot.press";
+    /** Person-only edit or confirmed deletion of one declared header option. */
+    readonly OPTION_PRESS: "kehikot.optionPress";
     /** Module → host. "I took that press", or "I did not, and here is why." One per `press`, by its `id`. */
     readonly PRESSED: "kehikot.pressed";
     /**
@@ -234,7 +236,7 @@ export declare const MESSAGE_PREFIX = "kehikot.";
  * dropped without a word; a type that is listed and does not parse is a fault worth reporting.
  * See docs/header.md, "A message type the other side does not know".
  */
-export declare const HOST_MESSAGES: readonly ["kehikot.hello", "kehikot.context", "kehikot.response", "kehikot.goto", "kehikot.event", "kehikot.clear", "kehikot.refresh", "kehikot.press", "kehikot.opened", "kehikot.covered", "kehikot.visible", "kehikot.find", "kehikot.inbox", "kehikot.drop", "kehikot.unsaved"];
+export declare const HOST_MESSAGES: readonly ["kehikot.hello", "kehikot.context", "kehikot.response", "kehikot.goto", "kehikot.event", "kehikot.clear", "kehikot.refresh", "kehikot.optionPress", "kehikot.press", "kehikot.opened", "kehikot.covered", "kehikot.visible", "kehikot.find", "kehikot.inbox", "kehikot.drop", "kehikot.unsaved"];
 /** And what the module says. */
 export declare const MODULE_MESSAGES: readonly ["kehikot.ready", "kehikot.request", "kehikot.resize", "kehikot.went", "kehikot.filters", "kehikot.clearable", "kehikot.refreshable", "kehikot.header", "kehikot.pressed", "kehikot.footer", "kehikot.pointer", "kehikot.page.error", "kehikot.refused", "kehikot.find.result", "kehikot.find.open", "kehikot.drawn", "kehikot.loading", "kehikot.drag", "kehikot.landed", "kehikot.unsaved.result"];
 /**

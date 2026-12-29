@@ -645,7 +645,7 @@ export function connect(id, events = {}, options = {}) {
             }
             return;
         }
-        if (message.type === MESSAGE.PRESS) {
+        if (message.type === MESSAGE.PRESS || message.type === MESSAGE.OPTION_PRESS) {
             /* Answered exactly once, like a `goto`: whatever the listener returns, throws or forgets. */
             let answered = false;
             const answer = (ok, why = '') => {
@@ -656,8 +656,10 @@ export function connect(id, events = {}, options = {}) {
                 send({ type: MESSAGE.PRESSED, id: message.id, ok, why: why.slice(0, LIMITS.REASON) });
             };
             const backstop = setTimeout(() => answer(false, 'This app did not say whether it took that press.'), pressBackstop);
-            const footer = message.place === 'footer';
-            const press = { item: message.item, ...(message.value !== undefined ? { value: message.value } : {}), ...(footer ? { place: 'footer' } : {}), ...(message.carried ? { carried: message.carried } : {}), ...(footer && message.text !== undefined ? { text: message.text } : {}) };
+            const footer = message.type === MESSAGE.PRESS && message.place === 'footer';
+            const press = message.type === MESSAGE.OPTION_PRESS
+                ? { item: message.item, value: message.value, optionAction: message.optionAction, token: message.token, pass: message.pass, ...(message.text !== undefined ? { text: message.text } : {}) }
+                : { item: message.item, ...(message.value !== undefined ? { value: message.value } : {}), ...(footer ? { place: 'footer' } : {}), ...(message.carried ? { carried: message.carried } : {}), ...(footer && message.text !== undefined ? { text: message.text } : {}) };
             /* Judged against what is declared NOW: the header (or footer) may have changed since it was drawn. */
             const refused = footer ? footerPressRefusal(footed, press) : pressRefusal(declared, press);
             if (refused !== null)

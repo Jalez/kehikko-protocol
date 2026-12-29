@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.217.0 — 2026-12-29
+Kind: feature
+
+Switch and go options can offer inline editing and confirmed deletion in a header menu.
+The host sends a separate option press with a one-use pass bound to the exact action.
+
 ## 2.216.1 — 2026-12-28
 Kind: fix
 
