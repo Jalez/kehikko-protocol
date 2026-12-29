@@ -410,12 +410,20 @@ export function messageDelivery(options) {
                 if (!mem)
                     memory.set(one.key, (mem = { idleSince: null, held: [], you: null, resumedAt: null, seenAt: at, peekedAt: Number.NEGATIVE_INFINITY, peek: null, dirty: true, armed: false, failures: 0 }));
                 mem.seenAt = at;
-                // Working or waiting for the person can suppress the host preview. Recheck once on readiness.
+                // A sleeping session can be filtered to answers alone. Never carry that
+                // preview (or a live session's broader selection) across the transition.
+                if (mem.peek && options.filter && (mem.peek.state === 'asleep') !== (one.state === 'asleep')) {
+                    mem.peek = null;
+                    mem.dirty = true;
+                }
+                // A targeted knock can arrive while even the ordinary read is empty.
+                // Look once more at the prompt, without polling during work or a permission request.
                 if (mem.peek?.recheckOnReady && (one.state === 'idle' || one.state === 'asleep')) {
                     mem.peek.recheckOnReady = false;
                     mem.dirty = true;
                 }
-                if (knock === true || (knock && knockNames(one).some((name) => knock.has(name))))
+                const targeted = knock instanceof Set && knockNames(one).some(name => knock.has(name));
+                if (knock === true || targeted)
                     mem.dirty = true;
                 if (one.state === 'idle')
                     mem.idleSince ??= at;
@@ -444,12 +452,12 @@ export function messageDelivery(options) {
                     continue;
                 mem.peekedAt = at;
                 mem.dirty = false;
-                dueNow.push({ one, mem });
+                dueNow.push({ one, mem, targeted });
             }
             const answers = dueNow.length ? await peekAll(dueNow.map(({ one }) => one.token)).catch(() => new Map()) : new Map();
             /* A session whose ask failed is decided nothing this look, as before 2.163.0. */
             const failed = new Set();
-            for (const { one, mem } of dueNow) {
+            for (const { one, mem, targeted } of dueNow) {
                 const peeked = answers.get(one.token) ?? null;
                 if (!peeked?.ok) {
                     mem.failures += 1;
@@ -474,7 +482,9 @@ export function messageDelivery(options) {
                 const sent = Date.parse(found.at(-1)?.at ?? '');
                 mem.peek = {
                     request, next,
-                    recheckOnReady: durable && hint.unread > 0 && !found.length && one.state !== 'idle' && one.state !== 'asleep',
+                    state: one.state,
+                    recheckOnReady: !found.length && one.state !== 'idle' && one.state !== 'asleep' &&
+                        (targeted || (durable && hint.unread > 0)),
                     waiting: found.length,
                     newestAt: Number.isFinite(sent) ? sent : Number.NEGATIVE_INFINITY,
                 };

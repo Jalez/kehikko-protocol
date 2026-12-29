@@ -202,6 +202,11 @@ pressed, nothing is opened. The person can read every one in the host.
 
 **It does not poll (2.103.0).** The timer's look (`look()`) is local: it lists the sessions and applies what it already knows. The host is asked `messages.read` for a session when it knocks (`tick()`; the `agent.delivery` route calls it), when the session is first listed or newly armed, and past `DELIVERY_SAFETY_MS` (5 minutes) for a lost knock. An idle module makes about no asks a minute; before, 12 a minute per session, each costing a server-pass vouch and a place lookup. The agent conformance holds it (`idle`). A session whose ask failed (a token the host no longer holds, a project it refuses, no host answering) is asked again after `DELIVERY_RETRY_MS` (10 s), doubling with each failure in a row up to `DELIVERY_SAFETY_MS`, and at once on a knock (2.157.0); before, it was asked at every look.
 
+If a targeted knock finds nothing while the session is working or waiting for input, delivery
+checks again once the session is ready. A provider that filters sleeping conversations to answers
+alone gets a fresh preview when the session enters or leaves sleep. These checks use the same
+delivery loop and respect ownership, wake settings and prompt readiness.
+
 A message to a session idle at its prompt used to wait until the person typed something. Now the
 module that runs the session types one line into its prompt and submits it, so the session reads it.
 
