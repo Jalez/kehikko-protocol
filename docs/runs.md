@@ -43,6 +43,10 @@ of `.kehikot/` already tells every page that `from`'s material changed (`context
 - `state` — `queued`, `running`, `passed` (exit 0), `failed` (anything else, including a signal and a
   command that could not start), `cancelled` (stopped by whoever asked, or the person; says nothing
   about the work).
+- If the publisher cannot determine how a run ended, keep its label, refs and queue time,
+  set `state` to `cancelled` and `exit` to null, and add `outcomeUnknown: true`.
+  Show this as an unknown outcome. Older readers see a cancellation that supersedes
+  an earlier pass. Omit the field for genuine cancellations and all other states.
 - `queuedAt`, `startedAt`, `finishedAt` — ms since the epoch; null until they happen.
 - `exit` — the exit code once ended, null for a signal, a cancel, or not yet.
 

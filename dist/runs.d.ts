@@ -34,7 +34,7 @@ export type RunResultKind = (typeof RUN_RESULT_KINDS)[number];
  * ref is the same CHECK run again, and a reader takes the newest (`latestRuns`). `refs` are the work it
  * is for, spelled as the tracker reading spells them (`!3907`, `gh#12`); `[]` for none.
  */
-export declare const runResultSchema: z.ZodObject<{
+export declare const runResultSchema: z.ZodEffects<z.ZodObject<{
     id: z.ZodString;
     label: z.ZodString;
     kind: z.ZodCatch<z.ZodEnum<["push", "verify", "review", "other"]>>;
@@ -47,6 +47,8 @@ export declare const runResultSchema: z.ZodObject<{
     finishedAt: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
     /** The exit code of an ended run, or null (still going, cancelled before it started, or ended by a signal). */
     exit: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+    /** The publisher lost the outcome. Older readers see a cancellation for the same label and refs. */
+    outcomeUnknown: z.ZodOptional<z.ZodLiteral<true>>;
 }, "strip", z.ZodTypeAny, {
     id: string;
     epic: string | null;
@@ -58,6 +60,7 @@ export declare const runResultSchema: z.ZodObject<{
     startedAt: number | null;
     finishedAt: number | null;
     exit: number | null;
+    outcomeUnknown?: true | undefined;
 }, {
     id: string;
     state: "failed" | "cancelled" | "passed" | "running" | "queued";
@@ -69,6 +72,31 @@ export declare const runResultSchema: z.ZodObject<{
     startedAt?: number | null | undefined;
     finishedAt?: number | null | undefined;
     exit?: number | null | undefined;
+    outcomeUnknown?: true | undefined;
+}>, {
+    id: string;
+    epic: string | null;
+    refs: string[];
+    kind: "push" | "other" | "review" | "verify";
+    state: "failed" | "cancelled" | "passed" | "running" | "queued";
+    label: string;
+    queuedAt: number;
+    startedAt: number | null;
+    finishedAt: number | null;
+    exit: number | null;
+    outcomeUnknown?: true | undefined;
+}, {
+    id: string;
+    state: "failed" | "cancelled" | "passed" | "running" | "queued";
+    label: string;
+    queuedAt: number;
+    epic?: unknown;
+    refs?: string[] | undefined;
+    kind?: unknown;
+    startedAt?: number | null | undefined;
+    finishedAt?: number | null | undefined;
+    exit?: number | null | undefined;
+    outcomeUnknown?: true | undefined;
 }>;
 export type RunResult = z.infer<typeof runResultSchema>;
 /** A run as a reader of every publisher has it: `from` is the folder under `.kehikot/` it was read from. */

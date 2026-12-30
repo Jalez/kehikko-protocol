@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.218.0 — 2026-12-30
+Kind: feature
+
+Run publishers can mark a lost outcome with `outcomeUnknown: true` on a cancelled row with null exit.
+Keeping the original label and refs lets even older readers supersede an earlier pass.
+
 ## 2.217.2 — 2026-12-30
 Kind: fix
 
