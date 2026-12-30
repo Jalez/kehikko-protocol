@@ -1118,7 +1118,7 @@ export declare const contextSchema: z.ZodObject<{
         skillPrefix?: unknown;
     }>>>>;
     /** 2.210.0. This frame's agent role on its kehikko. Missing, unknown or null clears the crown. */
-    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary", "tertiary"]>>>>;
 }, "strip", z.ZodTypeAny, {
     space: {
         path: {
@@ -1251,7 +1251,7 @@ export declare const contextSchema: z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
-    agentRole?: "primary" | "secondary" | null | undefined;
+    agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
 }, {
     space?: {
         path: {

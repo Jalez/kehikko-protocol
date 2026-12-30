@@ -274,7 +274,7 @@ export const contextSchema = z.object({
    */
   agent: contextAgentSchema.nullable().optional().catch(undefined),
   /** 2.210.0. This frame's agent role on its kehikko. Missing, unknown or null clears the crown. */
-  agentRole: z.enum(['primary', 'secondary']).nullable().optional().catch(undefined),
+  agentRole: z.enum(['primary', 'secondary', 'tertiary']).nullable().optional().catch(undefined),
 })
 export type ModuleContext = z.infer<typeof contextSchema>
 

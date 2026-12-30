@@ -219,11 +219,8 @@ export function refusalEnd(refused, folder = null) {
  * for it (`REMIND_TURN_SETTING`, on by default since 2.56.0): the reason the agent reads before it goes on. Never
  * when the CLI says the turn is already going on because of a stop hook (`stop_hook_active`).
  */
-export function stopBlockReason(self) {
-    return ('Kehikot: this turn is ending without saying how. Before you stop, do one of these: call '
-        + `tell_finished({ event: "done" }) on the ${self.name} module’s MCP server (${self.door}) if the work is finished; `
-        + 'call it with event "needs-decision" and label set to the one question only the person can answer; or set up what '
-        + 'will wake you (a background command, a queued run that notifies this session). Do not end on “waiting”.');
+export function stopBlockReason(_self) {
+    return TURN_REMINDER;
 }
 /* ------------------------------------------------------------------------ *
  * The reminder after an undeclared turn end (2.56.0)
@@ -233,8 +230,7 @@ export function stopBlockReason(self) {
  * its CLI has no way to send a stopping turn back (`stopBlockReason` is for one that has). Fixed
  * words, the module's own; nothing of the session's or anyone's is put in it.
  */
-export const TURN_REMINDER = '[Kehikot] Your turn ended without saying how. If the work is done, call tell_finished with done; if you need the person, '
-    + "call tell_finished with needs-decision and the question; if you're waiting on something, set up a wake. Then stop.";
+export const TURN_REMINDER = '[KEHIKOT] Call tell_finished with done if finished, or with needs-decision and the question. Set up a wake if waiting.';
 /** 2.56.0. How long after a stalled turn ends the reminder waits, in ms, so the person's quick follow-up wins. */
 export const TURN_REMINDER_DELAY_MS = 20_000;
 /** 2.56.0. A prompt this soon after the module typed into the session, in ms, is the module's own (its reminder, a message), not the person's. */
