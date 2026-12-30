@@ -66,8 +66,10 @@ export const TILE_CSS = `
 .kehikot-tile-icon{position:relative;flex:none}
 .kehikot-tile-icon .kt-crown{position:absolute;top:-5%;left:-5%;width:42%;height:42%;min-width:10px;min-height:10px;pointer-events:none;color:oklch(0.6 0.13 80);filter:drop-shadow(0 0 1px var(--background,#fff))}
 .kehikot-tile-icon .kt-crown[data-agent-role=secondary]{color:oklch(0.53 0.035 255)}
+.kehikot-tile-icon .kt-crown[data-agent-role=tertiary]{color:oklch(0.52 0.12 48)}
 .dark .kehikot-tile-icon .kt-crown{color:oklch(0.82 0.15 85)}
 .dark .kehikot-tile-icon .kt-crown[data-agent-role=secondary]{color:oklch(0.84 0.025 255)}
+.dark .kehikot-tile-icon .kt-crown[data-agent-role=tertiary]{color:oklch(0.76 0.12 48)}
 .kehikot-tile-icon svg.kt-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kehikot-tile-icon svg.kt-ring circle{fill:none;stroke-width:2.5}
 .kehikot-tile-icon svg.kt-ring circle.kt-track{stroke:var(--border,oklch(0.5 0 0 / .2))}
@@ -125,7 +127,7 @@ export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand,
     const role = useSyncExternalStore(observeRole, pageRole, pageRole);
     const state = tileStateOf(item, { title, name, unread });
     const room = tileRoom(size);
-    const label = role ? `${role === 'primary' ? 'Primary' : 'Secondary'} agent of this kehikko. ${state.sentence}` : state.sentence;
+    const label = role ? `${role[0].toUpperCase() + role.slice(1)} agent of this kehikko. ${state.sentence}` : state.sentence;
     const [answering, setAnswering] = useState(false);
     const [reply, setReply] = useState('');
     const [sending, setSending] = useState(false);
@@ -209,7 +211,7 @@ export function AgentTile({ name, icon, title, item, unread = 0, size, onExpand,
         className: 'kt-crown', 'data-agent-role': role, 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'currentColor',
     }, role === 'primary'
         ? createElement('path', { d: 'M2 6l6 4 4-7 4 7 6-4-3 11H5zM5 21h14', stroke: 'currentColor', strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' })
-        : createElement('path', { d: 'M1 4l5 7 3-8 3 8 3-8 3 8 5-7-3 13H4zM4 19h16v3H4z' })) : null, state.badge ? createElement('span', { className: 'kehikot-tile-badge', 'aria-hidden': true }, state.badge) : null), room.title ? createElement('span', { className: 'kehikot-tile-title' }, (title ?? '').trim() || name) : null, room.title && state.look !== 'idle' ? createElement('span', { className: 'kehikot-tile-word', 'aria-hidden': true }, state.word) : null);
+        : createElement('path', { d: role === 'tertiary' ? 'M2 5l5 8 5-9 5 9 5-8-3 12H5zM5 19h14v3H5z' : 'M1 4l5 7 3-8 3 8 3-8 3 8 5-7-3 13H4zM4 19h16v3H4z' })) : null, state.badge ? createElement('span', { className: 'kehikot-tile-badge', 'aria-hidden': true }, state.badge) : null), room.title ? createElement('span', { className: 'kehikot-tile-title' }, (title ?? '').trim() || name) : null, room.title && state.look !== 'idle' ? createElement('span', { className: 'kehikot-tile-word', 'aria-hidden': true }, state.word) : null);
     const answer = answering && state.question
         ? createElement('div', {
             ref: panel,

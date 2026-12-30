@@ -3170,7 +3170,7 @@ export declare const helloSchema: z.ZodObject<{
             name: string;
             skillPrefix?: unknown;
         }>>>>;
-        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
+        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary", "tertiary"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -3303,7 +3303,7 @@ export declare const helloSchema: z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
-        agentRole?: "primary" | "secondary" | null | undefined;
+        agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
     }, {
         space?: {
             path: {
@@ -3615,7 +3615,7 @@ export declare const helloSchema: z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
-        agentRole?: "primary" | "secondary" | null | undefined;
+        agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -4338,7 +4338,7 @@ export declare const contextMessageSchema: z.ZodObject<{
         name: string;
         skillPrefix?: unknown;
     }>>>>;
-    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary", "tertiary"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -4476,7 +4476,7 @@ export declare const contextMessageSchema: z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
-    agentRole?: "primary" | "secondary" | null | undefined;
+    agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;
@@ -6059,7 +6059,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
             name: string;
             skillPrefix?: unknown;
         }>>>>;
-        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
+        agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary", "tertiary"]>>>>;
     }, "strip", z.ZodTypeAny, {
         space: {
             path: {
@@ -6192,7 +6192,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
-        agentRole?: "primary" | "secondary" | null | undefined;
+        agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
     }, {
         space?: {
             path: {
@@ -6504,7 +6504,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         } | undefined;
         kept?: string | null | undefined;
         storage?: "tree" | null | undefined;
-        agentRole?: "primary" | "secondary" | null | undefined;
+        agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
     };
     find?: boolean | undefined;
     answers?: string[] | undefined;
@@ -7221,7 +7221,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
         name: string;
         skillPrefix?: unknown;
     }>>>>;
-    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary"]>>>>;
+    agentRole: z.ZodCatch<z.ZodOptional<z.ZodNullable<z.ZodEnum<["primary", "secondary", "tertiary"]>>>>;
 } & {
     type: z.ZodLiteral<"kehikot.context">;
     protocol: z.ZodNumber;
@@ -7359,7 +7359,7 @@ export declare const hostMessageSchema: z.ZodUnion<[z.ZodObject<{
     } | undefined;
     kept?: string | null | undefined;
     storage?: "tree" | null | undefined;
-    agentRole?: "primary" | "secondary" | null | undefined;
+    agentRole?: "primary" | "secondary" | "tertiary" | null | undefined;
 }, {
     type: "kehikot.context";
     protocol: number;

@@ -11,6 +11,14 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.219.0 — 2026-12-30
+Kind: feature
+
+Modules can display a tertiary agent crown through the shared agent tile and `agentRole` context field.
+Notes revision 24 refreshes existing sessions with shorter guidance and message markers.
+
+Shorten the reminder agents receive after an undeclared turn end. The delay and conditions for sending it are unchanged.
+
 ## 2.218.0 — 2026-12-30
 Kind: feature
 

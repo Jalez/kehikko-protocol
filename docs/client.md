@@ -885,8 +885,9 @@ returned the raw context and a `state` string, and never delivered `onClear` or 
 
 Since 2.210.0 the host can send each frame its own `agentRole` on the greeting
 and subsequent context messages. In a module page using `connect` or `useHost`,
-`AgentTile` automatically draws a gold crown for `primary` or a silver one for
-`secondary` on the upper left of the icon. Null, missing and unknown roles
+`AgentTile` automatically draws a crown on the upper left of the icon, gold for
+`primary`, silver for `secondary` and bronze for `tertiary`. Older clients that
+only recognize the first two roles ignore `tertiary`. Null, missing and unknown roles
 clear it. The role lasts only for this connection and grants no permissions.
 Rebuild the module with the updated client and tile together.
 

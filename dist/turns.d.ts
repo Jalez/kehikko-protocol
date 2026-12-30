@@ -138,7 +138,7 @@ export declare function refusalEnd(refused: Refusal, folder?: string | null): Tu
  * for it (`REMIND_TURN_SETTING`, on by default since 2.56.0): the reason the agent reads before it goes on. Never
  * when the CLI says the turn is already going on because of a stop hook (`stop_hook_active`).
  */
-export declare function stopBlockReason(self: NotesSelf): string;
+export declare function stopBlockReason(_self: NotesSelf): string;
 /**
  * 2.56.0. The ONE line a module types into its own idle session after a turn ended as a stall, when
  * its CLI has no way to send a stopping turn back (`stopBlockReason` is for one that has). Fixed
