@@ -61,6 +61,11 @@ export const runResultSchema = z.object({
   finishedAt: instant.nullable().default(null),
   /** The exit code of an ended run, or null (still going, cancelled before it started, or ended by a signal). */
   exit: z.number().int().nullable().default(null),
+  /** The publisher lost the outcome. Older readers see a cancellation for the same label and refs. */
+  outcomeUnknown: z.literal(true).optional(),
+}).refine(row => !row.outcomeUnknown || (row.state === 'cancelled' && row.exit === null), {
+  path: ['outcomeUnknown'],
+  message: 'An unknown outcome requires cancelled state and null exit',
 })
 export type RunResult = z.infer<typeof runResultSchema>
 
