@@ -20,7 +20,7 @@ export const runSteps = defineSteps<World>((define) => {
   define('readers distinguish them and the earlier pass stays superseded', (world) => {
     const rows = readRuns(world.scratch.at(-1))
     expect(rows).toHaveLength(3)
-    expect(latestRuns(rows, 'gh#7')).toEqual([lost, cancelled].map(row => ({ ...row, from: 'kehikot.queue' })))
+    expect(latestRuns(rows, 'gh#7')).toEqual([lost, cancelled].map(row => ({ ...row, from: 'queue' })))
     expect(rows.find(row => row.id === '3')).not.toHaveProperty('outcomeUnknown')
   })
   define('malformed outcome markers invalidate only their own rows', () => {
