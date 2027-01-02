@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { request as httpRequest } from 'node:http'
+import { createServer as createHttpServer, request as httpRequest } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { WELL_KNOWN } from '../constants.js'
+import { HOST_ENV } from '../serve/host-door.js'
 import { BUNDLE_RUN, checksumOf, type BundleInfo } from './format.js'
 import { readBundleInfo, unpackBundle } from './unpack.js'
 
@@ -13,9 +14,9 @@ import { readBundleInfo, unpackBundle } from './unpack.js'
  * Start a bundle once and ask it what a host asks (2.102.0): `kehikot-bundle smoke`. The check that
  * fails a release whose bundle does not start, so a broken module is never published as one.
  *
- * It runs the bundle's own `run.sh` from a folder of its own, with nothing of the machine it runs
- * on: `HOME` and every `KEHIKOT_*` location are scratch folders, so the module registers itself in
- * a scratch registry and can reach no host, no project and no person's sessions.
+ * It runs the bundle's own `run.sh` with scratch state, without inherited credentials.
+ * The loopback stand-in for the host rejects all requests and keeps host discovery off the
+ * default Kehikot ports.
  */
 
 export interface SmokeOptions {
@@ -65,6 +66,7 @@ export async function smokeBundle(options: SmokeOptions): Promise<Smoked> {
   const log = options.log ?? ((line: string) => console.log(line))
   const scratch = mkdtempSync(join(tmpdir(), 'kehikot-smoke-'))
   let child: ReturnType<typeof spawn> | null = null
+  let host: ReturnType<typeof createHttpServer> | null = null
   let output = ''
   try {
     let dir = options.dir
@@ -81,13 +83,29 @@ export async function smokeBundle(options: SmokeOptions): Promise<Smoked> {
 
     const home = join(scratch, 'home')
     mkdirSync(home, { recursive: true })
+    // Reserve the host port until the child stops so another service cannot take it.
+    const scratchHost = createHttpServer((_request, response) => {
+      response.writeHead(404).end()
+    })
+    host = scratchHost
+    await new Promise<void>((ready, fail) => {
+      scratchHost.once('error', fail)
+      scratchHost.listen(0, '127.0.0.1', ready)
+    })
+    const address = scratchHost.address()
+    if (!address || typeof address === 'string') throw new Error('The scratch host has no loopback address.')
+    const hostOrigin = `http://127.0.0.1:${address.port}`
     const port = await freePort()
     const bunDir = options.bun ? join(options.bun, '..') : /bun(\.exe)?$/.test(process.execPath) ? join(process.execPath, '..') : null
     const env: Record<string, string> = {
       PATH: [bunDir, process.env.PATH ?? ''].filter(Boolean).join(':'),
       HOME: home,
+      BUN_OPTIONS: '--no-env-file',
       TMPDIR: join(scratch, 'tmp'),
       PORT: String(port),
+      [HOST_ENV]: hostOrigin,
+      KEHIKOT_ORIGIN: hostOrigin,
+      KEHIKOT_ORIGINS: hostOrigin,
       KEHIKOT_MODULES_DIR: join(scratch, 'modules'),
       KEHIKOT_FRAME_DB: join(scratch, 'frame.sqlite'),
       KEHIKOT_VERSIONS_DIR: join(scratch, 'versions'),
@@ -97,6 +115,8 @@ export async function smokeBundle(options: SmokeOptions): Promise<Smoked> {
       CLAUDE_CONFIG_DIR: join(home, '.claude'),
       XDG_CONFIG_HOME: join(home, '.config'),
       XDG_DATA_HOME: join(home, '.local', 'share'),
+      XDG_STATE_HOME: join(home, '.local', 'state'),
+      XDG_CACHE_HOME: join(home, '.cache'),
     }
     mkdirSync(env.TMPDIR!, { recursive: true })
     const started = Date.now()
@@ -161,6 +181,8 @@ export async function smokeBundle(options: SmokeOptions): Promise<Smoked> {
         /* gone */
       }
     }
+    host?.close()
+    host?.closeAllConnections?.()
     rmSync(scratch, { recursive: true, force: true })
   }
 }

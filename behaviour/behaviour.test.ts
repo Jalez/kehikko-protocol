@@ -17,6 +17,7 @@ import { mergeSteps } from './steps/merges.ts'
 import { runSteps } from './steps/runs.ts'
 import { agentRoleSteps } from './steps/agent-role.ts'
 import { footerMenuSteps } from './steps/footer-menu.ts'
+import { smokeSteps } from './steps/smoke.ts'
 import type { World } from './world.ts'
 
 const ROOT = join(import.meta.dir, '..')
@@ -27,7 +28,7 @@ const features = readdirSync(import.meta.dir)
 
 runFeatures<World>({
   features,
-  steps: [...decisionSteps, ...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps, ...objectiveSteps, ...mergeSteps, ...runSteps, ...agentRoleSteps],
+  steps: [...decisionSteps, ...versionSteps, ...releasedSteps, ...createSteps, ...vouchSteps, ...footerMenuSteps, ...objectiveSteps, ...mergeSteps, ...runSteps, ...agentRoleSteps, ...smokeSteps],
   runner: { describe, test },
   /* Making a module installs a real dependency tree. */
   timeout: 300_000,
