@@ -11,6 +11,12 @@ After 2.78.0, every entry's first line under its heading is its kind, and the ve
 (semver; CI checks it): `Kind: breaking` → next major, `Kind: feature` → next minor, `Kind: fix` →
 next patch. While a version is 0.x, a feature moves the minor too (`bumpFor`, docs/release-notes.md).
 
+## 2.219.1 — 2027-01-02
+Kind: fix
+
+Bundle smoke pins all host lookups to an isolated loopback listener that serves no host data.
+The child uses scratch state and ignores bundle dotenv files.
+
 ## 2.219.0 — 2026-12-30
 Kind: feature
 

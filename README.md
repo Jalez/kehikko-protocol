@@ -231,6 +231,7 @@ The same list with what each version exported is in [CHANGELOG.md](CHANGELOG.md)
 
 | version | date | what it added |
 |---|---|---|
+| 2.219.1 | 2027-01-02 | Bundle smoke uses a private loopback host and scratch state. |
 | 2.219.0 | 2026-12-30 | Tertiary agent roles, shorter session guidance and turn reminders. |
 | 2.216.0 | 2026-12-28 | `TrackerReviewer.reviewedSha` identifies the commit reviewed when known. |
 | 2.215.0 | 2026-12-22 | Agent providers can claim unread messages before dispatch and report uncertain input. |

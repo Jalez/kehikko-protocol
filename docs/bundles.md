@@ -137,9 +137,10 @@ kehikot-bundle smoke <archive>                      # start it once, as a host w
 
 `build` refuses a tree with changes and a `dist/` that is not a stamped build of `HEAD`: a bundle
 names a commit and has to be it. `smoke` unpacks into a scratch folder, starts `run.sh` with `HOME`
-and every `KEHIKOT_*` location pointed at scratch folders (it registers itself in a scratch
-registry and reaches no host or person), and requires that the manifest answer with the bundle's id
-and version and that the page and its first script are served. The shared release workflow runs
+and its registry pointed at scratch folders. It pins `KEHIKOT_HOST`, `KEHIKOT_ORIGIN` and
+`KEHIKOT_ORIGINS` to a separate loopback listener that returns 404 for every request. The child
+starts without inherited host credentials and Bun skips dotenv files. The manifest must answer
+with the bundle's id and version, and the module must serve the page and its first local script. The shared release workflow runs
 both after the module's own tests and build and attaches the archive and its checksum to the
 release; **a release whose bundle does not start fails before it is published.**
 

@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { request as httpRequest } from 'node:http';
+import { createServer as createHttpServer, request as httpRequest } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WELL_KNOWN } from '../constants.js';
+import { HOST_ENV } from '../serve/host-door.js';
 import { BUNDLE_RUN, checksumOf } from './format.js';
 import { readBundleInfo, unpackBundle } from './unpack.js';
 async function freePort() {
@@ -37,6 +38,7 @@ export async function smokeBundle(options) {
     const log = options.log ?? ((line) => console.log(line));
     const scratch = mkdtempSync(join(tmpdir(), 'kehikot-smoke-'));
     let child = null;
+    let host = null;
     let output = '';
     try {
         let dir = options.dir;
@@ -56,13 +58,30 @@ export async function smokeBundle(options) {
             return { ok: false, why: `${dir} has no readable bundle.json.` };
         const home = join(scratch, 'home');
         mkdirSync(home, { recursive: true });
+        // Reserve the host port until the child stops so another service cannot take it.
+        const scratchHost = createHttpServer((_request, response) => {
+            response.writeHead(404).end();
+        });
+        host = scratchHost;
+        await new Promise((ready, fail) => {
+            scratchHost.once('error', fail);
+            scratchHost.listen(0, '127.0.0.1', ready);
+        });
+        const address = scratchHost.address();
+        if (!address || typeof address === 'string')
+            throw new Error('The scratch host has no loopback address.');
+        const hostOrigin = `http://127.0.0.1:${address.port}`;
         const port = await freePort();
         const bunDir = options.bun ? join(options.bun, '..') : /bun(\.exe)?$/.test(process.execPath) ? join(process.execPath, '..') : null;
         const env = {
             PATH: [bunDir, process.env.PATH ?? ''].filter(Boolean).join(':'),
             HOME: home,
+            BUN_OPTIONS: '--no-env-file',
             TMPDIR: join(scratch, 'tmp'),
             PORT: String(port),
+            [HOST_ENV]: hostOrigin,
+            KEHIKOT_ORIGIN: hostOrigin,
+            KEHIKOT_ORIGINS: hostOrigin,
             KEHIKOT_MODULES_DIR: join(scratch, 'modules'),
             KEHIKOT_FRAME_DB: join(scratch, 'frame.sqlite'),
             KEHIKOT_VERSIONS_DIR: join(scratch, 'versions'),
@@ -72,6 +91,8 @@ export async function smokeBundle(options) {
             CLAUDE_CONFIG_DIR: join(home, '.claude'),
             XDG_CONFIG_HOME: join(home, '.config'),
             XDG_DATA_HOME: join(home, '.local', 'share'),
+            XDG_STATE_HOME: join(home, '.local', 'state'),
+            XDG_CACHE_HOME: join(home, '.cache'),
         };
         mkdirSync(env.TMPDIR, { recursive: true });
         const started = Date.now();
@@ -141,6 +162,8 @@ export async function smokeBundle(options) {
                 /* gone */
             }
         }
+        host?.close();
+        host?.closeAllConnections?.();
         rmSync(scratch, { recursive: true, force: true });
     }
 }
